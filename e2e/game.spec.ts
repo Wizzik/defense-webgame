@@ -246,6 +246,8 @@ test("menu lets you pick a hero", async ({ page }, testInfo) => {
 });
 
 test("every hero has its own model", async ({ page }) => {
+  // about 8 s a hero model in CI; the default 3 min stopped fitting at 24 heroes
+  test.setTimeout(60_000 + heroIds.length * 12_000);
   await page.goto("/?seed=1&lang=en");
   await expect(page.locator("#start")).toHaveText("Start", { timeout: 90_000 });
   for (const hero of heroIds) {
