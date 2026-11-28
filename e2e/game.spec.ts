@@ -604,10 +604,11 @@ test("a slam shows a ring and hides it after the hit", async ({ page }, testInfo
   expect(rings).toBe(1);
   expect(await page.evaluate(() => window.__game!.slams)).toBeLessThanOrEqual(1);
   await testInfo.attach(`slam-${testInfo.project.name}`, { body: await page.screenshot({ type: "png" }), contentType: "image/png" });
-  // step away from the boss and its pack, so the hero lives through the windup (a lost run freezes the ring)
+  // step away from the boss and its pack, beyond the reach of its spells (rules.bossSpells.castRange 1600), so the
+  // hero lives through the windup (a lost run freezes the ring)
   await page.evaluate(() => {
     const g = window.__game!;
-    if (g.boss) g.debug!.teleport(g.boss.x - 1500, g.boss.y);
+    if (g.boss) g.debug!.teleport(g.boss.x + (g.boss.x > 0 ? -2400 : 2400), g.boss.y);
   });
   // the windup is 1 s and the flash 0.2 s of game time; a level-up card would freeze both
   const gone = Date.now() + 30_000;
