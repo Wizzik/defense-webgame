@@ -233,7 +233,7 @@ test("run ends with the end screen", async ({ page }, testInfo) => {
 test("menu lets you pick a hero", async ({ page }, testInfo) => {
   await page.goto("/?seed=1&lang=en");
   await expect(page.locator("#start")).toHaveText("Start", { timeout: 90_000 });
-  await expect(page.locator("button.hero-button")).toHaveCount(20);
+  await expect(page.locator("button.hero-button")).toHaveCount(24);
   await page.locator("button.hero-button", { hasText: "Nightglaive" }).click();
   await testInfo.attach(`menu-hero-${testInfo.project.name}`, {
     body: await page.screenshot({ type: "png" }),
@@ -246,6 +246,8 @@ test("menu lets you pick a hero", async ({ page }, testInfo) => {
 });
 
 test("every hero has its own model", async ({ page }) => {
+  // about 8 s a hero model in CI; the default 3 min stopped fitting at 24 heroes
+  test.setTimeout(60_000 + heroIds.length * 12_000);
   await page.goto("/?seed=1&lang=en");
   await expect(page.locator("#start")).toHaveText("Start", { timeout: 90_000 });
   for (const hero of heroIds) {
@@ -279,12 +281,12 @@ test.describe("a missing hero model", () => {
   });
 });
 
-test("the menu lists twenty heroes and starts each of the new ones", async ({ page }) => {
+test("the menu lists twenty-four heroes and starts each of the new ones", async ({ page }) => {
   test.setTimeout(5 * 60_000);
-  for (const hero of ["lightbinder", "skyweaver", "ironroar", "stonebeard"]) {
+  for (const hero of ["rimebreaker", "arcfang", "emberclaw", "galestrider"]) {
     await page.goto(`/?hero=${hero}&seed=1&speed=4&duration=20&debug=1&lang=en`);
     await expect(page.locator("#start")).toHaveText("Start", { timeout: 90_000 });
-    await expect(page.locator("button.hero-button")).toHaveCount(20);
+    await expect(page.locator("button.hero-button")).toHaveCount(24);
     await expect(page.locator(`button.hero-button[data-hero="${hero}"]`)).toHaveAttribute("aria-pressed", "true");
     await startRun(page);
     await waitForScreen(page, "playing");
@@ -295,7 +297,8 @@ test("the menu lists twenty heroes and starts each of the new ones", async ({ pa
 });
 
 test("every hero plays without errors", async ({ page }, testInfo) => {
-  test.setTimeout(10 * 60_000);
+  // about 30 s a hero on software WebGPU in CI; 10 min stopped fitting at 24 heroes
+  test.setTimeout(heroIds.length * 45_000);
   for (const hero of heroIds) {
     await page.goto(`/?seed=1&hero=${hero}&debug=1&speed=8&duration=20&lang=en`);
     await expect(page.locator("#start")).toHaveText("Start", { timeout: 90_000 });
