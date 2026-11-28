@@ -73,7 +73,7 @@
     },
     "baseAttack": {
       "kind": "bounce",
-      "range": 700,
+      "range": 600,
       "cooldown": 0.75,
       "damageMin": 2,
       "damageMax": 24,
@@ -121,7 +121,7 @@
     },
     "baseAttack": {
       "kind": "bounce",
-      "range": 1200,
+      "range": 600,
       "cooldown": 0.75,
       "damageMin": 2,
       "damageMax": 8,
@@ -169,7 +169,7 @@
     },
     "baseAttack": {
       "kind": "ranged",
-      "range": 1200,
+      "range": 600,
       "cooldown": 0.75,
       "damageMin": 2,
       "damageMax": 8
@@ -212,7 +212,7 @@
     },
     "baseAttack": {
       "kind": "ranged",
-      "range": 1200,
+      "range": 600,
       "cooldown": 0.75,
       "damageMin": 2,
       "damageMax": 8
@@ -254,7 +254,7 @@
     },
     "baseAttack": {
       "kind": "bounce",
-      "range": 1400,
+      "range": 600,
       "cooldown": 0.75,
       "damageMin": 2,
       "damageMax": 24,
@@ -351,7 +351,7 @@
     },
     "baseAttack": {
       "kind": "bounce",
-      "range": 1300,
+      "range": 600,
       "cooldown": 0.75,
       "damageMin": 2,
       "damageMax": 8,
@@ -489,7 +489,7 @@
     },
     "baseAttack": {
       "kind": "bounce",
-      "range": 1400,
+      "range": 600,
       "cooldown": 0.38,
       "damageMin": 2,
       "damageMax": 8,
@@ -537,7 +537,7 @@
     },
     "baseAttack": {
       "kind": "ranged",
-      "range": 1600,
+      "range": 600,
       "cooldown": 0.38,
       "damageMin": 2,
       "damageMax": 24
@@ -580,7 +580,7 @@
     },
     "baseAttack": {
       "kind": "bounce",
-      "range": 1200,
+      "range": 600,
       "cooldown": 0.26,
       "damageMin": 2,
       "damageMax": 8,
@@ -677,7 +677,7 @@
     },
     "baseAttack": {
       "kind": "ranged",
-      "range": 1200,
+      "range": 600,
       "cooldown": 0.21,
       "damageMin": 2,
       "damageMax": 8
@@ -769,7 +769,7 @@
     },
     "baseAttack": {
       "kind": "ranged",
-      "range": 1200,
+      "range": 600,
       "cooldown": 0.26,
       "damageMin": 2,
       "damageMax": 8,
@@ -816,7 +816,7 @@
     },
     "baseAttack": {
       "kind": "bounce",
-      "range": 1300,
+      "range": 600,
       "cooldown": 0.3,
       "damageMin": 2,
       "damageMax": 8,
@@ -1007,7 +1007,7 @@
     },
     "baseAttack": {
       "kind": "bounce",
-      "range": 1400,
+      "range": 600,
       "cooldown": 0.3,
       "damageMin": 2,
       "damageMax": 24,
@@ -1055,7 +1055,7 @@
     },
     "baseAttack": {
       "kind": "bounce",
-      "range": 1200,
+      "range": 600,
       "cooldown": 0.45,
       "damageMin": 3,
       "damageMax": 18,

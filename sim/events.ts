@@ -70,6 +70,9 @@ export const EventKind = {
   Blink: 33,
   /** A hero dodged an enemy's hit (gear, random items): a = the enemy slot, x/y = the hero, v = the player. */
   HeroDodge: 34,
+  /** A boss spell's danger circle (sim/boss-spells.ts): a = its place, value = 0 the warning starts / 1 it lands,
+   *  x/y = the centre, u = radius, v = steps of the warning (0 when it lands). */
+  BossZone: 35,
 } as const;
 
 /** Fixed-capacity event buffer, cleared every step. Events that do not fit only bump `dropped`. */

@@ -86,9 +86,9 @@ describe("stateHash", () => {
   }
 
   it("covers a living projectile", () => {
-    // the Gravecaller's soul bolt at level 1, aimed at an enemy 1200 away
+    // the Gravecaller's soul bolt at level 1, aimed at an enemy 500 away
     const run = abilityRun("gravecaller", { 2: 1 });
-    addEnemy(run, 0, 1200);
+    addEnemy(run, 0, 500);
     const i = stepUntil(run, () => run.projectiles.alive.indexOf(1), 30);
     expect(i).toBeGreaterThanOrEqual(0);
     const before = stateHash(run);

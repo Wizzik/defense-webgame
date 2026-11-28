@@ -169,6 +169,21 @@ export const RulesSchema = z.object({
     /** Elites that come once, with the first pack of the first interval of the phase. */
     elites: z.number().int().min(0),
   }).strict()).min(1),
+  /**
+   * Boss spells (Petr 2026-11-28, sim/boss-spells.ts): every boss casts rain, line and nova in turn, one every
+   * everySeconds (the first firstSeconds after it arrives) while a hero is within castRange. A circle deals
+   * damageShare x the boss's slam damage (else its attack's damageMax), x its damage scale, through armor, at most
+   * once per cast and hero.
+   */
+  bossSpells: z.object({
+    everySeconds: positive,
+    firstSeconds: nonNegative,
+    castRange: positive,
+    damageShare: positive,
+    rain: z.object({ count: z.number().int().min(1).max(12), radius: positive, spread: positive, windupSeconds: positive }).strict(),
+    line: z.object({ count: z.number().int().min(1).max(12), radius: positive, step: positive, windupSeconds: positive }).strict(),
+    nova: z.object({ radius: positive, windupSeconds: positive }).strict(),
+  }).strict(),
   /** Multiplier on all damage enemies deal to the hero (not to the castle). */
   threat: z.object({ heroDamageTaken: positive }).strict(),
   /**

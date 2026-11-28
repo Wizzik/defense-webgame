@@ -84,6 +84,12 @@ function fixture(): any {
         { mix: { grunt: 1 }, pack: { min: 6, max: 10, everySeconds: 6 }, packs: 1, hunterShare: 0.3, elites: 0 },
         { mix: { grunt: 1 }, pack: { min: 6, max: 10, everySeconds: 6 }, packs: 1, hunterShare: 0.35, elites: 0 },
       ],
+      bossSpells: {
+        everySeconds: 2, firstSeconds: 3, castRange: 1600, damageShare: 0.4,
+        rain: { count: 6, radius: 150, spread: 450, windupSeconds: 1.2 },
+        line: { count: 7, radius: 130, step: 200, windupSeconds: 1 },
+        nova: { radius: 280, windupSeconds: 1.1 },
+      },
       threat: { heroDamageTaken: 2 },
       sustain: {
         buffSeconds: 15, lifesteal: { capPerSecond: 0.02 }, hearts: { chance: 0.04, healShare: 0.08 },

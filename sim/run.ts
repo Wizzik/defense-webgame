@@ -9,6 +9,7 @@ import { coopChoose, coopOpen } from "./coop-choice";
 import type { CardOffer } from "./cards";
 import { type ChestOffer, ChestStore, chooseChestCard, placeChest, updateChests } from "./chests";
 import { regenCastle } from "./castle";
+import { BossZoneState, updateBossSpells } from "./boss-spells";
 import { HazardState, updateHazard } from "./hazard";
 import { ALLY_CAPACITY, AllyStore, updateAllies } from "./allies";
 import { PROJECTILE_CAPACITY, ProjectileStore, updateProjectiles } from "./projectiles";
@@ -193,6 +194,9 @@ export class Run {
   /** The world's natural event (sim/hazard.ts) and its own rng. */
   readonly hazardRng: Rng;
   readonly hazard: HazardState;
+  /** The bosses' spells (sim/boss-spells.ts): their danger circles and their own rng. */
+  readonly bossRng: Rng;
+  readonly bossZones: BossZoneState;
   /** The orb places on the map (sim/orbs.ts). */
   readonly orbs: OrbStore;
   /** The step in which the final boss comes. The run goes on until it falls. */
@@ -264,6 +268,8 @@ export class Run {
     this.sustainRng = new Rng((options.seed ^ 0x27d4eb2f) >>> 0);
     this.hazardRng = new Rng((options.seed ^ 0x1b873593) >>> 0);
     this.hazard = new HazardState(this.players.length);
+    this.bossRng = new Rng((options.seed ^ 0x2545f491) >>> 0);
+    this.bossZones = new BossZoneState(this.players.length);
     this.orbs = createOrbs(this);
     // co-op: more chests per extra player; each player pays his own price curve (PlayerState.chestPriceRaw)
     const chestCount = rules.chests.count + rules.coop.perPlayer.chests * (this.players.length - 1);
@@ -331,6 +337,7 @@ export class Run {
    *   updateTimeline(this);       // phase 2b-3 (elite rushes and bosses by time)
    *   spawnEnemies(this);         // Task 4
    *   updateEnemies(this);        // Task 4
+   *   updateBossSpells(this);     // Petr 2026-11-28: every boss casts rain, line and nova in turn
    *   applyThorns(this);          // random items: thorns of gear hit back the melee enemies that hit a hero
    *   updateClouds(this);         // enemy factions: poison clouds hurt the hero (once per player)
    *   healEnemies(this);          // phase 2b-1 (reads the grid built by updateEnemies)
@@ -410,6 +417,7 @@ export class Run {
     updateTimeline(this);
     spawnEnemies(this);
     updateEnemies(this);
+    updateBossSpells(this);
     applyThorns(this);
     for (let p = 0; p < count; p++) {
       this.current = p;

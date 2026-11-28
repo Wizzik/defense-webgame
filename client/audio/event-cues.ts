@@ -53,6 +53,7 @@ export const HANDLED_EVENTS: Record<keyof typeof EventKind, "sound" | "skip"> = 
   Blink: "sound",
   // a dodge has no sound yet (random items, stage 4 may give it one)
   HeroDodge: "skip",
+  BossZone: "sound", // one warning and one landing cue per step, however many circles a boss spell lays
   HazardWave: "sound", // only the chill of a hero; the storm's first bolt is heard in the same step, a weather has no sound of its own
 };
 
@@ -89,6 +90,8 @@ export function resolveEventCues(run: Run, data: AudioData, enemyIds: readonly s
     const a = events.a[i]!;
     if (a >= 0) add(data.enemies[enemyIds[run.enemies.type[a]!]!]?.attack, i);
   };
+  let bossWarned = false;
+  let bossLanded = false;
   for (let i = 0; i < events.count; i++) {
     switch (events.kind[i]) {
       case EventKind.Cast:
@@ -169,6 +172,15 @@ export function resolveEventCues(run: Run, data: AudioData, enemyIds: readonly s
         else if (events.value[i] === SlamEvent.Hit && !roots) sound("slam.hit", i);
         break;
       }
+      case EventKind.BossZone:
+        if (events.value[i] === 0 && !bossWarned) {
+          bossWarned = true;
+          sound("slam.warn", i);
+        } else if (events.value[i] === 1 && !bossLanded) {
+          bossLanded = true;
+          sound("slam.hit", i);
+        }
+        break;
       case EventKind.Hazard: {
         // value 2 is a pool of fire starting: the meteor's strike is heard in the same step
         if (events.value[i] === 2) break;

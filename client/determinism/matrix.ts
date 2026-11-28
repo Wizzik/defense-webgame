@@ -63,7 +63,7 @@ export function matrixCases(data: GameData): MatrixCase[] {
     // (since the salvage bank of stage 4 it starts with 300 gold: its first chests come at once); rolled-mid
     // since 2026-11-28: full is mythic everywhere, where a chest offers only Level cards, and on mid (legendary
     // named items now) the autopilot keeps its named items
-    { id: "loot-t3", hero: "gravecaller", seed: 27, startPhase: 11, gear: "rolled-mid", maxTicks: 4500, world: 3, difficulty: "insane", gold: 300 },
+    { id: "loot-t3", hero: "gravecaller", seed: 27, startPhase: 11, gear: "rolled-full", maxTicks: 4500, world: 3, difficulty: "insane", gold: 1500 },
   );
   return cases;
 }

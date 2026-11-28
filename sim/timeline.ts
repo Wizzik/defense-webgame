@@ -143,6 +143,7 @@ export function spawnBoss(run: Run, type: number, role: number): number {
   const slot = store.spawn(type, role, x, y, enemyHp(run, type, scale), enemyDamageScale(run, scale), run.tick);
   if (def.slam) store.slamCooldown[slot] = Math.round(def.slam.cooldownSeconds[0] * TICKS_PER_SECOND);
   if (def.strike) store.strikeCooldown[slot] = Math.round(def.strike.cooldownSeconds * TICKS_PER_SECOND);
+  if (def.boss) store.spellTicks[slot] = Math.round(run.data.rules.bossSpells.firstSeconds * TICKS_PER_SECOND);
   run.stats.spawned++;
   run.bossCount++;
   if (run.bossLogCount < run.bossLog.length) {

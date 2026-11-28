@@ -8,6 +8,35 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Harder enemies, shorter reach, weaker speed orb, boss spells (2026-11-28; Petr: "po 5 min, kdy už má člověk lvl 6 na spellech, je to dost snadné i bez itemů")
+
+- **Enemies grow faster with the hero:** `rules.enemies.levelScaling` hp and damage 0.009 -> 0.02 a hero level (Petr:
+  "stížit o 25 % (hp, damage)"; then "když posílí hráč, posílí i enemy"). Against before about +7 % at level 10
+  (minute 2), +22 % at level 25 (minute 5, spells at level 6), +32 % at level 40. Tried first: a flat x1.25 from the
+  start (the autopilot fell in phase 1: Petr says only the first two minutes were hard) and a ramp by time (Petr
+  preferred growth with the hero).
+- **The autopilot is not the player:** Petr plays about 25 % stronger than the autopilot, so autopilot wins may fall
+  under the old target (about 10 % with no gear); balance is judged with that in mind.
+- **Reach capped at 600** (Petr: "snížit attack range hrdinů a spellů na úroveň enemy ranged, cca 600"; ranged enemies
+  reach 400-700, most 600): `design/scaling.yaml` `heroes.maxAttackRange` and `abilities.maxReach` cap every hero's
+  base attack range and every ability's `range` (cast range, also summons and heals), applied last in
+  `tools/data-build/scaling.ts`. The `length` of lines and cones stays: capped as well, the melee heroes lost their
+  stun line (Stonehorn's Rock Rupture 1500 -> 600) and the autopilot fell in phase 1.
+- **Speed orb +20 %:** `rules.sustain.boots.moveSpeed` 2 -> 1.2.
+- **Boss spells** (Petr: "vymysli jim více spellů, kterým se musíme vyhýbat, třeba 3 spelly, každé 2 s";
+  `rules.bossSpells`, `sim/boss-spells.ts`): every boss casts in turn, one every 2 s (the first 3 s after it comes),
+  while a hero is within 1600: **Rain** 6 circles (radius 150) within 450 of the hero, 1.2 s warning; **Line** 7
+  circles (radius 130, 200 apart) from the boss towards the hero, 1 s warning, each landing 0.1 s after the one
+  before; **Nova** one circle (radius 280) where the hero stands, 1.1 s warning. A circle deals 0.4 x the boss's slam
+  damage x its damage scale, through armor, at most once per cast and hero; it does not hit the castle. Orange circles
+  (slams stay red); one warning and one landing sound per step. The autopilot leaves a circle like a slam. They come
+  on top of the slam and the strike from afar.
+- **Autopilot** (`sim:run --hero all --seeds 1-10`, no gear, world 1 normal), before -> after: wins 30 -> 8 of 240,
+  average level 23.7 -> 16.3, losses at 0-2 min 31 -> 47, 2-4 min 33 -> 37, 4-6 min 1 -> 14. Per hero (wins of 10):
+  ashsinger 2 -> 1, galestrider 3 -> 0, tidecaller 3 -> 0, rimebreaker, skyweaver, stormseer 2 -> 0, lightbinder and
+  serpent-shaman 2 -> 2, dawnhammer, mirrorblade, razorwind 1 -> 1, the other 1 -> 0 or 0 -> 0. More early losses come
+  mostly from the shorter reach (ranged heroes no longer clear from afar). To be judged by Petr's playtest.
+
 ## New heroes, batch 4 (2026-11-28; Petr: "pak pokračuj se zbylými hrdiny", the picks and numbers are Claude's)
 
 - Batch 4 of `docs/superpowers/plans/2026-11-28-new-heroes.md` (section Batch 4): **Rimebreaker** (O00E, STR melee:

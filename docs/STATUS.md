@@ -28,6 +28,19 @@ Updated 2026-11-28 (new heroes, batch 4). Read this first when you resume work.
    `docs/superpowers/plans/2026-11-28-named-items-legendary.md`, branch `claude/named-items-legendary` (from
    `claude/peaceful-galileo-qtu26s`), DONE (below), waits for Petr's playtest.
 
+## Harder enemies, reach 600, speed orb +20 %, boss spells (branch `claude/harder-bosses`, DONE, waits for Petr's playtest, 2026-11-28)
+
+- Enemies grow with the hero level +2 % a level (was +0.9 %): about +22 % at minute 5. Hero attack range and every
+  spell's cast range at most 600 (lines and cones keep their length). Speed orb x1.2 (was x2). Every boss casts
+  rain, line and nova in turn every 2 s: orange circles to leave. Numbers in `docs/DECISIONS.md`, section Harder
+  enemies. Digest -> `cad1a23e` (the `loot-t3` case now wears `rolled-full` and starts with 1500 gold).
+- **What Petr checks** (after the merge):
+  - a boss and its circles: https://wizzik.github.io/defense-webgame/?debug=1&phase=6 (the first boss comes at
+    4:10, the start of phase 6)
+  - ranged reach: https://wizzik.github.io/defense-webgame/?debug=1&hero=deadeye&phase=8 (shoots at 600, was 1600)
+  - the speed orb: https://wizzik.github.io/defense-webgame/?debug=1 , in the console `window.__game.debug.spawnOrb("boots")`
+  - the minutes 2-5 without gear: https://wizzik.github.io/defense-webgame/?hero=sparkshot
+
 ## New heroes, batch 4 (branch `claude/new-heroes-4`, on top of batch 3 / PR #51, DONE, waits for Petr's playtest, 2026-11-28)
 
 - **Rimebreaker** (STR melee: Rime Wave, Frost Stomp stun, Glacial Cleave; ultimate Frost Colossus, a 30 s titan),
