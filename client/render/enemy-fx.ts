@@ -114,7 +114,12 @@ export class EnemyFx implements RunView {
 
   /** Slam circles on the floor now (warning or flashing). */
   get slamRingCount(): number {
-    return this.slamRings.visible + this.rootRings.visible + this.bossZoneRings.visible;
+    return this.slamRings.visible + this.rootRings.visible;
+  }
+
+  /** Boss spells' danger circles on the floor now (warning or flashing). */
+  get bossZoneRingCount(): number {
+    return this.bossZoneRings.visible;
   }
 
   onEvents(run: Run): void {
