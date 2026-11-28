@@ -35,7 +35,10 @@ autocast: { novaMinEnemies: 1, healBelow: 0.6, shieldBelow: 0.35 }
 # fighting on one side no longer loses the castle to the other); levelScaling: new enemies grow with the hero level
 # (hp and damage +0.9 % a level) in place of the time scaling: a hero ends a run near level 95, so the end is about
 # x1.85 as before, but a hero who levels faster meets stronger enemies.
-enemies: { maxAlive: 600, siegerAggroRange: 250, leashRange: 900, heroDefendRange: 1000, levelScaling: { hp: 0.009, damage: 0.009 }, knockback: { attack: 40, ability: 90, seconds: 0.15 }, bossStunScale: 0.25 }
+# Petr 2026-11-28 ("po 5 min je to dost snadné, stížit o 25 %"; "když posílí hráč, posílí i enemy"): levelScaling
+# 0.009 -> 0.02 a hero level, from the start: about +7 % at level 10 (minute 2), +22 % at level 25 (minute 5), +32 % at
+# level 40 against before. A player is about 25 % stronger than the autopilot (Petr), so its wins may drop.
+enemies: { maxAlive: 600, siegerAggroRange: 250, leashRange: 900, heroDefendRange: 1000, levelScaling: { hp: 0.02, damage: 0.02 }, knockback: { attack: 40, ability: 90, seconds: 0.15 }, bossStunScale: 0.25 }
 # A phase sends `packs` packs every interval, each from its own side: `mix` weights the enemy types, `pack` is
 # the size and the interval, `hunterShare` the chance that a pack hunts the hero, `elites` the elites
 # (the elite of the phase's faction) that come with the first pack of the phase.
@@ -86,6 +89,17 @@ events:
 debug: { phaseXp: [0, 191, 476, 875, 1558, 2595, 4016, 5428, 6873, 8637, 10647, 12981, 15405, 17707, 20773, 24046, 27680, 31287, 34767, 38715] }
 # threat: multiplies all damage enemies deal to the hero (sim/combat.ts damageHero: hits, shots, charges, boss
 #   strikes, slams), times the hero's own damageTaken (heroes.yaml). The castle takes damage as before.
+# bossSpells (Petr 2026-11-28: "bossové jsou jednodušší na zabití, vymysli jim více spellů, kterým se musíme vyhýbat,
+#   3 spelly, každé 2s"): every boss casts rain (circles around the hero), line (circles from the boss towards the
+#   hero, landing one after another) and nova (a wide circle where the hero stands) in turn (sim/boss-spells.ts).
+bossSpells:
+  everySeconds: 2
+  firstSeconds: 3
+  castRange: 1600
+  damageShare: 0.4
+  rain: { count: 6, radius: 150, spread: 450, windupSeconds: 1.2 }
+  line: { count: 7, radius: 130, step: 200, windupSeconds: 1 }
+  nova: { radius: 280, windupSeconds: 1.1 }
 threat: { heroDamageTaken: 2 }
 # sustain (spec 2026-11-19 sustain, sim/buffs.ts, sim/orbs.ts): lifesteal from gear heals at most capPerSecond x max hp
 #   a second; a common enemy drops a heart with hearts.chance (elites and bosses always), a heart heals healShare x
@@ -98,7 +112,7 @@ sustain:
   hearts: { chance: 0.04, healShare: 0.08 }
   orbs: { maxOnMap: 3, firstSeconds: [8, 20, 32], respawnSeconds: { min: 30, max: 45 }, minCastleDistance: 300,
     maxCastleDistance: 2000, minSpacing: 500, chestSpacing: 200, pickupRadius: 70 }
-  boots: { moveSpeed: 2 }
+  boots: { moveSpeed: 1.2 }   # Petr 2026-11-28: the speed orb +20 % only (was x2)
   berserk: { damage: 1.5 }
   heal: { share: 1 }
 # Gear (items, chests, boss drops). Tuned in docs/DECISIONS.md, section Gear, drops and chests.

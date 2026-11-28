@@ -40,6 +40,15 @@ export function stateHash(run: Run): number {
     mixInt(hz.waves);
   }
   mixInt(run.hazardRng.state);
+  mixInt(run.bossRng.state);
+  const bz = run.bossZones;
+  mixInt(bz.casts);
+  for (let i = 0; i < bz.ticks.length; i++) {
+    if (bz.ticks[i] === 0) continue;
+    mixInt(bz.ticks[i]!);
+    mixFloat(bz.x[i]!);
+    mixFloat(bz.y[i]!);
+  }
   for (let i = 0; i < hz.ticks.length; i++) {
     mixInt(hz.ticks[i]!);
     mixFloat(hz.x[i]!);
@@ -132,6 +141,8 @@ export function stateHash(run: Run): number {
     mixFloat(e.slamX[i]);
     mixFloat(e.slamY[i]);
     mixInt(e.strikeCooldown[i]);
+    mixInt(e.spellTicks[i]);
+    mixInt(e.spellNext[i]);
     mixFloat(e.maxHp[i]);
     mixFloat(e.damageScale[i]);
     mixInt(e.spawnTick[i]);

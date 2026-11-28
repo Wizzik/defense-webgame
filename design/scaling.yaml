@@ -1,7 +1,10 @@
 # Uniform multipliers from the map's numbers to the survivors pace (spec 5).
 # data-build applies them to every hero, ability and enemy, so the map's ratios stay.
-heroes: { moveSpeed: 1.4, attackCooldown: 0.5 }
-abilities: { cooldown: 0.33, damage: 0.3, levelGrowthExponent: 0.5, levels: 6, ultimateLevels: 3, passiveLevels: 5, areaScale: 0.5 }   # damage: direct, tick and heal amounts of every ability; empower is untouched
+heroes: { moveSpeed: 1.4, attackCooldown: 0.5, maxAttackRange: 600 }
+abilities: { cooldown: 0.33, damage: 0.3, levelGrowthExponent: 0.5, levels: 6, ultimateLevels: 3, passiveLevels: 5, areaScale: 0.5, maxReach: 600 }   # damage: direct, tick and heal amounts of every ability; empower is untouched
+# maxAttackRange, maxReach (Petr 2026-11-28: "snížit attack range hrdinů a spellů na úroveň enemy ranged hrdinů, cca 600"):
+# the base attack range of every hero and the cast range (`range`) of every ability are capped at 600, applied last;
+# the length of lines and cones stays (capped too, melee heroes lost their stun line and fell in phase 1).
 # levelGrowthExponent (Petr 2026-11-19, path A; spec 2026-11-19 4.1): after the damage multiplier every damage and heal row
 # grows from level 1 as value[L] = value[1] * (value[L] / value[1]) ^ e; level 1 does not change (0.5 = square root).
 # areaScale (Petr 2026-11-27, batch 2: "Aoe všech spellů musíme snížit o 50 %"): radius, hitRadius, width and endWidth

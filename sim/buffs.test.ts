@@ -12,13 +12,13 @@ function run(capPerSecond?: number) {
 }
 
 describe("buffs", () => {
-  it("boots doubles move speed for 15 s and restores it once", () => {
+  it("boots raises move speed (rules.sustain.boots) for 15 s and restores it once", () => {
     const r = run();
     const base = r.hero.stats.moveSpeed;
     startBuff(r, OrbKind.Boots);
-    expect(r.hero.stats.moveSpeed).toBeCloseTo(base * 2, 9);
+    expect(r.hero.stats.moveSpeed).toBeCloseTo(base * r.data.rules.sustain.boots.moveSpeed, 9);
     for (let i = 0; i < 449; i++) updateBuffs(r);
-    expect(r.hero.stats.moveSpeed).toBeCloseTo(base * 2, 9);
+    expect(r.hero.stats.moveSpeed).toBeCloseTo(base * r.data.rules.sustain.boots.moveSpeed, 9);
     updateBuffs(r);
     expect(r.hero.stats.moveSpeed).toBeCloseTo(base, 9);
     expect(r.hero.speedScale).toBe(1);
@@ -35,7 +35,7 @@ describe("buffs", () => {
     const base = r.hero.stats.moveSpeed;
     startBuff(r, OrbKind.Boots);
     startBuff(r, OrbKind.Boots);
-    expect(r.hero.stats.moveSpeed).toBeCloseTo(base * 2, 9);
+    expect(r.hero.stats.moveSpeed).toBeCloseTo(base * r.data.rules.sustain.boots.moveSpeed, 9);
   });
 
   it("berserk scales every source", () => {

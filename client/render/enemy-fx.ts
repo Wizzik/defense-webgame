@@ -1,7 +1,7 @@
 import { ROOT_RING } from "./palette";
 import { Group } from "three/webgpu";
 import type { GameData } from "../../data/schema";
-import { EventKind, type Run, SlamEvent, TICKS_PER_SECOND } from "../../sim";
+import { BOSS_ZONE_CAPACITY, BossZoneEvent, EventKind, type Run, SlamEvent, TICKS_PER_SECOND } from "../../sim";
 import type { RunView } from "../game/session";
 import { SCENE_SCALE } from "./coords";
 import { AuraRings } from "./fx/aura-rings";
@@ -38,6 +38,8 @@ const SLAM_COLOR = rgb(0xd94a4a);
 /** Warning circle of roots (grove druid, grove warden): green, not the bosses' red. */
 const ROOT_COLOR = rgb(ROOT_RING);
 const ROOT_POOL = 8;
+/** Boss spells' danger circles (sim/boss-spells.ts): a hot orange, apart from the red slams. */
+const BOSS_ZONE_COLOR = rgb(0xff8a1f);
 /** The steady poison cloud on the floor around a rotgut and a bone tyrant. */
 const CLOUD_COLOR = rgb(0x8fa27a);
 const CLOUD_OPACITY = 0.35;
@@ -70,6 +72,7 @@ export class EnemyFx implements RunView {
   /** Ring colour under each boss type per world: `bossAura[(world - 1) * types + type]` (null for a common type). */
   private readonly bossAura: (Rgb | null)[];
   private readonly slamRings = new SlamRings(SLAM_COLOR);
+  private readonly bossZoneRings = new SlamRings(BOSS_ZONE_COLOR, BOSS_ZONE_CAPACITY);
   private readonly rootRings = new SlamRings(ROOT_COLOR, ROOT_POOL);
   private readonly floorRings = new AuraRings(FLOOR_POOL);
   private readonly lustFlashes = new BlastFx(LUST_FLASH);
@@ -104,14 +107,14 @@ export class EnemyFx implements RunView {
     this.telegraphs = new BoltFx(windup, CHARGE_THICKNESS);
     this.object.add(
       this.bolts.mesh, this.telegraphs.mesh, this.auraRings.mesh, this.slamRings.outlines, this.slamRings.fills,
-      this.rootRings.outlines, this.rootRings.fills, this.floorRings.mesh, this.lustFlashes.mesh, this.raiseFlashes.mesh,
+      this.rootRings.outlines, this.rootRings.fills, this.bossZoneRings.outlines, this.bossZoneRings.fills, this.floorRings.mesh, this.lustFlashes.mesh, this.raiseFlashes.mesh,
       this.spellBolts.mesh, ...this.spellFlashes.map((f) => f.mesh),
     );
   }
 
   /** Slam circles on the floor now (warning or flashing). */
   get slamRingCount(): number {
-    return this.slamRings.visible + this.rootRings.visible;
+    return this.slamRings.visible + this.rootRings.visible + this.bossZoneRings.visible;
   }
 
   onEvents(run: Run): void {
@@ -153,6 +156,13 @@ export class EnemyFx implements RunView {
           );
         } else if (value === SlamEvent.Hit) rings.hit(a, now);
         else rings.cancel(a);
+      } else if (kind === EventKind.BossZone) {
+        if (events.value[i] === BossZoneEvent.Warning) {
+          this.bossZoneRings.warn(
+            a, events.x[i]! * SCENE_SCALE, -events.y[i]! * SCENE_SCALE, events.u[i]! * SCENE_SCALE,
+            now, events.v[i]! / TICKS_PER_SECOND,
+          );
+        } else this.bossZoneRings.hit(a, now);
       } else if (kind === EventKind.Bloodlust) {
         this.lustFlashes.add(now, events.x[i]! * SCENE_SCALE, -events.y[i]! * SCENE_SCALE, LUST_SIZE * SCENE_SCALE);
       } else if (kind === EventKind.Raise) {
@@ -168,6 +178,7 @@ export class EnemyFx implements RunView {
     this.telegraphs.write(now);
     this.slamRings.write(now);
     this.rootRings.write(now);
+    this.bossZoneRings.write(now);
     this.lustFlashes.write(now);
     this.raiseFlashes.write(now);
     this.spellBolts.write(now);
@@ -219,6 +230,7 @@ export class EnemyFx implements RunView {
     this.auraRings.dispose();
     this.slamRings.dispose();
     this.rootRings.dispose();
+    this.bossZoneRings.dispose();
     this.floorRings.dispose();
     this.lustFlashes.dispose();
     this.raiseFlashes.dispose();
@@ -252,6 +264,7 @@ export class EnemyFx implements RunView {
     this.telegraphs.reset();
     this.slamRings.reset();
     this.rootRings.reset();
+    this.bossZoneRings.reset();
     this.lustFlashes.reset();
     this.raiseFlashes.reset();
     this.spellBolts.reset();
