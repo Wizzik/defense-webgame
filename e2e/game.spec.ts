@@ -295,7 +295,8 @@ test("the menu lists twenty-four heroes and starts each of the new ones", async 
 });
 
 test("every hero plays without errors", async ({ page }, testInfo) => {
-  test.setTimeout(10 * 60_000);
+  // about 30 s a hero on software WebGPU in CI; 10 min stopped fitting at 24 heroes
+  test.setTimeout(heroIds.length * 45_000);
   for (const hero of heroIds) {
     await page.goto(`/?seed=1&hero=${hero}&debug=1&speed=8&duration=20&lang=en`);
     await expect(page.locator("#start")).toHaveText("Start", { timeout: 90_000 });
