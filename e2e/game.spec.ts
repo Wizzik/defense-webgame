@@ -614,8 +614,17 @@ test("a slam shows a ring and hides it after the hit", async ({ page }, testInfo
   const gone = Date.now() + 30_000;
   while ((await page.evaluate(() => window.__game!.render.slamRings)) !== 0 && Date.now() < gone) {
     if ((await page.evaluate(() => window.__game?.screen)) === "levelUp") await pickCard(page);
+    // the boss walks after the hero: keep him out of its spells and its strike from afar on a slow machine
+    await page.evaluate(() => {
+      const g = window.__game!;
+      if (g.boss && Math.abs(g.boss.x - g.heroX) + Math.abs(g.boss.y - g.heroY) < 2000) {
+        g.debug!.teleport(g.boss.x + (g.boss.x > 0 ? -2400 : 2400), g.boss.y);
+      }
+    });
     await page.waitForTimeout(50);
   }
+  // a lost run freezes the ring: say so rather than only that a ring is left
+  expect(await page.evaluate(() => window.__game!.screen)).not.toBe("lost");
   expect(await page.evaluate(() => window.__game!.render.slamRings)).toBe(0);
 });
 
