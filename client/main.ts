@@ -748,6 +748,7 @@ function runLoop(
       updateNet(snapshot, session);
       snapshot.render.heroModels = heroViews.reduce((n, view) => n + (view.object.visible ? view.modelCount : 0), 0);
       snapshot.render.slamRings = enemyFx.slamRingCount;
+      snapshot.render.bossZoneRings = enemyFx.bossZoneRingCount;
       snapshot.render.hazardRings = hazardFx.ringCount;
       snapshot.render.pools = hazardFx.poolCount;
       snapshot.render.particles = particles.visible;

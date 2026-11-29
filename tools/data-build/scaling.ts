@@ -5,17 +5,17 @@ export const SCALING_YAML = "design/scaling.yaml";
 
 /** Uniform multipliers from the map's numbers to the survivors pace (design/scaling.yaml). */
 export interface Scaling {
-  heroes: { moveSpeed: number; attackCooldown: number };
+  heroes: { moveSpeed: number; attackCooldown: number; maxAttackRange: number };
   abilities: {
     cooldown: number; damage: number; levelGrowthExponent: number; levels: number; ultimateLevels: number; passiveLevels: number;
-    areaScale: number;
+    areaScale: number; maxReach: number;
   };
   enemies: { hp: number; moveSpeed: number; bossHp: number; bossDamage: number };
 }
 
 const SHAPE: { [G in keyof Scaling]: readonly string[] } = {
-  heroes: ["moveSpeed", "attackCooldown"],
-  abilities: ["cooldown", "damage", "levelGrowthExponent", "levels", "ultimateLevels", "passiveLevels", "areaScale"],
+  heroes: ["moveSpeed", "attackCooldown", "maxAttackRange"],
+  abilities: ["cooldown", "damage", "levelGrowthExponent", "levels", "ultimateLevels", "passiveLevels", "areaScale", "maxReach"],
   enemies: ["hp", "moveSpeed", "bossHp", "bossDamage"],
 };
 
@@ -62,7 +62,11 @@ export function scaleHero(hero: Hero, s: Scaling): Hero {
   return {
     ...hero,
     moveSpeed: whole(hero.moveSpeed * s.heroes.moveSpeed),
-    baseAttack: { ...hero.baseAttack, cooldown: seconds(hero.baseAttack.cooldown * s.heroes.attackCooldown) },
+    baseAttack: {
+      ...hero.baseAttack,
+      range: Math.min(hero.baseAttack.range, s.heroes.maxAttackRange),
+      cooldown: seconds(hero.baseAttack.cooldown * s.heroes.attackCooldown),
+    },
   };
 }
 
@@ -89,6 +93,21 @@ function flattenGrowth(row: number[], exponent: number): number[] {
  */
 const AREA_PARAMS: readonly string[] = ["radius", "hitRadius", "width", "endWidth", "splashRadius"];
 
+/**
+ * Reach params capped at `abilities.maxReach` (Petr 2026-11-28: the reach of spells down to the ranged enemies', 600):
+ * the cast range of every spell. The length of lines and cones stays: capped too, a melee hero's line (his stun) was
+ * too short to hold a crowd and the autopilot fell in phase 1.
+ */
+const REACH_PARAMS: readonly string[] = ["range"];
+
+function capReach(ability: Ability, cap: number): Ability {
+  const params: Record<string, number[]> = {};
+  for (const [key, value] of Object.entries(ability.params as Record<string, number[]>)) {
+    params[key] = REACH_PARAMS.includes(key) && Array.isArray(value) ? value.map((v) => Math.min(v, cap)) : value;
+  }
+  return { ...ability, params } as Ability;
+}
+
 function scaleArea(ability: Ability, factor: number): Ability {
   if (factor === 1) return ability;
   const params: Record<string, number[]> = {};
@@ -114,7 +133,7 @@ export function scaleAbility(ability: Ability, s: Scaling, ultimate = false): Ab
         : value;
   }
   const scaled = { ...ability, cooldown: ability.cooldown.map((c) => seconds(c * s.abilities.cooldown)), params } as Ability;
-  return scaleArea(spreadLevels(scaled, levelsFor(scaled, s, ultimate)), s.abilities.areaScale);
+  return capReach(scaleArea(spreadLevels(scaled, levelsFor(scaled, s, ultimate)), s.abilities.areaScale), s.abilities.maxReach);
 }
 
 /**

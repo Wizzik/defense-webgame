@@ -78,8 +78,8 @@
     "leashRange": 900,
     "heroDefendRange": 1000,
     "levelScaling": {
-      "hp": 0.009,
-      "damage": 0.009
+      "hp": 0.02,
+      "damage": 0.02
     },
     "knockback": {
       "attack": 40,
@@ -541,6 +541,28 @@
       38715
     ]
   },
+  "bossSpells": {
+    "everySeconds": 2,
+    "firstSeconds": 3,
+    "castRange": 1600,
+    "damageShare": 0.4,
+    "rain": {
+      "count": 6,
+      "radius": 150,
+      "spread": 450,
+      "windupSeconds": 1.2
+    },
+    "line": {
+      "count": 7,
+      "radius": 130,
+      "step": 200,
+      "windupSeconds": 1
+    },
+    "nova": {
+      "radius": 280,
+      "windupSeconds": 1.1
+    }
+  },
   "threat": {
     "heroDamageTaken": 2
   },
@@ -571,7 +593,7 @@
       "pickupRadius": 70
     },
     "boots": {
-      "moveSpeed": 2
+      "moveSpeed": 1.2
     },
     "berserk": {
       "damage": 1.5

@@ -20,6 +20,8 @@ function boss(run: EnemyRun, role: number, x: number, y: number): number {
   e.slamCooldown[slot] = 0;
   e.attackCooldown[slot] = 1_000_000;
   e.chargeCooldown[slot] = 1_000_000;
+  e.damageScale[slot] = 1; // the slam's own number, without rules.enemies.strength
+  e.spellTicks[slot] = 1_000_000; // no boss spells (sim/boss-spells.ts) in these tests
   return slot;
 }
 

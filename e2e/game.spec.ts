@@ -233,7 +233,7 @@ test("run ends with the end screen", async ({ page }, testInfo) => {
 test("menu lets you pick a hero", async ({ page }, testInfo) => {
   await page.goto("/?seed=1&lang=en");
   await expect(page.locator("#start")).toHaveText("Start", { timeout: 90_000 });
-  await expect(page.locator("button.hero-button")).toHaveCount(20);
+  await expect(page.locator("button.hero-button")).toHaveCount(24);
   await page.locator("button.hero-button", { hasText: "Nightglaive" }).click();
   await testInfo.attach(`menu-hero-${testInfo.project.name}`, {
     body: await page.screenshot({ type: "png" }),
@@ -246,6 +246,8 @@ test("menu lets you pick a hero", async ({ page }, testInfo) => {
 });
 
 test("every hero has its own model", async ({ page }) => {
+  // about 8 s a hero model in CI; the default 3 min stopped fitting at 24 heroes
+  test.setTimeout(60_000 + heroIds.length * 12_000);
   await page.goto("/?seed=1&lang=en");
   await expect(page.locator("#start")).toHaveText("Start", { timeout: 90_000 });
   for (const hero of heroIds) {
@@ -279,12 +281,12 @@ test.describe("a missing hero model", () => {
   });
 });
 
-test("the menu lists twenty heroes and starts each of the new ones", async ({ page }) => {
+test("the menu lists twenty-four heroes and starts each of the new ones", async ({ page }) => {
   test.setTimeout(5 * 60_000);
-  for (const hero of ["lightbinder", "skyweaver", "ironroar", "stonebeard"]) {
+  for (const hero of ["rimebreaker", "arcfang", "emberclaw", "galestrider"]) {
     await page.goto(`/?hero=${hero}&seed=1&speed=4&duration=20&debug=1&lang=en`);
     await expect(page.locator("#start")).toHaveText("Start", { timeout: 90_000 });
-    await expect(page.locator("button.hero-button")).toHaveCount(20);
+    await expect(page.locator("button.hero-button")).toHaveCount(24);
     await expect(page.locator(`button.hero-button[data-hero="${hero}"]`)).toHaveAttribute("aria-pressed", "true");
     await startRun(page);
     await waitForScreen(page, "playing");
@@ -295,7 +297,8 @@ test("the menu lists twenty heroes and starts each of the new ones", async ({ pa
 });
 
 test("every hero plays without errors", async ({ page }, testInfo) => {
-  test.setTimeout(10 * 60_000);
+  // about 30 s a hero on software WebGPU in CI; 10 min stopped fitting at 24 heroes
+  test.setTimeout(heroIds.length * 45_000);
   for (const hero of heroIds) {
     await page.goto(`/?seed=1&hero=${hero}&debug=1&speed=8&duration=20&lang=en`);
     await expect(page.locator("#start")).toHaveText("Start", { timeout: 90_000 });
@@ -601,17 +604,27 @@ test("a slam shows a ring and hides it after the hit", async ({ page }, testInfo
   expect(rings).toBe(1);
   expect(await page.evaluate(() => window.__game!.slams)).toBeLessThanOrEqual(1);
   await testInfo.attach(`slam-${testInfo.project.name}`, { body: await page.screenshot({ type: "png" }), contentType: "image/png" });
-  // step away from the boss and its pack, so the hero lives through the windup (a lost run freezes the ring)
+  // step away from the boss and its pack, beyond the reach of its spells (rules.bossSpells.castRange 1600), so the
+  // hero lives through the windup (a lost run freezes the ring)
   await page.evaluate(() => {
     const g = window.__game!;
-    if (g.boss) g.debug!.teleport(g.boss.x - 1500, g.boss.y);
+    if (g.boss) g.debug!.teleport(g.boss.x + (g.boss.x > 0 ? -2400 : 2400), g.boss.y);
   });
   // the windup is 1 s and the flash 0.2 s of game time; a level-up card would freeze both
   const gone = Date.now() + 30_000;
   while ((await page.evaluate(() => window.__game!.render.slamRings)) !== 0 && Date.now() < gone) {
     if ((await page.evaluate(() => window.__game?.screen)) === "levelUp") await pickCard(page);
+    // the boss walks after the hero: keep him out of its spells and its strike from afar on a slow machine
+    await page.evaluate(() => {
+      const g = window.__game!;
+      if (g.boss && Math.abs(g.boss.x - g.heroX) + Math.abs(g.boss.y - g.heroY) < 2000) {
+        g.debug!.teleport(g.boss.x + (g.boss.x > 0 ? -2400 : 2400), g.boss.y);
+      }
+    });
     await page.waitForTimeout(50);
   }
+  // a lost run freezes the ring: say so rather than only that a ring is left
+  expect(await page.evaluate(() => window.__game!.screen)).not.toBe("lost");
   expect(await page.evaluate(() => window.__game!.render.slamRings)).toBe(0);
 });
 

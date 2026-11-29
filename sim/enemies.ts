@@ -57,6 +57,9 @@ export class EnemyStore {
   readonly raiseCooldown: Int32Array;
   /** Ticks until the next strike from afar (sim/enemy-strike.ts); its windup lives in the slam fields. */
   readonly strikeCooldown: Int32Array;
+  /** Bosses: ticks until the next boss spell, and which of the three comes next (sim/boss-spells.ts). */
+  readonly spellTicks: Int32Array;
+  readonly spellNext: Uint8Array;
 
   constructor(capacity: number) {
     this.capacity = capacity;
@@ -98,6 +101,8 @@ export class EnemyStore {
     this.slamX = new Float64Array(capacity);
     this.slamY = new Float64Array(capacity);
     this.strikeCooldown = new Int32Array(capacity);
+    this.spellTicks = new Int32Array(capacity);
+    this.spellNext = new Uint8Array(capacity);
     this.bloodlustTicks = new Int32Array(capacity);
     this.bloodlustType = new Uint16Array(capacity);
     this.bloodlustCooldown = new Int32Array(capacity);
@@ -156,6 +161,8 @@ export class EnemyStore {
     this.slamX[slot] = 0;
     this.slamY[slot] = 0;
     this.strikeCooldown[slot] = 0;
+    this.spellTicks[slot] = 0;
+    this.spellNext[slot] = 0;
     this.bloodlustTicks[slot] = 0;
     this.bloodlustType[slot] = 0;
     this.bloodlustCooldown[slot] = 0;

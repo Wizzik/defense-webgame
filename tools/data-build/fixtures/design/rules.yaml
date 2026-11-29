@@ -28,6 +28,17 @@ debug: { phaseXp: [0, 10] }
 phases:
   - { mix: { grunt: 1 }, pack: { min: 6, max: 10, everySeconds: 6 }, packs: 1, hunterShare: 0.2, elites: 0 }
   - { mix: { grunt: 1 }, pack: { min: 8, max: 12, everySeconds: 6 }, packs: 1, hunterShare: 0.3, elites: 1 }
+# bossSpells (Petr 2026-11-28: "bossové jsou jednodušší na zabití, vymysli jim více spellů, kterým se musíme vyhýbat,
+#   3 spelly, každé 2s"): every boss casts rain (circles around the hero), line (circles from the boss towards the
+#   hero, landing one after another) and nova (a wide circle where the hero stands) in turn (sim/boss-spells.ts).
+bossSpells:
+  everySeconds: 2
+  firstSeconds: 3
+  castRange: 1600
+  damageShare: 0.4
+  rain: { count: 6, radius: 150, spread: 450, windupSeconds: 1.2 }
+  line: { count: 7, radius: 130, step: 200, windupSeconds: 1 }
+  nova: { radius: 280, windupSeconds: 1.1 }
 threat: { heroDamageTaken: 2 }
 sustain:
   buffSeconds: 15

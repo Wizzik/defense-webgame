@@ -24,6 +24,65 @@ file is there; search it (`grep -n`) before you change a rule of those areas, do
   girdle-of-the-mountain black-belt, belt-of-many-knives belt-armor, silver-bangle and siegebreaker-vambraces bracer,
   bindings-of-the-high-tide bracers, swiftstep-boots fur-boot. Items of one slot may share a picture; their colours
   tell them apart. Trinkets keep any picture.
+## Harder enemies, shorter reach, weaker speed orb, boss spells (2026-11-28; Petr: "po 5 min, kdy už má člověk lvl 6 na spellech, je to dost snadné i bez itemů")
+
+- **Enemies grow faster with the hero:** `rules.enemies.levelScaling` hp and damage 0.009 -> 0.02 a hero level (Petr:
+  "stížit o 25 % (hp, damage)"; then "když posílí hráč, posílí i enemy"). Against before about +7 % at level 10
+  (minute 2), +22 % at level 25 (minute 5, spells at level 6), +32 % at level 40. Tried first: a flat x1.25 from the
+  start (the autopilot fell in phase 1: Petr says only the first two minutes were hard) and a ramp by time (Petr
+  preferred growth with the hero).
+- **The autopilot is not the player:** Petr plays about 25 % stronger than the autopilot, so autopilot wins may fall
+  under the old target (about 10 % with no gear); balance is judged with that in mind.
+- **Reach capped at 600** (Petr: "snížit attack range hrdinů a spellů na úroveň enemy ranged, cca 600"; ranged enemies
+  reach 400-700, most 600): `design/scaling.yaml` `heroes.maxAttackRange` and `abilities.maxReach` cap every hero's
+  base attack range and every ability's `range` (cast range, also summons and heals), applied last in
+  `tools/data-build/scaling.ts`. The `length` of lines and cones stays: capped as well, the melee heroes lost their
+  stun line (Stonehorn's Rock Rupture 1500 -> 600) and the autopilot fell in phase 1.
+- **Speed orb +20 %:** `rules.sustain.boots.moveSpeed` 2 -> 1.2.
+- **Boss spells** (Petr: "vymysli jim více spellů, kterým se musíme vyhýbat, třeba 3 spelly, každé 2 s";
+  `rules.bossSpells`, `sim/boss-spells.ts`): every boss casts in turn, one every 2 s (the first 3 s after it comes),
+  while a hero is within 1600: **Rain** 6 circles (radius 150) within 450 of the hero, 1.2 s warning; **Line** 7
+  circles (radius 130, 200 apart) from the boss towards the hero, 1 s warning, each landing 0.1 s after the one
+  before; **Nova** one circle (radius 280) where the hero stands, 1.1 s warning. A circle deals 0.4 x the boss's slam
+  damage x its damage scale, through armor, at most once per cast and hero; it does not hit the castle. Orange circles
+  (slams stay red); one warning and one landing sound per step. The autopilot leaves a circle like a slam. They come
+  on top of the slam and the strike from afar.
+- **Autopilot** (`sim:run --hero all --seeds 1-10`, no gear, world 1 normal), before -> after: wins 30 -> 8 of 240,
+  average level 23.7 -> 16.3, losses at 0-2 min 31 -> 47, 2-4 min 33 -> 37, 4-6 min 1 -> 14. Per hero (wins of 10):
+  ashsinger 2 -> 1, galestrider 3 -> 0, tidecaller 3 -> 0, rimebreaker, skyweaver, stormseer 2 -> 0, lightbinder and
+  serpent-shaman 2 -> 2, dawnhammer, mirrorblade, razorwind 1 -> 1, the other 1 -> 0 or 0 -> 0. More early losses come
+  mostly from the shorter reach (ranged heroes no longer clear from afar). To be judged by Petr's playtest.
+
+## New heroes, batch 4 (2026-11-28; Petr: "pak pokračuj se zbylými hrdiny", the picks and numbers are Claude's)
+
+- Batch 4 of `docs/superpowers/plans/2026-11-28-new-heroes.md` (section Batch 4): **Rimebreaker** (O00E, STR melee:
+  Rime Wave, Frost Stomp, Glacial Cleave; ultimate Frost Colossus), **Arcfang** (O00Y, INT ranged, bouncing shots:
+  Forking Arc, Storm Canopy, Jolt Strike; ultimate Storm Giant), **Emberclaw** (O00W, AGI ranged, bouncing shots: Lava
+  Rush, Magma Breath, Molten Growth; ultimate Molten Shell), **Galestrider** (O00L, STR melee, cleave: Haymaker, Quake
+  Steps, Tireless Stride; ultimate Twister Rampage). Names and texts are ours.
+- **No new mechanics:** the two Avatars are `transform` with Titan Form's numbers; the shared map abilities (A01G,
+  A069, A00Q, A00R, A0AD, A007) get ids of their own.
+- **Map ultimates kept:** Magma's ultimate is the map's 2-level Fire Shield (A0AE, Permanent Immolation -> Molten
+  Shell, a `ticking_area` around the hero 6 s every 6 s), not Grow Up as the plan's table had: Grow Up (A05Y, 5
+  levels, Endurance + Agility on learning) is a spell, a permanent aura of move and attack speed (the Agility and the
+  growth are left out). Walker's Tornado (A092 Stampede) is a `ticking_area` at the crowd (bursts for 10 s), not a
+  `line`; Lightning Rain (A067 -> A068 Monsoon) a `ticking_area` around the hero like Squall, not a `nova`.
+- **Left out of the scripts:** Ice Stomp's ice wall (Confine), Fire Slice's dash and fires, Knock Out's stun,
+  knock-back and splash, Foot Clap's walking through units, Breath of Fire's burn.
+- **Attacks:** Rimebreaker has no A1C0 in the map (his cleave is the spell Glacial Cleave, as Razorwind's), two blows
+  at x0.5; Galestrider cleaves (A1C0), two blows at x0.4; Arcfang bounces at x0.4, Emberclaw at x0.6.
+- **Digest** `7b1568d5` -> `114a42ed`: the 32 older cases are identical, four `h-<id>` cases added.
+- **Balance** (`sim:run --seeds 1-20 --gear none`, world 1 normal; meter first, then power):
+
+  | hero | power | wins | ultimate | spells | attack |
+  |---|---|---|---|---|---|
+  | Rimebreaker | **0.39** | 4 (0.45: 11, 0.35: 2) | Frost Colossus (in the attack) | Rime Wave 22 %, Frost Stomp 17 % | 26 % (with Glacial Cleave) |
+  | Arcfang | **0.25** | 4 | Storm Giant (in the attack) | Storm Canopy 23 %, Forking Arc 23 % | 27 % (with Jolt Strike) |
+  | Emberclaw | **0.16** | 3 (0.17: 5, 0.2: 9) | Molten Shell 31 % | Lava Rush 25 %, Magma Breath 17 % | 12 % |
+  | Galestrider | **0.22** | 3 (0.25: 9) | Twister Rampage 19 % | Quake Steps 22 %, Haymaker 7 % | 15 % |
+
+  At power 1 and the map's numbers they won 18-20 of 20; Frost Stomp, Magma Breath and Molten Shell dealt 3-4 %
+  (x2.4, x4, x4), Lava Rush x1.3, Forking Arc x2, Quake Steps x2.5, Twister Rampage x0.75, Rime Wave x0.6.
 
 ## Stat icons and tier squares (2026-11-28; Petr: "why are the T1 to T4 tags so big? a small square next to the description is enough ... it would need icons for the different stats"; the glyphs and colours are Claude's)
 

@@ -245,6 +245,21 @@ export function botInput(run: Run, out: TickInput): TickInput {
     }
   }
 
+  // a boss spell's circle over the hero is dodged like a slam (sim/boss-spells.ts)
+  if (slammer < 0 && !bolt) {
+    const z = run.bossZones;
+    for (let i = 0; i < z.ticks.length && !bolt; i++) {
+      if (z.ticks[i] === 0) continue;
+      const reach = z.radius[i]! + SLAM_MARGIN;
+      const sx = hero.x - z.x[i]!;
+      const sy = hero.y - z.y[i]!;
+      if (sx * sx + sy * sy >= reach * reach) continue;
+      bolt = true;
+      boltX = z.x[i]!;
+      boltY = z.y[i]!;
+    }
+  }
+
   // a pool of fire under the hero: walk out of it, away from its centre (no dash)
   if (slammer < 0 && !bolt) {
     const pool = poolAt(run, hero.x, hero.y, hero.stats.collision);

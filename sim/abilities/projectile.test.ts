@@ -23,10 +23,10 @@ describe("projectile", () => {
     const data = quietData();
     const p = boltParams(data);
     const run = abilityRun("gravecaller", { [SLOT]: 1 }, data);
-    const target = addEnemy(run, 0, 1200);
+    const target = addEnemy(run, 0, 500);
     const step = (p.speed?.[0] ?? 1200) * TICK_SECONDS;
     const collision = run.data.enemies[0].collision;
-    const expected = Math.ceil((1200 - step - collision) / step) + 1;
+    const expected = Math.ceil((500 - step - collision) / step) + 1;
     let hitStep = -1;
     for (let n = 1; n <= expected + 5 && hitStep < 0; n++) {
       run.step(NO_INPUT);
@@ -55,9 +55,9 @@ describe("projectile", () => {
 
   it("bolt retargets when its target dies", () => {
     const run = abilityRun("gravecaller", { [SLOT]: 1 });
-    const first = addEnemy(run, 0, 1200);
-    const second = addEnemy(run, 0, 1400);
-    for (let n = 0; n < 20; n++) run.step(NO_INPUT);
+    const first = addEnemy(run, 0, 500);
+    const second = addEnemy(run, 0, 580);
+    for (let n = 0; n < 5; n++) run.step(NO_INPUT);
     expect(run.projectiles.count).toBe(1);
     killEnemy(run, first);
     const bx = run.projectiles.x[0];
@@ -76,7 +76,7 @@ describe("projectile", () => {
 
   it("bolt fizzles without a target nearby", () => {
     const run = abilityRun("gravecaller", { [SLOT]: 1 });
-    const first = addEnemy(run, 0, 1200);
+    const first = addEnemy(run, 0, 500);
     addEnemy(run, 0, -2000);
     for (let n = 0; n < 10; n++) run.step(NO_INPUT);
     expect(run.projectiles.count).toBe(1);
@@ -90,7 +90,7 @@ describe("projectile", () => {
 
   it("full projectile store waits", () => {
     const run = abilityRun("gravecaller", { [SLOT]: 1 });
-    const target = addEnemy(run, 0, 1200);
+    const target = addEnemy(run, 0, 500);
     for (let i = 0; i < PROJECTILE_CAPACITY; i++) {
       run.projectiles.spawn(0, target, run.enemies.spawnTick[target], run.hero.x, run.hero.y, 0, 0);
     }
@@ -103,7 +103,7 @@ describe("projectile", () => {
 
   it("prev positions follow the flight", () => {
     const run = abilityRun("gravecaller", { [SLOT]: 1 });
-    addEnemy(run, 0, 1200);
+    addEnemy(run, 0, 500);
     run.step(NO_INPUT);
     run.step(NO_INPUT);
     expect(run.projectiles.count).toBe(1);
