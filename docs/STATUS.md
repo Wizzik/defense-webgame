@@ -44,11 +44,14 @@ Updated 2026-11-29 (Blender Stonehorn merged; later: Blender models for the rest
 - Co-op end screen: the host has "Choose world and difficulty" next to "Again (same group)".
 - First eight heroes: their AoE per cast is in the band of the later ones; their meter was lopsided. A new ability
   `power` multiplier evens it out (DECISIONS, The first eight heroes by the damage meter). **Open:** measured as Petr plays
-  (hero power x1.25), 13 heroes win 1-4 of 20, Serpent Shaman 12, Stormseer 8, Sparkshot 5 are above, eight win 0
-  (Galestrider, Gravecaller, Ironroar, Mistwarden, Razorwind, Redcleaver, Rimebreaker, Stonebeard): Petr decides.
-- Digest -> `65c96ee2`. Generated json edited by the data-build rule (abilities `power`, Spirit Pack `moveSpeed`,
+  (hero power x1.25), 13 heroes win 1-4 of 20, Serpent Shaman 12, Stormseer 8, Sparkshot 5 are above, eight won 0 and are now
+  lifted to 1-4 (splash for Mistwarden, Razorwind, Rimebreaker; more power for the other five). Digest -> `e4952910`.
+  Check: https://wizzik.github.io/defense-webgame/?debug=1&hero=stonebeard and https://wizzik.github.io/defense-webgame/?debug=1&hero=mistwarden
+- Digest -> `65c96ee2` (then `e4952910`). Generated json edited by the data-build rule (abilities `power`, Spirit Pack `moveSpeed`,
   three hero powers, `bossStunImmuneSeconds`): rerun `data:build` locally to confirm.
+- Final boss (Dread Regent) hp -25 % (770700 -> 578025).
 - **What Petr checks** (after the merge):
+  - final boss fight length: https://wizzik.github.io/defense-webgame/?debug=1&phase=21 (the finale at once)
   - boss under stuns: https://wizzik.github.io/defense-webgame/?debug=1&hero=thunderhoof&phase=6 (the first boss
     comes at 4:10: it should keep slamming and casting while you stun it)
   - wolves: https://wizzik.github.io/defense-webgame/?debug=1&hero=stormseer&phase=6 , in the console

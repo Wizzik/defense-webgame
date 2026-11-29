@@ -147,7 +147,7 @@
   source: hkni
   mapName: Knight
   name: { en: Dread Regent, cs: Hrůzný regent }
-  multipliers: { hp: 400, collision: 3, damage: 1.5, moveSpeed: 0.8 }
+  multipliers: { hp: 300, collision: 3, damage: 1.5, moveSpeed: 0.8 }   # hp 400 -> 300 (Petr 2026-11-29: the final fight took 6 min, target 2-3 min, -25 %)
   behavior: charge
   xp: 1
   gold: 0

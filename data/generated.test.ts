@@ -157,8 +157,8 @@ describe("generated game data", () => {
 
   it("boss hp matches the design targets", () => {
     const enemies = JSON.parse(read("enemies.json")) as { id: string; hp: number; boss?: true }[];
-    // Petr 2026-11-27 (batch 2): x3 of 12 000, 20 000, 30 000 and 257 000
-    const targets: Record<string, number> = { "iron-marshal": 36000, "pale-abbot": 60000, gunmaster: 90000, "dread-regent": 771000 };
+    // Petr 2026-11-27 (batch 2): x3 of 12 000, 20 000, 30 000 and 257 000; the final boss -25 % (Petr 2026-11-29)
+    const targets: Record<string, number> = { "iron-marshal": 36000, "pale-abbot": 60000, gunmaster: 90000, "dread-regent": 578000 };
     for (const boss of enemies.filter((e) => e.boss)) {
       const target = targets[boss.id]!;
       expect(Math.abs(boss.hp - target) / target, boss.id).toBeLessThanOrEqual(0.01);

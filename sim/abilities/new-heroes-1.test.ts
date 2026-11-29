@@ -55,7 +55,7 @@ describe("new heroes, batch 1: sim mechanics", () => {
   });
 
   it("a cleave (on_hit splashRadius + splashPercent) hits the enemies around the target with its share", () => {
-    const data = quietData();
+    const data = withoutAttackCleave(quietData());
     const blades = data.abilities.find((a) => a.id === "sweeping-blades");
     if (!blades || blades.kind !== "on_hit") throw new Error("test setup");
     const run = abilityRun("razorwind", { 0: 1 }, data);
@@ -72,7 +72,7 @@ describe("new heroes, batch 1: sim mechanics", () => {
   });
 
   it("without the cleave learned nobody around the target is hit", () => {
-    const run = abilityRun("razorwind", {});
+    const run = abilityRun("razorwind", {}, withoutAttackCleave(quietData()));
     addEnemy(run, 40, 0);
     const near = addEnemy(run, 120, 0);
     const hits = untilAttack(run);
@@ -100,3 +100,10 @@ describe("new heroes, batch 1: sim mechanics", () => {
     expect(run.enemies.slowTicks[inside]).toBe(0);
   });
 });
+
+/** The spell's cleave alone: Razorwind's base attack cleaves too since 2026-11-29 (Petr: a bounce or a splash for all). */
+function withoutAttackCleave(data: ReturnType<typeof quietData>): ReturnType<typeof quietData> {
+  const hero = data.heroes.find((h) => h.id === "razorwind")!;
+  delete (hero.baseAttack as { splash?: unknown }).splash;
+  return data;
+}

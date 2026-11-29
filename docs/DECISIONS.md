@@ -8,6 +8,13 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## The final boss: hp -25 % (2026-11-29; Petr: "snížit hp last bossovi v mapách o 25%, fightil jsem to 6 minut, target je tak 2-3min")
+
+- Dread Regent (the final boss of every world; its name and look per world come from `design/worlds.yaml`) hp
+  multiplier 400 -> 300: 770700 -> 578025 hp (map 1835 x 300 x `enemies.hp` 0.35, then `bossHp` x3).
+- A 6-minute fight at -25 % hp is about 4.5 minutes by damage alone; the 2-3 minute target may need about -50 % (Petr
+  decides after he plays it).
+
 ## The first eight heroes by the damage meter (2026-11-29; Petr: "zkontrolovat aoe damage prvních 8 hrdinů, jestli mají balance attacku a spellů podobně nastavený jako ostatní hrdinové tvoření později"; the numbers are Claude's)
 
 - **Finding** (`sim:run --seeds 1-20`, no gear, world 1 normal, all 24 heroes): one cast of the strongest spell at
@@ -32,8 +39,16 @@ file is there; search it (`grep -n`) before you change a rule of those areas, do
   Deadeye 2, Emberclaw 2, Frostweaver 1, Lightbinder 4, Mirrorblade 3, Nightglaive 1, Skyweaver 2, Stonehorn 2,
   Thunderhoof 1, Tidecaller 2; above it: Serpent Shaman 12, Stormseer 8, Sparkshot 5; at 0: Galestrider, Gravecaller,
   Ironroar, Mistwarden, Razorwind, Redcleaver, Rimebreaker, Stonebeard (most fall at minutes 2-4). Not tuned here:
-  Petr decides whether to lift the eight, trim the three, or wait for his own playtest (x1.25 on damage is only a stand-in
-  for a player who dodges; one 20-seed run swings by 4-8 wins).
+  x1.25 on damage is only a stand-in for a player who dodges; one 20-seed run swings by 4-8 wins.
+- **The eight lifted** (Petr, 2026-11-29: "Má těchto 8 bounce nebo splash attack? ... pokud nemají doplň a změř, pokud
+  mají, zvyš jim trochu sílu, aby byli alespoň 1-4 / 20"): Mistwarden, Razorwind and Rimebreaker had neither, now
+  splash: Mistwarden 150 / 50 % (Lightbinder's), Razorwind and Rimebreaker 225 / 40 % (the melee cleave); their power
+  stays. The five with a bounce or a splash got power: Gravecaller 0.3 -> 0.36, Redcleaver 0.38 -> 0.46, Ironroar
+  0.15 -> 0.18, Galestrider 0.22 -> 0.26 (x1.2), Stonebeard 0.3 -> 0.51 (x1.7; x1.2 and x1.4 won 0). Wins of 20 at
+  x1.25: Mistwarden 1, Razorwind 4, Rimebreaker 2, Gravecaller 2, Redcleaver 2, Ironroar 1, Galestrider 2, Stonebeard 3.
+  Serpent Shaman (12), Stormseer (8) and Sparkshot (5) above the band are not trimmed (Petr asked for the floor).
+  Still without a bounce or a splash: Stonehorn, Serpent Shaman, Dawnhammer, Deadeye, Stormseer (all at 1 or more).
+  Digest -> `e4952910`.
 - **Steel Cyclone** (Mirrorblade's ultimate, radius 50, bursts of 300) now starts when an enemy is within its bursts'
   reach: with the copies running at the crowd no enemy touched the hero any more and it never cast. Every other
   ticking area has a radius above its burst radius and is unchanged.
