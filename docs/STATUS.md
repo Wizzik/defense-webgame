@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-11-29 (shared spell power; spell graphics, pilot; item pictures). Read this first when you resume work.
+Updated 2026-11-29 (Blender Stonehorn merged; later: Blender models for the rest, flying dragon waves). Read this first when you resume work.
 
 ## Order (Petr, 2026-11-26)
 
@@ -27,8 +27,14 @@ Updated 2026-11-29 (shared spell power; spell graphics, pilot; item pictures). R
 9. **Named items only legendary / mythic, salvage for named items** (Petr, 2026-11-28): plan
    `docs/superpowers/plans/2026-11-28-named-items-legendary.md`, branch `claude/named-items-legendary` (from
    `claude/peaceful-galileo-qtu26s`), DONE (below), waits for Petr's playtest.
+10. **Later (Petr, 2026-11-29)**, after his verdict on the Blender Stonehorn (stage 4 of
+    `docs/superpowers/plans/2026-11-29-blender-heroes.md`):
+    - Blender models for the rest: the other heroes, pets (summoned allies), wards and enemies.
+    - **Flying dragons from 8 directions**: a new kind of enemy wave that comes at irregular times, at least 5-15
+      times in one run, from minute 3 on. Needs its own plan (numbers, how they fly over walls and islands, what
+      they hit, their models) before any code.
 
-## Blender heroes, stage 1: toolchain (branch `claude/eloquent-hypatia-s2kgli`, DONE 2026-11-29)
+## Blender heroes, stages 1-3 (merged to `main` 2026-11-29; waits for Petr's verdict, stage 4)
 
 - Plan `docs/superpowers/plans/2026-11-29-blender-heroes.md`, pilot Stonehorn. Built on Petr's computer through his
   Blender 5.3 (official MCP extension of Blender Lab: Preferences > Add-ons > MCP > Start MCP Bridge Server, Auto
