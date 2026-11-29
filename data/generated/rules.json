@@ -546,7 +546,7 @@
     "everySeconds": 2,
     "firstSeconds": 3,
     "castRange": 1600,
-    "damageShare": 0.4,
+    "damageShare": 1.5,
     "rain": {
       "count": 6,
       "radius": 150,

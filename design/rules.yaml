@@ -99,7 +99,8 @@ bossSpells:
   everySeconds: 2
   firstSeconds: 3
   castRange: 1600
-  damageShare: 0.4
+  # Petr 2026-11-29: a circle that lands should hurt, about 30 % of the hero's hp (was 0.4: about 6-9 %)
+  damageShare: 1.5
   rain: { count: 6, radius: 150, spread: 450, windupSeconds: 1.2 }
   line: { count: 7, radius: 130, step: 200, windupSeconds: 1 }
   nova: { radius: 280, windupSeconds: 1.1 }
