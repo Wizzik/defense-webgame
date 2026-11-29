@@ -3,6 +3,9 @@ name: Pages
 on:
   push:
     branches: [main]
+  # a fresh run by hand: re-running a failed run cannot deploy (its first attempt's github-pages artifact stays,
+  # and deploy-pages refuses two of them)
+  workflow_dispatch:
 
 permissions:
   contents: read
