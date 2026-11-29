@@ -35,7 +35,7 @@ Updated 2026-11-28 (item pictures; new heroes, batch 4). Read this first when yo
   `webgpu-swiftshader` now runs with `--use-angle=vulkan`, and `reportDeviceLoss` logs any device loss as an error.
   Details in `docs/DECISIONS.md`, Engineering.
 - After the merge, PR #56 (spell graphics) can drop the Gravecaller skip in `e2e/spell-fx.spec.ts` (checked locally
-  on that branch with the new flag: pending).
+  on that branch with the new flag: all four pilots pass on `webgpu-swiftshader`).
 - **What Petr checks:** nothing in the game changes on a real GPU; a lost device now shows `WebGPU device lost` in
   the browser console (F12) instead of staying silent.
 
