@@ -1083,6 +1083,7 @@ test("settings open with O, pause the run and persist", async ({ page }) => {
   expect(await page.evaluate(() => window.__game!.tick)).toBe(tick);
   await page.locator('#settings-panel input[data-setting="music"]').fill("20");
   await page.locator('#settings-panel input[data-setting="shake"]').uncheck();
+  await page.locator('#settings-panel select[data-setting="spellFx"]').selectOption("reduced");
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => window.__game!.settingsOpen === false);
   await page.waitForFunction((t) => window.__game!.tick > t, tick);
@@ -1092,6 +1093,7 @@ test("settings open with O, pause the run and persist", async ({ page }) => {
   await page.locator("#settings").click();
   await expect(page.locator('#settings-panel input[data-setting="music"]')).toHaveValue("20");
   await expect(page.locator('#settings-panel input[data-setting="shake"]')).not.toBeChecked();
+  await expect(page.locator('#settings-panel select[data-setting="spellFx"]')).toHaveValue("reduced");
   await page.locator("#settings-close").click();
   await page.waitForFunction(() => window.__game!.settingsOpen === false);
 });
