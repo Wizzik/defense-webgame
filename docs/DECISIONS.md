@@ -22,7 +22,10 @@ file is there; search it (`grep -n`) before you change a rule of those areas, do
   5 -> 11, Frostweaver 12 -> 17, Stonebeard 3 -> 6. Unchanged (20 of 20): Serpent Shaman, Deadeye, Stormseer, Arcfang.
   The shared spells' share of the damage went up for low-power heroes (Emberclaw 10 -> 23 %, Ironroar 15 -> 32 %,
   Thunderhoof 16 -> 29 %) and down for high-power ones (Deadeye 22 -> 12 %, Mirrorblade 49 -> 37 %).
-- Digest `cad1a23e` -> `20b6fc5f`.
+- Petr then: Serpent Shaman's `power` 0.24 -> **0.4**, so Serpent Totem bites as hard as Sentry Ward; Mistwarden's
+  `power` written out as **1** (the default it had, 7 of 20 with `--gear mid`). Serpent Shaman: `--gear mid` 20 -> 20,
+  `--gear none` 2 -> 15 of 20 (the batch 3 target was about 10 % with no gear).
+- Digest `cad1a23e` -> `20b6fc5f` (shared power) -> `62f271d3` (Serpent Shaman's power).
 
 ## Item pictures: own colour, rarity on the frame, the slot always readable (2026-11-28; Petr: "only the frame by rarity, the rest of the icon specific to the item; waist must be a waist, boots boots, ring a ring; trinket anything, neck anything that hangs on something"; the picks and colours are Claude's)
 

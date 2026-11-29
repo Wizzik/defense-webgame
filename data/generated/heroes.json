@@ -180,7 +180,7 @@
       "mending-tide"
     ],
     "ultimate": "spirit-ward",
-    "power": 0.24
+    "power": 0.4
   },
   {
     "id": "mistwarden",
@@ -222,7 +222,8 @@
       "wisp-ward",
       "mist-surge"
     ],
-    "ultimate": "wailing-wave"
+    "ultimate": "wailing-wave",
+    "power": 1
   },
   {
     "id": "sparkshot",
