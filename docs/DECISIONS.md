@@ -877,6 +877,13 @@ random items that come next: `docs/superpowers/specs/2026-11-26-random-items-des
 
 ## Engineering
 
+- Blender hero build (2026-11-29, stage 1 of the Blender heroes plan, Claude's choices): Blender imports the KayKit
+  character, keeps parts and clips and exports a GLB with all actions (`export_animation_mode` ACTIONS, no Draco);
+  the trimming stays in TypeScript (`tools/assets-build/glb-passes.ts`, shared with the KayKit cut: helper and
+  static tracks dropped, resample, simplify to the 5000 triangle budget), so both paths give the same kind of file.
+  The check recipe `knight` gives 4993 triangles and 362 kB against 371 kB of the KayKit cut, the same 41 joints and
+  4 clips, and plays in the game. Scripts never call `read_homefile` (it breaks the context of a live Blender);
+  `lib/scene.clear_scene` empties the file through `bpy.data`.
 - WebGPU on SwiftShader (2026-11-29, Claude's investigation): the project `webgpu-swiftshader` picks ANGLE's backend by
   host in `playwright.config.ts`: `--use-angle=swiftshader` (GL) by default and on the GitHub runner,
   `--use-angle=vulkan` in the Claude Code cloud container (`CLAUDE_CODE_REMOTE` is set); `PW_ANGLE` overrides it.

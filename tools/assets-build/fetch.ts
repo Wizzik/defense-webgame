@@ -2,7 +2,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, posix, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { MODELS, SOURCES, splitRef } from "./manifest";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -61,7 +61,7 @@ async function main(): Promise<void> {
   console.log(`assets:fetch: ${fetched} downloaded, ${refs.size} model files referenced`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   main().catch((e) => {
     console.error(e);
     process.exit(1);

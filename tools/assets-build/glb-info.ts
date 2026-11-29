@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 
 export interface GlbInfo {
   triangles: number;
@@ -55,6 +56,6 @@ export function readGlbInfo(path: string): GlbInfo {
   };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   for (const path of process.argv.slice(2)) console.log(path, JSON.stringify(readGlbInfo(path), null, 1));
 }

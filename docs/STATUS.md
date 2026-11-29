@@ -28,6 +28,22 @@ Updated 2026-11-29 (shared spell power; spell graphics, pilot; item pictures). R
    `docs/superpowers/plans/2026-11-28-named-items-legendary.md`, branch `claude/named-items-legendary` (from
    `claude/peaceful-galileo-qtu26s`), DONE (below), waits for Petr's playtest.
 
+## Blender heroes, stage 1: toolchain (branch `claude/eloquent-hypatia-s2kgli`, DONE 2026-11-29)
+
+- Plan `docs/superpowers/plans/2026-11-29-blender-heroes.md`, pilot Stonehorn. Built on Petr's computer through his
+  Blender 5.3 (official MCP extension of Blender Lab: Preferences > Add-ons > MCP > Start MCP Bridge Server, Auto
+  Start on, and System > Allow Online Access on).
+- `tools/blender-build/` (`lib/`, recipe `heroes/knight.py`, `build.py`, `run.ts`), `npm run blender:build -- <id>`
+  (`BLENDER=Z:/Program Files/blender.exe` on Petr's computer); the KayKit passes moved to
+  `tools/assets-build/glb-passes.ts` (every KayKit GLB rebuilds byte for byte the same).
+- `npm run assets:fetch`, `assets:icons` and `glb-info` never ran on Windows (the `file://` check of the entry
+  point); fixed with `pathToFileURL`.
+- Check: the unchanged Knight through Blender, swapped in as Stonehorn, stands, runs and attacks with no console
+  error (not committed: the game still ships the KayKit cut). Petr: nothing to check in the game for this stage.
+- Windows only: 4 tests of `tests/assets.test.ts` fail on Petr's computer also without this branch (backslash
+  paths, CRLF); `test:py` needs `python3`; Playwright browsers are not installed there. CI (Linux) runs them.
+- Next: stage 2, Stonehorn's own body (`heroes/stonehorn.py`), renders of the rest pose and each clip.
+
 ## Shared spells, Serpent Shaman, boss spells (branch `claude/loving-pasteur-ajm9lh`, DONE, waits for Petr's playtest, 2026-11-29)
 
 - Shared spells (slots 4-5: Sentry Ward, Smite, Arc Lightning, ...) bite with power 0.4 for every hero, not the

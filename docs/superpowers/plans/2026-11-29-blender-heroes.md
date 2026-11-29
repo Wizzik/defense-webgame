@@ -50,6 +50,9 @@ A hero model of our own that drops into the existing pipeline unchanged: same fi
 
 1. **Toolchain** (cloud): `bpy` in the container, load the KayKit rig and clips, export a GLB of the unchanged Knight
    through our script and check it plays in the game (proves the rig and clip path). Commit the lib.
+   **DONE 2026-11-29** on Petr's computer (Blender 5.3, official MCP extension of Blender Lab):
+   `npm run blender:build -- knight` (4993 triangles, 362 kB, 4 clips, 41 joints); swapped in as Stonehorn it stands,
+   runs and attacks with no console error.
 2. **Stonehorn body**: mesh from the recipe, palette material, skinning; renders of the rest pose and each clip.
    Check deformation (shoulders, knees in `Running`, the swing in `Punch`).
 3. **Into the game**: GLB within the budgets, `tests/assets.test.ts` green, `npm run shots` (`hero-stonehorn`,
