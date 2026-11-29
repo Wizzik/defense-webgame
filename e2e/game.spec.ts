@@ -584,9 +584,11 @@ test("a slam shows a ring and hides it after the hit", async ({ page }, testInfo
   await expect(page.locator("#start")).toHaveText("Start", { timeout: 90_000 });
   await page.waitForFunction(() => window.__game?.phase === 6, undefined, { timeout: 30_000 });
   expect(await page.evaluate(() => window.__game!.render.slamRings)).toBe(0);
-  // legendary gear in every slot: the Blood Clan's lusted warlord and the doubled packs kill a lightly geared
-  // Mistwarden before the ring of the first slam is gone
-  await wearNamed(page);
+  // mythic gear in every slot: the Blood Clan's lusted warlord and the doubled packs kill a lightly geared
+  // Mistwarden before the ring of the first slam is gone; since the harder enemies of 2026-11-28 legendary gear
+  // fell from about 3000 to 450 hp in the wait on a 4x slower CPU (the CI runner lost the run), mythic keeps
+  // 3400 and kills the pack, so the slam comes after about 5 s instead of 30
+  await wearNamed(page, "mythic");
   await startRun(page);
   await page.waitForFunction(() => window.__game?.boss?.id === "iron-marshal", undefined, { timeout: 30_000, polling: 50 });
   // stay next to the boss until its slam is ready (7 s after it came) and it winds up
