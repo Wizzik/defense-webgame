@@ -30,10 +30,10 @@ Updated 2026-11-28 (item pictures; new heroes, batch 4). Read this first when yo
 
 ## WebGPU device loss on SwiftShader (branch `claude/loving-pasteur-ajm9lh`, DONE, 2026-11-29)
 
-- Not Gravecaller and not our resources: in the cloud container Chromium with `--use-angle=swiftshader` dropped the
-  WebGPU device at the second frame of every run (it could not create the canvas swap-chain image); the project
-  `webgpu-swiftshader` now runs with `--use-angle=vulkan`, and `reportDeviceLoss` logs any device loss as an error.
-  Details in `docs/DECISIONS.md`, Engineering.
+- Not Gravecaller and not our resources: Chromium's WebGPU on SwiftShader keeps its device only with one ANGLE backend
+  per host (the GitHub runner GL, the cloud container Vulkan); with the other it drops the device at the second frame
+  of every run. `playwright.config.ts` picks it by host (`PW_ANGLE` overrides), and `reportDeviceLoss` logs any
+  device loss as an error. Details in `docs/DECISIONS.md`, Engineering.
 - After the merge, PR #56 (spell graphics) can drop the Gravecaller skip in `e2e/spell-fx.spec.ts` (checked locally
   on that branch with the new flag: all four pilots pass on `webgpu-swiftshader`).
 - **What Petr checks:** nothing in the game changes on a real GPU; a lost device now shows `WebGPU device lost` in

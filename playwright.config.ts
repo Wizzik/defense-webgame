@@ -7,12 +7,16 @@ const gameIgnore = process.env.SHOTS ? ["**/determinism.spec.ts"] : ["**/shots.s
 // the determinism matrix (spec 2026-11-20 multiplayer spike) runs in every engine; sim-firefox and sim-webkit only in CI
 const determinism = "**/determinism.spec.ts";
 
+// ANGLE's backend for WebGPU on SwiftShader differs by host (docs/DECISIONS.md, Engineering): the GitHub runner keeps
+// the WebGPU device only with ANGLE on SwiftShader GL, the Claude Code cloud container only with ANGLE on Vulkan;
+// PW_ANGLE overrides the choice
+const angle = process.env.PW_ANGLE ?? (process.env.CLAUDE_CODE_REMOTE ? "vulkan" : "swiftshader");
 const swiftshaderArgs = [
   "--enable-unsafe-webgpu",
   "--enable-unsafe-swiftshader",
   "--enable-features=Vulkan",
   "--use-vulkan=swiftshader",
-  "--use-angle=vulkan",
+  `--use-angle=${angle}`,
 ];
 
 export default defineConfig({

@@ -826,16 +826,18 @@ random items that come next: `docs/superpowers/specs/2026-11-26-random-items-des
 
 ## Engineering
 
-- WebGPU on SwiftShader (2026-11-29, Claude's investigation): the project `webgpu-swiftshader` runs Chromium with
-  `--use-angle=vulkan` (was `--use-angle=swiftshader`). With ANGLE on SwiftShader GL, Chromium 158 (Playwright
-  1.63) in the cloud container cannot create the canvas swap-chain image (`SharedImageBackingFactory ...
-  WebgpuSwapChainTexture` in the GPU process log) and drops the device at the run's second frame with the reason
-  "destroyed" - even a page that only clears a WebGPU canvas. three.js ignores that reason, the game kept counting
-  frames with nothing drawn, and only the first new mesh after the loss threw (`createBuffer ... mappedAtCreation`,
-  "Instance dropped in popErrorScope"): it looked like Gravecaller's spells or a phase 10 crowd, but any hero
-  crashed at the first enemies. Not our resources: buffer, texture and pipeline counts stay flat during a run.
-  With ANGLE on Vulkan the device lives and the scene is drawn. `reportDeviceLoss` (`client/render/gpu.ts`) logs
-  every device loss as a console error, so an e2e test fails at once with the real cause.
+- WebGPU on SwiftShader (2026-11-29, Claude's investigation): the project `webgpu-swiftshader` picks ANGLE's backend by
+  host in `playwright.config.ts`: `--use-angle=swiftshader` (GL) by default and on the GitHub runner,
+  `--use-angle=vulkan` in the Claude Code cloud container (`CLAUDE_CODE_REMOTE` is set); `PW_ANGLE` overrides it.
+  Each host drops the WebGPU device at the run's second frame with the other backend, reason "destroyed" (in the
+  container the GPU process cannot create the canvas swap-chain image, `SharedImageBackingFactory ...
+  WebgpuSwapChainTexture`; even a page that only clears a WebGPU canvas loses it). Installing Mesa's Vulkan drivers
+  in the container changes nothing, so the cause lies in the host, not in a driver package. three.js ignores that
+  reason, the game kept counting frames with nothing drawn, and only the first new mesh after the loss threw
+  (`createBuffer ... mappedAtCreation`, "Instance dropped in popErrorScope"): it looked like Gravecaller's spells or a
+  phase 10 crowd, but any hero crashed at the first enemies. Not our resources: buffer, texture and pipeline counts
+  stay flat during a run. `reportDeviceLoss` (`client/render/gpu.ts`) logs every device loss as a console error, so
+  an e2e test fails at once with the real cause.
 - Co-op loop (Petr's net test, 2026-11-21): the co-op client steps the sim on a timer that browsers do not throttle (a Web Worker), not on `requestAnimationFrame`, and catches up to the wall-clock step target as far as inputs are ready; drawing stays on `requestAnimationFrame`.
 - Multiplayer spike (2026-11-20, Claude's choices): the determinism matrix (`client/determinism/matrix.ts`, digest `73372c52` at `3d48341`) is the regression test of the multi-hero refactor: a step that must not change the one-player game keeps the digest, and the hash must mix the same values in the same order for one player. `stateHash` covers every field that can change a later step; `prevX/prevY`, constructor tables, the event buffer and the spatial grid stay out.
 - Co-op networking (spike): deterministic lockstep, `INPUT_DELAY = 3` steps (100 ms), a hash exchange every 30 steps, a ring of 256 steps per player; `peerjs` 1.5.5 (MIT, exact) with the PeerJS cloud signalling for now; network code only in `client/net/` and `client/net-spike/`, importing the sim only through `sim/index.ts`.
