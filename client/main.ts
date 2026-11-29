@@ -235,7 +235,7 @@ async function start(): Promise<void> {
   const orbView = new OrbView();
   const chestView = new ChestView(document.getElementById("ui")!, followCamera.camera);
   const effects = new Effects(data);
-  const abilityFx = new AbilityFx();
+  const abilityFx = new AbilityFx(() => session.local);
   const enemyFx = new EnemyFx(data);
   const worldView = new WorldView(data, worldModel);
   const hazardFx = new HazardFx(data, () => followCamera.shakeEnabled);
@@ -255,6 +255,7 @@ async function start(): Promise<void> {
       audio.setVolumes(s);
       followCamera.shakeEnabled = s.shake;
       numbers.enabled = s.numbers;
+      abilityFx.setFull(s.spellFx === "full");
     },
     data: audioData,
     engine: audio,
@@ -319,7 +320,7 @@ async function start(): Promise<void> {
   session.frame(0);
   await renderer.compileAsync(scene, followCamera.camera);
 
-  runLoop(renderer, scene, followCamera, session, snapshot, overlay, ui, packArrows, heroViews, enemyFx, hazardFx, particles, sunShadow, chestView);
+  runLoop(renderer, scene, followCamera, session, snapshot, overlay, ui, packArrows, heroViews, enemyFx, hazardFx, particles, sunShadow, chestView, abilityFx);
   // closing the page tells a co-op teammate at once (else he waits for the connection to time out)
   addEventListener("beforeunload", () => session.coop?.stop());
   // a link with ?join=<code> opens the co-op lobby and joins the room
@@ -722,6 +723,7 @@ function runLoop(
   particles: Particles,
   sunShadow: SunShadow,
   chestView: ChestView,
+  abilityFx: AbilityFx,
 ): void {
   // read live, not copied once a frame: a test that clicks a card and reads it at once must not depend on a frame
   // having passed (slow software rendering)
@@ -751,6 +753,7 @@ function runLoop(
       snapshot.render.bossZoneRings = enemyFx.bossZoneRingCount;
       snapshot.render.hazardRings = hazardFx.ringCount;
       snapshot.render.pools = hazardFx.poolCount;
+      snapshot.render.vfx = abilityFx.vfxCounts();
       snapshot.render.particles = particles.visible;
       sunShadow.follow(followCamera.targetX, followCamera.targetZ);
       renderer.render(scene, followCamera.camera);

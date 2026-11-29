@@ -1,4 +1,4 @@
-import type { Settings } from "../settings/store";
+import type { Settings, SpellFx } from "../settings/store";
 import { el, setText } from "./dom";
 import { type Lang, type MessageKey, t } from "./i18n";
 
@@ -8,7 +8,9 @@ type Flag = "shake" | "numbers";
 const VOLUMES: [Volume, MessageKey][] = [["master", "settings.master"], ["music", "settings.music"], ["sfx", "settings.sfx"]];
 const FLAGS: [Flag, MessageKey][] = [["shake", "settings.shake"], ["numbers", "settings.numbers"]];
 
-/** The settings: three volume sliders, two switches and Close; Escape closes it too. */
+const SPELL_FX: [SpellFx, MessageKey][] = [["full", "settings.spellFxFull"], ["reduced", "settings.spellFxReduced"]];
+
+/** The settings: three volume sliders, two switches, the spell effects choice and Close; Escape closes it too. */
 export class SettingsPanel {
   private readonly root: HTMLElement;
   private readonly title: HTMLElement;
@@ -17,6 +19,8 @@ export class SettingsPanel {
   private readonly sliders = new Map<Volume, HTMLInputElement>();
   private readonly values = new Map<Volume, HTMLElement>();
   private readonly toggles = new Map<Flag, HTMLInputElement>();
+  private readonly spellFxLabel: HTMLElement;
+  private readonly spellFx: HTMLSelectElement;
   private settings: Settings | null = null;
 
   constructor(parent: HTMLElement, private readonly handlers: { onChange(s: Settings): void; onClose(): void; onClick?(): void }) {
@@ -51,6 +55,18 @@ export class SettingsPanel {
       });
       this.toggles.set(key, box);
     }
+    const fxRow = el("label", "settings-row", rows);
+    this.spellFxLabel = el("span", "settings-label", fxRow);
+    this.spellFx = el("select", "settings-select", fxRow);
+    this.spellFx.dataset.setting = "spellFx";
+    for (const [value] of SPELL_FX) {
+      const option = el("option", "", this.spellFx);
+      option.value = value;
+    }
+    this.spellFx.addEventListener("change", () => {
+      this.handlers.onClick?.();
+      this.change({ spellFx: this.spellFx.value === "reduced" ? "reduced" : "full" });
+    });
     this.closeButton = el("button", "button", frame);
     this.closeButton.id = "settings-close";
     this.closeButton.type = "button";
@@ -75,6 +91,8 @@ export class SettingsPanel {
     setText(this.title, t(lang, "settings.title"));
     setText(this.closeButton, t(lang, "settings.close"));
     for (const [key, msg] of [...VOLUMES, ...FLAGS]) setText(this.labels.get(key)!, t(lang, msg));
+    setText(this.spellFxLabel, t(lang, "settings.spellFx"));
+    SPELL_FX.forEach(([, msg], i) => setText(this.spellFx.options[i]!, t(lang, msg)));
     this.render();
     this.root.hidden = false;
   }
@@ -98,5 +116,6 @@ export class SettingsPanel {
       setText(this.values.get(key)!, `${percent} %`);
     }
     for (const [key] of FLAGS) this.toggles.get(key)!.checked = s[key];
+    this.spellFx.value = s.spellFx;
   }
 }
