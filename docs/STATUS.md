@@ -42,7 +42,13 @@ Updated 2026-11-29 (shared spell power; spell graphics, pilot; item pictures). R
   error (not committed: the game still ships the KayKit cut). Petr: nothing to check in the game for this stage.
 - Windows only: 4 tests of `tests/assets.test.ts` fail on Petr's computer also without this branch (backslash
   paths, CRLF); `test:py` needs `python3`; Playwright browsers are not installed there. CI (Linux) runs them.
-- Next: stage 2, Stonehorn's own body (`heroes/stonehorn.py`), renders of the rest pose and each clip.
+- Stage 2 DONE (same branch): Stonehorn's own body, `tools/blender-build/heroes/stonehorn.py` (gold plate, great helm
+  with horns, pauldrons with spikes, red tabard and cape, our own two-handed sword), 1946 triangles, 225 kB (the KayKit
+  cut: 4993, 371 kB). Shapes in `lib/shapes.py`, palette in `lib/palette.py`, skinning in `lib/skin.py`, renders in
+  `render.py` (`npm run blender:build -- stonehorn --render`: `test-results/blender/stonehorn-sheet-rest.png` and
+  `-sheet-clips.png`). Not in the game yet: `assets/models/heroes/stonehorn.glb` is still the KayKit cut in git.
+- Next: stage 3, into the game (the GLB, its row in `assets/LICENSES.md`, the manifest drops Stonehorn, shots, e2e),
+  then Petr plays `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn`.
 
 ## Shared spells, Serpent Shaman, boss spells (branch `claude/loving-pasteur-ajm9lh`, DONE, waits for Petr's playtest, 2026-11-29)
 

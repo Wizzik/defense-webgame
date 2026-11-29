@@ -8,12 +8,14 @@ describe("blender:build arguments", () => {
     expect(a.id).toBe("stonehorn");
     expect(a.out.replace(/\\/g, "/")).toMatch(/test-results\/blender\/stonehorn\.glb$/);
     expect(a.raw).toBeNull();
+    expect(a.render).toBe(false);
   });
 
   it("takes --out and --raw", () => {
     const a = parseArgs(["knight", "--out", "x.glb", "--raw", "y.glb"]);
     expect(a.out).toBe(resolve("x.glb"));
     expect(a.raw).toBe(resolve("y.glb"));
+    expect(parseArgs(["stonehorn", "--render"]).render).toBe(true);
   });
 
   it("refuses a bad id, a missing file and unknown flags", () => {

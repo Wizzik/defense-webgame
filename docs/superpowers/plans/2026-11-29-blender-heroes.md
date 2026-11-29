@@ -55,6 +55,10 @@ A hero model of our own that drops into the existing pipeline unchanged: same fi
    runs and attacks with no console error.
 2. **Stonehorn body**: mesh from the recipe, palette material, skinning; renders of the rest pose and each clip.
    Check deformation (shoulders, knees in `Running`, the swing in `Punch`).
+   **DONE 2026-11-29**: `heroes/stonehorn.py` (great helm with horns, pauldrons with spikes, red tabard and cape, our
+   own two-handed sword), every part rigid on one bone, one skinned mesh, a 32 x 32 palette of 11 colours; 1946
+   triangles, 225 kB; `npm run blender:build -- stonehorn --render` writes the renders and two contact sheets. No
+   tearing in any clip (rigid parts overlap at the joints). The build is byte for byte repeatable (`Builder.canonical`).
 3. **Into the game**: GLB within the budgets, `tests/assets.test.ts` green, `npm run shots` (`hero-stonehorn`,
    `fight`), `npm run check`, e2e for the hero clips. Petr plays it:
    `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn`.

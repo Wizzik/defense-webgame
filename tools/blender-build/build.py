@@ -16,20 +16,31 @@ if HERE not in sys.path:
 from lib import export, scene  # noqa: E402
 
 
-def run(model_id: str, out: str) -> dict:
+def run(model_id: str, out: str, renders: str | None = None) -> dict:
+    """Builds the recipe and exports it to `out`; with `renders` (a folder) also writes the review renders there."""
+    importlib.invalidate_caches()
     scene.clear_scene()
     recipe = importlib.import_module(f"heroes.{model_id.replace('-', '_')}")
     importlib.reload(recipe)
     rig, clips = recipe.build()
     export.export_glb(rig, out)
+    if renders:
+        import render
+
+        render.render(rig, renders, model_id)
     return {"id": model_id, "out": out, "clips": sorted(clips)}
 
 
 def main() -> None:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    renders = None
+    if "--render" in argv:
+        i = argv.index("--render")
+        renders = os.path.abspath(argv[i + 1])
+        del argv[i : i + 2]
     if len(argv) != 2:
-        raise SystemExit("usage: blender -b --python build.py -- <id> <out.glb>")
-    print("blender-build:", json.dumps(run(argv[0], os.path.abspath(argv[1]))))
+        raise SystemExit("usage: blender -b --python build.py -- <id> <out.glb> [--render <folder>]")
+    print("blender-build:", json.dumps(run(argv[0], os.path.abspath(argv[1]), renders)))
 
 
 if __name__ == "__main__":
