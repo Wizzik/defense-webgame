@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { createRun, type Run } from "../run";
+import { refreshHeroStats } from "../level-up";
+import { gameData } from "../testing/game-data";
+import { silenceSpawns } from "../testing/silence";
+import { slotSpellPower } from "./slot-power";
+import { sharedSlotRange } from "./slots";
+
+function run(hero: string, sharedSpellPower: number | undefined): Run {
+  const data = gameData();
+  silenceSpawns(data);
+  data.rules.hero.spellPowerPerInt = 0.005;
+  data.rules.hero.sharedSpellPower = sharedSpellPower;
+  return createRun(data, { seed: 1, hero });
+}
+
+const intPart = (r: Run): number => 1 + (r.hero.int + r.hero.gear.int) * r.data.rules.hero.spellPowerPerInt;
+
+describe("slotSpellPower", () => {
+  it("a shared spell scales with the common power, every other slot with the hero's own", () => {
+    for (const hero of ["serpent-shaman", "deadeye"]) {
+      const r = run(hero, 0.4);
+      const own = intPart(r) * (r.hero.def.power ?? 1);
+      const [first, end] = sharedSlotRange(r);
+      for (let slot = 0; slot < r.abilities.length; slot++) {
+        const expected = slot >= first && slot < end ? intPart(r) * 0.4 : own;
+        expect(slotSpellPower(r, slot), `${hero} slot ${slot}`).toBeCloseTo(expected, 9);
+      }
+    }
+  });
+
+  it("two heroes of different power bite the same with a shared spell at the same Int", () => {
+    const low = run("serpent-shaman", 0.4);
+    const high = run("deadeye", 0.4);
+    high.hero.int = low.hero.int;
+    high.hero.gear.int = low.hero.gear.int;
+    refreshHeroStats(high);
+    const [first] = sharedSlotRange(low);
+    expect(high.hero.def.power).not.toBe(low.hero.def.power);
+    expect(slotSpellPower(high, first)).toBeCloseTo(slotSpellPower(low, first), 9);
+    expect(slotSpellPower(high, 0)).not.toBeCloseTo(slotSpellPower(low, 0), 3);
+  });
+
+  it("without the rule a shared spell keeps the hero's own power", () => {
+    const r = run("deadeye", undefined);
+    const [first] = sharedSlotRange(r);
+    expect(slotSpellPower(r, first)).toBeCloseTo(r.hero.stats.spellPower, 9);
+  });
+});

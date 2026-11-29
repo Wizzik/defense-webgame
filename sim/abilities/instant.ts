@@ -4,6 +4,7 @@ import type { Run } from "../run";
 import { CastMode, castMode, startCast } from "./slots";
 import type { AbilitySlot } from "./slots";
 import { strongestEnemy } from "./targeting";
+import { slotSpellPower } from "./slot-power";
 
 /** Radius of the flash on the struck enemy, in world units. */
 export const INSTANT_FLASH = 90;
@@ -25,5 +26,5 @@ export function updateInstant(run: Run, slot: AbilitySlot, index: number): void 
   const ty = e.y[target];
   startCast(run, index, INSTANT_FLASH, tx, ty, 0, 0);
   run.events.push(EventKind.Blast, index, INSTANT_FLASH, tx, ty, 0, 0);
-  damageEnemy(run, target, def.params.damage[L] * hero.stats.spellPower, 1, index);
+  damageEnemy(run, target, def.params.damage[L] * slotSpellPower(run, index), 1, index);
 }

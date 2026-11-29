@@ -49,6 +49,7 @@
     "regenPerStr": 0.05,
     "spellPowerPerInt": 0.005,
     "cooldownSpeedPerInt": 0.01,
+    "sharedSpellPower": 0.4,
     "dash": {
       "distance": 350,
       "seconds": 0.15,

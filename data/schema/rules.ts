@@ -69,6 +69,11 @@ export const RulesSchema = z.object({
     baseRegen: nonNegative,
     regenPerStr: nonNegative,
     spellPowerPerInt: nonNegative,
+    /**
+     * The `power` a shared spell (slots after the ultimate) scales with, in place of the hero's own `power`, so a
+     * shared spell bites the same for every hero (Int, gear and passives still count). Without it the hero's power.
+     */
+    sharedSpellPower: positive.optional(),
     cooldownSpeedPerInt: nonNegative,
     dash: z.object({
       distance: positive,

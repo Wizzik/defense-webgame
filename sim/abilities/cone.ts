@@ -3,6 +3,7 @@ import type { Run } from "../run";
 import { CastMode, castMode, startCast } from "./slots";
 import type { AbilitySlot } from "./slots";
 import { densestLine } from "./targeting";
+import { slotSpellPower } from "./slot-power";
 
 export const CONE_START_HALF_WIDTH = 60;
 
@@ -33,7 +34,7 @@ export function updateCone(run: Run, slot: AbilitySlot, index: number): void {
   startCast(run, index, length, hero.x, hero.y, dirX, dirY);
 
   const endHalf = p.endWidth[L] / 2;
-  const damage = p.damage[L] * hero.stats.spellPower;
+  const damage = p.damage[L] * slotSpellPower(run, index);
   const picked = slot.hit; // reused as the "already struck" marks
   picked.fill(0);
   for (let n = 0; n < p.maxTargets[L]; n++) {

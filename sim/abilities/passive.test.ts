@@ -36,6 +36,7 @@ describe("passives", () => {
       ["arcane-focus", (b, a, r) => {
         const k = param(r, "arcane-focus", "spellPowerBonus", 3);
         expect(a.spellPower / b.spellPower).toBeCloseTo((1 + r.hero.gear.spellPower + k) / (1 + r.hero.gear.spellPower), 9);
+        expect(a.sharedSpellPower / b.sharedSpellPower).toBeCloseTo(a.spellPower / b.spellPower, 9);
       }],
       ["haste", (b, a, r) => {
         const k = param(r, "haste", "cooldownBonus", 3);
@@ -59,7 +60,7 @@ describe("passives", () => {
     const keys = Object.keys(s0) as (keyof typeof s0)[];
     const touched: Record<string, (keyof typeof s0)[]> = {
       might: ["damageMin", "damageMax"],
-      "arcane-focus": ["spellPower"],
+      "arcane-focus": ["spellPower", "sharedSpellPower"],
       haste: ["cooldownScale"],
       vigor: ["maxHp", "regenPerSecond"],
       "fleet-foot": ["moveSpeed", "attackIntervalSeconds"],
