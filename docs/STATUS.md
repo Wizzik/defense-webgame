@@ -47,8 +47,16 @@ Updated 2026-11-29 (shared spell power; spell graphics, pilot; item pictures). R
   cut: 4993, 371 kB). Shapes in `lib/shapes.py`, palette in `lib/palette.py`, skinning in `lib/skin.py`, renders in
   `render.py` (`npm run blender:build -- stonehorn --render`: `test-results/blender/stonehorn-sheet-rest.png` and
   `-sheet-clips.png`). Not in the game yet: `assets/models/heroes/stonehorn.glb` is still the KayKit cut in git.
-- Next: stage 3, into the game (the GLB, its row in `assets/LICENSES.md`, the manifest drops Stonehorn, shots, e2e),
-  then Petr plays `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn`.
+- Stage 3 DONE (same branch): the game ships the Blender Stonehorn (`assets/models/heroes/stonehorn.glb`, 1946
+  triangles, 225 kB, its own row in `assets/LICENSES.md`); the KayKit manifest no longer cuts Stonehorn, Blender
+  models are listed in `tools/blender-build/models.ts`, and `npm run blender:build -- stonehorn` installs the GLB and
+  its license row (`assets:build` keeps that row). Checked in the local game: stands, runs, attacks, falls (co-op
+  `down`), no console error. e2e and `npm run shots` not run on Petr's computer (no Playwright browsers): CI runs e2e.
+- **Petr checks** (stage 4, keep / change / drop): play Stonehorn
+  `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn` (after the merge): does he read at game distance
+  (horns, gold plate, sword), does he fit beside the KayKit heroes and enemies, do running and the sword swing look
+  right. A side by side with a KayKit hero: `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&mate=redcleaver`.
+  Dropping him: `git revert` of the stage 3 commit brings the KayKit cut back.
 
 ## Shared spells, Serpent Shaman, boss spells (branch `claude/loving-pasteur-ajm9lh`, DONE, waits for Petr's playtest, 2026-11-29)
 

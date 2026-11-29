@@ -62,6 +62,9 @@ A hero model of our own that drops into the existing pipeline unchanged: same fi
 3. **Into the game**: GLB within the budgets, `tests/assets.test.ts` green, `npm run shots` (`hero-stonehorn`,
    `fight`), `npm run check`, e2e for the hero clips. Petr plays it:
    `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn`.
+   **DONE 2026-11-29**: the GLB and its license row are in, `tests/assets.test.ts` checks a Blender hero for one mesh
+   of our own and every hero for exactly one source; local game check (all four clips, no console error). e2e and
+   shots run in CI (no Playwright browsers on Petr's computer).
 4. **Petr's verdict**: keep / change / drop. If he drops it, nothing else changes (the KayKit model stays).
 5. **Recipe**: shared body parts and parameters (build, armour set, head, weapon, colours) pulled out of Stonehorn, so a
    hero is a small file.
