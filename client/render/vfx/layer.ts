@@ -22,8 +22,9 @@ function easeOut(t: number): number {
 /**
  * One instanced mesh of an effect material: `capacity` timed instances in a ring (the oldest is overwritten) and
  * `immediate` slots rewritten every frame (`put`, for effects that follow live state: projectiles, a running
- * area, a shield). Per instance it uploads the matrix and two vec4 (primary rgb + decay, secondary rgb + seed);
- * nothing is uploaded while nothing shows, and nothing is allocated after construction.
+ * area, a shield). Each write packs what shows into the front and draws only that; per instance it uploads the
+ * matrix and two vec4 (primary rgb + decay, secondary rgb + seed); nothing is uploaded while nothing shows, and
+ * nothing is allocated after construction.
  */
 export class VfxLayer {
   readonly mesh: InstancedMesh;
@@ -47,10 +48,14 @@ export class VfxLayer {
   private readonly gravity: Float32Array;
   private readonly colors: Float32Array; // r, g, b, r2, g2, b2 (brightness folded in)
   private readonly seed: Float32Array;
+  // this frame's immediate instances, copied behind the timed ones by `write`
+  private readonly immMatrix: Float32Array;
+  private readonly immPrim: Float32Array;
+  private readonly immSec: Float32Array;
   private next = 0;
   private used = 0;
-  private shownImmediate = 0;
-  private shown = false;
+  /** Instances drawn by the last write that uploaded. */
+  private drawn = 0;
   /** Instances drawn by the last write. */
   live = 0;
 
@@ -83,9 +88,10 @@ export class VfxLayer {
     this.gravity = new Float32Array(capacity);
     this.colors = new Float32Array(capacity * 6);
     this.seed = new Float32Array(capacity);
-    const m = this.mesh.instanceMatrix.array as Float32Array;
-    for (let i = 0; i < total; i++) zero(m, i);
-    this.mesh.count = total;
+    this.immMatrix = new Float32Array(Math.max(1, immediate) * 16);
+    this.immPrim = new Float32Array(Math.max(1, immediate) * 4);
+    this.immSec = new Float32Array(Math.max(1, immediate) * 4);
+    this.mesh.count = 0;
   }
 
   /**
@@ -147,39 +153,35 @@ export class VfxLayer {
     this.used = 0;
   }
 
-  /** One immediate instance for this frame (Ball or Flat mount); beyond the slots it is dropped. */
+  /** One immediate instance for this frame (a ball of `size`); beyond the slots it is dropped. */
   put(x: number, y: number, z: number, size: number, a: Rgb, b: Rgb, k: number, decay: number, seed: number): void {
     if (this.used >= this.immediate) return;
-    const i = this.capacity + this.used++;
-    const m = this.mesh.instanceMatrix.array as Float32Array;
-    writeScale(m, i, x, y, z, size, size, size);
-    this.writeColors(i, a[0] * k, a[1] * k, a[2] * k, b[0] * k, b[1] * k, b[2] * k, decay, seed);
+    const i = this.used++;
+    writeScale(this.immMatrix, i, x, y, z, size, size, size);
+    const o = i * 4;
+    const p = this.immPrim;
+    const q = this.immSec;
+    p[o] = a[0] * k;
+    p[o + 1] = a[1] * k;
+    p[o + 2] = a[2] * k;
+    p[o + 3] = decay;
+    q[o] = b[0] * k;
+    q[o + 1] = b[1] * k;
+    q[o + 2] = b[2] * k;
+    q[o + 3] = seed;
   }
 
-  /** Draws the timed instances at `now` and closes the immediate ones; uploads only when something shows or vanished. */
+  /**
+   * Packs the live timed instances at `now` and this frame's immediate ones into the front of the buffers and
+   * draws only those (`mesh.count`); uploads only when something shows or just vanished.
+   */
   write(now: number): void {
     const m = this.mesh.instanceMatrix.array as Float32Array;
-    let live = 0;
+    let n = 0;
     for (let i = 0; i < this.capacity; i++) {
       const age = now - this.start[i]!;
       const life = this.life[i]!;
       if (age < 0 || age > life) continue;
-      live++;
-    }
-    const immediate = this.used;
-    for (let i = this.capacity + immediate; i < this.capacity + this.shownImmediate; i++) zero(m, i);
-    const any = live > 0 || immediate > 0;
-    this.live = live + immediate;
-    if (!any && !this.shown && this.shownImmediate === 0) return;
-    this.shown = live > 0;
-    this.shownImmediate = immediate;
-    for (let i = 0; i < this.capacity; i++) {
-      const age = now - this.start[i]!;
-      const life = this.life[i]!;
-      if (age < 0 || age > life) {
-        zero(m, i);
-        continue;
-      }
       const t = age / life;
       const size = this.size0[i]! + (this.size1[i]! - this.size0[i]!) * easeOut(t);
       const p = i * 3;
@@ -188,24 +190,35 @@ export class VfxLayer {
       const z = this.pos[p + 2]! + this.vel[p + 2]! * age;
       switch (this.mount) {
         case Mount.Ball:
-          writeScale(m, i, x, y, z, size, size, size);
+          writeScale(m, n, x, y, z, size, size, size);
           break;
         case Mount.Flat:
-          writeFlat(m, i, x, y, z, size, this.aux[i * 2]!, this.aux[i * 2 + 1]!);
+          writeFlat(m, n, x, y, z, size, this.aux[i * 2]!, this.aux[i * 2 + 1]!);
           break;
         case Mount.Beam:
-          if (!writeBeam3(m, i, x, y, z, this.end[p]!, this.end[p + 1]!, this.end[p + 2]!, size)) zero(m, i);
+          if (!writeBeam3(m, n, x, y, z, this.end[p]!, this.end[p + 1]!, this.end[p + 2]!, size)) continue;
           break;
         case Mount.Upright: {
           const rise = Math.min(1, t / 0.15) * Math.min(1, (1 - t) / 0.3);
-          writeScale(m, i, x, y, z, size, size * this.aux[i * 2]! * rise, size);
+          writeScale(m, n, x, y, z, size, size * this.aux[i * 2]! * rise, size);
           break;
         }
       }
       const o = i * 6;
       const c = this.colors;
-      this.writeColors(i, c[o]!, c[o + 1]!, c[o + 2]!, c[o + 3]!, c[o + 4]!, c[o + 5]!, t, this.seed[i]!);
+      this.writeColors(n, c[o]!, c[o + 1]!, c[o + 2]!, c[o + 3]!, c[o + 4]!, c[o + 5]!, t, this.seed[i]!);
+      n++;
     }
+    if (this.used > 0) {
+      m.set(this.immMatrix.subarray(0, this.used * 16), n * 16);
+      this.prim.set(this.immPrim.subarray(0, this.used * 4), n * 4);
+      this.sec.set(this.immSec.subarray(0, this.used * 4), n * 4);
+      n += this.used;
+    }
+    this.live = n;
+    if (n === 0 && this.drawn === 0) return;
+    this.drawn = n;
+    this.mesh.count = n;
     this.mesh.instanceMatrix.needsUpdate = true;
     this.primAttr.needsUpdate = true;
     this.secAttr.needsUpdate = true;
@@ -235,10 +248,6 @@ export class VfxLayer {
     this.sec[o + 2] = b2;
     this.sec[o + 3] = seed;
   }
-}
-
-function zero(m: Float32Array, i: number): void {
-  m.fill(0, i * 16, i * 16 + 16);
 }
 
 function writeScale(m: Float32Array, i: number, x: number, y: number, z: number, sx: number, sy: number, sz: number): void {
