@@ -339,3 +339,11 @@ Every file in `assets/` has a row here. Paths are relative to `assets/`.
 | icon skoll-pauldrons (`icons/skoll-pauldrons.svg`) | Skoll (game-icons.net); background removed, filled with currentColor | CC BY 3.0 | https://game-icons.net/1x1/skoll/pauldrons.html | 2026-11-27 | `9ff124c31b4806c066925e85fb427f0cf95be8659e052625e6aa136a68ee511d` |
 | icon willdabeast-chain-mail (`icons/willdabeast-chain-mail.svg`) | Willdabeast (game-icons.net); background removed, filled with currentColor | CC BY 3.0 | https://game-icons.net/1x1/willdabeast/chain-mail.html | 2026-11-27 | `1570970986049b9e8476d2287c4c0cfe300f43060664b1cd8ed5a8eae974845d` |
 | icon willdabeast-round-shield (`icons/willdabeast-round-shield.svg`) | Willdabeast (game-icons.net); background removed, filled with currentColor | CC BY 3.0 | https://game-icons.net/1x1/willdabeast/round-shield.html | 2026-11-27 | `c2d7b2a936f4a48e4ec96114b25b1b3a2f76d75b7d5314a342035d96c1d76558` |
+
+## Ported shader code (no asset files)
+
+The spell effect materials in `client/render/vfx/materials/` are TSL ports, recoloured and adapted, of shaders from
+four packs by Binbun3D (https://bun3d.com), all CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/):
+Stylized Explosion FX Free, Electric FX Free, Dark Magic FX Free and Battle FX Free (BinbunVFX Vol. 2), read on
+2026-11-29. No file of the packs is in this repository; the Godot noise textures are replaced by our own seeded noise
+in `client/render/vfx/noise.ts`.
