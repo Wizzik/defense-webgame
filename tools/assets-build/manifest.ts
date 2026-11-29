@@ -53,8 +53,8 @@ interface HeroRow {
   attach?: ModelSpec["attach"];
 }
 
+/** Heroes cut from KayKit; heroes of our own (Stonehorn) are built in Blender: `tools/blender-build/models.ts`. */
 const HEROES: HeroRow[] = [
-  { id: "stonehorn", body: "Knight", keep: ["2H_Sword", "Knight_Helmet", "Knight_Cape"], punch: "2H_Melee_Attack_Chop" },
   { id: "redcleaver", body: "Barbarian", keep: ["1H_Axe", "1H_Axe_Offhand", "Barbarian_Hat"], punch: "Dualwield_Melee_Attack_Chop" },
   { id: "nightglaive", body: "Rogue_Hooded", keep: ["Knife", "Rogue_Cape"], punch: "Throw" },
   { id: "sparkshot", body: "Rogue", keep: ["2H_Crossbow"], punch: "2H_Ranged_Shoot" },
@@ -220,6 +220,13 @@ export const MODELS: ModelSpec[] = [
     }),
   ),
 ];
+
+/** The raw GitHub URL of a pinned source file. */
+export function sourceUrl(ref: string): string {
+  const { key, path } = splitRef(ref);
+  const s = SOURCES[key];
+  return `https://raw.githubusercontent.com/KayKit-Game-Assets/${s.repo}/${s.commit}/${s.root}/${path}`;
+}
 
 export function splitRef(ref: string): { key: SourceKey; path: string } {
   const i = ref.indexOf(":");

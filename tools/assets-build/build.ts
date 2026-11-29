@@ -9,7 +9,8 @@ import { dedup, mergeDocuments, prune, weld } from "@gltf-transform/functions";
 import { SOURCE_DIR } from "./fetch";
 import { countTriangles, dropHelperTracks, keepClips, limitTriangles, trimAnimated } from "./glb-passes";
 import { mergeModelRows } from "./license-rows";
-import { MODELS, type ModelSpec, SOURCES, splitRef } from "./manifest";
+import { BLENDER_MODELS } from "../blender-build/models";
+import { MODELS, type ModelSpec, sourceUrl, splitRef } from "./manifest";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const MODELS_DIR = join(ROOT, "assets", "models");
@@ -84,12 +85,6 @@ async function buildModel(spec: ModelSpec): Promise<{ triangles: number }> {
   return { triangles: countTriangles(doc) };
 }
 
-function sourceUrl(ref: string): string {
-  const { key, path } = splitRef(ref);
-  const s = SOURCES[key];
-  return `https://raw.githubusercontent.com/KayKit-Game-Assets/${s.repo}/${s.commit}/${s.root}/${path}`;
-}
-
 async function licenseRow(spec: ModelSpec): Promise<string> {
   const sha = createHash("sha256")
     .update(await readFile(join(MODELS_DIR, spec.out)))
@@ -101,7 +96,8 @@ async function licenseRow(spec: ModelSpec): Promise<string> {
 }
 
 async function writeLicenses(rows: string[]): Promise<void> {
-  await writeFile(LICENSES, mergeModelRows(await readFile(LICENSES, "utf8"), rows));
+  const blender = BLENDER_MODELS.map((m) => `models/${m.out}`);
+  await writeFile(LICENSES, mergeModelRows(await readFile(LICENSES, "utf8"), rows, blender));
 }
 
 async function main(): Promise<void> {

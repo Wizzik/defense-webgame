@@ -2,17 +2,22 @@
  * `npm run blender:build -- <id> [--out file.glb] [--raw file.glb] [--render]`: builds the recipe `tools/blender-build/heroes/<id>.py`
  * in headless Blender (`BLENDER` env var, else `blender` on the PATH), then trims the GLB with the passes of the KayKit
  * cut (simplified to the triangle budget like the cut) and checks the hero contract (clips, size). `--raw` skips Blender
- * and trims a GLB exported elsewhere (a live Blender through the MCP connector). The default output is
- * `test-results/blender/<id>.glb`; `--render` also writes the review renders of `render.py` (rest pose, clip frames and
+ * and trims a GLB exported elsewhere (a live Blender through the MCP connector). A model of `models.ts` goes to
+ * `assets/models/` with its row in `assets/LICENSES.md` (kept as it is when the file did not change); any other id
+ * (the `knight` check) goes to `test-results/blender/<id>.glb`, and `--out` to that file. `--render` also writes the review renders of `render.py` (rest pose, clip frames and
  * two contact sheets) into `test-results/blender/`.
  */
 import { spawnSync } from "node:child_process";
-import { mkdir, stat } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Logger, NodeIO } from "@gltf-transform/core";
 import { weld } from "@gltf-transform/functions";
 import { countTriangles, dropHelperTracks, limitTriangles, trimAnimated } from "../assets-build/glb-passes";
+import { mergeRows } from "../assets-build/license-rows";
+import { sourceUrl } from "../assets-build/manifest";
+import { type BlenderModel, blenderModel } from "./models";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const HERO_CLIPS = ["Idle", "Running", "Punch", "Death"];
@@ -24,6 +29,8 @@ export interface Args {
   out: string;
   raw: string | null;
   render: boolean;
+  /** The model of `models.ts` this build installs into `assets/` (none with `--out`). */
+  install: BlenderModel | null;
 }
 
 export function parseArgs(argv: string[]): Args {
@@ -46,12 +53,38 @@ export function parseArgs(argv: string[]): Args {
   }
   if (!/^[a-z][a-z0-9-]*$/.test(id))
     throw new Error("usage: blender:build -- <id> [--out file.glb] [--raw file.glb] [--render]");
+  const install = out ? null : (blenderModel(id) ?? null);
+  const fallback = install
+    ? join(ROOT, "assets", "models", install.out)
+    : join(ROOT, "test-results", "blender", `${id}.glb`);
   return {
     id,
-    out: resolve(out || join(ROOT, "test-results", "blender", `${id}.glb`)),
+    out: resolve(out || fallback),
     raw: raw === null ? null : resolve(raw),
     render,
+    install,
   };
+}
+
+/** The license row of an own model: our mesh on the KayKit rig and clips. */
+export function licenseRow(model: BlenderModel, sha: string, date: string): string {
+  const author = `Defense Webgame (own mesh: tools/blender-build/heroes/${model.id}.py); rig and clips: Kay Lousberg (KayKit), clips renamed`;
+  const name = model.out.replace(/\.glb$/, "");
+  return `| ${name} (\`models/${model.out}\`) | ${author} | own work; rig and clips CC0 1.0 | ${sourceUrl(model.rig)} | ${date} | \`${sha}\` |`;
+}
+
+/** Writes the model's row into `assets/LICENSES.md`; a row with the same sha256 stays as it is (its date too). */
+async function writeLicenseRow(model: BlenderModel, file: string): Promise<void> {
+  const licenses = join(ROOT, "assets", "LICENSES.md");
+  const table = await readFile(licenses, "utf8");
+  const sha = createHash("sha256")
+    .update(await readFile(file))
+    .digest("hex");
+  const path = `models/${model.out}`;
+  const old = table.split("\n").find((l) => l.includes(`(\`${path}\`)`));
+  if (old?.includes(sha)) return;
+  const row = licenseRow(model, sha, new Date().toISOString().slice(0, 10));
+  await writeFile(licenses, mergeRows(table, [path], [row]));
 }
 
 function runBlender(id: string, raw: string, renders: string | null): void {
@@ -109,6 +142,7 @@ async function main(): Promise<void> {
     runBlender(args.id, raw, args.render ? join(ROOT, "test-results", "blender") : null);
   }
   const { triangles, bytes } = await trim(raw, args.out, args.id);
+  if (args.install) await writeLicenseRow(args.install, args.out);
   console.log(`blender:build ${args.id}: ${args.out} (${triangles} triangles, ${Math.round(bytes / 1000)} kB)`);
 }
 

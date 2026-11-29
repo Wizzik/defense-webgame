@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MODELS } from "../tools/assets-build/manifest";
+import { BLENDER_MODELS, blenderModel } from "../tools/blender-build/models";
 import { readGlbInfo } from "../tools/assets-build/glb-info";
 import { parse } from "yaml";
 import { COMMON_ENV, lookOf, worldModelIds } from "../client/render/world-look";
@@ -52,11 +53,24 @@ describe("hero models", () => {
       expect(info.triangles).toBeLessThanOrEqual(5000);
       expect(info.bytes).toBeLessThanOrEqual(700_000);
       expect(info.hasTexture).toBe(true);
+      const own = blenderModel(id);
+      if (own) {
+        expect(info.meshNodes, `${id}: one skinned mesh of our own`).toEqual([own.mesh]);
+        return;
+      }
       const spec = MODELS.find((m) => m.out === `heroes/${id}.glb`)!;
       const allowed = new Set([...spec.keepNodes!, ...(spec.attach ?? []).map((a) => basename(a.file, ".gltf"))]);
       for (const node of info.meshNodes) expect(allowed.has(node), `${id}: unexpected mesh node ${node}`).toBe(true);
     });
   }
+
+  it("every hero model comes from exactly one source: the KayKit manifest or a Blender recipe", () => {
+    for (const id of ids("heroes")) {
+      const kaykit = MODELS.some((m) => m.out === `heroes/${id}.glb`);
+      expect(kaykit !== (blenderModel(id) !== undefined), id).toBe(true);
+    }
+    for (const m of BLENDER_MODELS) expect(ids("heroes"), m.id).toContain(m.id);
+  });
 
   it("stonehorn carries no shield", () => {
     expect(readGlbInfo(`${ASSETS}/models/heroes/stonehorn.glb`).meshNodes).not.toContain("Round_Shield");
@@ -95,7 +109,8 @@ describe("faction models", () => {
       const m = MODELS.find((x) => x.out === out)!;
       return [m.source, ...(m.keepNodes ?? []), ...(m.attach ?? []).map((a) => a.file)].sort().join("|");
     };
-    const heroes = new Set(ids("heroes").map((id) => parts(`heroes/${id}.glb`)));
+    const kaykitHeroes = ids("heroes").filter((id) => blenderModel(id) === undefined);
+    const heroes = new Set(kaykitHeroes.map((id) => parts(`heroes/${id}.glb`)));
     for (const e of enemies.filter((x) => x.model === undefined)) expect(heroes.has(parts(`enemies/${e.id}.glb`)), e.id).toBe(false);
   });
 });
