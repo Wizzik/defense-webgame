@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-11-29 (shared spell power; spell graphics, pilot; item pictures). Read this first when you resume work.
+Updated 2026-11-29 (Blender Stonehorn merged; later: Blender models for the rest, flying dragon waves). Read this first when you resume work.
 
 ## Order (Petr, 2026-11-26)
 
@@ -27,6 +27,42 @@ Updated 2026-11-29 (shared spell power; spell graphics, pilot; item pictures). R
 9. **Named items only legendary / mythic, salvage for named items** (Petr, 2026-11-28): plan
    `docs/superpowers/plans/2026-11-28-named-items-legendary.md`, branch `claude/named-items-legendary` (from
    `claude/peaceful-galileo-qtu26s`), DONE (below), waits for Petr's playtest.
+10. **Later (Petr, 2026-11-29)**, after his verdict on the Blender Stonehorn (stage 4 of
+    `docs/superpowers/plans/2026-11-29-blender-heroes.md`):
+    - Blender models for the rest: the other heroes, pets (summoned allies), wards and enemies.
+    - **Flying dragons from 8 directions**: a new kind of enemy wave that comes at irregular times, at least 5-15
+      times in one run, from minute 3 on. Needs its own plan (numbers, how they fly over walls and islands, what
+      they hit, their models) before any code.
+
+## Blender heroes, stages 1-3 (merged to `main` 2026-11-29; waits for Petr's verdict, stage 4)
+
+- Plan `docs/superpowers/plans/2026-11-29-blender-heroes.md`, pilot Stonehorn. Built on Petr's computer through his
+  Blender 5.3 (official MCP extension of Blender Lab: Preferences > Add-ons > MCP > Start MCP Bridge Server, Auto
+  Start on, and System > Allow Online Access on).
+- `tools/blender-build/` (`lib/`, recipe `heroes/knight.py`, `build.py`, `run.ts`), `npm run blender:build -- <id>`
+  (`BLENDER=Z:/Program Files/blender.exe` on Petr's computer); the KayKit passes moved to
+  `tools/assets-build/glb-passes.ts` (every KayKit GLB rebuilds byte for byte the same).
+- `npm run assets:fetch`, `assets:icons` and `glb-info` never ran on Windows (the `file://` check of the entry
+  point); fixed with `pathToFileURL`.
+- Check: the unchanged Knight through Blender, swapped in as Stonehorn, stands, runs and attacks with no console
+  error (not committed: the game still ships the KayKit cut). Petr: nothing to check in the game for this stage.
+- Windows only: 4 tests of `tests/assets.test.ts` fail on Petr's computer also without this branch (backslash
+  paths, CRLF); `test:py` needs `python3`; Playwright browsers are not installed there. CI (Linux) runs them.
+- Stage 2 DONE (same branch): Stonehorn's own body, `tools/blender-build/heroes/stonehorn.py` (gold plate, great helm
+  with horns, pauldrons with spikes, red tabard and cape, our own two-handed sword), 1946 triangles, 225 kB (the KayKit
+  cut: 4993, 371 kB). Shapes in `lib/shapes.py`, palette in `lib/palette.py`, skinning in `lib/skin.py`, renders in
+  `render.py` (`npm run blender:build -- stonehorn --render`: `test-results/blender/stonehorn-sheet-rest.png` and
+  `-sheet-clips.png`). Not in the game yet: `assets/models/heroes/stonehorn.glb` is still the KayKit cut in git.
+- Stage 3 DONE (same branch): the game ships the Blender Stonehorn (`assets/models/heroes/stonehorn.glb`, 1946
+  triangles, 225 kB, its own row in `assets/LICENSES.md`); the KayKit manifest no longer cuts Stonehorn, Blender
+  models are listed in `tools/blender-build/models.ts`, and `npm run blender:build -- stonehorn` installs the GLB and
+  its license row (`assets:build` keeps that row). Checked in the local game: stands, runs, attacks, falls (co-op
+  `down`), no console error. e2e and `npm run shots` not run on Petr's computer (no Playwright browsers): CI runs e2e.
+- **Petr checks** (stage 4, keep / change / drop): play Stonehorn
+  `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn` (after the merge): does he read at game distance
+  (horns, gold plate, sword), does he fit beside the KayKit heroes and enemies, do running and the sword swing look
+  right. A side by side with a KayKit hero: `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&mate=redcleaver`.
+  Dropping him: `git revert` of the stage 3 commit brings the KayKit cut back.
 
 ## Shared spells, Serpent Shaman, boss spells (branch `claude/loving-pasteur-ajm9lh`, DONE, waits for Petr's playtest, 2026-11-29)
 

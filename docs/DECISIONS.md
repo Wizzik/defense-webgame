@@ -877,6 +877,24 @@ random items that come next: `docs/superpowers/specs/2026-11-26-random-items-des
 
 ## Engineering
 
+- Blender hero build (2026-11-29, stage 1 of the Blender heroes plan, Claude's choices): Blender imports the KayKit
+  character, keeps parts and clips and exports a GLB with all actions (`export_animation_mode` ACTIONS, no Draco);
+  the trimming stays in TypeScript (`tools/assets-build/glb-passes.ts`, shared with the KayKit cut: helper and
+  static tracks dropped, resample, simplify to the 5000 triangle budget), so both paths give the same kind of file.
+  The check recipe `knight` gives 4993 triangles and 362 kB against 371 kB of the KayKit cut, the same 41 joints and
+  4 clips, and plays in the game. Scripts never call `read_homefile` (it breaks the context of a live Blender);
+  `lib/scene.clear_scene` empties the file through `bpy.data`.
+- Blender hero bodies (2026-11-29, stage 2, Claude's choices): every part is a low-poly shape on one bone with weight 1
+  (no automatic weights: hard plate must not bend), joints hidden by overlapping parts (pauldrons, elbow and knee
+  cops); all parts and the weapon (on `handslot.r`, placed like the KayKit two-handed sword) are one skinned mesh with
+  one material, a 32 x 32 palette of 8 px cells (up to 16 colours, `Closest`), metallic 0 and roughness 0.5 like
+  KayKit. The mesh is rebuilt in a fixed order before export (`Builder.canonical`): bmesh bevel orders new elements by
+  memory address, so the GLB bytes changed from one build to the next. Stonehorn: 1946 triangles, 225 kB.
+- Blender heroes in the game (2026-11-29, stage 3, Claude's choices): a hero model has exactly one source, the KayKit
+  manifest or `tools/blender-build/models.ts` (the asset test enforces it). `npm run blender:build -- <id>` of a
+  listed model writes `assets/models/<out>` and its license row (author "Defense Webgame", license "own work; rig and
+  clips CC0 1.0", source URL the KayKit rig file); a row with the same sha256 stays with its date. `assets:build`
+  keeps the rows of the Blender models.
 - WebGPU on SwiftShader (2026-11-29, Claude's investigation): the project `webgpu-swiftshader` picks ANGLE's backend by
   host in `playwright.config.ts`: `--use-angle=swiftshader` (GL) by default and on the GitHub runner,
   `--use-angle=vulkan` in the Claude Code cloud container (`CLAUDE_CODE_REMOTE` is set); `PW_ANGLE` overrides it.

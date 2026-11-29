@@ -4,18 +4,17 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type Animation, type Document, Logger, type Node, NodeIO } from "@gltf-transform/core";
-import { dedup, mergeDocuments, prune, resample, simplify, weld } from "@gltf-transform/functions";
-import { MeshoptSimplifier } from "meshoptimizer";
+import { type Document, Logger, type Node, NodeIO } from "@gltf-transform/core";
+import { dedup, mergeDocuments, prune, weld } from "@gltf-transform/functions";
 import { SOURCE_DIR } from "./fetch";
+import { countTriangles, dropHelperTracks, keepClips, limitTriangles, trimAnimated } from "./glb-passes";
 import { mergeModelRows } from "./license-rows";
-import { MODELS, type ModelSpec, SOURCES, splitRef } from "./manifest";
+import { BLENDER_MODELS } from "../blender-build/models";
+import { MODELS, type ModelSpec, sourceUrl, splitRef } from "./manifest";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const MODELS_DIR = join(ROOT, "assets", "models");
 const LICENSES = join(ROOT, "assets", "LICENSES.md");
-const MAX_SIMPLIFY_PASSES = 4;
-const BASE_ERROR = 0.02;
 
 const io = new NodeIO();
 io.setLogger(new Logger(Logger.Verbosity.WARN));
@@ -32,17 +31,6 @@ function meshNodes(doc: Document): Node[] {
     .getRoot()
     .listNodes()
     .filter((n) => n.getMesh());
-}
-
-export function countTriangles(doc: Document): number {
-  let total = 0;
-  for (const node of meshNodes(doc)) {
-    for (const prim of node.getMesh()!.listPrimitives()) {
-      const indices = prim.getIndices();
-      total += (indices ? indices.getCount() : prim.getAttribute("POSITION")!.getCount()) / 3;
-    }
-  }
-  return total;
 }
 
 function findNode(doc: Document, name: string, model: string): Node {
@@ -82,112 +70,19 @@ function singleBuffer(doc: Document): void {
   for (const buffer of rest) buffer.dispose();
 }
 
-/** `Animation.dispose` leaves its channels and samplers (and their accessors) behind. */
-function disposeAnimation(anim: Animation): void {
-  for (const channel of anim.listChannels()) channel.dispose();
-  for (const sampler of anim.listSamplers()) sampler.dispose();
-  anim.dispose();
-}
-
-function keepClips(doc: Document, spec: ModelSpec): void {
-  const bySource = new Map<string, string>();
-  for (const [name, source] of Object.entries(spec.clips)) bySource.set(source, name);
-  for (const anim of doc.getRoot().listAnimations()) {
-    const name = bySource.get(anim.getName());
-    if (name === undefined) disposeAnimation(anim);
-    else anim.setName(name);
-  }
-  const have = doc
-    .getRoot()
-    .listAnimations()
-    .map((a) => a.getName());
-  for (const name of Object.keys(spec.clips)) {
-    if (!have.includes(name)) throw new Error(`${spec.out}: clip ${spec.clips[name]} not found in source`);
-  }
-}
-
-/** Drops tracks of nodes that are no joint and no hand slot (IK and control helpers): they only cost bytes. */
-function dropHelperTracks(doc: Document): void {
-  const needed = new Set<Node>();
-  for (const skin of doc.getRoot().listSkins()) for (const joint of skin.listJoints()) needed.add(joint);
-  for (const node of doc.getRoot().listNodes()) if (node.getName().startsWith("handslot.")) needed.add(node);
-  for (const anim of doc.getRoot().listAnimations()) {
-    for (const channel of anim.listChannels()) {
-      const target = channel.getTargetNode();
-      if (!target || !needed.has(target)) channel.dispose();
-    }
-  }
-}
-
-const STATIC_EPSILON = 1e-4;
-
-/** Drops tracks that hold the node's rest value for the whole clip: playing them changes nothing. */
-function dropStaticTracks(doc: Document): void {
-  for (const anim of doc.getRoot().listAnimations()) {
-    for (const channel of anim.listChannels()) {
-      const target = channel.getTargetNode();
-      const output = channel.getSampler()?.getOutput();
-      if (!target || !output) continue;
-      const rest =
-        channel.getTargetPath() === "translation"
-          ? target.getTranslation()
-          : channel.getTargetPath() === "rotation"
-            ? target.getRotation()
-            : channel.getTargetPath() === "scale"
-              ? target.getScale()
-              : null;
-      if (!rest) continue;
-      const size = output.getElementSize();
-      const values = output.getArray()!;
-      let isRest = true;
-      for (let i = 0; i < values.length && isRest; i++) {
-        isRest = Math.abs(values[i]! - rest[i % size]!) <= STATIC_EPSILON;
-      }
-      if (isRest) channel.dispose();
-    }
-    for (const sampler of anim.listSamplers()) {
-      if (!anim.listChannels().some((c) => c.getSampler() === sampler)) sampler.dispose();
-    }
-  }
-}
-
-async function limitTriangles(doc: Document, spec: ModelSpec): Promise<void> {
-  const max = spec.maxTriangles;
-  if (max === undefined) return;
-  await MeshoptSimplifier.ready;
-  let error = BASE_ERROR;
-  for (let pass = 0; pass < MAX_SIMPLIFY_PASSES && countTriangles(doc) > max; pass++) {
-    await doc.transform(
-      simplify({ simplifier: MeshoptSimplifier, ratio: max / countTriangles(doc), error }),
-    );
-    error *= 2;
-  }
-  const triangles = countTriangles(doc);
-  if (triangles > max) throw new Error(`${spec.out}: ${triangles} triangles, limit ${max}`);
-}
-
 async function buildModel(spec: ModelSpec): Promise<{ triangles: number }> {
   const doc = await io.read(sourcePath(spec.source));
   removeNodes(doc, spec);
   await attachAll(doc, spec);
-  keepClips(doc, spec);
+  keepClips(doc, spec.clips, spec.out);
   dropHelperTracks(doc);
   await doc.transform(dedup(), prune({ keepLeaves: true }), weld());
-  await limitTriangles(doc, spec);
-  if (Object.keys(spec.clips).length > 0) await doc.transform(resample());
-  dropStaticTracks(doc);
-  await doc.transform(dedup());
-  await doc.transform(prune({ keepLeaves: true }));
+  await limitTriangles(doc, spec.maxTriangles, spec.out);
+  await trimAnimated(doc);
   const out = join(MODELS_DIR, spec.out);
   await mkdir(dirname(out), { recursive: true });
   await io.write(out, doc);
   return { triangles: countTriangles(doc) };
-}
-
-function sourceUrl(ref: string): string {
-  const { key, path } = splitRef(ref);
-  const s = SOURCES[key];
-  return `https://raw.githubusercontent.com/KayKit-Game-Assets/${s.repo}/${s.commit}/${s.root}/${path}`;
 }
 
 async function licenseRow(spec: ModelSpec): Promise<string> {
@@ -201,7 +96,8 @@ async function licenseRow(spec: ModelSpec): Promise<string> {
 }
 
 async function writeLicenses(rows: string[]): Promise<void> {
-  await writeFile(LICENSES, mergeModelRows(await readFile(LICENSES, "utf8"), rows));
+  const blender = BLENDER_MODELS.map((m) => `models/${m.out}`);
+  await writeFile(LICENSES, mergeModelRows(await readFile(LICENSES, "utf8"), rows, blender));
 }
 
 async function main(): Promise<void> {

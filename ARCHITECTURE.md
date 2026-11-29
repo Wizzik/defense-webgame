@@ -28,6 +28,7 @@ data/generated --> sim/ (pure, deterministic) --> client/ (Three.js rendering + 
 | `tests/` | repository guards (map files, `sim/` purity) | |
 | `assets/` | CC0 assets, each listed in `assets/LICENSES.md` | |
 | `tools/assets-build/` | pinned KayKit sources → `assets/models/` (`npm run assets:fetch`, `npm run assets:build`) | sources in untracked `assets-source/` |
+| `tools/blender-build/` | Blender hero models: `bpy` recipes in `heroes/`, shared code in `lib/`, `run.ts` trims the GLB (`npm run blender:build`) | KayKit rig and clips read from `assets-source/` |
 | `docs/` | spec, plans, status, decisions | map names allowed |
 
 ## Assets

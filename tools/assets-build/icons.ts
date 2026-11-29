@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { targetPath } from "./fetch";
 import { optimizeIcon } from "./icon-svg";
 import { ICON_AUTHORS, ICON_DOWNLOADED, iconFile, iconRefs, pageUrl, rawUrl } from "./icons-manifest";
@@ -57,7 +57,7 @@ async function main(): Promise<void> {
   console.log(`assets:icons: ${refs.length} icons, ${bytes} bytes, ${(await readdir(OUT)).length} files`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   main().catch((e) => {
     console.error(e);
     process.exit(1);
