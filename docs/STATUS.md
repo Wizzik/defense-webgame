@@ -43,8 +43,9 @@ Updated 2026-11-29 (Blender Stonehorn merged; later: Blender models for the rest
   in the owner's colour under each, a copy in its owner's colour.
 - Co-op end screen: the host has "Choose world and difficulty" next to "Again (same group)".
 - First eight heroes: their AoE per cast is in the band of the later ones; their meter was lopsided. A new ability
-  `power` multiplier evens it out (DECISIONS, The first eight heroes by the damage meter). **Open:** 12 of 24 heroes
-  win 0 of 20 with no gear now, a balance pass over all heroes is needed (Petr decides).
+  `power` multiplier evens it out (DECISIONS, The first eight heroes by the damage meter). **Open:** measured as Petr plays
+  (hero power x1.25), 13 heroes win 1-4 of 20, Serpent Shaman 12, Stormseer 8, Sparkshot 5 are above, eight win 0
+  (Galestrider, Gravecaller, Ironroar, Mistwarden, Razorwind, Redcleaver, Rimebreaker, Stonebeard): Petr decides.
 - Digest -> `65c96ee2`. Generated json edited by the data-build rule (abilities `power`, Spirit Pack `moveSpeed`,
   three hero powers, `bossStunImmuneSeconds`): rerun `data:build` locally to confirm.
 - **What Petr checks** (after the merge):

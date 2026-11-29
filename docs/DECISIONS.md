@@ -27,10 +27,13 @@ file is there; search it (`grep -n`) before you change a rule of those areas, do
 - **After** (wins of 20; meter): Stonehorn 2 (Rock Rupture 39 %, Groundbreaker 9 %), Gravecaller 0 (Grave Grasp 54 %,
   Skull Ring 15 %, Bone Stampede 9 %), Serpent Shaman 3 (was 5; Forked Bolt 44 %, Serpent Totem 36 %), Sparkshot 1
   (was 0), Redcleaver 1 (Rot Field 15 %), Tidecaller 2 (was 1; Crushing Wave 28 %), Mistwarden 0, Nightglaive 0.
-- **Open:** 12 of the 24 heroes win 0 of 20 with no gear since the boss spells and harder enemies (2026-11-28/29), the
-  later heroes as well (Emberclaw, Frostweaver, Galestrider, Ironroar, Mirrorblade, Rimebreaker, Stonebeard,
-  Thunderhoof); Gravecaller, Mistwarden and Nightglaive fall in the first 2 minutes at any power tried. The balance
-  target (1-4 of 20) needs a pass over every hero (or the early enemies), not this one.
+- **Measured as Petr plays** (Harder enemies: the player is about 25 % stronger than the autopilot): every hero's
+  `power` x1.25, the same 20 seeds. Wins of 20, autopilot -> x1.25: in the band 1-4: Arcfang 1, Ashsinger 1, Dawnhammer 2,
+  Deadeye 2, Emberclaw 2, Frostweaver 1, Lightbinder 4, Mirrorblade 3, Nightglaive 1, Skyweaver 2, Stonehorn 2,
+  Thunderhoof 1, Tidecaller 2; above it: Serpent Shaman 12, Stormseer 8, Sparkshot 5; at 0: Galestrider, Gravecaller,
+  Ironroar, Mistwarden, Razorwind, Redcleaver, Rimebreaker, Stonebeard (most fall at minutes 2-4). Not tuned here:
+  Petr decides whether to lift the eight, trim the three, or wait for his own playtest (x1.25 on damage is only a stand-in
+  for a player who dodges; one 20-seed run swings by 4-8 wins).
 - **Steel Cyclone** (Mirrorblade's ultimate, radius 50, bursts of 300) now starts when an enemy is within its bursts'
   reach: with the copies running at the crowd no enemy touched the hero any more and it never cast. Every other
   ticking area has a radius above its burst radius and is unchanged.
