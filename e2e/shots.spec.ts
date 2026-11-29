@@ -288,3 +288,35 @@ test("shot: orbs", async ({ page }) => {
   await page.waitForTimeout(400);
   await shot(page, "orbs");
 });
+
+/** The pilot heroes of the spell graphics (plan 2026-11-29): each mid-cast at phase 10, every spell at its top level. */
+const SPELL_PILOTS = ["stonehorn", "gravecaller", "ashsinger", "frostweaver"];
+
+test("shot: spells", async ({ page }) => {
+  test.setTimeout(6 * 60_000);
+  for (const hero of SPELL_PILOTS) {
+    await startRun(page, `seed=7&hero=${hero}&debug=1&phase=10`);
+    await page.evaluate(() => {
+      const g = window.__game!;
+      for (let slot = 0; slot < 4; slot++) g.debug!.setAbilityLevel(slot, 9);
+      g.debug!.spawnEach();
+    });
+    // the shot with the most live effects of a few seconds of fighting
+    let best = -1;
+    for (let i = 0; i < 24; i++) {
+      const live = await page.evaluate((step) => {
+        const g = window.__game!;
+        if (g.screen === "levelUp" || g.screen === "chest") return -1;
+        if (step % 6 === 0) g.debug!.spawnEach();
+        return Object.values(g.render.vfx).reduce((a, b) => a + b, 0);
+      }, i);
+      if (live === -1) {
+        await page.keyboard.press("1");
+      } else if (live > best) {
+        best = live;
+        await shot(page, `spells-${hero}`);
+      }
+      await page.waitForTimeout(250);
+    }
+  }
+});

@@ -4,10 +4,14 @@ export interface Settings {
   sfx: number;
   shake: boolean;
   numbers: boolean;
+  /** Spell effects: "full", or "reduced" (dimmer, half the motes; other players' effects dimmer still). */
+  spellFx: SpellFx;
 }
 
+export type SpellFx = "full" | "reduced";
+
 export const SETTINGS_KEY = "defense-webgame.settings";
-export const DEFAULT_SETTINGS: Readonly<Settings> = { master: 0.8, music: 0.3, sfx: 0.8, shake: true, numbers: true };
+export const DEFAULT_SETTINGS: Readonly<Settings> = { master: 0.8, music: 0.3, sfx: 0.8, shake: true, numbers: true, spellFx: "full" };
 
 function volume(v: unknown, fallback: number): number {
   return typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : fallback;
@@ -34,6 +38,7 @@ export function loadSettings(storage: Pick<Storage, "getItem"> | null): Settings
     sfx: volume(o.sfx, d.sfx),
     shake: flag(o.shake, d.shake),
     numbers: flag(o.numbers, d.numbers),
+    spellFx: o.spellFx === "reduced" || o.spellFx === "full" ? o.spellFx : d.spellFx,
   };
 }
 

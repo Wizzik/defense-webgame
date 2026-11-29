@@ -19,13 +19,13 @@ describe("settings store", () => {
   });
 
   it("clamps bad values", () => {
-    const s = loadSettings(memory(JSON.stringify({ master: 7, music: -1, sfx: "x", shake: "no", numbers: false })));
-    expect(s).toEqual({ master: 1, music: 0, sfx: 0.8, shake: true, numbers: false });
+    const s = loadSettings(memory(JSON.stringify({ master: 7, music: -1, sfx: "x", shake: "no", numbers: false, spellFx: "low" })));
+    expect(s).toEqual({ master: 1, music: 0, sfx: 0.8, shake: true, numbers: false, spellFx: "full" });
   });
 
   it("round-trips", () => {
     const store = memory();
-    const s = { master: 0.3, music: 0.2, sfx: 0.9, shake: false, numbers: false };
+    const s = { master: 0.3, music: 0.2, sfx: 0.9, shake: false, numbers: false, spellFx: "reduced" as const };
     saveSettings(store, s);
     expect(loadSettings(store)).toEqual(s);
   });
