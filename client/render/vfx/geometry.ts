@@ -29,19 +29,37 @@ export function bandRing(inner: number, segments = 64): BufferGeometry {
 }
 
 /**
- * Two crossed strips along z from -0.5 to 0.5, `segments` long, one spanning x and one spanning y (each from -0.5 to
- * 0.5): a bolt that reads from any side. uv.x runs across a strip, uv.y along it.
+ * Two crossed strips along z from -0.5 to 0.5, `segments` long, one spanning x and one spanning y: a bolt that reads
+ * from any side. Each strip is `core` wide around a jagged centre line (zigzag of the band [-0.5, 0.5], fixed per
+ * build, tapered to the ends). The jag lives in the geometry: a TSL `positionNode` would run after the instance
+ * matrix and lose the strip's own frame. uv.x runs across a strip, uv.y along it.
  */
-export function crossStrip(segments = 24): BufferGeometry {
+export function crossStrip(segments = 24, core = 0.3): BufferGeometry {
   const positions: number[] = [];
   const uvs: number[] = [];
   const index: number[] = [];
+  // a fixed zigzag: a small integer hash, so every build is the same
+  let h = 0x9e3779b9;
+  const next = (): number => {
+    h ^= h << 13;
+    h ^= h >>> 17;
+    h ^= h << 5;
+    return ((h >>> 0) / 4294967296) - 0.5;
+  };
+  const ox: number[] = [];
+  const oy: number[] = [];
+  for (let s = 0; s <= segments; s++) {
+    const taper = Math.sqrt(Math.sin((s / segments) * Math.PI));
+    ox.push(next() * 0.8 * taper);
+    oy.push(next() * 0.8 * taper);
+  }
+  const half = core / 2;
   for (let plane = 0; plane < 2; plane++) {
     const base = positions.length / 3;
     for (let s = 0; s <= segments; s++) {
       const z = s / segments - 0.5;
-      if (plane === 0) positions.push(-0.5, 0, z, 0.5, 0, z);
-      else positions.push(0, -0.5, z, 0, 0.5, z);
+      if (plane === 0) positions.push(ox[s]! - half, oy[s]!, z, ox[s]! + half, oy[s]!, z);
+      else positions.push(ox[s]!, oy[s]! - half, z, ox[s]!, oy[s]! + half, z);
       uvs.push(0, s / segments, 1, s / segments);
       if (s < segments) {
         const k = base + s * 2;

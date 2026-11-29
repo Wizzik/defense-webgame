@@ -45,6 +45,11 @@ export class AbilityFx implements RunView {
   /** Per player and slot: where the bolt of a chain spell stands now (scene x, z); a Cast puts it on the hero. */
   private readonly chainX = new Float32Array(MAX_PLAYERS * SLOTS);
   private readonly chainZ = new Float32Array(MAX_PLAYERS * SLOTS);
+  /** Per player: where his last attack struck, and where a bounce leap flashed just before its hit (NaN: none). */
+  private readonly attackX = new Float64Array(MAX_PLAYERS);
+  private readonly attackZ = new Float64Array(MAX_PLAYERS);
+  private readonly leapX = new Float64Array(MAX_PLAYERS).fill(Number.NaN);
+  private readonly leapZ = new Float64Array(MAX_PLAYERS).fill(Number.NaN);
   private lastRun: Run | null = null;
   /** The colour of each player's hero, and the element of his attacks, computed when the run changes. */
   private readonly heroColors: Rgb[] = [];
@@ -180,7 +185,9 @@ export class AbilityFx implements RunView {
     const radius = events.value[event]! * SCENE_SCALE;
     const owner = eventOwner(run, event);
     if (slot < 0) {
-      // an attack's bounce flash or an item's splash
+      // an attack's bounce flash or an item's splash; a leap's hit follows at the same point and draws from the last one
+      this.leapX[player] = x;
+      this.leapZ[player] = z;
       this.vfx.burst(now, x, z, radius * 0.6, this.heroPalettes[player] ?? this.heroPalettes[0]!, k * 0.7);
       return;
     }
@@ -298,9 +305,16 @@ export class AbilityFx implements RunView {
         const reach = Math.sqrt(dx * dx + dz * dz);
         this.vfx.swing(now, heroX, heroZ, dx, dz, Math.max(0.9, reach), pal, k * 0.8);
       } else {
-        const jag = pal === palette("storm") || pal === palette("spark") ? 0.6 : 0.3;
-        this.vfx.zap(now, heroX, heroZ, x, z, jag, pal, k * 0.8, 0.12);
+        // a bounce leaps from the enemy struck before (its Blast came just before this hit, at the same point)
+        const leap = this.leapX[player] === x && this.leapZ[player] === z;
+        const fromX = leap ? this.attackX[player]! : heroX;
+        const fromZ = leap ? this.attackZ[player]! : heroZ;
+        const jag = pal === palette("storm") || pal === palette("spark") ? 0.8 : 0.5;
+        this.vfx.zap(now, fromX, fromZ, x, z, jag, pal, k, 0.15);
       }
+      this.attackX[player] = x;
+      this.attackZ[player] = z;
+      this.leapX[player] = Number.NaN;
     } else if (source === 1) {
       const slot = events.v[event]!;
       const kind = abilities[slot]?.def.kind;
