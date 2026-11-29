@@ -141,7 +141,8 @@
         2.6,
         3
       ]
-    }
+    },
+    "power": 2
   },
   {
     "id": "groundbreaker",
@@ -172,7 +173,8 @@
         275,
         300
       ]
-    }
+    },
+    "power": 3
   },
   {
     "id": "hunters-focus",
@@ -405,7 +407,8 @@
         5.5,
         7.5
       ]
-    }
+    },
+    "power": 0.6
   },
   {
     "id": "skull-ring",
@@ -493,7 +496,8 @@
         1200,
         1200
       ]
-    }
+    },
+    "power": 2
   },
   {
     "id": "bone-stampede",
@@ -539,7 +543,8 @@
         157,
         175
       ]
-    }
+    },
+    "power": 2
   },
   {
     "id": "serpent-totem",
@@ -675,7 +680,8 @@
         150,
         150
       ]
-    }
+    },
+    "power": 0.75
   },
   {
     "id": "mending-tide",
@@ -938,7 +944,8 @@
         4,
         4
       ]
-    }
+    },
+    "power": 2.5
   },
   {
     "id": "wailing-wave",
@@ -979,7 +986,8 @@
         5,
         5
       ]
-    }
+    },
+    "power": 2.5
   },
   {
     "id": "rocket-fan",
@@ -1161,7 +1169,8 @@
         8,
         8
       ]
-    }
+    },
+    "power": 3
   },
   {
     "id": "cleaver-toss",
@@ -1303,7 +1312,8 @@
         157,
         175
       ]
-    }
+    },
+    "power": 2
   },
   {
     "id": "crushing-wave",
@@ -1359,7 +1369,8 @@
         1600,
         1600
       ]
-    }
+    },
+    "power": 0.6
   },
   {
     "id": "stunning-tide",
@@ -1455,7 +1466,8 @@
         1400,
         1400
       ]
-    }
+    },
+    "power": 3
   },
   {
     "id": "drowned-lake",
@@ -1501,7 +1513,8 @@
         10,
         10
       ]
-    }
+    },
+    "power": 3
   },
   {
     "id": "arc-lightning",
@@ -3453,8 +3466,8 @@
       "cs": "Spirit Pack"
     },
     "description": {
-      "en": "Spirit wolves appear by the crowd and bite the enemies near them.",
-      "cs": "Spirit wolves appear by the crowd and bite the enemies near them."
+      "en": "Spirit wolves run beside you and bite the enemies near you.",
+      "cs": "Spirit wolves run beside you and bite the enemies near you."
     },
     "kind": "summon",
     "targeting": "densest_cluster",
@@ -3523,6 +3536,14 @@
         6,
         6,
         6
+      ],
+      "moveSpeed": [
+        480,
+        480,
+        480,
+        480,
+        480,
+        480
       ]
     }
   },

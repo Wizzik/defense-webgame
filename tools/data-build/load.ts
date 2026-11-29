@@ -99,6 +99,8 @@ export interface AbilityEntry {
   params: Record<string, ParamSpec>;
   /** Replaces the export's cooldown (map seconds per level, before `abilities.cooldown` of scaling.yaml). */
   cooldown?: ParamSpec;
+  /** Balance multiplier on the ability's damage and heals, copied as it is (data/schema/ability.ts). */
+  power?: number;
   /** Porting notes. data-build only checks where they are allowed and never writes them. */
   review?: { notes?: string; jassFunctions?: string[] };
 }

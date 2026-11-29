@@ -54,6 +54,7 @@
   description: { en: "Each of your spells sends a stunning shockwave around you.", cs: "Každé tvé kouzlo vyšle kolem tebe omračující otřes." }
   kind: on_cast
   targeting: on_cast
+  power: 2   # the meter pass of the first eight heroes (2026-11-29)
   params:
     damage: { design: [150, 300, 450, 600, 750] }
     radius: { design: [350, 350, 350, 350, 350] }
@@ -77,6 +78,7 @@
   description: { en: "A massive blow to everything around you.", cs: "Mohutný úder do všeho kolem tebe." }
   kind: nova
   targeting: around_self
+  power: 3   # the meter pass of the first eight heroes (2026-11-29)
   params:
     damage: DataA
     radius: area
@@ -137,6 +139,7 @@
   description: { en: "Strikes the thickest crowd and heals you for every hit.", cs: "Udeří do největšího shluku a za každý zásah tě vyléčí." }
   kind: area
   targeting: densest_cluster
+  power: 0.6   # the meter pass of the first eight heroes (2026-11-29)
   params:
     radius: area
     range: range
@@ -179,6 +182,7 @@
   description: { en: "A seeking bolt that hits the nearest enemy hard.", cs: "Samonaváděná střela, která tvrdě zasáhne nejbližšího nepřítele." }
   kind: projectile
   targeting: nearest_elite_first
+  power: 2   # the meter pass of the first eight heroes (2026-11-29)
   params:
     damage: { design: [500, 1000, 2500, 5000, 10000] }
     range: range
@@ -194,6 +198,7 @@
   description: { en: "Bones rain down around you for a while.", cs: "Kolem tebe chvíli prší kosti." }
   kind: ticking_area
   targeting: densest_cluster
+  power: 2   # the meter pass of the first eight heroes (2026-11-29)
   # The map's cooldown is 60, 40 (19.8, 13.2 s in the game: with 10 s of bones it ran most of the time).
   # Petr doubled it on 2026-11-19.
   cooldown: { design: [120, 80] }
@@ -249,6 +254,7 @@
   description: { en: "Lightning forks through the thickest crowd.", cs: "Blesk se rozvětví největším shlukem nepřátel." }
   kind: cone
   targeting: densest_cluster
+  power: 0.75   # the meter pass of the first eight heroes (2026-11-29)
   params:
     damage: DataA
     maxTargets: DataB
@@ -314,6 +320,7 @@
   description: { en: "Mist bursts keep striking around you for a few seconds.", cs: "Kolem tebe pár sekund udeřují výbuchy mlhy." }
   kind: ticking_area
   targeting: densest_cluster
+  power: 2.5   # the meter pass of the first eight heroes (2026-11-29)
   params:
     # The map's DataB is 100, 250, 400, 550, 700; the balance of phase 2b-2 (task 6) set 0.6 of each.
     tickDamage: { design: [60, 150, 240, 330, 420] }
@@ -328,6 +335,7 @@
   description: { en: "A wail that wounds and slows everything around you.", cs: "Kvílení, které zraní a zpomalí vše kolem tebe." }
   kind: nova
   targeting: around_self
+  power: 2.5   # the meter pass of the first eight heroes (2026-11-29)
   params:
     # Tuned in phase 2b-2, task 6 (docs/DECISIONS.md): the script values 1000 and 5000 (see review) x 0.93.
     damage: { design: [933, 4660] }
@@ -404,6 +412,7 @@
   description: { en: "Beams rain down around you for a while.", cs: "Kolem tebe chvíli prší paprsky." }
   kind: ticking_area
   targeting: around_self
+  power: 3   # the meter pass of the first eight heroes (2026-11-29)
   params:
     radius: area
     # Tuned in phase 2b-2, task 6 (docs/DECISIONS.md): the plan's 150 and 400 x 0.48.
@@ -465,6 +474,7 @@
   description: { en: "The ground around you rots and keeps hurting enemies.", cs: "Země kolem tebe hnije a průběžně zraňuje nepřátele." }
   kind: ticking_area
   targeting: densest_cluster
+  power: 2   # the meter pass of the first eight heroes (2026-11-29)
   params:
     radius: area
     # The map's duration is 10, 20; 10, 12 since the bursts got as often as the Bone Stampede's.
@@ -484,6 +494,7 @@
   description: { en: "A wide wave rolls through the enemies ahead.", cs: "Široká vlna se prožene nepřáteli před tebou." }
   kind: line
   targeting: move_direction
+  power: 0.6   # the meter pass of the first eight heroes (2026-11-29)
   params:
     # The map's DataA is 500, 1000, 1500, 2000, 4000; level 1 is lowered to 400 (phase 2b-2, task 6) so that
     # the first wave alone does not carry a player who does nothing.
@@ -511,6 +522,7 @@
   description: { en: "A bolt of water strikes the nearest enemy hard.", cs: "Vodní střela tvrdě zasáhne nejbližšího nepřítele." }
   kind: projectile
   targeting: nearest_elite_first
+  power: 3   # the meter pass of the first eight heroes (2026-11-29)
   params:
     # Tuned in phase 2b-2, task 6 (docs/DECISIONS.md): the script values 500 to 6000 (see review) x 0.6.
     damage: { design: [300, 600, 1200, 1800, 3600] }
@@ -532,6 +544,7 @@
   description: { en: "A lake rises around you and keeps drowning enemies.", cs: "Kolem tebe se zvedne jezero a topí nepřátele." }
   kind: ticking_area
   targeting: densest_cluster
+  power: 3   # the meter pass of the first eight heroes (2026-11-29)
   params:
     radius: area
     # Tuned in phase 2b-2, task 6 (docs/DECISIONS.md): 500 and 900 (see review) x 0.6.
@@ -1186,12 +1199,12 @@
 - id: spirit-pack
   source: A083
   name: { en: Spirit Pack, cs: Spirit Pack }
-  description: { en: "Spirit wolves appear by the crowd and bite the enemies near them.", cs: "Spirit wolves appear by the crowd and bite the enemies near them." }
+  description: { en: "Spirit wolves run beside you and bite the enemies near you.", cs: "Spirit wolves run beside you and bite the enemies near you." }
   kind: summon
   targeting: densest_cluster
   params:
     # Feral Spirit: DataB 3, 2, 3, 2, 3 wolves of 100, 300, 300, 500, 500 damage for 60 s (cooldown 30). The game
-    # raises wards (the wolves hold their spot): count, a 20 s life (like Serpent Totem's 15) and the cap are design
+    # raised wards at first (the wolves held their spot; pets since 2026-11-29): count, a 20 s life (like Serpent Totem's 15) and the cap are design
     # values; the bite is the map's 100 rising to 500 more evenly, in the totem's units (Serpent Totem writes 333 for
     # the map's 101: x 3.3, then x 0.3 in data-build); range is the object data range (800).
     count: { design: [2, 2, 3, 3, 3] }
@@ -1201,6 +1214,9 @@
     attackRange: { design: [300, 300, 300, 300, 300] }
     attackInterval: { design: [0.5, 0.5, 0.5, 0.5, 0.5] }
     maxAlive: { design: [4, 4, 6, 6, 6] }
+    # Petr 2026-11-29: the wolves walk with the hero and run at the enemies near him (pets, sim/allies.ts); they bite
+    # from close by, so attackRange no longer counts for them.
+    moveSpeed: { design: [480, 480, 480, 480, 480] }
   review:
     jassFunctions:
       - Trig_Level_Ability_Actions

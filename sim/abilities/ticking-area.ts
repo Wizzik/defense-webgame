@@ -23,7 +23,9 @@ export function updateTickingArea(run: Run, slot: AbilitySlot, index: number): v
   if (!slot.active) {
     const mode = castMode(run, index);
     if (mode === CastMode.None) return;
-    if (mode === CastMode.Auto && countEnemiesWithin(run, hero.x, hero.y, radius) < 1) return;
+    // a spell whose bursts reach past its own radius (Steel Cyclone: 50 and 300) waits for an enemy in their reach
+    const wake = Math.max(radius, (p.hitRadius?.[L] ?? 0) * hero.stats.areaScale);
+    if (mode === CastMode.Auto && countEnemiesWithin(run, hero.x, hero.y, wake) < 1) return;
     slot.active = true;
     slot.ticksLeft = total;
     startCast(run, index, radius, hero.x, hero.y, 0, 0);

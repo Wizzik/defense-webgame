@@ -23,7 +23,9 @@ describe("slotSpellPower", () => {
       const own = intPart(r) * (r.hero.def.power ?? 1);
       const [first, end] = sharedSlotRange(r);
       for (let slot = 0; slot < r.abilities.length; slot++) {
-        const expected = slot >= first && slot < end ? intPart(r) * 0.4 : own;
+        // times the ability's own power (design/abilities.yaml `power`, the meter pass of 2026-11-29)
+        const ownPower = r.abilities[slot]!.def.power ?? 1;
+        const expected = (slot >= first && slot < end ? intPart(r) * 0.4 : own) * ownPower;
         expect(slotSpellPower(r, slot), `${hero} slot ${slot}`).toBeCloseTo(expected, 9);
       }
     }

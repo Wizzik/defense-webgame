@@ -26,6 +26,7 @@ export function mapAbility(exp: ExportAbility, entry: AbilityEntry): Ability {
     levels: exp.levels,
     cooldown: resolve("cooldown", entry.cooldown ?? "cooldown"),
     params,
+    ...(entry.power !== undefined ? { power: entry.power } : {}),
   } as Ability;
 }
 
@@ -74,5 +75,6 @@ export function mapDesignAbility(entry: AbilityEntry): Ability {
     levels: levels as number,
     cooldown: values.get("cooldown") as number[],
     params,
+    ...(entry.power !== undefined ? { power: entry.power } : {}),
   } as Ability;
 }

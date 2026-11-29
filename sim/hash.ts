@@ -115,6 +115,7 @@ export function stateHash(run: Run): number {
     mixFloat(e.hp[i]);
     mixInt(e.attackCooldown[i]);
     mixInt(e.stunTicks[i]);
+    mixInt(e.stunImmuneTicks[i]);
     mixInt(e.healCooldown[i]);
     mixInt(e.aggro[i]);
     // mixed only with several players, so a one-player run hashes as before

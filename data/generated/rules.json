@@ -87,7 +87,8 @@
       "ability": 90,
       "seconds": 0.15
     },
-    "bossStunScale": 0.25
+    "bossStunScale": 0.25,
+    "bossStunImmuneSeconds": 3
   },
   "phases": [
     {

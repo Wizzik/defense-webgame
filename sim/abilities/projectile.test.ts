@@ -45,7 +45,7 @@ describe("projectile", () => {
       if (hits.length > 0) {
         hitStep = n;
         expect(run.events.a[hits[0]]).toBe(target);
-        expect(run.events.value[hits[0]]).toBeCloseTo(p.damage[0] * run.hero.stats.spellPower, 9);
+        expect(run.events.value[hits[0]]).toBeCloseTo(p.damage[0] * run.hero.stats.spellPower * (run.abilities[SLOT]!.def.power ?? 1), 9);
       }
     }
     expect(hitStep).toBeGreaterThanOrEqual(expected - 1);

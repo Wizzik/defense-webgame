@@ -263,6 +263,7 @@ export const messagesEn = {
   "end.seed": "Seed: {seed}",
   "end.again": "Play again",
   "end.againGroup": "Again (same group)",
+  "end.course": "Choose world and difficulty",
   "end.waitHost": "Waiting for the host to start again...",
   "end.gear": "Gear for the next run",
   "end.leave": "Leave",

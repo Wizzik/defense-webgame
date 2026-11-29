@@ -89,7 +89,7 @@
       "swift-pace"
     ],
     "ultimate": "shadow-sisters",
-    "power": 0.48
+    "power": 0.55
   },
   {
     "id": "gravecaller",
@@ -137,7 +137,7 @@
       "soul-bolt"
     ],
     "ultimate": "bone-stampede",
-    "power": 0.26
+    "power": 0.36
   },
   {
     "id": "serpent-shaman",
@@ -215,7 +215,11 @@
       "range": 600,
       "cooldown": 0.75,
       "damageMin": 2,
-      "damageMax": 8
+      "damageMax": 8,
+      "splash": {
+        "radius": 150,
+        "share": 0.5
+      }
     },
     "signatureAbilities": [
       "soul-burst",
@@ -223,7 +227,7 @@
       "mist-surge"
     ],
     "ultimate": "wailing-wave",
-    "power": 1
+    "power": 1.2
   },
   {
     "id": "sparkshot",
@@ -320,7 +324,7 @@
     ],
     "ultimate": "rot-field",
     "damageTaken": 0.5,
-    "power": 0.38
+    "power": 0.46
   },
   {
     "id": "tidecaller",
@@ -404,7 +408,11 @@
       "cooldown": 0.38,
       "damageMin": 2,
       "damageMax": 24,
-      "strikes": 2
+      "strikes": 2,
+      "splash": {
+        "radius": 225,
+        "share": 0.4
+      }
     },
     "signatureAbilities": [
       "sweeping-blades",
@@ -882,7 +890,7 @@
     ],
     "ultimate": "roaring-axe",
     "damageTaken": 0.5,
-    "power": 0.15
+    "power": 0.18
   },
   {
     "id": "stonebeard",
@@ -931,7 +939,7 @@
     ],
     "ultimate": "titan-form",
     "damageTaken": 0.5,
-    "power": 0.3
+    "power": 0.51
   },
   {
     "id": "rimebreaker",
@@ -967,7 +975,11 @@
       "cooldown": 0.38,
       "damageMin": 2,
       "damageMax": 12,
-      "strikes": 2
+      "strikes": 2,
+      "splash": {
+        "radius": 225,
+        "share": 0.4
+      }
     },
     "signatureAbilities": [
       "rime-wave",
@@ -1121,6 +1133,6 @@
     ],
     "ultimate": "twister-rampage",
     "damageTaken": 0.5,
-    "power": 0.22
+    "power": 0.26
   }
 ]

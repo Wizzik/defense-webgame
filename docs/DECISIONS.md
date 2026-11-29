@@ -8,6 +8,76 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## The final boss: hp -25 % (2026-11-29; Petr: "snížit hp last bossovi v mapách o 25%, fightil jsem to 6 minut, target je tak 2-3min")
+
+- Dread Regent (the final boss of every world; its name and look per world come from `design/worlds.yaml`) hp
+  multiplier 400 -> 300: 770700 -> 578025 hp (map 1835 x 300 x `enemies.hp` 0.35, then `bossHp` x3).
+- A 6-minute fight at -25 % hp is about 4.5 minutes by damage alone; the 2-3 minute target may need about -50 % (Petr
+  decides after he plays it).
+
+## The first eight heroes by the damage meter (2026-11-29; Petr: "zkontrolovat aoe damage prvních 8 hrdinů, jestli mají balance attacku a spellů podobně nastavený jako ostatní hrdinové tvoření později"; the numbers are Claude's)
+
+- **Finding** (`sim:run --seeds 1-20`, no gear, world 1 normal, all 24 heroes): one cast of the strongest spell at
+  phase 5 is in the same band for the first eight (98-335 damage) as for the later sixteen (25-460): their AoE is not
+  stronger. What differs is the spread: the later heroes were tuned by the meter (top spell 20-35 %, ultimate 15-30 %),
+  the first eight never were: Grave Grasp 59 %, Falling Stars 63 % (ultimate 7 %), Soul Burst 49 %, Forked Bolt 48 %,
+  Crushing Wave 42 % (ultimate 5 %), Groundbreaker 5 %, Beam Swarm 3 %.
+- **New field** `power` on an ability (design/abilities.yaml, copied as it is into data/generated): a multiplier on its
+  damage and heals on top of the hero's spell power (sim/abilities/slot-power.ts). It is exact without the map export,
+  where a map row (`DataA`) cannot be rescaled in a cloud session.
+- **Kept multipliers:** Grave Grasp 0.6, Soul Bolt 2, Bone Stampede 2; Forked Bolt 0.75; Mist Surge 2.5, Wailing Wave
+  2.5; Beam Swarm 3; Crushing Wave 0.6, Riptide 3, Drowned Lake 3; Groundbreaker 3, Seismic Echo 2; Rot Field 2.
+  Soul Burst 0.55 and Falling Stars 0.5 were tried and dropped: an area spell overkills the crowd, so its share hardly
+  moved (49 -> 48 %, 63 -> 58 %) while the hero only got weaker; Falling Stars stays the heart of Nightglaive's kit,
+  as the attack is Sparkshot's and Deadeye's.
+- **Hero power:** Gravecaller 0.26 -> 0.3, Nightglaive 0.48 -> 0.55, Mistwarden 1 -> 1.2.
+- **After** (wins of 20; meter): Stonehorn 2 (Rock Rupture 39 %, Groundbreaker 9 %), Gravecaller 0 (Grave Grasp 54 %,
+  Skull Ring 15 %, Bone Stampede 9 %), Serpent Shaman 3 (was 5; Forked Bolt 44 %, Serpent Totem 36 %), Sparkshot 1
+  (was 0), Redcleaver 1 (Rot Field 15 %), Tidecaller 2 (was 1; Crushing Wave 28 %), Mistwarden 0, Nightglaive 0.
+- **Measured as Petr plays** (Harder enemies: the player is about 25 % stronger than the autopilot): every hero's
+  `power` x1.25, the same 20 seeds. Wins of 20, autopilot -> x1.25: in the band 1-4: Arcfang 1, Ashsinger 1, Dawnhammer 2,
+  Deadeye 2, Emberclaw 2, Frostweaver 1, Lightbinder 4, Mirrorblade 3, Nightglaive 1, Skyweaver 2, Stonehorn 2,
+  Thunderhoof 1, Tidecaller 2; above it: Serpent Shaman 12, Stormseer 8, Sparkshot 5; at 0: Galestrider, Gravecaller,
+  Ironroar, Mistwarden, Razorwind, Redcleaver, Rimebreaker, Stonebeard (most fall at minutes 2-4). Not tuned here:
+  x1.25 on damage is only a stand-in for a player who dodges; one 20-seed run swings by 4-8 wins.
+- **The eight lifted** (Petr, 2026-11-29: "Má těchto 8 bounce nebo splash attack? ... pokud nemají doplň a změř, pokud
+  mají, zvyš jim trochu sílu, aby byli alespoň 1-4 / 20"): Mistwarden, Razorwind and Rimebreaker had neither, now
+  splash: Mistwarden 150 / 50 % (Lightbinder's), Razorwind and Rimebreaker 225 / 40 % (the melee cleave); their power
+  stays. The five with a bounce or a splash got power: Gravecaller 0.3 -> 0.36, Redcleaver 0.38 -> 0.46, Ironroar
+  0.15 -> 0.18, Galestrider 0.22 -> 0.26 (x1.2), Stonebeard 0.3 -> 0.51 (x1.7; x1.2 and x1.4 won 0). Wins of 20 at
+  x1.25: Mistwarden 1, Razorwind 4, Rimebreaker 2, Gravecaller 2, Redcleaver 2, Ironroar 1, Galestrider 2, Stonebeard 3.
+  Serpent Shaman (12), Stormseer (8) and Sparkshot (5) above the band are not trimmed (Petr asked for the floor).
+  Still without a bounce or a splash: Stonehorn, Serpent Shaman, Dawnhammer, Deadeye, Stormseer (all at 1 or more).
+  Digest -> `e4952910`.
+- **Steel Cyclone** (Mirrorblade's ultimate, radius 50, bursts of 300) now starts when an enemy is within its bursts'
+  reach: with the copies running at the crowd no enemy touched the hero any more and it never cast. Every other
+  ticking area has a radius above its burst radius and is unchanged.
+- Digest `314a00ef` -> `65c96ee2` (with the stun immunity and the pets).
+
+## Bosses: stun immunity, summons that walk, co-op course on the end screen (2026-11-29; Petr: "když moc často útočíme na bosse, jakoby freeznou a nic nedělají"; "když mají někteří hrdinové summon, tak aby chodil s hrdinou, případně běhal a útočil na enemy. Kromě ward"; "při again obrazovce šlo vybrat co dál chceme hrát na jakou obtížnost"; the numbers and looks are Claude's)
+
+- **The freeze was a chain of stuns.** Every stun cancels a boss's slam and charge and skips its spells; with stun
+  heroes the autopilot kept the first boss stunned 33-37 % of the time (Stonehorn, Thunderhoof, Ironroar), a group
+  far more. Now a stun that lands on a boss makes it ignore new stuns until `rules.enemies.bossStunImmuneSeconds`
+  (**3 s**) after that stun ends (`EnemyStore.stunImmuneTicks`, sim/combat.ts `stunEnemy`); `bossStunScale` 0.25 stays.
+  Stunned share after: 6-15 %. Common enemies and elites are unchanged.
+- **Pets:** a ward summon with `moveSpeed` (only Spirit Pack, 480) is a pet (`AllyKind.Pet`): it comes out beside the
+  hero (`PET_OFFSETS`), runs at the enemy nearest the hero within `SUMMON_CHASE_RANGE` (650) and bites within
+  `PET_BITE_REACH` (40) past the edges, every `attackInterval`, for `damage` x spell power; with nobody near, or
+  farther than `PET_LEASH` (900) from the hero, it comes back to its place. Pets pass through walls like the copies.
+- **Copies** (Shadow Sisters, Doubles, Twin Shades, Mirror Dance) run at the enemy nearest the hero within 650 until
+  it is in their attack reach, else they keep the formation: a melee hero's copies hit something now.
+- **Wards stay where they are raised** (Serpent Totem, Sentry Ward, Wisp Ward).
+- **Looks** (`client/render/summon-looks.ts`, our own low-poly shapes): Serpent Totem the teal totem, Sentry Ward a
+  post with a glowing blue eye, Wisp Ward a floating lilac light over a crystal, Spirit Pack translucent blue wolves
+  that bob as they run; a ring in the owner's colour under every ward and pet, and a copy takes its owner's colour
+  (co-op: whose summon it is). Pets draw no bolt when they bite.
+- **Co-op end screen:** the host gets `#end-course` ("Choose world and difficulty"): it opens the world choice, and
+  its Start starts the group's next run on that course over the same links (`CoopSetup.restart(world, difficulty)`);
+  Back returns to the end screen. `#again` still replays the same course.
+- Balance (Spirit Pack): Stormseer 2 -> 3 wins of 20 with no gear, Spirit Pack's meter share 12 -> 7 %; Mirrorblade's
+  copies 12 + 6 -> 18 + 18 %.
+
 ## Boss spells hit for about 30 % of the hero's hp (2026-11-29; Petr: "zvednout dmg spellu bossů na 2x? Člověka co hraje skoro netrefí nikdy a když už trefí mělo by to bolet, třeba u 30% hp", then the ~30 % option)
 
 - `rules.bossSpells.damageShare` 0.4 -> **1.5** (x3.75; x2 would have made 12-18 %). One landing circle of rain, line or

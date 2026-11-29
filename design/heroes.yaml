@@ -29,7 +29,7 @@
   signatureAbilities: [falling-stars, hunters-focus, swift-pace]
   ultimate: shadow-sisters
   attack: { rangeScale: 2, bounce: { count: 4, range: 400, falloff: 0.25 } }   # Petr: ranged heroes reach twice as far; the map's mbounce weapon leaps (Petr 2026-11-28, Ashsinger's numbers)
-  power: 0.48   # the bounce pass (Petr 2026-11-28: bouncing shots as in the map): about 10 % autopilot wins with no gear
+  power: 0.55   # the meter pass of the first eight heroes (2026-11-29): with the boss spells and stun immunity
 
 - id: gravecaller
   source: O00F
@@ -39,7 +39,7 @@
   signatureAbilities: [grave-grasp, skull-ring, soul-bolt]
   ultimate: bone-stampede
   attack: { rangeScale: 2, bounce: { count: 4, range: 400, falloff: 0.25 } }   # Petr: ranged heroes reach twice as far; the map's mbounce weapon leaps (Petr 2026-11-28, Ashsinger's numbers)
-  power: 0.26   # the bounce pass (Petr 2026-11-28: bouncing shots as in the map): about 10 % autopilot wins with no gear
+  power: 0.36   # the meter pass of 2026-11-29: 1-4 wins of 20 measured at x1.25 (Petr plays about 25 % stronger)
 
 - id: serpent-shaman
   source: O00X
@@ -62,9 +62,9 @@
   role: { en: "Caster. Wards and zones that grind crowds down.", cs: "Kouzelník. Strážci a zóny, které drtí davy." }
   signatureAbilities: [soul-burst, wisp-ward, mist-surge]
   ultimate: wailing-wave
-  attack: { rangeScale: 2 }   # Petr: ranged heroes reach twice as far
+  attack: { rangeScale: 2, splash: { radius: 150, share: 0.5 } }   # Petr: ranged heroes reach twice as far; splash like Lightbinder's (Petr 2026-11-29: every hero a bounce or a splash)
   # Petr 2026-11-29: written out at the 1.0 it had as the default (7 of 20 autopilot wins with --gear mid)
-  power: 1
+  power: 1.2   # the meter pass of the first eight heroes (2026-11-29): with the boss spells and stun immunity
 
 - id: sparkshot
   source: O010
@@ -85,7 +85,7 @@
   ultimate: rot-field
   attack: { cooldownScale: 0.45, strikes: 2, splash: { radius: 160, share: 0.5 } }   # two axes, fast, wide blows
   damageTaken: 0.5   # melee: stands in the crowd
-  power: 0.38   # batch 3 balance pass (after Sentry Ward = Serpent Totem, dash 10, blink 20): about 10 % autopilot wins with no gear
+  power: 0.46   # the meter pass of 2026-11-29: 1-4 wins of 20 measured at x1.25 (Petr plays about 25 % stronger)
 
 - id: tidecaller
   source: O00N
@@ -106,7 +106,7 @@
   role: { en: "Melee duelist. Frenzied blades, cleaves and crits.", cs: "Melee duelist. Frenzied blades, cleaves and crits." }
   signatureAbilities: [sweeping-blades, keen-edge, blade-frenzy]   # the cleave first: the only spell that deals damage early
   ultimate: crossing-strike
-  attack: { cooldownScale: 0.5, strikes: 2 }   # a duelist: two quick blades (all of his kit but the ultimate rides on the attack)
+  attack: { cooldownScale: 0.5, strikes: 2, splash: { radius: 225, share: 0.4 } }   # a duelist: two quick blades (all of his kit but the ultimate rides on the attack); cleave like the other melee heroes (Petr 2026-11-29: every hero a bounce or a splash)
   damageTaken: 0.5   # melee: stands in the crowd
   power: 0.45   # the meter pass of batch 1 (Petr 2026-11-28): about 10 % autopilot wins with no gear
 
@@ -224,7 +224,7 @@
   ultimate: roaring-axe
   attack: { cooldownScale: 0.35, strikes: 2, splash: { radius: 225, share: 0.4 } }   # the map's Cleave 40% (A1C0) within 450, x0.5 like every area
   damageTaken: 0.5   # melee: stands in the crowd
-  power: 0.15   # new heroes batch 3 balance pass (meter, then 1-4 autopilot wins of 20 with no gear)
+  power: 0.18   # the meter pass of 2026-11-29: 1-4 wins of 20 measured at x1.25 (Petr plays about 25 % stronger)
 
 
 - id: stonebeard
@@ -236,7 +236,7 @@
   ultimate: titan-form
   attack: { cooldownScale: 0.5, strikes: 2, splash: { radius: 225, share: 0.4 } }   # the map's Cleave 40% (A1C0) within 450, x0.5 like every area
   damageTaken: 0.5   # melee: stands in the crowd
-  power: 0.3   # new heroes batch 3 balance pass (meter, then 1-4 autopilot wins of 20 with no gear)
+  power: 0.51   # the meter pass of 2026-11-29: 1-4 wins of 20 measured at x1.25 (Petr plays about 25 % stronger)
 
 
 - id: rimebreaker
@@ -246,7 +246,7 @@
   role: { en: "Frost brawler. Ice waves, a freezing stomp and a colossus form.", cs: "Frost brawler. Ice waves, a freezing stomp and a colossus form." }
   signatureAbilities: [rime-wave, frost-stomp, glacial-cleave]
   ultimate: frost-colossus
-  attack: { cooldownScale: 0.5, strikes: 2 }   # no A1C0 in the map: his cleave is the spell Glacial Cleave
+  attack: { cooldownScale: 0.5, strikes: 2, splash: { radius: 225, share: 0.4 } }   # no A1C0 in the map: his cleave is the spell Glacial Cleave; a cleave like the other melee heroes on top (Petr 2026-11-29: every hero a bounce or a splash)
   damageTaken: 0.5   # melee: stands in the crowd
   power: 0.39   # new heroes batch 4 balance pass (meter, then 1-4 autopilot wins of 20 with no gear)
 
@@ -282,4 +282,4 @@
   ultimate: twister-rampage
   attack: { cooldownScale: 0.4, strikes: 2, splash: { radius: 225, share: 0.4 } }   # the map's Cleave 40% (A1C0) within 450, x0.5 like every area
   damageTaken: 0.5   # melee: stands in the crowd
-  power: 0.22   # new heroes batch 4 balance pass (meter, then 1-4 autopilot wins of 20 with no gear)
+  power: 0.26   # the meter pass of 2026-11-29: 1-4 wins of 20 measured at x1.25 (Petr plays about 25 % stronger)

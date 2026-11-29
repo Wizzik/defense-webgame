@@ -59,6 +59,7 @@ export function updateEnemies(run: Run): void {
     if (e.attackCooldown[i] > 0) e.attackCooldown[i]--;
     if (e.chargeCooldown[i] > 0) e.chargeCooldown[i]--;
     if (e.slamCooldown[i] > 0) e.slamCooldown[i]--;
+    if (e.stunImmuneTicks[i] > 0) e.stunImmuneTicks[i]--;
     // Slow lowers walking speed only (not knockback) and runs down even while stunned.
     let walk = def.moveSpeed * auraSpeedScale(run, i) * bloodlustSpeedScale(run, i);
     if (run.enraged && i === run.finalBossSlot) walk *= rules.run.finale.enrage.moveSpeed;
