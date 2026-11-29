@@ -57,6 +57,17 @@ export function describeGpu(backend: unknown, kind: Backend): GpuInfo {
   }
 }
 
+/**
+ * Reports a lost WebGPU device on the console. three.js stays silent when the loss reason is "destroyed" (it takes that
+ * for its own dispose), but the game never destroys its device: Chromium also says "destroyed" when its GPU process
+ * drops the device (on SwiftShader with ANGLE on GL it cannot present the canvas, `docs/DECISIONS.md`), and nothing is
+ * drawn after that.
+ */
+export function reportDeviceLoss(backend: unknown, log: (message: string) => void = console.error): void {
+  const lost = ((backend as Loose)?.device as Loose)?.lost as Promise<{ reason?: string; message?: string }> | undefined;
+  lost?.then((info) => log(`WebGPU device lost (${info.reason ?? "unknown"}): ${info.message ?? ""}`));
+}
+
 /** Creates the renderer, appends its canvas to `parent` and reports the backend that was chosen. */
 export async function createRenderer(
   kind: "webgpu" | "webgl2",
@@ -76,5 +87,6 @@ export async function createRenderer(
   }
   // `Backend` does not declare the flag; WebGPUBackend sets it to true
   const backend: Backend = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? "WebGPU" : "WebGL2";
+  if (backend === "WebGPU") reportDeviceLoss(renderer.backend);
   return { renderer, backend };
 }

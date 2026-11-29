@@ -28,6 +28,17 @@ Updated 2026-11-28 (item pictures; new heroes, batch 4). Read this first when yo
    `docs/superpowers/plans/2026-11-28-named-items-legendary.md`, branch `claude/named-items-legendary` (from
    `claude/peaceful-galileo-qtu26s`), DONE (below), waits for Petr's playtest.
 
+## WebGPU device loss on SwiftShader (branch `claude/loving-pasteur-ajm9lh`, DONE, 2026-11-29)
+
+- Not Gravecaller and not our resources: Chromium's WebGPU on SwiftShader keeps its device only with one ANGLE backend
+  per host (the GitHub runner GL, the cloud container Vulkan); with the other it drops the device at the second frame
+  of every run. `playwright.config.ts` picks it by host (`PW_ANGLE` overrides), and `reportDeviceLoss` logs any
+  device loss as an error. Details in `docs/DECISIONS.md`, Engineering.
+- After the merge, PR #56 (spell graphics) can drop the Gravecaller skip in `e2e/spell-fx.spec.ts` (checked locally
+  on that branch with the new flag: all four pilots pass on `webgpu-swiftshader`).
+- **What Petr checks:** nothing in the game changes on a real GPU; a lost device now shows `WebGPU device lost` in
+  the browser console (F12) instead of staying silent.
+
 ## Item pictures: own colour, rarity on the frame (branch `claude/admiring-davinci-enqxge`, DONE, waits for Petr's check, 2026-11-28)
 
 - Pictures are no longer filled with the rarity colour: each item has its own colour (by material), the rarity is
