@@ -33,9 +33,10 @@ Updated 2026-11-29 (shared spell power; spell graphics, pilot; item pictures). R
 - Shared spells (slots 4-5: Sentry Ward, Smite, Arc Lightning, ...) bite with power 0.4 for every hero, not the
   hero's own power: Sentry Ward now bites like a 0.4 hero's Serpent Totem for anyone. Balance and numbers in
   `docs/DECISIONS.md`, section Shared spells scale with a common power. Serpent Shaman's power 0.4 (was 0.24), so
-  Serpent Totem bites as hard as Sentry Ward; Mistwarden's power written out as 1. Digest -> `62f271d3`.
-- Open: Serpent Shaman with no gear now wins 15 of 20 autopilot runs (was 2); Mirrorblade lost wins (10 -> 5 with
-  `--gear mid`). Tune only after Petr's playtest.
+  Serpent Totem bites as hard as Sentry Ward, and a totem lives 7.5 s (was 15); Mistwarden's power written out as 1.
+  Digest -> `21f8ed2c`.
+- Open: Serpent Shaman with no gear wins 5 of 20 autopilot runs (was 2 before this branch); Mirrorblade lost wins
+  (10 -> 5 with `--gear mid`). Tune only after Petr's playtest.
 - **What Petr checks** (after the merge):
   - Sentry Ward on a strong hero bites no more than on a weak one: https://wizzik.github.io/defense-webgame/?debug=1&hero=deadeye&phase=10
     and https://wizzik.github.io/defense-webgame/?debug=1&hero=ironroar&phase=10 , in the console

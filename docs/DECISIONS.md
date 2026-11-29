@@ -25,7 +25,9 @@ file is there; search it (`grep -n`) before you change a rule of those areas, do
 - Petr then: Serpent Shaman's `power` 0.24 -> **0.4**, so Serpent Totem bites as hard as Sentry Ward; Mistwarden's
   `power` written out as **1** (the default it had, 7 of 20 with `--gear mid`). Serpent Shaman: `--gear mid` 20 -> 20,
   `--gear none` 2 -> 15 of 20 (the batch 3 target was about 10 % with no gear).
-- Digest `cad1a23e` -> `20b6fc5f` (shared power) -> `62f271d3` (Serpent Shaman's power).
+- Petr then: Serpent Totem lives **7.5 s** (half of 15). Serpent Shaman, autopilot, seeds 1-20: `--gear none` 15 -> 5
+  of 20, `--gear mid` 20 -> 20. At 3 s (Petr's lower bound) he lost all 20 with no gear before 0:51.
+- Digest `cad1a23e` -> `20b6fc5f` (shared power) -> `62f271d3` (Serpent Shaman's power) -> `21f8ed2c` (totem 7.5 s).
 
 ## Item pictures: own colour, rarity on the frame, the slot always readable (2026-11-28; Petr: "only the frame by rarity, the rest of the icon specific to the item; waist must be a waist, boots boots, ring a ring; trinket anything, neck anything that hangs on something"; the picks and colours are Claude's)
 
