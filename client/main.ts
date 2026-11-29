@@ -447,8 +447,9 @@ function createUi(
     onSettings: () => openSettings(false),
     onCoop: () => openCoop(),
   });
-  // co-op: the lobby; the host's course comes from the world screen (`coopCourse` routes its Start and Back)
-  let coopCourse = false;
+  // co-op: the lobby; the host's course comes from the world screen (`coopCourse` routes its Start and Back):
+  // "lobby" for the first run of a room, "restart" for the group's next run from the end screen (Petr, 2026-11-29)
+  let coopCourse: false | "lobby" | "restart" = false;
   // where the gear screen goes back to: the menu, the co-op lobby (a guest tells the host his new gear), or the end
   // screen of a co-op run (a guest tells the host his gear for the group's next run); "closing": a co-op run started
   // while it was open, so it goes nowhere
@@ -492,7 +493,7 @@ function createUi(
     loadout: (id) => gear.loadout(id),
     loadModels: loadCoopModels,
     chooseCourse: () => {
-      coopCourse = true;
+      coopCourse = "lobby";
       lobby.close();
       worldScreen.open(session.world, session.difficulty, lang);
     },
@@ -517,6 +518,15 @@ function createUi(
   const worldScreen = new WorldScreen(root, {
     data, progress,
     onStart: async (world, difficulty) => {
+      if (coopCourse === "restart") {
+        const started = await coop.restart(world, difficulty);
+        if (!started) {
+          coopCourse = false;
+          void useHero(heroId, nextSeed());
+          showMenu();
+        }
+        return;
+      }
       if (coopCourse) {
         await coop.startCourse(world, difficulty);
         return;
@@ -542,7 +552,10 @@ function createUi(
       menuOpen = false;
     },
     onBack: () => {
-      if (coopCourse) {
+      if (coopCourse === "restart") {
+        coopCourse = false;
+        end.reveal();
+      } else if (coopCourse) {
         coopCourse = false;
         lobby.open(lang, heroId);
       } else menu.setVisible(true);
@@ -651,6 +664,13 @@ function createUi(
     gearFrom = "end";
     end.hide();
     gearScreen.open(hero, lang);
+  }, () => {
+    // co-op host: the group's next run on another world or difficulty (Petr, 2026-11-29)
+    if (coop.restartRole() !== "host") return;
+    const last = session.run;
+    coopCourse = "restart";
+    end.hide();
+    worldScreen.open(last?.world ?? session.world, last?.difficulty ?? session.difficulty, lang);
   });
   menu.setLang(lang);
   let ended = false;

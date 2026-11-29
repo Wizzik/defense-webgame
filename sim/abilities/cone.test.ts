@@ -34,7 +34,7 @@ describe("cone", () => {
     expect(hits).not.toContain(c);
     // the spell's hit (u = 1), not the shaman's own shot at the nearest enemy
     const k = eventsOf(run, EventKind.Hit).find((i) => run.events.a[i] === a && run.events.u[i] === 1)!;
-    expect(run.events.value[k]).toBeCloseTo(p.damage[0] * run.hero.stats.spellPower, 9);
+    expect(run.events.value[k]).toBeCloseTo(p.damage[0] * run.hero.stats.spellPower * (run.abilities[SLOT]!.def.power ?? 1), 9);
   });
 
   it("misses enemies behind or outside the cone", () => {

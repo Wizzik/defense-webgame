@@ -114,6 +114,9 @@ export const RulesSchema = z.object({
     knockback: z.object({ attack: nonNegative, ability: nonNegative, seconds: positive }).strict(),
     /** A stun lasts this share of its time on a boss. */
     bossStunScale: z.number().min(0).max(1),
+    /** After a stun lands on a boss, further stuns do nothing for this long, counted from the stun's start
+     *  (Petr 2026-11-29: bosses hit often froze in a chain of stuns). */
+    bossStunImmuneSeconds: nonNegative.optional(),
   }).strict(),
   /** Timed events of the run, in the order of their time: elite rushes and minibosses. */
   events: z.array(z.discriminatedUnion("kind", [

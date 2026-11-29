@@ -29,7 +29,7 @@
   signatureAbilities: [falling-stars, hunters-focus, swift-pace]
   ultimate: shadow-sisters
   attack: { rangeScale: 2, bounce: { count: 4, range: 400, falloff: 0.25 } }   # Petr: ranged heroes reach twice as far; the map's mbounce weapon leaps (Petr 2026-11-28, Ashsinger's numbers)
-  power: 0.48   # the bounce pass (Petr 2026-11-28: bouncing shots as in the map): about 10 % autopilot wins with no gear
+  power: 0.55   # the meter pass of the first eight heroes (2026-11-29): with the boss spells and stun immunity
 
 - id: gravecaller
   source: O00F
@@ -39,7 +39,7 @@
   signatureAbilities: [grave-grasp, skull-ring, soul-bolt]
   ultimate: bone-stampede
   attack: { rangeScale: 2, bounce: { count: 4, range: 400, falloff: 0.25 } }   # Petr: ranged heroes reach twice as far; the map's mbounce weapon leaps (Petr 2026-11-28, Ashsinger's numbers)
-  power: 0.26   # the bounce pass (Petr 2026-11-28: bouncing shots as in the map): about 10 % autopilot wins with no gear
+  power: 0.3   # the meter pass of the first eight heroes (2026-11-29): with the boss spells and stun immunity
 
 - id: serpent-shaman
   source: O00X
@@ -64,7 +64,7 @@
   ultimate: wailing-wave
   attack: { rangeScale: 2 }   # Petr: ranged heroes reach twice as far
   # Petr 2026-11-29: written out at the 1.0 it had as the default (7 of 20 autopilot wins with --gear mid)
-  power: 1
+  power: 1.2   # the meter pass of the first eight heroes (2026-11-29): with the boss spells and stun immunity
 
 - id: sparkshot
   source: O010

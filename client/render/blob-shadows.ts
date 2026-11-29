@@ -46,7 +46,7 @@ export class BlobShadows implements RunView {
       write(m, n++, x * SCENE_SCALE, -y * SCENE_SCALE, diameter);
     }
     for (let slot = 0; slot < allies.capacity && n < capacity; slot++) {
-      if (allies.alive[slot] === 0 || allies.kind[slot] !== AllyKind.Ward) continue;
+      if (allies.alive[slot] === 0 || allies.kind[slot] === AllyKind.Image) continue;
       const x = allies.prevX[slot]! + (allies.x[slot]! - allies.prevX[slot]!) * alpha;
       const y = allies.prevY[slot]! + (allies.y[slot]! - allies.prevY[slot]!) * alpha;
       write(m, n++, x * SCENE_SCALE, -y * SCENE_SCALE, WARD_DIAMETER);

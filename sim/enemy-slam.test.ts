@@ -204,7 +204,7 @@ describe("boss slam", () => {
     expect(run.enemies.stunTicks[b]).toBe(15);
     stunEnemy(run, b, 0);
     expect(run.enemies.stunTicks[b]).toBe(15);
-    stunEnemy(run, b, 61); // ceil(15.25)
-    expect(run.enemies.stunTicks[b]).toBe(16);
+    stunEnemy(run, b, 61); // immune: bossStunImmuneSeconds after the first stun (sim/boss-stun.test.ts)
+    expect(run.enemies.stunTicks[b]).toBe(15);
   });
 });

@@ -132,13 +132,22 @@ function knockBack(run: Run, slot: number, source: 0 | 1): void {
 
 /**
  * Stuns a living enemy for `ticks` steps; a longer stun that already runs stays. On a boss the stun lasts
- * `rules.enemies.bossStunScale` of the time (rounded up).
+ * `rules.enemies.bossStunScale` of the time (rounded up), and the boss ignores new stuns until
+ * `rules.enemies.bossStunImmuneSeconds` after this one ends.
  */
 export function stunEnemy(run: Run, slot: number, ticks: number): void {
   if (ticks <= 0) return;
   const e = run.enemies;
-  const scaled = run.isBoss[e.type[slot]] === 1 ? Math.ceil(ticks * run.data.rules.enemies.bossStunScale) : ticks;
+  if (run.isBoss[e.type[slot]] !== 1) {
+    if (ticks > e.stunTicks[slot]) e.stunTicks[slot] = ticks;
+    return;
+  }
+  // a boss: a short stun, then a while of immunity, so a crowd of stuns cannot lock it in place
+  if (e.stunImmuneTicks[slot] > 0) return;
+  const rules = run.data.rules.enemies;
+  const scaled = Math.ceil(ticks * rules.bossStunScale);
   if (scaled > e.stunTicks[slot]) e.stunTicks[slot] = scaled;
+  e.stunImmuneTicks[slot] = e.stunTicks[slot] + Math.round((rules.bossStunImmuneSeconds ?? 0) * TICKS_PER_SECOND);
 }
 
 /** A coin falls this far east of the crystal and a heart this far west, so they do not hide each other. */

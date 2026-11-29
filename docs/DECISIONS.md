@@ -8,6 +8,58 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## The first eight heroes by the damage meter (2026-11-29; Petr: "zkontrolovat aoe damage prvních 8 hrdinů, jestli mají balance attacku a spellů podobně nastavený jako ostatní hrdinové tvoření později"; the numbers are Claude's)
+
+- **Finding** (`sim:run --seeds 1-20`, no gear, world 1 normal, all 24 heroes): one cast of the strongest spell at
+  phase 5 is in the same band for the first eight (98-335 damage) as for the later sixteen (25-460): their AoE is not
+  stronger. What differs is the spread: the later heroes were tuned by the meter (top spell 20-35 %, ultimate 15-30 %),
+  the first eight never were: Grave Grasp 59 %, Falling Stars 63 % (ultimate 7 %), Soul Burst 49 %, Forked Bolt 48 %,
+  Crushing Wave 42 % (ultimate 5 %), Groundbreaker 5 %, Beam Swarm 3 %.
+- **New field** `power` on an ability (design/abilities.yaml, copied as it is into data/generated): a multiplier on its
+  damage and heals on top of the hero's spell power (sim/abilities/slot-power.ts). It is exact without the map export,
+  where a map row (`DataA`) cannot be rescaled in a cloud session.
+- **Kept multipliers:** Grave Grasp 0.6, Soul Bolt 2, Bone Stampede 2; Forked Bolt 0.75; Mist Surge 2.5, Wailing Wave
+  2.5; Beam Swarm 3; Crushing Wave 0.6, Riptide 3, Drowned Lake 3; Groundbreaker 3, Seismic Echo 2; Rot Field 2.
+  Soul Burst 0.55 and Falling Stars 0.5 were tried and dropped: an area spell overkills the crowd, so its share hardly
+  moved (49 -> 48 %, 63 -> 58 %) while the hero only got weaker; Falling Stars stays the heart of Nightglaive's kit,
+  as the attack is Sparkshot's and Deadeye's.
+- **Hero power:** Gravecaller 0.26 -> 0.3, Nightglaive 0.48 -> 0.55, Mistwarden 1 -> 1.2.
+- **After** (wins of 20; meter): Stonehorn 2 (Rock Rupture 39 %, Groundbreaker 9 %), Gravecaller 0 (Grave Grasp 54 %,
+  Skull Ring 15 %, Bone Stampede 9 %), Serpent Shaman 3 (was 5; Forked Bolt 44 %, Serpent Totem 36 %), Sparkshot 1
+  (was 0), Redcleaver 1 (Rot Field 15 %), Tidecaller 2 (was 1; Crushing Wave 28 %), Mistwarden 0, Nightglaive 0.
+- **Open:** 12 of the 24 heroes win 0 of 20 with no gear since the boss spells and harder enemies (2026-11-28/29), the
+  later heroes as well (Emberclaw, Frostweaver, Galestrider, Ironroar, Mirrorblade, Rimebreaker, Stonebeard,
+  Thunderhoof); Gravecaller, Mistwarden and Nightglaive fall in the first 2 minutes at any power tried. The balance
+  target (1-4 of 20) needs a pass over every hero (or the early enemies), not this one.
+- **Steel Cyclone** (Mirrorblade's ultimate, radius 50, bursts of 300) now starts when an enemy is within its bursts'
+  reach: with the copies running at the crowd no enemy touched the hero any more and it never cast. Every other
+  ticking area has a radius above its burst radius and is unchanged.
+- Digest `314a00ef` -> `65c96ee2` (with the stun immunity and the pets).
+
+## Bosses: stun immunity, summons that walk, co-op course on the end screen (2026-11-29; Petr: "když moc často útočíme na bosse, jakoby freeznou a nic nedělají"; "když mají někteří hrdinové summon, tak aby chodil s hrdinou, případně běhal a útočil na enemy. Kromě ward"; "při again obrazovce šlo vybrat co dál chceme hrát na jakou obtížnost"; the numbers and looks are Claude's)
+
+- **The freeze was a chain of stuns.** Every stun cancels a boss's slam and charge and skips its spells; with stun
+  heroes the autopilot kept the first boss stunned 33-37 % of the time (Stonehorn, Thunderhoof, Ironroar), a group
+  far more. Now a stun that lands on a boss makes it ignore new stuns until `rules.enemies.bossStunImmuneSeconds`
+  (**3 s**) after that stun ends (`EnemyStore.stunImmuneTicks`, sim/combat.ts `stunEnemy`); `bossStunScale` 0.25 stays.
+  Stunned share after: 6-15 %. Common enemies and elites are unchanged.
+- **Pets:** a ward summon with `moveSpeed` (only Spirit Pack, 480) is a pet (`AllyKind.Pet`): it comes out beside the
+  hero (`PET_OFFSETS`), runs at the enemy nearest the hero within `SUMMON_CHASE_RANGE` (650) and bites within
+  `PET_BITE_REACH` (40) past the edges, every `attackInterval`, for `damage` x spell power; with nobody near, or
+  farther than `PET_LEASH` (900) from the hero, it comes back to its place. Pets pass through walls like the copies.
+- **Copies** (Shadow Sisters, Doubles, Twin Shades, Mirror Dance) run at the enemy nearest the hero within 650 until
+  it is in their attack reach, else they keep the formation: a melee hero's copies hit something now.
+- **Wards stay where they are raised** (Serpent Totem, Sentry Ward, Wisp Ward).
+- **Looks** (`client/render/summon-looks.ts`, our own low-poly shapes): Serpent Totem the teal totem, Sentry Ward a
+  post with a glowing blue eye, Wisp Ward a floating lilac light over a crystal, Spirit Pack translucent blue wolves
+  that bob as they run; a ring in the owner's colour under every ward and pet, and a copy takes its owner's colour
+  (co-op: whose summon it is). Pets draw no bolt when they bite.
+- **Co-op end screen:** the host gets `#end-course` ("Choose world and difficulty"): it opens the world choice, and
+  its Start starts the group's next run on that course over the same links (`CoopSetup.restart(world, difficulty)`);
+  Back returns to the end screen. `#again` still replays the same course.
+- Balance (Spirit Pack): Stormseer 2 -> 3 wins of 20 with no gear, Spirit Pack's meter share 12 -> 7 %; Mirrorblade's
+  copies 12 + 6 -> 18 + 18 %.
+
 ## Boss spells hit for about 30 % of the hero's hp (2026-11-29; Petr: "zvednout dmg spellu bossů na 2x? Člověka co hraje skoro netrefí nikdy a když už trefí mělo by to bolet, třeba u 30% hp", then the ~30 % option)
 
 - `rules.bossSpells.damageShare` 0.4 -> **1.5** (x3.75; x2 would have made 12-18 %). One landing circle of rain, line or

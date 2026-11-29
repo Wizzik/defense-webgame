@@ -1,11 +1,19 @@
 import { armorReduction, damageEnemy, rollDamage } from "./combat";
 import { TICKS_PER_SECOND, TICK_SECONDS } from "./constants";
 import { nearestEnemy } from "./abilities/targeting";
-import { IMAGE_OFFSETS, IMAGE_SPEED_FACTOR, IMAGE_STAND_DISTANCE } from "./abilities/summon";
+import {
+  IMAGE_OFFSETS, IMAGE_SPEED_FACTOR, IMAGE_STAND_DISTANCE, PET_BITE_REACH, PET_COLLISION, PET_LEASH, PET_OFFSETS,
+  SUMMON_CHASE_RANGE,
+} from "./abilities/summon";
 import type { Run } from "./run";
 import { slotSpellPower } from "./abilities/slot-power";
 
-export const AllyKind = { Ward: 0, Image: 1 } as const;
+/**
+ * Ward: stands where it was raised and shoots (totems, sentry wards). Image: a copy of the hero. Pet: a summoned beast
+ * (a ward ability with `moveSpeed`, the wolves of Spirit Pack) that walks with its hero and runs at the enemies near
+ * him (Petr, 2026-11-29).
+ */
+export const AllyKind = { Ward: 0, Image: 1, Pet: 2 } as const;
 /**
  * Room for 4 players' wards and images: since Petr's batch 3 (wards x5) a Serpent Shaman holds up to 30 totems and
  * any hero 15 sentry wards, so 4 x 45 plus the images of an ultimate.
@@ -13,7 +21,7 @@ export const AllyKind = { Ward: 0, Image: 1 } as const;
 export const ALLY_CAPACITY = 256;
 
 /**
- * Summoned allies (serpent wards and shadow copies) in typed arrays of fixed capacity.
+ * Summoned allies (wards, shadow copies and pets) in typed arrays of fixed capacity.
  * Enemies neither see nor block them, so the `damageTaken` param of a summon is not used.
  */
 export class AllyStore {
@@ -108,6 +116,7 @@ export function updateAllies(run: Run): void {
     }
     run.current = a.owner[i]!;
     if (a.kind[i] === AllyKind.Ward) updateWard(run, i);
+    else if (a.kind[i] === AllyKind.Pet) updatePet(run, i);
     else updateImage(run, i);
   }
   run.current = previous;
@@ -140,41 +149,24 @@ function updateImage(run: Run, i: number): void {
   const def = slot.def;
   if (def.kind !== "summon" || !def.params.damageDealt) return;
   const stats = hero.stats;
+  const range = hero.def.baseAttack.range;
 
-  // Walk to the formation point; stand still within IMAGE_STAND_DISTANCE.
+  // Run at the enemy nearest the hero within SUMMON_CHASE_RANGE until it is in reach, else walk to the formation point
+  // (Petr, 2026-11-29: copies used to stand by the hero and a melee copy hit nothing).
   const offset = IMAGE_OFFSETS[a.formation[i]];
-  const dx = hero.x + offset[0] - a.x[i];
-  const dy = hero.y + offset[1] - a.y[i];
-  const d = Math.sqrt(dx * dx + dy * dy);
-  if (d <= IMAGE_STAND_DISTANCE) {
-    a.moving[i] = 0;
+  const prey = nearestEnemy(run, hero.x, hero.y, SUMMON_CHASE_RANGE);
+  const speed = stats.moveSpeed * IMAGE_SPEED_FACTOR;
+  if (prey >= 0) {
+    const reach = stats.collision + data.enemies[e.type[prey]].collision + range;
+    walkTo(run, i, e.x[prey], e.y[prey], reach * 0.9, speed);
   } else {
-    const step = Math.min(d, stats.moveSpeed * IMAGE_SPEED_FACTOR * TICK_SECONDS);
-    a.x[i] += (dx / d) * step;
-    a.y[i] += (dy / d) * step;
-    a.facingX[i] = dx / d;
-    a.facingY[i] = dy / d;
-    a.moving[i] = 1;
+    walkTo(run, i, hero.x + offset[0], hero.y + offset[1], IMAGE_STAND_DISTANCE, speed);
   }
 
   // Attack like the hero: the nearest enemy in reach.
   if (a.attackCooldown[i] > 0) a.attackCooldown[i]--;
   if (a.attackCooldown[i] > 0) return;
-  const range = hero.def.baseAttack.range;
-  let best = -1;
-  let bestSq = 0;
-  for (let t = 0; t < e.capacity; t++) {
-    if (e.alive[t] === 0) continue;
-    const reach = stats.collision + data.enemies[e.type[t]].collision + range;
-    const ex = e.x[t] - a.x[i];
-    const ey = e.y[t] - a.y[i];
-    const sq = ex * ex + ey * ey;
-    if (sq > reach * reach) continue;
-    if (best < 0 || sq < bestSq) {
-      best = t;
-      bestSq = sq;
-    }
-  }
+  const best = nearestInReach(run, a.x[i], a.y[i], stats.collision, range);
   if (best < 0) return;
   const L = Math.max(0, slot.level - 1);
   const reduction = armorReduction(data.enemies[e.type[best]].armor, data.constants.defenseArmor);
@@ -183,6 +175,81 @@ function updateImage(run: Run, i: number): void {
   a.attackCooldown[i] = Math.round(stats.attackIntervalSeconds * TICKS_PER_SECOND);
   a.lastAttackTick[i] = run.tick;
   damageEnemy(run, best, amount, 2, i, a.ability[i]!);
+}
+
+/**
+ * A pet bites the enemy nearest the hero within SUMMON_CHASE_RANGE: it runs there and bites in reach. With nobody
+ * near, or once it is PET_LEASH from its hero, it comes back to its place beside him.
+ */
+function updatePet(run: Run, i: number): void {
+  const a = run.allies;
+  const { hero, enemies: e, data } = run;
+  const slot = run.abilities[a.ability[i]];
+  const def = slot.def;
+  if (def.kind !== "summon") return;
+  const p = def.params;
+  if (!p.damage || !p.attackInterval || !p.moveSpeed) return;
+  const L = Math.max(0, slot.level - 1);
+  const speed = p.moveSpeed[L];
+  const hx = a.x[i] - hero.x;
+  const hy = a.y[i] - hero.y;
+  const leashed = hx * hx + hy * hy > PET_LEASH * PET_LEASH;
+  const prey = leashed ? -1 : nearestEnemy(run, hero.x, hero.y, SUMMON_CHASE_RANGE);
+  if (prey >= 0) {
+    walkTo(run, i, e.x[prey], e.y[prey], PET_COLLISION + data.enemies[e.type[prey]].collision + PET_BITE_REACH * 0.5, speed);
+  } else {
+    const offset = PET_OFFSETS[a.formation[i] % PET_OFFSETS.length];
+    walkTo(run, i, hero.x + offset[0], hero.y + offset[1], IMAGE_STAND_DISTANCE, speed);
+  }
+
+  if (a.attackCooldown[i] > 0) a.attackCooldown[i]--;
+  if (a.attackCooldown[i] > 0) return;
+  const best = nearestInReach(run, a.x[i], a.y[i], PET_COLLISION, PET_BITE_REACH);
+  if (best < 0) return;
+  const reduction = armorReduction(data.enemies[e.type[best]].armor, data.constants.defenseArmor);
+  if (a.moving[i] === 0) face(run, i, e.x[best], e.y[best]);
+  a.attackCooldown[i] = Math.round(p.attackInterval[L] * TICKS_PER_SECOND);
+  a.lastAttackTick[i] = run.tick;
+  damageEnemy(run, best, p.damage[L] * slotSpellPower(run, a.ability[i]!) * (1 - reduction), 2, i, a.ability[i]!);
+}
+
+/** Moves ally i towards (x, y) at `speed` until it is within `stop`; sets `moving` and the facing; stays in the arena. */
+function walkTo(run: Run, i: number, x: number, y: number, stop: number, speed: number): void {
+  const a = run.allies;
+  const dx = x - a.x[i];
+  const dy = y - a.y[i];
+  const d = Math.sqrt(dx * dx + dy * dy);
+  if (d <= stop) {
+    a.moving[i] = 0;
+    return;
+  }
+  const step = Math.min(d - stop, speed * TICK_SECONDS);
+  const { arena } = run.data.rules;
+  a.x[i] = Math.max(-arena.width / 2, Math.min(arena.width / 2, a.x[i] + (dx / d) * step));
+  a.y[i] = Math.max(-arena.height / 2, Math.min(arena.height / 2, a.y[i] + (dy / d) * step));
+  a.facingX[i] = dx / d;
+  a.facingY[i] = dy / d;
+  a.moving[i] = 1;
+}
+
+/** The nearest living enemy whose edge is within `range` of a body of radius `collision` at (x, y), or -1. */
+function nearestInReach(run: Run, x: number, y: number, collision: number, range: number): number {
+  const e = run.enemies;
+  let best = -1;
+  let bestSq = 0;
+  for (let t = 0; t < e.capacity; t++) {
+    if (e.alive[t] === 0) continue;
+    const reach = collision + run.data.enemies[e.type[t]].collision + range;
+    const ex = e.x[t] - x;
+    const ey = e.y[t] - y;
+    const sq = ex * ex + ey * ey;
+    if (sq > reach * reach) continue;
+    if (best < 0 || sq < bestSq) {
+      best = t;
+      bestSq = sq;
+    }
+  }
+  return best;
 }
 
 function face(run: Run, i: number, x: number, y: number): void {

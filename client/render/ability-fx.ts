@@ -324,6 +324,8 @@ export class AbilityFx implements RunView {
       }
     } else if (source === 2) {
       const ally = events.v[event]!;
+      // a pet bites from close by: no bolt
+      if (run.allies.kind[ally] === AllyKind.Pet) return;
       const color = run.allies.kind[ally] === AllyKind.Ward ? WARD_BOLT_COLOR : (this.heroColors[player] ?? this.heroColors[0]!);
       this.bolts.add(
         now, run.allies.x[ally]! * SCENE_SCALE, -run.allies.y[ally]! * SCENE_SCALE, x, z, color, ALLY_BOLT_LIFE,

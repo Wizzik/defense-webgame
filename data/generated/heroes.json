@@ -89,7 +89,7 @@
       "swift-pace"
     ],
     "ultimate": "shadow-sisters",
-    "power": 0.48
+    "power": 0.55
   },
   {
     "id": "gravecaller",
@@ -137,7 +137,7 @@
       "soul-bolt"
     ],
     "ultimate": "bone-stampede",
-    "power": 0.26
+    "power": 0.3
   },
   {
     "id": "serpent-shaman",
@@ -223,7 +223,7 @@
       "mist-surge"
     ],
     "ultimate": "wailing-wave",
-    "power": 1
+    "power": 1.2
   },
   {
     "id": "sparkshot",

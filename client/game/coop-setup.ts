@@ -312,17 +312,22 @@ export class CoopSetup {
     host.send({ t: "gear", g: toNet(this.deps.loadout(hero)) });
   }
 
-  /** Host, after a run ended: the same group (without the guests who left) plays the same course again. */
-  async restart(): Promise<boolean> {
+  /**
+   * Host, after a run ended: the same group (without the guests who left) plays again, on the same course or on the
+   * `world` and `difficulty` the host chose on the end screen (Petr, 2026-11-29).
+   */
+  async restart(world?: number, difficulty?: DifficultyId): Promise<boolean> {
     const { deps } = this;
     const last = this.last;
     const old = deps.session.coop;
     if (!last || !old || this.restartRole() !== "host") return false;
     const hostHero = last.heroes[0] ?? deps.heroId();
+    const nextWorld = world ?? last.world;
+    const nextDifficulty = difficulty ?? last.difficulty;
     let group = restartGroup(last.heroes, last.gear, last.links, old.stats.gone, toNet(deps.loadout(hostHero)));
     if (!group) return false;
     try {
-      await deps.loadModels(group.heroes, 0, last.world);
+      await deps.loadModels(group.heroes, 0, nextWorld);
     } catch (error) {
       deps.showError(error);
       return false;
@@ -336,9 +341,9 @@ export class CoopSetup {
     const seed = Math.floor(Math.random() * 0x1_0000_0000) >>> 0;
     const { heroes, gear, links } = group;
     for (const [you, link] of links) {
-      link.send({ t: "start", v: PROTOCOL_VERSION, seed, world: last.world, d: last.difficulty, you, heroes, g: gear });
+      link.send({ t: "start", v: PROTOCOL_VERSION, seed, world: nextWorld, d: nextDifficulty, you, heroes, g: gear });
     }
-    this.begin(links, seed, last.world, last.difficulty, heroes, gear, 0, last.onStop);
+    this.begin(links, seed, nextWorld, nextDifficulty, heroes, gear, 0, last.onStop);
     return true;
   }
 

@@ -44,12 +44,18 @@ function paramsAnyOf(anyOf: readonly string[], optional: readonly string[] = [])
 
 const WARD_KEYS = ["damage", "attackRange", "attackInterval", "maxAlive"] as const;
 
-/** A summon is either copies of the hero (damageDealt) or totems (damage, attackRange, attackInterval, maxAlive). */
+/**
+ * A summon is either copies of the hero (damageDealt) or totems (damage, attackRange, attackInterval, maxAlive);
+ * totems with `moveSpeed` are pets that walk with the hero and bite (sim/allies.ts).
+ */
 function summonParams() {
   return params(
     ["count", "duration"],
-    ["range", "damageDealt", "damageTaken", ...WARD_KEYS],
+    ["range", "damageDealt", "damageTaken", "moveSpeed", ...WARD_KEYS],
   ).superRefine((p, ctx) => {
+    if (p.moveSpeed !== undefined && p.damage === undefined) {
+      ctx.addIssue({ code: "custom", message: "summon moveSpeed is for pets: it needs the ward keys" });
+    }
     const images = p.damageDealt !== undefined;
     const anyWard = WARD_KEYS.some((k) => p[k] !== undefined);
     const wards = WARD_KEYS.every((k) => p[k] !== undefined);
@@ -69,6 +75,12 @@ const common = {
   targeting: Targeting,
   levels: z.number().int().min(1).max(10),
   cooldown: z.array(z.number().min(0)),
+  /**
+   * Balance multiplier on this ability's damage and heals, on top of the hero's spell power (missing = 1;
+   * sim/abilities/slot-power.ts). The meter pass of the first eight heroes (2026-11-29) uses it where the rows come
+   * from the map.
+   */
+  power: z.number().positive().optional(),
 };
 
 function variant<K extends string, P extends z.ZodType>(kind: K, p: P) {

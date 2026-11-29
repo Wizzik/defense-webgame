@@ -18,9 +18,13 @@ export class EndScreen {
   private readonly stats: HTMLElement;
   private readonly again: HTMLButtonElement;
   private readonly gear: HTMLButtonElement;
+  private readonly course: HTMLButtonElement;
 
-  /** `onGear`: co-op only, the gear screen before the group's next run (the end screen comes back with `reveal`). */
-  constructor(parent: HTMLElement, onAgain: () => void, onGear: () => void = () => {}) {
+  /**
+   * `onGear`: co-op only, the gear screen before the group's next run (the end screen comes back with `reveal`).
+   * `onCourse`: co-op host only, the world choice for the group's next run (another world or difficulty).
+   */
+  constructor(parent: HTMLElement, onAgain: () => void, onGear: () => void = () => {}, onCourse: () => void = () => {}) {
     this.root = el("div", "screen end", parent);
     this.root.id = "end";
     this.root.hidden = true;
@@ -30,6 +34,10 @@ export class EndScreen {
     this.again = el("button", "button primary", panel);
     this.again.id = "again";
     this.again.addEventListener("click", onAgain);
+    this.course = el("button", "button", panel);
+    this.course.id = "end-course";
+    this.course.hidden = true;
+    this.course.addEventListener("click", onCourse);
     this.gear = el("button", "button", panel);
     this.gear.id = "end-gear";
     this.gear.hidden = true;
@@ -74,6 +82,8 @@ export class EndScreen {
     this.again.textContent = t(lang, coop === "guest" ? "end.leave" : coop === "host" ? "end.againGroup" : "end.again");
     // co-op: change the gear (wear what the run dropped) before the host starts the group's next run
     this.gear.hidden = coop === null;
+    this.course.hidden = coop !== "host";
+    this.course.textContent = t(lang, "end.course");
     this.gear.textContent = t(lang, "end.gear");
     this.root.hidden = false;
     this.again.focus();

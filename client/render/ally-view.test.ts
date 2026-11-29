@@ -13,7 +13,7 @@ function fakeHero(tag: string): GLTF {
   return { scene, animations } as unknown as GLTF;
 }
 
-const holdersOf = (view: AllyView): Object3D[] => view.objects.slice(2) as Object3D[];
+const holdersOf = (view: AllyView): Object3D[] => view.objects.slice(1) as Object3D[];
 
 function meshNames(holder: Object3D): string[] {
   const names: string[] = [];

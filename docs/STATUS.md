@@ -34,6 +34,31 @@ Updated 2026-11-29 (Blender Stonehorn merged; later: Blender models for the rest
       times in one run, from minute 3 on. Needs its own plan (numbers, how they fly over walls and islands, what
       they hit, their models) before any code.
 
+## Bosses stun immunity, walking summons, co-op course choice, first-8 meter pass (branch `claude/funny-ramanujan-yvzlqg`, DONE, waits for Petr's playtest, 2026-11-29)
+
+- Bosses froze in a chain of stuns: now after a stun a boss ignores new stuns for 3 s (stunned share 33-37 % -> 6-15 %).
+- Spirit Pack wolves are pets: they walk with Stormseer and run at the enemies near him; the copies (Shadow Sisters,
+  Doubles, Twin Shades, Mirror Dance) run at the enemies near their hero too. Wards stay put.
+- Own looks: totem (Serpent Totem), blue eye on a post (Sentry Ward), floating light (Wisp Ward), spirit wolves; a ring
+  in the owner's colour under each, a copy in its owner's colour.
+- Co-op end screen: the host has "Choose world and difficulty" next to "Again (same group)".
+- First eight heroes: their AoE per cast is in the band of the later ones; their meter was lopsided. A new ability
+  `power` multiplier evens it out (DECISIONS, The first eight heroes by the damage meter). **Open:** 12 of 24 heroes
+  win 0 of 20 with no gear now, a balance pass over all heroes is needed (Petr decides).
+- Digest -> `65c96ee2`. Generated json edited by the data-build rule (abilities `power`, Spirit Pack `moveSpeed`,
+  three hero powers, `bossStunImmuneSeconds`): rerun `data:build` locally to confirm.
+- **What Petr checks** (after the merge):
+  - boss under stuns: https://wizzik.github.io/defense-webgame/?debug=1&hero=thunderhoof&phase=6 (the first boss
+    comes at 4:10: it should keep slamming and casting while you stun it)
+  - wolves: https://wizzik.github.io/defense-webgame/?debug=1&hero=stormseer&phase=6 , in the console
+    `window.__game.debug.setAbilityLevel(0, 4)`; walk around: the wolves follow and bite
+  - copies: https://wizzik.github.io/defense-webgame/?debug=1&hero=mirrorblade&phase=10 and
+    https://wizzik.github.io/defense-webgame/?debug=1&hero=nightglaive&phase=10 (R casts the ultimate)
+  - looks side by side: https://wizzik.github.io/defense-webgame/?debug=1&hero=mistwarden&phase=6&mate=stormseer,serpent-shaman
+  - co-op: host a room with a friend, lose or win, then "Choose world and difficulty" on the end screen
+  - first eight: https://wizzik.github.io/defense-webgame/?debug=1&hero=tidecaller&phase=10 and
+    https://wizzik.github.io/defense-webgame/?debug=1&hero=gravecaller&phase=10 , the meter (N)
+
 ## Blender heroes, stages 1-3 (merged to `main` 2026-11-29; waits for Petr's verdict, stage 4)
 
 - Plan `docs/superpowers/plans/2026-11-29-blender-heroes.md`, pilot Stonehorn. Built on Petr's computer through his

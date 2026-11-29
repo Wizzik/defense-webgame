@@ -28,7 +28,7 @@ describe("seismic echo", () => {
     const spell = eventsOf(run, EventKind.Hit).filter((k) => run.events.u[k] === 1 && run.events.v[k] === 2);
     expect(spell.length).toBe(1);
     expect(run.events.a[spell[0]]).toBe(e);
-    expect(run.events.value[spell[0]]).toBeCloseTo(echo.damage[0] * run.hero.stats.spellPower, 9);
+    expect(run.events.value[spell[0]]).toBeCloseTo(echo.damage[0] * run.hero.stats.spellPower * (run.abilities[2]!.def.power ?? 1), 9);
   });
 
   it("stuns for the length in the data", () => {
