@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeGpu, isSoftwareRenderer } from "./gpu";
+import { describeGpu, isSoftwareRenderer, reportDeviceLoss } from "./gpu";
 
 describe("isSoftwareRenderer", () => {
   it("knows the software renderers by name", () => {
@@ -61,5 +61,20 @@ describe("describeGpu", () => {
       },
     };
     expect(describeGpu({ gl }, "WebGL2")).toEqual({ name: "unknown", software: false });
+  });
+});
+
+describe("reportDeviceLoss", () => {
+  it("logs a lost device even when the reason is destroyed", async () => {
+    const logged: string[] = [];
+    const lost = Promise.resolve({ reason: "destroyed", message: "Device was destroyed." });
+    reportDeviceLoss({ device: { lost } }, (m) => logged.push(m));
+    await lost;
+    await Promise.resolve();
+    expect(logged).toEqual(["WebGPU device lost (destroyed): Device was destroyed."]);
+  });
+
+  it("does nothing without a device", () => {
+    expect(() => reportDeviceLoss({}, () => {})).not.toThrow();
   });
 });

@@ -12,7 +12,7 @@ const swiftshaderArgs = [
   "--enable-unsafe-swiftshader",
   "--enable-features=Vulkan",
   "--use-vulkan=swiftshader",
-  "--use-angle=swiftshader",
+  "--use-angle=vulkan",
 ];
 
 export default defineConfig({
