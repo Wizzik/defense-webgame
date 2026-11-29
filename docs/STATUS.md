@@ -38,6 +38,9 @@ Updated 2026-11-29 (spell graphics, pilot; item pictures). Read this first when 
   in their icon's element. `AbilityFx` plays them; the grey line spikes, green projectile balls, orange blast spheres
   and glass shield bubbles are gone. Settings: Spell effects Full / Reduced. `window.__game.render.vfx` counts the live
   instances per layer; `npm run shots` writes `spells-<hero>` for the four pilots.
+- Fix (Petr, 2026-11-29): attack and chain bolts flew from the world origin (the lightning bend ran after the
+  instance matrix; the zigzag now lives in the geometry); a bounce now leaps from the enemy struck before. Check:
+  https://wizzik.github.io/defense-webgame/?debug=1&hero=sparkshot and https://wizzik.github.io/defense-webgame/?debug=1&hero=gravecaller
 - Digest unchanged (`cad1a23e`). e2e `e2e/spell-fx.spec.ts` on both game projects, all four pilots (the Gravecaller
   skip is gone: the device loss was the host's ANGLE backend, section below).
 - **What Petr checks** (after the merge; set every spell high with `for (let s = 0; s < 4; s++)
