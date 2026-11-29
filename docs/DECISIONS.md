@@ -8,6 +8,38 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Boss spells hit for about 30 % of the hero's hp (2026-11-29; Petr: "zvednout dmg spellu bossů na 2x? Člověka co hraje skoro netrefí nikdy a když už trefí mělo by to bolet, třeba u 30% hp", then the ~30 % option)
+
+- `rules.bossSpells.damageShare` 0.4 -> **1.5** (x3.75; x2 would have made 12-18 %). One landing circle of rain, line or
+  nova took a median 6-9 % of the hero's max hp, now 22 % (first boss) to 33 % (autopilot, `--gear mid`, 6 heroes x 3
+  seeds, `damageShare` x slam x damage scale x armor x threat over max hp).
+- Balance check (autopilot, `--gear mid`, seeds 1-10, all heroes): wins 117 -> 108 of 240; the autopilot steps in
+  circles more than a player. Lower: Frostweaver 9 -> 5, Skyweaver 10 -> 7, Mistwarden 2 -> 0. The others kept their
+  wins; "hero below 50 %" rose for the casters (Stormseer 0 -> 7 of 10, Ashsinger 3 -> 10, Tidecaller 1 -> 6) and
+  more losses came by the hero's death than by the castle (Mistwarden 1 -> 6, Ashsinger 0 -> 4).
+- Digest `21f8ed2c` -> `314a00ef`.
+
+## Shared spells scale with a common power (2026-11-29; Petr: "serpent ward dává mnohem vyšší dmg než serpent totem", then yes to 0.4)
+
+- A spell bites `value x spellPower`; `spellPower` held the hero's `power` (0.15 ... 1.25, the balance factor of the
+  hero's whole kit), so a shared spell with Serpent Totem's exact row (Sentry Ward) bit 4.7x harder for Deadeye than
+  the totem of Serpent Shaman (power 0.24). Now a shared spell (slots 4-5) scales with `rules.hero.sharedSpellPower`
+  **0.4** in place of the hero's power; Int, gear and passives still count (`HeroStats.sharedSpellPower`,
+  `slotSpellPower` in `sim/abilities/slot-power.ts`). The hero's own spells, the ultimate, item effects and the blink
+  keep the hero's power. Plan `docs/superpowers/plans/2026-11-29-shared-spell-power.md`.
+- Mistwarden has no `power` in `heroes.yaml` (1.0), so its shared spells lost the most.
+- Balance check (autopilot, `--gear mid`, seeds 1-20; wins of 20 move by +-2 on noise alone): all 234 -> 232 of 480.
+  Lower: Mistwarden 15 -> 7, Mirrorblade 10 -> 5, Gravecaller 11 -> 8, Galestrider 8 -> 5. Higher: Lightbinder
+  5 -> 11, Frostweaver 12 -> 17, Stonebeard 3 -> 6. Unchanged (20 of 20): Serpent Shaman, Deadeye, Stormseer, Arcfang.
+  The shared spells' share of the damage went up for low-power heroes (Emberclaw 10 -> 23 %, Ironroar 15 -> 32 %,
+  Thunderhoof 16 -> 29 %) and down for high-power ones (Deadeye 22 -> 12 %, Mirrorblade 49 -> 37 %).
+- Petr then: Serpent Shaman's `power` 0.24 -> **0.4**, so Serpent Totem bites as hard as Sentry Ward; Mistwarden's
+  `power` written out as **1** (the default it had, 7 of 20 with `--gear mid`). Serpent Shaman: `--gear mid` 20 -> 20,
+  `--gear none` 2 -> 15 of 20 (the batch 3 target was about 10 % with no gear).
+- Petr then: Serpent Totem lives **7.5 s** (half of 15). Serpent Shaman, autopilot, seeds 1-20: `--gear none` 15 -> 5
+  of 20, `--gear mid` 20 -> 20. At 3 s (Petr's lower bound) he lost all 20 with no gear before 0:51.
+- Digest `cad1a23e` -> `20b6fc5f` (shared power) -> `62f271d3` (Serpent Shaman's power) -> `21f8ed2c` (totem 7.5 s).
+
 ## Item pictures: own colour, rarity on the frame, the slot always readable (2026-11-28; Petr: "only the frame by rarity, the rest of the icon specific to the item; waist must be a waist, boots boots, ring a ring; trinket anything, neck anything that hangs on something"; the picks and colours are Claude's)
 
 - An item's picture is filled with the item's own colour (`client/ui/item-tints.ts`: by material, iron and plate

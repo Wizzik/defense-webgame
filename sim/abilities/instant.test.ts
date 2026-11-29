@@ -5,6 +5,7 @@ import { NO_INPUT } from "../input";
 import { abilityRun, addEnemy, eventsOf } from "../testing/ability-run";
 import { learnAbility } from "./slots";
 import { strongestEnemy } from "./targeting";
+import { slotSpellPower } from "./slot-power";
 
 const SLOT = 4;
 
@@ -36,7 +37,7 @@ describe("instant", () => {
     run.step(NO_INPUT);
     const hits = eventsOf(run, EventKind.Hit).filter((k) => run.events.u[k] === 1);
     expect(hits.map((k) => run.events.a[k])).toEqual([e]);
-    expect(run.events.value[hits[0]]).toBeCloseTo(p.damage[0] * run.hero.stats.spellPower, 9);
+    expect(run.events.value[hits[0]]).toBeCloseTo(p.damage[0] * slotSpellPower(run, SLOT), 9);
     const casts = eventsOf(run, EventKind.Cast);
     expect(casts.map((k) => run.events.a[k])).toEqual([SLOT]);
     expect([run.events.x[casts[0]], run.events.y[casts[0]]]).toEqual([run.enemies.x[e], run.enemies.y[e]]);

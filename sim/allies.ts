@@ -3,6 +3,7 @@ import { TICKS_PER_SECOND, TICK_SECONDS } from "./constants";
 import { nearestEnemy } from "./abilities/targeting";
 import { IMAGE_OFFSETS, IMAGE_SPEED_FACTOR, IMAGE_STAND_DISTANCE } from "./abilities/summon";
 import type { Run } from "./run";
+import { slotSpellPower } from "./abilities/slot-power";
 
 export const AllyKind = { Ward: 0, Image: 1 } as const;
 /**
@@ -129,7 +130,7 @@ function updateWard(run: Run, i: number): void {
   face(run, i, e.x[target], e.y[target]);
   a.attackCooldown[i] = Math.round(p.attackInterval[L] * TICKS_PER_SECOND);
   a.lastAttackTick[i] = run.tick;
-  damageEnemy(run, target, p.damage[L] * run.hero.stats.spellPower * (1 - reduction), 2, i, a.ability[i]!);
+  damageEnemy(run, target, p.damage[L] * slotSpellPower(run, a.ability[i]!) * (1 - reduction), 2, i, a.ability[i]!);
 }
 
 function updateImage(run: Run, i: number): void {

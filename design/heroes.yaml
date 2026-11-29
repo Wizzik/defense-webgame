@@ -49,7 +49,9 @@
   signatureAbilities: [serpent-totem, forked-bolt, mending-tide]
   ultimate: spirit-ward
   attack: { kind: ranged, range: 1200 }   # Petr (batch 2): the shaman shoots, as far as the other casters
-  power: 0.24   # batch 3 balance pass (after Sentry Ward = Serpent Totem, dash 10, blink 20): about 10 % autopilot wins with no gear
+  # Petr 2026-11-29: 0.4 (was 0.24, the batch 3 balance pass), the shared spells' power, so Serpent Totem bites as
+  # hard as the same row of Sentry Ward
+  power: 0.4
 
 # Phase 2b-2: four more heroes. Their spells use only the kinds the simulation already has.
 
@@ -61,6 +63,8 @@
   signatureAbilities: [soul-burst, wisp-ward, mist-surge]
   ultimate: wailing-wave
   attack: { rangeScale: 2 }   # Petr: ranged heroes reach twice as far
+  # Petr 2026-11-29: written out at the 1.0 it had as the default (7 of 20 autopilot wins with --gear mid)
+  power: 1
 
 - id: sparkshot
   source: O010

@@ -5,6 +5,7 @@ import { hitEnemiesAround } from "./hits";
 import { CastMode, castMode, startCast } from "./slots";
 import type { AbilitySlot } from "./slots";
 import { countEnemiesWithin } from "./targeting";
+import { slotSpellPower } from "./slot-power";
 
 const DEFAULT_HIT_RADIUS = 150;
 const MAX_ATTEMPTS = 8;
@@ -34,7 +35,7 @@ export function updateTickingArea(run: Run, slot: AbilitySlot, index: number): v
   const bursts = Math.floor((k * tps) / TICKS_PER_SECOND + 1e-9)
     - Math.floor(((k - 1) * tps) / TICKS_PER_SECOND + 1e-9);
   const hitRadius = (p.hitRadius?.[L] ?? DEFAULT_HIT_RADIUS) * hero.stats.areaScale;
-  const damage = p.tickDamage[L] * hero.stats.spellPower;
+  const damage = p.tickDamage[L] * slotSpellPower(run, index);
   const arenaX = run.data.rules.arena.width / 2;
   const arenaY = run.data.rules.arena.height / 2;
   for (let b = 0; b < bursts; b++) {

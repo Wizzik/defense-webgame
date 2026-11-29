@@ -9,6 +9,8 @@ export interface HeroStats {
   damageMin: number;
   damageMax: number;
   spellPower: number;
+  /** Spell power of the shared spells: as spellPower, with rules.hero.sharedSpellPower in place of the hero's power. */
+  sharedSpellPower: number;
   cooldownScale: number;
   moveSpeed: number;
   collision: number;

@@ -224,7 +224,8 @@
     # hold the first waves (autopilot: 7 of 8 died before level 5).
     count: { design: [2, 2, 2, 3, 3] }
     # Petr 2026-11-27 (after batch 3): a totem lives 15 s (the map's 60); a sentry ward 10 s.
-    duration: { design: [15, 15, 15, 15, 15] }
+    # Petr 2026-11-29: half, 7.5 s, after Serpent Shaman's power went to 0.4 (the shared spells' power).
+    duration: { design: [7.5, 7.5, 7.5, 7.5, 7.5] }
     range: range
     # The map's totem attacks for 101, finds a target within 600 and has an attack interval of 1.0 s,
     # which is multiplied by heroes.attackCooldown 0.5. The cap on living totems is our own.

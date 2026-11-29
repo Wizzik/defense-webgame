@@ -3,6 +3,7 @@ import { EventKind } from "../events";
 import { NO_INPUT } from "../input";
 import { abilityRun, addEnemy, eventsOf } from "../testing/ability-run";
 import { learnAbility } from "./slots";
+import { slotSpellPower } from "./slot-power";
 
 const SLOT = 4;
 
@@ -33,7 +34,7 @@ describe("chain", () => {
     const blasts = eventsOf(run, EventKind.Blast).filter((k) => run.events.a[k] === SLOT);
     expect(blasts).toHaveLength(hits.length);
     for (const k of eventsOf(run, EventKind.Hit)) {
-      expect(run.events.value[k]).toBeCloseTo(p.damage[L] * run.hero.stats.spellPower, 9);
+      expect(run.events.value[k]).toBeCloseTo(p.damage[L] * slotSpellPower(run, SLOT), 9);
     }
   });
 

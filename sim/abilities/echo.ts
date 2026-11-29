@@ -2,6 +2,7 @@ import { TICKS_PER_SECOND } from "../constants";
 import { EventKind } from "../events";
 import type { Run } from "../run";
 import { hitEnemiesAround } from "./hits";
+import { slotSpellPower } from "./slot-power";
 
 /**
  * Called by startCast after every cast. Each learned on_cast slot other than `index` sends a stunning shockwave
@@ -18,7 +19,7 @@ export function onHeroCast(run: Run, index: number): void {
     const p = def.params;
     const radius = p.radius[L] * hero.stats.areaScale;
     run.events.push(EventKind.Cast, j, radius, hero.x, hero.y, 0, 0);
-    hitEnemiesAround(run, j, hero.x, hero.y, radius, p.damage[L] * hero.stats.spellPower,
+    hitEnemiesAround(run, j, hero.x, hero.y, radius, p.damage[L] * slotSpellPower(run, j),
       Math.round(p.stunSeconds[L] * TICKS_PER_SECOND), 0, 0);
   }
 }

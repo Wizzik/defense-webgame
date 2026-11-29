@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-11-29 (spell graphics, pilot; item pictures). Read this first when you resume work.
+Updated 2026-11-29 (shared spell power; spell graphics, pilot; item pictures). Read this first when you resume work.
 
 ## Order (Petr, 2026-11-26)
 
@@ -27,6 +27,26 @@ Updated 2026-11-29 (spell graphics, pilot; item pictures). Read this first when 
 9. **Named items only legendary / mythic, salvage for named items** (Petr, 2026-11-28): plan
    `docs/superpowers/plans/2026-11-28-named-items-legendary.md`, branch `claude/named-items-legendary` (from
    `claude/peaceful-galileo-qtu26s`), DONE (below), waits for Petr's playtest.
+
+## Shared spells, Serpent Shaman, boss spells (branch `claude/loving-pasteur-ajm9lh`, DONE, waits for Petr's playtest, 2026-11-29)
+
+- Shared spells (slots 4-5: Sentry Ward, Smite, Arc Lightning, ...) bite with power 0.4 for every hero, not the
+  hero's own power: Sentry Ward now bites like a 0.4 hero's Serpent Totem for anyone. Balance and numbers in
+  `docs/DECISIONS.md`, section Shared spells scale with a common power. Serpent Shaman's power 0.4 (was 0.24), so
+  Serpent Totem bites as hard as Sentry Ward, and a totem lives 7.5 s (was 15); Mistwarden's power written out as 1.
+  Digest -> `314a00ef` with the boss spells below.
+- Open: Serpent Shaman with no gear wins 5 of 20 autopilot runs (was 2 before this branch); Mirrorblade lost wins
+  (10 -> 5 with `--gear mid`). Tune only after Petr's playtest.
+- Boss spells (rain, line, nova) hit for about 30 % of the hero's hp (`damageShare` 0.4 -> 1.5; was 6-9 %).
+  Digest -> `314a00ef`. Autopilot wins 117 -> 108 of 240 (`--gear mid`); numbers in `docs/DECISIONS.md`.
+- **What Petr checks** (after the merge):
+  - a boss circle that lands takes about a third of the hp: https://wizzik.github.io/defense-webgame/?debug=1&phase=6
+    (the first boss comes at 4:10)
+  - Sentry Ward on a strong hero bites no more than on a weak one: https://wizzik.github.io/defense-webgame/?debug=1&hero=deadeye&phase=10
+    and https://wizzik.github.io/defense-webgame/?debug=1&hero=ironroar&phase=10 , in the console
+    `window.__game.debug.learn(4, "sentry-ward"); window.__game.debug.setAbilityLevel(4, 6)`, then the damage meter (N)
+  - next to Serpent Totem: https://wizzik.github.io/defense-webgame/?debug=1&hero=serpent-shaman&phase=10 , the same
+    console line, then both in the meter
 
 ## Spell graphics, stages 1-2: VFX engine and the pilot heroes (branch `claude/spell-graphics`, DONE, waits for Petr's playtest, 2026-11-29)
 

@@ -49,6 +49,7 @@
     "regenPerStr": 0.05,
     "spellPowerPerInt": 0.005,
     "cooldownSpeedPerInt": 0.01,
+    "sharedSpellPower": 0.4,
     "dash": {
       "distance": 350,
       "seconds": 0.15,
@@ -545,7 +546,7 @@
     "everySeconds": 2,
     "firstSeconds": 3,
     "castRange": 1600,
-    "damageShare": 0.4,
+    "damageShare": 1.5,
     "rain": {
       "count": 6,
       "radius": 150,

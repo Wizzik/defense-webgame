@@ -504,7 +504,7 @@ function createPlayer(data: GameData, options: PlayerOptions, p: number): Player
   const def = data.heroes[heroIndex];
   const stats: HeroStats = {
     maxHp: 0, regenPerSecond: 0, armor: 0, attackIntervalSeconds: 0, damageMin: 0, damageMax: 0,
-    spellPower: 0, cooldownScale: 0, moveSpeed: 0, collision: 0,
+    spellPower: 0, sharedSpellPower: 0, cooldownScale: 0, moveSpeed: 0, collision: 0,
     critChance: 0, critDamage: 0, dodge: 0, damageTakenScale: 1, thorns: 0, ultimateScale: 1, areaScale: 1,
   };
   const start = rules.arena.heroStart;

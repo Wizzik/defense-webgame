@@ -4,6 +4,7 @@ import type { Run } from "../run";
 import { CastMode, castMode, startCast } from "./slots";
 import type { AbilitySlot } from "./slots";
 import { densestLine } from "./targeting";
+import { slotSpellPower } from "./slot-power";
 
 /** Auto-casts a line wave through the densest line of enemies and advances the wave in flight. */
 export function updateLine(run: Run, slot: AbilitySlot, index: number): void {
@@ -38,7 +39,7 @@ export function updateLine(run: Run, slot: AbilitySlot, index: number): void {
 
   const next = Math.min(length, slot.front + (p.waveSpeed?.[L] ?? length / TICK_SECONDS) * TICK_SECONDS);
   const halfWidth = p.width[L] / 2;
-  const damage = p.damage[L] * hero.stats.spellPower;
+  const damage = p.damage[L] * slotSpellPower(run, index);
   const stun = Math.round((p.stunSeconds?.[L] ?? 0) * TICKS_PER_SECOND);
   for (let i = 0; i < e.capacity; i++) {
     // A slot freed and refilled during the flight may inherit hit = 1; rare, accepted.

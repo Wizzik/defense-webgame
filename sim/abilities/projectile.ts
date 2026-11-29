@@ -2,6 +2,7 @@ import type { Run } from "../run";
 import { CastMode, castMode, startCast } from "./slots";
 import type { AbilitySlot } from "./slots";
 import { nearestEnemy } from "./targeting";
+import { slotSpellPower } from "./slot-power";
 
 /** Auto-casts a homing bolt at the nearest enemy; waits when nothing is in range or the bolt store is full. */
 export function updateProjectile(run: Run, slot: AbilitySlot, index: number): void {
@@ -28,5 +29,5 @@ export function updateProjectile(run: Run, slot: AbilitySlot, index: number): vo
   }
   startCast(run, index, 0, hero.x, hero.y, dirX, dirY);
   store.spawn(index, target, e.spawnTick[target], hero.x, hero.y, p.speed?.[L] ?? 1200,
-    p.damage[L] * hero.stats.spellPower, run.current);
+    p.damage[L] * slotSpellPower(run, index), run.current);
 }

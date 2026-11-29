@@ -24,6 +24,9 @@ arena:   # the castle stands in the middle; packs come from random directions on
 castle: { hp: 58000, radius: 180, regenPercentPerMinute: 1 }
 hero: { collision: 32, baseRegen: 0.25, regenPerStr: 0.05, spellPowerPerInt: 0.005,   # spec 2026-11-19 4.2: was 0.01
         cooldownSpeedPerInt: 0.01,
+        # Petr 2026-11-29: a shared spell (Sentry Ward and the others in slots 4-5) scales with this power in place of
+        # the hero's own (0.15 ... 1.25), so it bites the same for every hero; Int, gear and passives still count
+        sharedSpellPower: 0.4,
         dash: { distance: 350, seconds: 0.15, cooldownSeconds: 4, charges: { fromLevel: 10, count: 3 } },
         # Petr 2026-11-26: 3 dash charges from level 20; the blink (F) from level 40: jump to the mouse, a stunning burst
         # Petr's batch 3 (fewer hero levels): 3 dash charges from level 10, the blink from level 20
@@ -96,7 +99,8 @@ bossSpells:
   everySeconds: 2
   firstSeconds: 3
   castRange: 1600
-  damageShare: 0.4
+  # Petr 2026-11-29: a circle that lands should hurt, about 30 % of the hero's hp (was 0.4: about 6-9 %)
+  damageShare: 1.5
   rain: { count: 6, radius: 150, spread: 450, windupSeconds: 1.2 }
   line: { count: 7, radius: 130, step: 200, windupSeconds: 1 }
   nova: { radius: 280, windupSeconds: 1.1 }

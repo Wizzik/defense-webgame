@@ -6,6 +6,7 @@ import { chainJumps } from "./chain-hits";
 import { CastMode, castMode, startCast } from "./slots";
 import type { AbilitySlot } from "./slots";
 import { nearestEnemy } from "./targeting";
+import { slotSpellPower } from "./slot-power";
 
 /** Radius of the flash every struck enemy shows, in world units. */
 export const CHAIN_FLASH = 60;
@@ -39,7 +40,7 @@ export function updateChain(run: Run, slot: AbilitySlot, index: number): void {
     dirX = dx / len;
     dirY = dy / len;
   }
-  const damage = p.damage[L] * hero.stats.spellPower;
+  const damage = p.damage[L] * slotSpellPower(run, index);
   startCast(run, index, p.bounces[L], hero.x, hero.y, dirX, dirY);
   run.events.push(EventKind.Blast, index, CHAIN_FLASH, tx, ty, 0, 0);
   damageEnemy(run, target, damage, 1, index);

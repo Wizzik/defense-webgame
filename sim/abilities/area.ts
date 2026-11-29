@@ -5,6 +5,7 @@ import { hitEnemiesAround } from "./hits";
 import { CastMode, castMode, startCast } from "./slots";
 import type { AbilitySlot } from "./slots";
 import { densestCluster } from "./targeting";
+import { slotSpellPower } from "./slot-power";
 
 /** Strikes the densest cluster in range, slows it (optional) and heals the hero per hit. Forced casts fall back to the hero's position. */
 export function updateArea(run: Run, slot: AbilitySlot, index: number): void {
@@ -23,7 +24,7 @@ export function updateArea(run: Run, slot: AbilitySlot, index: number): void {
   const y = target >= 0 ? e.y[target] : hero.y;
   startCast(run, index, radius, x, y, 0, 0);
   const slowTicks = Math.round((p.slowSeconds?.[L] ?? 0) * TICKS_PER_SECOND);
-  const hits = hitEnemiesAround(run, index, x, y, radius, p.damage[L] * hero.stats.spellPower,
+  const hits = hitEnemiesAround(run, index, x, y, radius, p.damage[L] * slotSpellPower(run, index),
     0, p.slow?.[L] ?? 0, slowTicks);
   const perHit = p.healPerHit?.[L] ?? 0;
   if (perHit > 0 && hero.hp > 0) {
