@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-11-29 (spell graphics, pilot; item pictures). Read this first when you resume work.
+Updated 2026-11-29 (shared spell power; spell graphics, pilot; item pictures). Read this first when you resume work.
 
 ## Order (Petr, 2026-11-26)
 
@@ -27,6 +27,20 @@ Updated 2026-11-29 (spell graphics, pilot; item pictures). Read this first when 
 9. **Named items only legendary / mythic, salvage for named items** (Petr, 2026-11-28): plan
    `docs/superpowers/plans/2026-11-28-named-items-legendary.md`, branch `claude/named-items-legendary` (from
    `claude/peaceful-galileo-qtu26s`), DONE (below), waits for Petr's playtest.
+
+## Shared spells scale with a common power (branch `claude/loving-pasteur-ajm9lh`, DONE, waits for Petr's playtest, 2026-11-29)
+
+- Shared spells (slots 4-5: Sentry Ward, Smite, Arc Lightning, ...) bite with power 0.4 for every hero, not the
+  hero's own power: Sentry Ward now bites like a 0.4 hero's Serpent Totem for anyone. Balance and numbers in
+  `docs/DECISIONS.md`, section Shared spells scale with a common power. Digest -> `20b6fc5f`.
+- Open: Mistwarden (no `power`, so 1.0) and Mirrorblade lost wins in the autopilot check; tune their `power` only
+  if Petr finds them weak.
+- **What Petr checks** (after the merge):
+  - Sentry Ward on a strong hero bites no more than on a weak one: https://wizzik.github.io/defense-webgame/?debug=1&hero=deadeye&phase=10
+    and https://wizzik.github.io/defense-webgame/?debug=1&hero=ironroar&phase=10 , in the console
+    `window.__game.debug.learn(4, "sentry-ward"); window.__game.debug.setAbilityLevel(4, 6)`, then the damage meter (N)
+  - next to Serpent Totem: https://wizzik.github.io/defense-webgame/?debug=1&hero=serpent-shaman&phase=10 , the same
+    console line, then both in the meter
 
 ## Spell graphics, stages 1-2: VFX engine and the pilot heroes (branch `claude/spell-graphics`, DONE, waits for Petr's playtest, 2026-11-29)
 
