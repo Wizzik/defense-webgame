@@ -1,4 +1,5 @@
 import type { GearSession } from "./gear-session";
+import { emptyCounts, type VfxCounts } from "../render/vfx/vfx";
 import type { DifficultyId, Rarity, SlotType, StatId } from "../../data/schema";
 import { RARITIES, SLOT_TYPES, STAT_IDS } from "../../data/schema";
 import { groundSpeedScale,
@@ -59,8 +60,8 @@ export interface GameSnapshot {
   boss: { id: string; name: string; hp: number; maxHp: number; x: number; y: number } | null;
   /** Slams winding up (warning circles on the ground). */
   slams: number;
-  /** What the renderer built: `heroModels` is how many hero figures stand in the scene (refreshed every frame), `slamRings` how many slam circles lie on the floor, `bossZoneRings` how many boss spell circles, `particles` how many weather particles are drawn. */
-  render: { enemyMeshes: number; heroModels: number; shadows: boolean; slamRings: number; bossZoneRings: number; hazardRings: number; particles: number; pools: number };
+  /** What the renderer built: `heroModels` is how many hero figures stand in the scene (refreshed every frame), `slamRings` how many slam circles lie on the floor, `bossZoneRings` how many boss spell circles, `particles` how many weather particles are drawn, `vfx` the live spell effect instances per VFX layer. */
+  render: { enemyMeshes: number; heroModels: number; shadows: boolean; slamRings: number; bossZoneRings: number; hazardRings: number; particles: number; pools: number; vfx: VfxCounts };
   /** Co-op (multiplayer migration step 7): the player this window steers, every player, and the net loop's numbers (null alone). */
   local: number;
   players: PlayerSnapshot[];
@@ -196,7 +197,7 @@ export function publishSnapshot(backend: Backend, gpu: GpuInfo): GameSnapshot {
     backend, gpu, frames: 0, screen: "menu", tick: 0, level: 0, kills: 0, heroHp: 0, castleHp: 0, enemies: 0, enemyTypes: 0,
     hero: "", heroX: 0, heroY: 0, abilityLevels: [], abilityCooldowns: [], abilityIds: [], ultimateAuto: true, allies: 0,
     projectiles: 0, packArrows: 0, charging: 0, phase: 1, boss: null, slams: 0,
-    render: { enemyMeshes: 0, heroModels: 0, shadows: false, slamRings: 0, bossZoneRings: 0, hazardRings: 0, particles: 0, pools: 0 },
+    render: { enemyMeshes: 0, heroModels: 0, shadows: false, slamRings: 0, bossZoneRings: 0, hazardRings: 0, particles: 0, pools: 0, vfx: emptyCounts() },
     local: 0, players: [], net: null,
     gold: 0, chestPrice: 0, chests: [], chestsOpened: 0, chestCards: null, chestCompare: null, settingsOpen: false, gear: [], collection: {}, collectionSize: 0, gearSaved: false,
     orbs: [], hearts: 0, buffs: { boots: 0, berserk: 0, heal: 0 }, lifesteal: 0, meter: { total: 0, rows: [] },

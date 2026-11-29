@@ -1285,6 +1285,15 @@
   height: 18px;
   accent-color: #6f8fc4;
 }
+.settings-select {
+  justify-self: start;
+  background: #16202e;
+  color: #c9d6ea;
+  border: 1px solid #3a4c6a;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font: inherit;
+}
 .settings-value {
   text-align: right;
   color: #8fa3c4;

@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-11-28 (item pictures; new heroes, batch 4). Read this first when you resume work.
+Updated 2026-11-29 (spell graphics, pilot; item pictures). Read this first when you resume work.
 
 ## Order (Petr, 2026-11-26)
 
@@ -14,7 +14,7 @@ Updated 2026-11-28 (item pictures; new heroes, batch 4). Read this first when yo
    about 10 % autopilot wins with no gear). After stage 3 of random items, before its stage 4.
 4. Then the remaining heroes of the map and better spell graphics (from the order of 2026-11-23). **Heroes: plan
    `docs/superpowers/plans/2026-11-28-new-heroes.md` (36 heroes, 9 batches of 4); batch 1 DONE on branch
-   `claude/new-heroes-1` (below), batches 2-4 DONE (PRs #49, #51 and batch 4's), batch 5 next after Petr's playtest.** Spell graphics: not started.
+   `claude/new-heroes-1` (below), batches 2-4 DONE (PRs #49, #51 and batch 4's), batch 5 next after Petr's playtest.** Spell graphics: plan `docs/superpowers/plans/2026-11-29-spell-graphics.md`, stages 1-2 (engine + pilot of 4 heroes) DONE on branch `claude/spell-graphics` (below), waits for Petr's playtest; then the other heroes in batches of 4.
 5. **English only for now** (Petr, 2026-11-27): new texts need no Czech (DECISIONS, English only).
 6. **Random items stage 4 and the damage meter** (PR #45, merged 2026-11-27, below).
 7. **Petr's batch 3** (2026-11-27, after the 3-player playtest), DONE on `main` (below), waits for Petr's playtest:
@@ -28,14 +28,35 @@ Updated 2026-11-28 (item pictures; new heroes, batch 4). Read this first when yo
    `docs/superpowers/plans/2026-11-28-named-items-legendary.md`, branch `claude/named-items-legendary` (from
    `claude/peaceful-galileo-qtu26s`), DONE (below), waits for Petr's playtest.
 
-## WebGPU device loss on SwiftShader (branch `claude/loving-pasteur-ajm9lh`, DONE, 2026-11-29)
+## Spell graphics, stages 1-2: VFX engine and the pilot heroes (branch `claude/spell-graphics`, DONE, waits for Petr's playtest, 2026-11-29)
+
+- Plan `docs/superpowers/plans/2026-11-29-spell-graphics.md`; rules in `docs/DECISIONS.md`, section Spell graphics.
+- **Engine** `client/render/vfx/`: seeded noise texture, 11 TSL materials ported from the Binbun3D Free VFX packs (CC0),
+  pooled instanced layers, recipes (burst, groundBlast, meteor, strike, zap, slash, swing, shockwave, cataclysm, spikes,
+  flames, hitSpark, rise, orb, comet, vortex, shieldDome, castFlash).
+- **Looks** `client/render/spell-looks.ts`: bespoke for Stonehorn, Gravecaller, Ashsinger, Frostweaver; the rest by kind
+  in their icon's element. `AbilityFx` plays them; the grey line spikes, green projectile balls, orange blast spheres
+  and glass shield bubbles are gone. Settings: Spell effects Full / Reduced. `window.__game.render.vfx` counts the live
+  instances per layer; `npm run shots` writes `spells-<hero>` for the four pilots.
+- Digest unchanged (`cad1a23e`). e2e `e2e/spell-fx.spec.ts` on both game projects, all four pilots (the Gravecaller
+  skip is gone: the device loss was the host's ANGLE backend, section below).
+- **What Petr checks** (after the merge; set every spell high with `for (let s = 0; s < 4; s++)
+  window.__game.debug.setAbilityLevel(s, 9)` in the console):
+  - Stonehorn (earth: rock spikes, quake): https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=10
+  - Gravecaller (bone / soul: bone spikes, soul orbs, the stampede vortex): https://wizzik.github.io/defense-webgame/?debug=1&hero=gravecaller&phase=10
+  - Ashsinger (fire: flame waves, the comet, the pyre, the phoenix blast): https://wizzik.github.io/defense-webgame/?debug=1&hero=ashsinger&phase=10
+  - Frostweaver (frost: ice spikes, the slap's lightning, ice falling from the sky): https://wizzik.github.io/defense-webgame/?debug=1&hero=frostweaver&phase=10
+  - any other hero (fallback looks in the icon's colour): https://wizzik.github.io/defense-webgame/?debug=1&hero=stormseer&phase=10
+  - co-op and the Reduced setting (O: settings, Spell effects): https://wizzik.github.io/defense-webgame/?debug=1&fps=1&mate=stonehorn,gravecaller,ashsinger&hero=frostweaver&phase=15
+  - Petr says which looks to keep, which are too big / too bright / too weak; then batch 1 of the other heroes.
+
+## WebGPU device loss on SwiftShader (PR #57, merged 2026-11-29)
 
 - Not Gravecaller and not our resources: Chromium's WebGPU on SwiftShader keeps its device only with one ANGLE backend
   per host (the GitHub runner GL, the cloud container Vulkan); with the other it drops the device at the second frame
   of every run. `playwright.config.ts` picks it by host (`PW_ANGLE` overrides), and `reportDeviceLoss` logs any
   device loss as an error. Details in `docs/DECISIONS.md`, Engineering.
-- After the merge, PR #56 (spell graphics) can drop the Gravecaller skip in `e2e/spell-fx.spec.ts` (checked locally
-  on that branch with the new flag: all four pilots pass on `webgpu-swiftshader`).
+- Merged as PR #57; with spell graphics (PR #56) the Gravecaller skip in `e2e/spell-fx.spec.ts` is gone.
 - **What Petr checks:** nothing in the game changes on a real GPU; a lost device now shows `WebGPU device lost` in
   the browser console (F12) instead of staying silent.
 

@@ -615,6 +615,25 @@ great icons should be legendary / mythic only"; "part legendary, part mythic"; "
   (`namedLevels`); `collectionSize` counts every record.
 - **Determinism:** unchanged (`36fd80a2`); the matrix wears named loadouts only.
 
+## Spell graphics, stages 1 and 2 (Petr, 2026-11-29; the shapes, colours and sizes are Claude's)
+
+- Every spell is drawn by its own **look** (`client/render/spell-looks.ts`): its element and a recipe per moment (cast,
+  impact, tick of a running area, step along a line, travel, sustain). Bespoke looks for the pilot heroes Stonehorn,
+  Gravecaller, Ashsinger and Frostweaver; every other ability falls back to a look by its kind, in its icon's element.
+- **Elements** (`client/render/elements.ts`) are shared by the ability icons and the effects, so an icon and its spell
+  have the same colour. A hero's attacks (melee swing, ranged / bounce zap) take the element of his first spell.
+- **Effects** are ports of the Binbun3D Free VFX shaders (Explosion, Electric, Dark Magic, Battle; CC0) to three TSL
+  (`client/render/vfx/`), driven by our own seeded tileable noise. The Spell & Steel sounds of the same asset repository
+  are out (their licence forbids redistributing the files in a public repository); Petr decides separately.
+- **Settings: Spell effects Full / Reduced.** Reduced: half the motes; the local player's effects at 80 % brightness,
+  the other players' at 60 %. Full: everything at 100 %.
+- Render only: `sim/` is untouched, the determinism digest stays `cad1a23e`.
+- Rollout: the pilot first; Petr plays it and approves the style, then the other heroes in batches of 4.
+- The VFX layers draw only their live instances (packed each frame). On SwiftShader (CPU) the phase 15 co-op scene
+  costs about 7-14 % more per frame than before; on a GPU the difference is a few ms at most.
+- Known, not ours: on the `webgpu-swiftshader` e2e project a Gravecaller run with every spell at its top level loses
+  the WebGPU device within seconds on `main` too; `e2e/spell-fx.spec.ts` skips that one case.
+
 ## Random items, stage 2: sim (2026-11-27; the plan's tasks 6-10, the numbers and details are Claude's)
 
 - **New stats** (STAT_IDS, `GearBonus`, `HeroStats`; prices in `design/affixes.yaml`): crit chance and crit damage
