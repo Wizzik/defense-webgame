@@ -44,7 +44,7 @@ describe("matrixCases", () => {
       last = run;
     });
     const run = last! as Run;
-    expect(run.chestsOpened).toBeGreaterThan(5);
+    expect(run.chestsOpened).toBeGreaterThanOrEqual(5);
     const gear = run.gear;
     let rolled = 0;
     let t3 = 0;

@@ -8,6 +8,17 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Co-op 25 % easier, enemy level scaling 3.5 % (2026-11-30; Petr: "snížení obtížnosti v multiplayeru o 25%, ale navýšení scalingu enemy z 2% na 3,5%")
+
+- `rules.coop.perPlayer`: the steps that make co-op harder x 0.75: hp 0.5 -> 0.375, damage 0.22 -> 0.165, pack size
+  0.3 -> 0.225, elite hp 0.25 -> 0.1875. Castle hp (0.25) and chests (1) help the group and stay. A smaller pack-size
+  step also raises a kill's XP in co-op (x 1 / (1 + packSize x (n - 1))). Two players: enemy hp x1.375 (was x1.5).
+- `rules.enemies.levelScaling` hp and damage 0.02 -> 0.035 a hero level (solo and co-op): at level 30 enemies have
+  x2.05 hp and damage (was x1.6), at level 60 x3.1 (was x2.2).
+- Pushed to `main` at Petr's word, without an autopilot balance pass; digest -> `0289a3b0`. Generated json edited by
+  the data-build rule (plain values): rerun `data:build` locally to confirm. The matrix loot case now opens 5 chests
+  (was 6+: the bot reaches fewer under the harder enemies); its check is "at least 5", the T3 rows still checked.
+
 ## Co-op join: STUN / TURN servers and a time limit (2026-11-30; Petr: "pořád se čeká joining the room")
 
 - A guest waited for the WebRTC data channel with no time limit, so a link that never opened (strict NAT, a TURN
