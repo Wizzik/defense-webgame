@@ -34,6 +34,14 @@ Updated 2026-11-29 (Blender Stonehorn merged; later: Blender models for the rest
       times in one run, from minute 3 on. Needs its own plan (numbers, how they fly over walls and islands, what
       they hit, their models) before any code.
 
+## Co-op join hung on "Joining room" (pushed to `main` at Petr's word, 2026-11-30)
+
+- A guest now gives up after 20 s (or at once when the link fails) with a line that says what to try, and both sides
+  use more STUN / TURN servers (DECISIONS, Co-op join). The real cause on Petr's network is not known: the PeerJS
+  cloud cannot be reached from the cloud container.
+- **What Petr checks:** host a room on one computer, join from another (or a phone on mobile data): it joins, or after
+  at most 20 s the lobby says why it did not.
+
 ## Bosses stun immunity, walking summons, co-op course choice, first-8 meter pass (branch `claude/funny-ramanujan-yvzlqg`, DONE, waits for Petr's playtest, 2026-11-29)
 
 - Bosses froze in a chain of stuns: now after a stun a boss ignores new stuns for 3 s (stunned share 33-37 % -> 6-15 %).

@@ -8,6 +8,17 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Co-op join: STUN / TURN servers and a time limit (2026-11-30; Petr: "pořád se čeká joining the room")
+
+- A guest waited for the WebRTC data channel with no time limit, so a link that never opened (strict NAT, a TURN
+  relay down) left the lobby at "Joining room" for ever. `joinRoom` (client/net/peer-link.ts) now gives up after
+  `JOIN_TIMEOUT_MS` (20 s), and at once when the ICE state turns `failed` or the connection reports an error, with a
+  line that says what to try (another network, a new room); a signalling server that never answers says so.
+- Both host and guest use `ICE_SERVERS`: STUN of Google and Cloudflare, PeerJS's own TURN, and the Open Relay TURN
+  (public test credentials, not a secret). Checked with a local PeerServer (`?signal=127.0.0.1:9000`, two pages):
+  the guest joins and both rosters show both heroes; an unknown code ends with "No room with this code".
+- The PeerJS cloud cannot be reached from the cloud container, so the real cause on Petr's network was not seen.
+
 ## The final boss: hp -25 % (2026-11-29; Petr: "snížit hp last bossovi v mapách o 25%, fightil jsem to 6 minut, target je tak 2-3min")
 
 - Dread Regent (the final boss of every world; its name and look per world come from `design/worlds.yaml`) hp
