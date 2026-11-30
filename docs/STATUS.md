@@ -36,8 +36,9 @@ Updated 2026-11-29 (Blender Stonehorn merged; later: Blender models for the rest
 
 11. **Petr's batch 4 (2026-11-30)**: party meter, Wisp Ward = Serpent Totem, summon target priority, Mirrorblade
     Shuriken Lane, Stonehorn cleave, gear stat sheet, run length by world, health bars, intensity director, map
-    events, a hybrid tower-defense map (generated paths from a seed, towers, traps, barricades), castle progression.
-    Plan `docs/superpowers/plans/2026-11-30-petr-batch-4.md` (10 stages, Petr's answers in it); next: stage 1 in a
+    events, a hybrid tower-defense map (generated paths from a seed, towers, traps, barricades), castle progression,
+    all against Petr's design cookbook (statuses, evolutions, hero core mechanics, reward clock).
+    Plan `docs/superpowers/plans/2026-11-30-petr-batch-4.md` (stages 1-11 with 2b, 6b, 6c; Petr's answers in it); next: stage 1 in a
     fresh session.
 
 ## Co-op join hung on "Joining room" (pushed to `main` at Petr's word, 2026-11-30)
