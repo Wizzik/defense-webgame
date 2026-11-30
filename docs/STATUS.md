@@ -41,6 +41,13 @@ Updated 2026-11-29 (Blender Stonehorn merged; later: Blender models for the rest
     Plan `docs/superpowers/plans/2026-11-30-petr-batch-4.md` (stages 1-11 with 2b, 6b, 6c; Petr's answers in it); next: stage 1 in a
     fresh session.
 
+## Co-op 25 % easier, enemy level scaling 3.5 % (pushed to `main` at Petr's word, 2026-11-30)
+
+- Co-op's extra enemy hp, damage, pack size and elite hp per extra player x 0.75; enemies grow 3.5 % a hero level
+  (was 2 %). No autopilot pass before the push (Petr: "hned"). Digest -> `0289a3b0`.
+- **What Petr checks:** a co-op run with friends (Co-op in the menu) and a solo run past minute 5:
+  https://wizzik.github.io/defense-webgame/?debug=1&phase=8 ; if the late game is too hard solo, the scaling is the knob.
+
 ## Co-op join hung on "Joining room" (pushed to `main` at Petr's word, 2026-11-30)
 
 - A guest now gives up after 20 s (or at once when the link fails) with a line that says what to try, and both sides
