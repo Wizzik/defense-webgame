@@ -34,6 +34,11 @@ Updated 2026-11-29 (Blender Stonehorn merged; later: Blender models for the rest
       times in one run, from minute 3 on. Needs its own plan (numbers, how they fly over walls and islands, what
       they hit, their models) before any code.
 
+11. **Petr's batch 4 (2026-11-30)**: party meter, Wisp Ward = Serpent Totem, summon target priority, Mirrorblade
+    Shuriken Lane, Stonehorn cleave, gear stat sheet, run length by world, health bars, intensity director, map
+    events, castle progression. Plan `docs/superpowers/plans/2026-11-30-petr-batch-4.md` (9 stages, open questions
+    with defaults in it); waits for Petr's review, then stage 1 in a fresh session.
+
 ## Co-op join hung on "Joining room" (pushed to `main` at Petr's word, 2026-11-30)
 
 - A guest now gives up after 20 s (or at once when the link fails) with a line that says what to try, and both sides
