@@ -18,6 +18,9 @@ file is there; search it (`grep -n`) before you change a rule of those areas, do
   (public test credentials, not a secret). Checked with a local PeerServer (`?signal=127.0.0.1:9000`, two pages):
   the guest joins and both rosters show both heroes; an unknown code ends with "No room with this code".
 - The PeerJS cloud cannot be reached from the cloud container, so the real cause on Petr's network was not seen.
+- Petr's work network still failed with the new message while his phone joined: a company firewall that lets only
+  HTTPS-like traffic out. Added `turns:openrelay.metered.ca:443?transport=tcp` (TURN over TLS on 443). If that still
+  fails, the fix is a TURN account of our own (e.g. Metered or Cloudflare) that Petr decides on.
 
 ## The final boss: hp -25 % (2026-11-29; Petr: "snížit hp last bossovi v mapách o 25%, fightil jsem to 6 minut, target je tak 2-3min")
 

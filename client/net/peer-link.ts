@@ -28,6 +28,9 @@ export const ICE_SERVERS: RTCIceServer[] = [
       "turn:openrelay.metered.ca:80",
       "turn:openrelay.metered.ca:443",
       "turn:openrelay.metered.ca:443?transport=tcp",
+      // TLS on 443 looks like HTTPS: the one way through many company firewalls (Petr 2026-11-30: the work network
+      // failed, the phone joined)
+      "turns:openrelay.metered.ca:443?transport=tcp",
     ],
     username: "openrelayproject",
     credential: "openrelayproject",
