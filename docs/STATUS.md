@@ -39,7 +39,9 @@ Updated 2026-11-29 (Blender Stonehorn merged; later: Blender models for the rest
     events, a hybrid tower-defense map (generated paths from a seed, towers, traps, barricades), castle progression,
     all against Petr's design cookbook (statuses, evolutions, hero core mechanics).
     Plan `docs/superpowers/plans/2026-11-30-petr-batch-4.md` (stages 1-11 with 2b, 6b, 6c; Petr's answers in it); next: stage 1 in a
-    fresh session.
+    fresh session. **Pending (2026-12-01):** Petr's revised framework
+    `docs/superpowers/specs/2026-12-01-batch-4-framework.md` replaces large parts of it (sockets, no traps, vertical
+    slice, stage order); to be worked into the plan later, at Petr's word.
 
 ## Co-op 25 % easier, enemy level scaling 3.5 % (pushed to `main` at Petr's word, 2026-11-30)
 
