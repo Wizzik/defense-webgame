@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { LabResult } from "../../sim";
+import { t } from "./i18n";
 import { labAbilityRows, labChange, labRows, labTime } from "./lab-lines";
 
 const sample: LabResult = {
@@ -39,5 +40,9 @@ describe("lab lines", () => {
     expect(labChange(null, 10)).toBe("-");
     expect(labChange(5, null)).toBe("-");
     expect(labChange(5, 0)).toBe("-");
+  });
+
+  it("says that hits per cast counts every tick, not distinct enemies", () => {
+    expect(t("en", "lab.hitsPerCast")).toMatch(/tick/);
   });
 });

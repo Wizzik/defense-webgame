@@ -16,7 +16,8 @@ file is there; search it (`grep -n`) before you change a rule of those areas, do
   no input; the enemies stand in a square grid 100 apart, its centre 300 north of him.
 - Three runs: DPS over 30 s (enemy hp 1e9, damage 0, the hero healed every step), kill times up to 60 s (real hp at
   the phase's time scale and the hero's level, damage 0), hero death up to 60 s (hp 1e9, real damage). A time not
-  reached is `null`, shown "> 60 s". Casts = the steps in which a slot's cooldown rose; hits per cast = hits / casts.
+  reached is `null`, shown "> 60 s". Casts = the steps in which a slot's cooldown rose; hits per cast = hits / casts, so a ticking area or a
+  wave that hits the same enemy again counts each tick (the column says so), not distinct enemies.
   Enemy DPS = the hero's net hp lost per step / time.
 - The setup's spells: the hero's own three and ultimate exactly as listed (missing = level 0), shared spells and
   passives into their free slots. Count clamps to 1-100, level to 1-70, phase to the run's phases. Seed 1.

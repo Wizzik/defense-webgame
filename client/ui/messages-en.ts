@@ -339,7 +339,7 @@ export const messagesEn = {
   "lab.sourceDps": "DPS",
   "lab.share": "Share",
   "lab.averageHit": "Average hit",
-  "lab.hitsPerCast": "Hits per cast",
+  "lab.hitsPerCast": "Hits per cast (each tick counts)",
   "lab.spell": "Spell",
   "lab.spellLevel": "Level",
   "lab.cooldown": "Cooldown",
