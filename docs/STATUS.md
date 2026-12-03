@@ -2,6 +2,11 @@
 
 Updated 2026-11-29 (Blender Stonehorn merged; later: Blender models for the rest, flying dragon waves). Read this first when you resume work.
 
+## Direction (Petr, 2026-12-03)
+
+Crisis rebuild: read `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 is planned, not built.
+It replaces the open points of the order below.
+
 ## Order (Petr, 2026-11-26)
 
 1. **Solo playtest batch** (this branch, below): defence circle, level scaling, ranged reach, Redcleaver, ultimates,
