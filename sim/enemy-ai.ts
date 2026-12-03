@@ -95,7 +95,8 @@ export function updateEnemies(run: Run): void {
       const cy = hero.y - castle.y;
       const defendRange = rules.enemies.heroDefendRange;
       const defending = cx * cx + cy * cy <= defendRange * defendRange;
-      const targetsHero = !ignored && (defending || e.role[i] === Role.Hunter || e.aggro[i] === 1 ||
+      // a Lab run (sim/lab/measure.ts) has no castle to take: every enemy goes for a hero
+      const targetsHero = !ignored && (run.lab || defending || e.role[i] === Role.Hunter || e.aggro[i] === 1 ||
         run.enemyHunter[e.type[i]] === 1 || run.enemyBehavior[e.type[i]] === Behavior.Flank);
       // a strike from afar and a slam come before a charge and never start in the middle of one
       const free = e.chargeState[i] === Charge.None;

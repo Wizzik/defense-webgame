@@ -58,3 +58,5 @@ export { BOSS_ZONE_CAPACITY, bossZoneCount, BossZoneEvent, BossZoneState, update
 export { debugHazard, HAZARD_CAPACITY, hazardPending, HazardState, updateHazard } from "./hazard";
 export { chillAttackScale, chillOf, updateChill } from "./chill";
 export { addPool, meteorsOf, poolAt, POOL_CAPACITY, POOL_PULSE, updatePools } from "./fire-pools";
+export { LAB_MAX_COUNT, LAB_MAX_LEVEL, LAB_SECONDS, measureLab } from "./lab/measure";
+export type { LabAbility, LabResult, LabSetup, LabSource } from "./lab/measure";

@@ -137,9 +137,9 @@ export class WorldMap {
 }
 
 /** Builds the map of `world` for a run; the islands draw only from `rng` (the run's mapRng). */
-export function buildWorldMap(data: GameData, world: number, rng: Rng): WorldMap {
+export function buildWorldMap(data: GameData, world: number, rng: Rng, islands = true): WorldMap {
   const map = new WorldMap(data, world);
-  placeIslands(map, data.worlds[world - 1]!.map, rng);
+  if (islands) placeIslands(map, data.worlds[world - 1]!.map, rng);
   computeFlow(map, map.toCastle, map.castleX, map.castleY);
   return map;
 }
