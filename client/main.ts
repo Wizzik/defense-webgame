@@ -160,7 +160,9 @@ async function start(): Promise<void> {
   lang = pickLang(params.lang, readStoredLang(), navigator.language);
   document.documentElement.lang = lang;
 
-  const data = loadGameData();
+  // ?debug=1&pace=: a solo run at another pace; co-op always plays at rules.pace, so two windows cannot differ
+  const data = loadGameData(params.pace);
+  const coopData = params.pace === undefined ? data : loadGameData();
   // a debugging session starts from an empty collection and stores nothing
   const gear = await GearSession.load(data, params.debug ? memoryBackend() : await indexedDbBackend(), { persistent: !params.debug });
   // the world ladder: with debug every course is open and results stay in memory
@@ -203,7 +205,7 @@ async function start(): Promise<void> {
   const arenaView = new ArenaView(data, scene, lighting, worldModel);
   const followCamera = new FollowCamera(innerWidth / innerHeight);
   const keyboard = new Keyboard(window);
-  const session = new Session({ data, params, scene, camera: followCamera, keyboard });
+  const session = new Session({ data, coopData, params, scene, camera: followCamera, keyboard });
   session.world = course.world;
   session.difficulty = course.difficulty;
   // the run behind the menu starts once the first hero's model is loaded and uses this seed

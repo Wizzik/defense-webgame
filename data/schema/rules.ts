@@ -52,6 +52,11 @@ export const RulesSchema = z.object({
       enrage: z.object({ damage: positive, moveSpeed: positive, slamCooldown: positive }).strict(),
     }).strict(),
   }).strict(),
+  /**
+   * The game's pace (crisis rebuild step 1, data/pace.ts): walking speeds x `move`, spell cooldowns x `spellCooldown`,
+   * pauses between enemy attacks x `enemyAttack`. The loaders apply it and drop it; missing = 1 each.
+   */
+  pace: z.object({ move: positive, spellCooldown: positive, enemyAttack: positive }).strict().optional(),
   arena: z.object({
     width: positive,
     height: positive,

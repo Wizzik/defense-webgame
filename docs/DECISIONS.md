@@ -8,6 +8,27 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Crisis pace (2026-12-03, crisis rebuild step 1; Petr: "o 25 %": move x0.75, spell cooldowns x1.25, enemy attack pauses x1.25)
+
+- `rules.pace: { move: 0.75, spellCooldown: 1.25, enemyAttack: 1.25 }`. `data/pace.ts` `applyPace` applies it when the
+  game loads its data (`client/game/data.ts`, `sim/testing/game-data.ts`, `e2e/determinism.spec.ts`) and drops it, so
+  a second call changes nothing; `data:build` and the generated rows keep the unpaced numbers. No rounding.
+- move: hero, enemy and pet (`params.moveSpeed` of a summon) walking speed; images walk with the hero's speed.
+  spellCooldown: every `abilities[].cooldown` row. enemyAttack: `attack.cooldown`, `heal.cooldown`,
+  `charge.cooldownSeconds`, both ends of `slam.cooldownSeconds`, `strike`, `raise`, `bloodlust` and
+  `rules.bossSpells.everySeconds`. Unchanged: hero base attack, dash, blink, every warning circle and windup, the boss
+  spells' first delay, pack timing and size (enemy count), the run length (final boss at 16:40).
+- `?debug=1&pace=0.85|0.75|0.65` (`paceOf`: move x f, both cooldowns x 2 - f) for solo runs; co-op always plays at
+  `rules.pace`, so two windows cannot differ. `PROTOCOL_VERSION` 7: old and new clients do not join.
+- Digest `0289a3b0` -> `f7650ec7`. Eight unit tests pinned enemy cooldowns in ticks (slam, strike, roots, raise,
+  bloodlust); they now read them x1.25, and the slam-scale test allows a tick of rounding.
+- Autopilot, `npm run sim:run -- --hero all --seeds 1-20` (24 heroes x 20 seeds, world 1 normal, no gear), before
+  (`f48f15c`) -> after: won 3 -> 0 of 480; losses hero 453 -> 464, castle 24 -> 16; median loss 2:08 -> 2:07; average
+  level 13.3 -> 11.7; kills 1324 -> 951. Losses by phase (50 s each), before: 1: 92, 2: 39, 3: 180, 4: 67, 5: 37,
+  6: 32, 7: 8, 8-17: 20, finale 5; after: 1: 83, 2: 66, 3: 175, 4: 88, 5: 21, 6: 28, 7: 5, 8-16: 13, finale 1.
+  The bot dies about as early (it does not dodge); fewer kills and levels come from the slower hero and cooldowns.
+  Enemy count is not retuned here (spec: after Petr's first playtest).
+
 ## Co-op 25 % easier, enemy level scaling 3.5 % (2026-11-30; Petr: "snížení obtížnosti v multiplayeru o 25%, ale navýšení scalingu enemy z 2% na 3,5%")
 
 - `rules.coop.perPlayer`: the steps that make co-op harder x 0.75: hp 0.5 -> 0.375, damage 0.22 -> 0.165, pack size

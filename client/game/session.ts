@@ -45,6 +45,8 @@ export class Session {
   world = 1;
   difficulty: DifficultyId = "normal";
   private readonly data: GameData;
+  /** The data of co-op runs: always at rules.pace, whatever the debug `?pace=` of this window (`data`). */
+  private readonly coopData: GameData;
   private readonly params: GameParams;
   private readonly camera: FollowCamera;
   private readonly keyboard: Keyboard;
@@ -59,8 +61,9 @@ export class Session {
   /** Co-op: the offer the last card was sent for; a card goes out once per offer (inputs travel a few steps ahead). */
   private sentFor: object | null = null;
 
-  constructor(deps: { data: GameData; params: GameParams; scene: Scene; camera: FollowCamera; keyboard: Keyboard }) {
+  constructor(deps: { data: GameData; coopData?: GameData; params: GameParams; scene: Scene; camera: FollowCamera; keyboard: Keyboard }) {
     this.data = deps.data;
+    this.coopData = deps.coopData ?? deps.data;
     this.params = deps.params;
     this.scene = deps.scene;
     this.camera = deps.camera;
@@ -115,7 +118,7 @@ export class Session {
    */
   startCoop(seed: number, players: readonly PlayerOptions[], local: number, net: Pick<CoopNetDeps, "links" | "onLeft" | "onDesync" | "onStop" | "onRestart" | "onGear">): CoopNet {
     this.leaveCoop();
-    this.run = createRun(this.data, { seed, players, world: this.world, difficulty: this.difficulty });
+    this.run = createRun(this.coopData, { seed, players, world: this.world, difficulty: this.difficulty });
     this.onStart();
     this.seed = seed;
     this.paused = false;

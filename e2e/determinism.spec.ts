@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import {
   CHECKPOINT_EVERY, firstDifference, matrixCases, runCase, type CaseResult,
 } from "../client/determinism/matrix";
+import { applyPace } from "../data/pace";
 import { validateGameData, type GameData } from "../data/schema";
 import { expect, test } from "./fixtures";
 
@@ -23,10 +24,11 @@ declare global {
 function gameData(): GameData {
   const read = (name: string): unknown =>
     JSON.parse(readFileSync(new URL(`../data/generated/${name}.json`, import.meta.url), "utf8"));
-  return validateGameData({
+  // at the game's pace, as the page loads it (client/game/data.ts)
+  return applyPace(validateGameData({
     heroes: read("heroes"), abilities: read("abilities"), enemies: read("enemies"),
     rules: read("rules"), items: read("items"), loot: read("loot"), constants: read("constants"), worlds: read("worlds"),
-  });
+  }));
 }
 
 async function pageResults(page: Page, query: string): Promise<DeterminismState> {

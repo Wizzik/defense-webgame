@@ -38,7 +38,7 @@ describe("boss slam", () => {
   it("a fresh boss waits the shortest cooldown before its first slam", () => {
     const run = enemyRun();
     const slot = spawnBoss(run, typeOf(run, "iron-marshal"), Role.Hunter);
-    expect(run.enemies.slamCooldown[slot]).toBe(7 * 30);
+    expect(run.enemies.slamCooldown[slot]).toBe(Math.round(7 * 1.25 * 30)); // 7 s x rules.pace.enemyAttack
     expect(run.enemies.slamState[slot]).toBe(0);
   });
 
@@ -189,7 +189,8 @@ describe("boss slam", () => {
       step(run, WINDUP + 1);
       return run.enemies.slamCooldown[b]!;
     };
-    expect(cooldown(0.5)).toBe(Math.round(cooldown(1) / 2));
+    // the paced cooldown is not a whole number of ticks, so half of it may round either way
+    expect(Math.abs(cooldown(0.5) - cooldown(1) / 2)).toBeLessThanOrEqual(1);
   });
 
   it("a boss is stunned for a quarter of the time", () => {

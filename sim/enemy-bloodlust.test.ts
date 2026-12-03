@@ -6,6 +6,8 @@ import { NO_INPUT } from "./input";
 import { enemyRun, eventsOf, place, typeOf, type EnemyRun } from "./testing/enemy-run";
 
 const DAMAGE = 20;
+/** The bloodcaller recasts every 6 s (design/enemies.yaml) x rules.pace.enemyAttack 1.25. */
+const RECAST = 7.5 * 30;
 
 function bloodRun() {
   const run = enemyRun((d) => {
@@ -35,7 +37,7 @@ function stride(run: EnemyRun, i: number): number {
 }
 
 describe("bloodlust", () => {
-  it("a bloodcaller lusts the 3 nearest orcs for 8 s and, 6 s later, the ones without it", () => {
+  it("a bloodcaller lusts the 3 nearest orcs for 8 s and, 7.5 s later, the ones without it", () => {
     const run = bloodRun();
     const shaman = place(run, "bloodcaller", Role.Sieger, 0, 0);
     const near = [frozen(run, "brute", 100, 0), frozen(run, "brute", 0, 200), frozen(run, "hornback", -300, 0)];
@@ -54,12 +56,12 @@ describe("bloodlust", () => {
     expect(run.events.a[cast[0]!]).toBe(shaman);
     expect(run.events.value[cast[0]!]).toBe(3);
 
-    for (let i = 0; i < 6 * 30 - 1; i++) run.step(NO_INPUT);
+    for (let i = 0; i < RECAST - 1; i++) run.step(NO_INPUT);
     expect(e.bloodlustTicks[far]).toBe(0);
     run.step(NO_INPUT);
     expect(e.bloodlustTicks[far]).toBe(240);
-    for (const slot of near) expect(e.bloodlustTicks[slot]).toBe(240 - 180);
-    for (let i = 0; i < 6 * 30; i++) run.step(NO_INPUT);
+    for (const slot of near) expect(e.bloodlustTicks[slot]).toBe(240 - RECAST);
+    for (let i = 0; i < RECAST; i++) run.step(NO_INPUT);
     for (const slot of near) expect(e.bloodlustTicks[slot]).toBe(240);
     expect(e.bloodlustTicks[human]).toBe(0);
   });

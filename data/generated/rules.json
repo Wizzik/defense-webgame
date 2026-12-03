@@ -22,6 +22,11 @@
       }
     }
   },
+  "pace": {
+    "move": 0.75,
+    "spellCooldown": 1.25,
+    "enemyAttack": 1.25
+  },
   "arena": {
     "width": 6000,
     "height": 6000,

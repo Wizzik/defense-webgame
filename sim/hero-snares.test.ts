@@ -124,8 +124,8 @@ describe("roots", () => {
   it("a fresh druid waits its full cooldown before the first roots", () => {
     const run = snareRun();
     const slot = scatterMember(run, typeOf(run, "grove-druid"), Role.Hunter, 600, 0, 0, 1);
-    expect(run.enemies.strikeCooldown[slot]).toBe(9 * 30);
+    expect(run.enemies.strikeCooldown[slot]).toBe(Math.round(9 * 1.25 * 30)); // 9 s x rules.pace.enemyAttack
     const warden = scatterMember(run, typeOf(run, "grove-warden"), Role.Hunter, 600, 300, 0, 1);
-    expect(run.enemies.strikeCooldown[warden]).toBe(6 * 30);
+    expect(run.enemies.strikeCooldown[warden]).toBe(Math.round(6 * 1.25 * 30)); // 6 s x rules.pace.enemyAttack
   });
 });

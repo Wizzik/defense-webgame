@@ -6,7 +6,7 @@ import { InputAction, type TickInput } from "../../sim";
  * 2: the game's co-op lobby (`join` and `start`, multiplayer migration step 7); 3: up to 4 players (`room`, `left`,
  * `p`); 5: a worn random item travels with its rows (NetRolled); 6: a guest sends new gear after a run ended (`gear`).
  */
-export const PROTOCOL_VERSION = 6;
+export const PROTOCOL_VERSION = 7;
 /** The longest blink aim an input may carry (world units from the hero). */
 const MAX_AIM = 4000;
 

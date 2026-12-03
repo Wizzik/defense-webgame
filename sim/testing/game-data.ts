@@ -7,12 +7,13 @@ import items from "../../data/generated/items.json";
 import loot from "../../data/generated/loot.json";
 import rules from "../../data/generated/rules.json";
 import worlds from "../../data/generated/worlds.json";
+import { applyPace } from "../../data/pace";
 import { validateGameData } from "../../data/schema";
 import type { GameData } from "../../data/schema";
 
-/** Returns a fresh copy on every call (validation rebuilds the objects), so tests may mutate it. */
+/** Returns a fresh copy on every call (validation rebuilds the objects), so tests may mutate it; at the game's pace (data/pace.ts). */
 export function gameData(): GameData {
-  return validateGameData({ heroes, abilities, enemies, rules, items, loot, constants, worlds });
+  return applyPace(validateGameData({ heroes, abilities, enemies, rules, items, loot, constants, worlds }));
 }
 
 /** No islands, no paths and the wall moved out of the arena: the open field of the tests written before obstacles. */

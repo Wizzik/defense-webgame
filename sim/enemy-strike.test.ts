@@ -11,7 +11,7 @@ const WINDUP = 30;
 /** Iron Marshal: strike radius, damage and cooldown of design/enemies.yaml. */
 const RADIUS = 260;
 const DAMAGE = 300; // 150 in design/enemies.yaml x scaling.yaml bossDamage 2
-const COOLDOWN = 6 * 30;
+const COOLDOWN = Math.round(6 * 1.25 * 30); // 6 s in design/enemies.yaml x rules.pace.enemyAttack
 
 /** A boss of type `id` at (x, y) whose strike is ready and whose slam, charge and own attack never come. */
 function boss(run: EnemyRun, id: string, role: number, x: number, y: number): number {
