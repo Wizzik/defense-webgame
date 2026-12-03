@@ -20,6 +20,7 @@ export class Menu {
   private readonly start: HTMLButtonElement;
   private readonly coop: HTMLButtonElement;
   private readonly gear: HTMLButtonElement;
+  private readonly lab: HTMLButtonElement;
   private readonly settings: HTMLButtonElement;
   private readonly controls: HTMLElement;
   private readonly credits: HTMLElement;
@@ -37,7 +38,7 @@ export class Menu {
     parent: HTMLElement,
     heroes: readonly Hero[],
     heroId: string,
-    handlers: { onStart(): void; onLang(lang: Lang): void; onSound(): void; onHero(id: string): void; onGear(): void; onSettings(): void; onCoop(): void },
+    handlers: { onStart(): void; onLang(lang: Lang): void; onSound(): void; onHero(id: string): void; onGear(): void; onLab(): void; onSettings(): void; onCoop(): void },
   ) {
     this.heroes = heroes;
     this.heroId = heroId;
@@ -71,6 +72,9 @@ export class Menu {
     this.gear = el("button", "button", panel);
     this.gear.id = "gear";
     this.gear.addEventListener("click", handlers.onGear);
+    this.lab = el("button", "button", panel);
+    this.lab.id = "lab";
+    this.lab.addEventListener("click", handlers.onLab);
     this.settings = el("button", "button", panel);
     this.settings.id = "settings";
     this.settings.addEventListener("click", handlers.onSettings);
@@ -94,6 +98,7 @@ export class Menu {
     this.lang = lang;
     this.renderStart();
     this.gear.textContent = t(lang, "menu.gear");
+    this.lab.textContent = t(lang, "menu.lab");
     this.coop.textContent = t(lang, "menu.coop");
     this.settings.textContent = t(lang, "menu.settings");
     this.controls.textContent = t(lang, "menu.controls");

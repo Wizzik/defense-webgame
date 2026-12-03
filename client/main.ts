@@ -57,6 +57,7 @@ import { DamageMeterPanel } from "./ui/damage-meter";
 import { EndScreen } from "./ui/end-screen";
 import { GearPanel } from "./ui/gear-panel";
 import { GearScreen } from "./ui/gear-screen";
+import { LabScreen } from "./ui/lab-screen";
 import { Hud } from "./ui/hud";
 import { type Lang, pickLang, t } from "./ui/i18n";
 import { Menu } from "./ui/menu";
@@ -446,6 +447,10 @@ function createUi(
     onLang: applyLang,
     onSound: () => setMuted(!muted),
     onGear: () => gearScreen.open(heroId, lang),
+    onLab: () => {
+      menu.setVisible(false);
+      labScreen.open(heroId, lang);
+    },
     onSettings: () => openSettings(false),
     onCoop: () => openCoop(),
   });
@@ -586,7 +591,7 @@ function createUi(
   // buttons of the menu, the settings and the gear screen click
   root.addEventListener("click", (event) => {
     const target = event.target as HTMLElement | null;
-    if (target?.closest("button, input") && target.closest("#menu, #settings-panel, #gear-screen, #world-screen")) {
+    if (target?.closest("button, input") && target.closest("#menu, #settings-panel, #gear-screen, #world-screen, #lab-screen")) {
       sound.engine.play(sound.data.sounds["ui.click"]);
     }
   });
@@ -610,6 +615,8 @@ function createUi(
       } else menu.setVisible(true);
     },
   });
+  // the Lab (crisis step 1): measures on this window's data (its debug pace too), back to the menu
+  const labScreen = new LabScreen(root, { data, loadoutFor: (id) => gear.loadout(id), onClose: () => menu.setVisible(true) });
   const useHero = makeUseHero((loading, failed) => menu.setLoading(loading, failed));
   let muted = readStoredMuted();
   const setMuted = (value: boolean): void => {

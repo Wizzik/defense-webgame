@@ -8,6 +8,22 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Crisis Lab (2026-12-03, crisis rebuild step 1; spec section Lab, the details are Claude's)
+
+- `measureLab` (`sim/lab/measure.ts`) drives normal runs with `RunOptions.lab`: no packs, bosses, faction changes,
+  orbs, pickups (so the hero keeps his level and is not healed by hearts), hazards, chests or card offers, no islands;
+  every enemy goes for a hero. The hero stands at (0, -1800) of world 1 (south of the castle, clear of the wall) with
+  no input; the enemies stand in a square grid 100 apart, its centre 300 north of him.
+- Three runs: DPS over 30 s (enemy hp 1e9, damage 0, the hero healed every step), kill times up to 60 s (real hp at
+  the phase's time scale and the hero's level, damage 0), hero death up to 60 s (hp 1e9, real damage). A time not
+  reached is `null`, shown "> 60 s". Casts = the steps in which a slot's cooldown rose; hits per cast = hits / casts.
+  Enemy DPS = the hero's net hp lost per step / time.
+- The setup's spells: the hero's own three and ultimate exactly as listed (missing = level 0), shared spells and
+  passives into their free slots. Count clamps to 1-100, level to 1-70, phase to the run's phases. Seed 1.
+- The screen's trial factors (0.1-10) change a copy of the data: spell damage rows, spell cooldowns, the heroes' hp and
+  hp per Str, enemy hp, enemy attack / slam / strike damage. The Lab uses this window's data, so a debug `?pace=`
+  shows in its numbers too. New texts are English only (no `messages-cs.ts` rows: the English shows).
+
 ## Crisis pace (2026-12-03, crisis rebuild step 1; Petr: "o 25 %": move x0.75, spell cooldowns x1.25, enemy attack pauses x1.25)
 
 - `rules.pace: { move: 0.75, spellCooldown: 1.25, enemyAttack: 1.25 }`. `data/pace.ts` `applyPace` applies it when the
