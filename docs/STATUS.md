@@ -20,7 +20,8 @@ armored, vampiric, explosive; coloured rings), **boss modifiers** with high gear
 **Autopilot (`--gear mid`, seeds 1-3, step 6 -> step 7):** Mistwarden 1 of 3 -> 1 of 3; Serpent Shaman 1 of 3 ->
 **2 of 3**; Frostweaver 1 of 3 -> 1 of 3; Stonehorn 0 of 3 -> 0 of 3 (lost at 5:54-11:17). Crises over the 12 runs:
 rams 16 of 19 killed, caravans 2 of 15 saved, saboteurs 0 of 7 stopped (one hero cannot hold two gates), portals 1 of
-3 closed, rituals 2 of 2 broken.
+3 closed, rituals 2 of 2 broken. Tried and reverted: escorting a caravan also while the director's stress is under 0.4
+(caravans 2 of 17 saved, the same; wins unchanged).
 
 **Petr checks** (each link starts at phase 10; open the browser console):
 - Portal: [https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=10](https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=10), then
