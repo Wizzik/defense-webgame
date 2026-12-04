@@ -57,5 +57,6 @@ faster. Everything is an input of the sim, so co-op stays in lockstep and a job 
 6. DECISIONS, STATUS (what Petr checks), NEXT.
 
 ## Not in this step
-Tower levels and upgrades, towers that can be hurt, the hold-to-confirm ping of the framework (the price shows in the
+Pings (Danger, Defend, Assist, On my way, Retreat, Repair: moved to step 5, where the crises give them a target),
+tower levels and upgrades, towers that can be hurt, the hold-to-confirm ping of the framework (the price shows in the
 prompt instead), traps, selling; crises (step 5).

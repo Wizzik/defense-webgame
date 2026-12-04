@@ -16,7 +16,7 @@ by each gate a tower spot inside the wall: **Z** Frost (400), **X** Lightning (5
 the kind stays for the run. A job runs only while a living hero stands there (2 heroes x1.6, 3 x2, 4 x2.3), stops
 when you leave and decays after 10 s; the one who starts pays once (two presses in one step: only the first). A ring
 at each site (grey / gold = needs work / green = building, with a progress arc), a prompt in the HUD, tower models
-and shots. Protocol 9, digest `a2148d5d`. The autopilot repairs gates below 50 % and builds towers before chests.
+and shots. Protocol 9, digest `a2148d5d`, draft PR #68. Pings are moved to step 5. The autopilot repairs gates below 50 % and builds towers before chests.
 
 **Autopilot (`--gear mid`, seeds 1-3, step 3 -> step 4):** Serpent Shaman 1 of 3 won -> **3 of 3**; Mistwarden 0 of 3
 -> **2 of 3** (the third: the hero fell at 17:10); Stonehorn lost at 4:33 / 4:09 / 7:43 -> 12:05 / 10:40 / 20:47;

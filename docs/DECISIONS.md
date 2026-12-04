@@ -28,6 +28,7 @@ file is there; search it (`grep -n`) before you change a rule of those areas, do
   level - 1)), the scale of a new enemy's hp. Source 2 (no knockback, no lifesteal), on nobody's damage meter.
 - **Autopilot:** helps a running job first, else repairs a barricade below 50 % it can pay, else builds a free spot's
   tower it can pay (N Lightning, E Frost, W Ballista); chests come after.
+- **Pings** (roadmap row 4 "Building and pings") moved to step 5: they point at crises, which come there.
 
 ## Crisis step 3: the castle's ring wall and its barricades (2026-12-04; spec "Hrad a hradby", "Nepřátelé"; Petr: "Ta prohra při 50 - to nedělej zatím, nech tam hrad s 10 000 hp"; the numbers are Claude's)
 - **Castle:** keeps its hp, 58 000 -> **10 000** (Petr), regen 1 %/min, co-op +25 % per extra player as before. The
