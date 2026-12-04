@@ -105,3 +105,18 @@
 ### Saboteurs in co-op
 - The autopilot splits: an even player takes the first group's gate, an odd one the second's (the other when his own
   is clear).
+
+## Step 7c: refugees, nest, thieves (Petr, 2026-12-04: "Obchodníka nedělej, pokračuj s vývojem dalších krizí")
+
+No relax merchant (Petr). Three more crises from the backlog, each unlike the others:
+- **Refugees (14):** 5 villagers (200 hp) walk by themselves from 2600 to a gate at 70/s; 2 x 3 heavies 400 farther
+  out go for the nearest walking one. 40 gold per saved one to every player; 3+ saved: an item and workers (repairs
+  x0.5 price and time for the rest of the run). Unguarded about 1 of 5 arrives.
+- **Nest (24):** a standing brood mother (elite x4) at 2000 with 3 heavies hatches 3 hunters (they go for the heroes)
+  after 14 s, each brood 1 s sooner, down to 6 s. No time limit: it stays until killed (150 gold, an item); after
+  60 s it no longer holds other crises back; never two nests at once.
+- **Thieves (18):** at the start every player loses 25 % of his gold (at most 250); 4 carriers (common foot, hp x3,
+  walking x0.35) run from 1700 outside a gate to 2900 and vanish; each caught gives every player his part back x1.2.
+  All caught: done (an item).
+- Pool rows: refugees from 300 s, thieves 360 s, nest 540 s (weight 1). Autopilot: sorties (the same terms) to a
+  thief, to the pursuer nearest a walking refugee, and to the nest's mother.

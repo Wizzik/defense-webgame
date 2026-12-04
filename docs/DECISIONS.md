@@ -8,6 +8,23 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Crisis step 7c: refugees, nest, thieves; no relax merchant (2026-12-04; Petr: "Obchodníka nedělej, pokračuj s vývojem dalších krizí"; numbers Claude's [tune])
+- **No relax merchant** (Petr): the batch 4 plan's merchant in the director's relax is dropped.
+- **Refugees** (backlog 14; pool from **300 s**): **5** villagers of **200** hp walk by themselves from **2600** on a
+  gate's axis to the gate at **70**/s, safe within **200** of it; **2** packs of **3** heavies **400** farther out go
+  for the nearest walking one (a hero pulls them as usual). When none walks: **40 gold** per saved one to every player;
+  **3+** saved is done: an item and **workers**: repairs cost x**0.5** and take x**0.5** for the rest of the run.
+- **Nest** (backlog 24; pool from **540 s**): a brood mother (the phase's elite, hp x**4**, stands still) at **2000**
+  with **3** heavies hatches **3** of the phase's foot as hunters after **14 s**, each brood **1 s** sooner, down to
+  **6 s**. No time limit; killed: **150 gold** and an item. It holds other crises back only its first **60 s**; never
+  two nests at once.
+- **Thieves** (backlog 18; pool from **360 s**): every player loses **25 %** of his gold (at most **250**); **4**
+  carriers (the phase's foot, hp x**3**, walking x**0.35**, ignore heroes) run from **1700** outside a gate to
+  **2900** and vanish there with their part. Each caught gives every player his part back x**1.2**; all caught: done
+  (an item).
+- **Autopilot:** sorties on the same terms as for the keeper (co-op the last player; solo nothing inside and at least
+  half hp) to the ritualist, then the nearest thief, the pursuer nearest a walking refugee, the keeper, the mother.
+
 ## Crisis step 7b: the obelisk; saboteurs in co-op (2026-12-04; Petr: "Pokračuj"; numbers Claude's [tune])
 - **Obelisk** (backlog 19, a chance, not a threat; in the director's pool from **360 s**, weight 1): three rune
   stones outside, one on each gate's axis at **1900**. A living hero within **120** of a stone fills it in **5 s**

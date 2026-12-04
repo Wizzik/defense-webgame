@@ -8,6 +8,26 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Crisis step 7c: refugees, nest, thieves (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-7-events-director.md`, section "Step 7c"; DECISIONS "Crisis step
+7c" (also: no relax merchant, Petr). Built: **refugees** (escort villagers in; 3+ saved bring workers: repairs half
+price and time), **nest** (a brood mother hatching ever faster hunters until killed), **thieves** (they steal a quarter
+of your gold and run to the map's edge; catch them for it back x1.2). The pool now holds 9 kinds (+ the choice).
+Digest unchanged (`aef46349`).
+
+**Autopilot (`--gear mid`, seeds 1-3):** Mistwarden 1 of 3, Serpent Shaman **3 of 3**, Frostweaver 1 of 3, Stonehorn
+0 of 3; refugees 2 of 3 done, nests 2 of 2 burnt, thieves 0 of 2 caught.
+
+**Petr checks** ([https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=10](https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=10), console):
+- `__game.debug.crisis("refugees")`: 15 s later white villagers walk to a gate with raiders behind them; at least 3
+  inside: "their workers make repairs cheaper" (the repair prompt shows half the price afterwards).
+- `__game.debug.crisis("nest")`: a brown ring outside a gate; 3 enemies hatch and come for you, sooner each time,
+  until you kill the mother.
+- `__game.debug.crisis("thieves")` after `__game.debug.grantGold(800)`: your gold drops by 200 at the start, 4 yellow
+  marks run outward from a gate; each one caught: "Thief caught: +60 gold back".
+- Questions: are thieves too easy to catch at phase 10, refugees too hard?
+
 ## Crisis step 7b: the obelisk; saboteurs in co-op (branch `claude/crisis-step-5-crises`, draft PR #69)
 
 Plan `docs/superpowers/plans/2026-12-04-crisis-step-7-events-director.md`, section "Step 7b"; DECISIONS "Crisis step 7b".
