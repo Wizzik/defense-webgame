@@ -1,12 +1,31 @@
 # Status
 
-Updated 2026-12-03 (crisis step 1: pace and Lab on branch `claude/busy-faraday-oowdti`). Read this first when you resume work.
+Updated 2026-12-04 (crisis step 2: Task A on branch `claude/crisis-step-2-heroes`). Read this first when you resume work.
 
 ## Direction (Petr, 2026-12-03)
 
 **Start from `docs/NEXT.md`** (the current step and next actions). Crisis rebuild: roadmap
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
-step 2 (heroes) is next. It replaces the open points of the order below.
+step 2 (heroes) is under way (below). It replaces the open points of the order below.
+
+## Crisis step 2: heroes (branch `claude/crisis-step-2-heroes`, PR #66, DONE in its reduced form, waits for Petr's playtest, 2026-12-04)
+
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-2-heroes.md`. Petr (2026-12-04): no core mechanics for now (the
+designs in plan section 1 are postponed), only a meter balance of the four pilots; then walls, building, towers,
+crises and the director. The pilots: Stonehorn and Gravecaller got stronger ultimates and side spells (`power`),
+Frostweaver and Arcfang were already in the band (DECISIONS, Crisis step 2: the four pilot heroes). Task A (batch 4 stage 1 quick fixes) is built, one commit each:
+Wisp Ward = Serpent Totem, summon target priority, Shuriken Lane for Mirrorblade (power 0.6), Stonehorn cleave.
+Numbers in `docs/DECISIONS.md`, Crisis step 2, Task A. Digest `dbaf1713`. Generated json rows were written by the
+data-build rule in the cloud: rerun `data:build` and `audio:build` locally and check that nothing changes.
+
+**Petr checks** (on the PR's branch locally, `http://localhost:5173/`):
+1. Mistwarden's wisps bite like serpent totems: `http://localhost:5173/?debug=1&hero=mistwarden&phase=10`.
+2. Summons go for bosses and shooters first (wards, Nightglaive's sisters, Stormseer's wolves):
+   `http://localhost:5173/?debug=1&hero=serpent-shaman&phase=5` (Iron Marshal comes about 50 s in),
+   `http://localhost:5173/?debug=1&hero=nightglaive&phase=10`.
+3. Mirrorblade's Shuriken Lane (three blades in a fan, slot 3): `http://localhost:5173/?debug=1&hero=mirrorblade&phase=10`.
+4. Stonehorn's blow cleaves the crowd: `http://localhost:5173/?debug=1&hero=stonehorn&phase=6`.
+5. Gravecaller's skulls and stampede hit harder: `http://localhost:5173/?debug=1&hero=gravecaller&phase=10`.
 
 ## Crisis step 1: pace and Lab (PR #65, merged to `main` at Petr's word 2026-12-04, waits for his playtest)
 

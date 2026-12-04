@@ -142,7 +142,7 @@
         3
       ]
     },
-    "power": 2
+    "power": 3
   },
   {
     "id": "groundbreaker",
@@ -174,7 +174,7 @@
         300
       ]
     },
-    "power": 3
+    "power": 4.5
   },
   {
     "id": "hunters-focus",
@@ -448,7 +448,8 @@
         235,
         275
       ]
-    }
+    },
+    "power": 1.5
   },
   {
     "id": "soul-bolt",
@@ -497,7 +498,7 @@
         1200
       ]
     },
-    "power": 2
+    "power": 4
   },
   {
     "id": "bone-stampede",
@@ -544,7 +545,7 @@
         175
       ]
     },
-    "power": 2
+    "power": 3
   },
   {
     "id": "serpent-totem",
@@ -833,7 +834,7 @@
     ],
     "params": {
       "count": [
-        1,
+        2,
         2,
         2,
         2,
@@ -841,12 +842,12 @@
         3
       ],
       "duration": [
-        60,
-        60,
-        60,
-        60,
-        60,
-        60
+        7.5,
+        7.5,
+        7.5,
+        7.5,
+        7.5,
+        7.5
       ],
       "range": [
         500,
@@ -857,12 +858,12 @@
         600
       ],
       "damage": [
-        28,
-        28,
-        28,
-        28,
-        28,
-        28
+        100,
+        145,
+        190,
+        235,
+        280,
+        325
       ],
       "attackRange": [
         600,
@@ -881,14 +882,15 @@
         0.5
       ],
       "maxAlive": [
-        2,
-        4,
-        4,
-        5,
-        6,
-        6
+        20,
+        20,
+        20,
+        24,
+        30,
+        30
       ]
-    }
+    },
+    "power": 0.333
   },
   {
     "id": "mist-surge",
@@ -3723,44 +3725,60 @@
     }
   },
   {
-    "id": "mirror-dance",
+    "id": "shuriken-lane",
     "name": {
-      "en": "Mirror Dance",
-      "cs": "Mirror Dance"
+      "en": "Shuriken Lane",
+      "cs": "Shuriken Lane"
     },
     "description": {
-      "en": "Fragile copies of you join the fight for a moment.",
-      "cs": "Fragile copies of you join the fight for a moment."
+      "en": "You throw three spinning blades that cut through a lane of enemies.",
+      "cs": "You throw three spinning blades that cut through a lane of enemies."
     },
-    "kind": "summon",
-    "targeting": "self",
+    "kind": "line",
+    "targeting": "move_direction",
     "levels": 6,
     "cooldown": [
-      4.95,
-      4.95,
-      4.95,
-      4.95,
-      4.95,
-      4.95
+      5.94,
+      5.94,
+      5.94,
+      5.94,
+      5.94,
+      5.94
     ],
     "params": {
-      "count": [
-        1,
-        2,
-        3,
-        3,
-        4,
-        6
+      "damage": [
+        61,
+        97,
+        132,
+        175,
+        230,
+        300
       ],
-      "damageDealt": [
-        0.8,
-        0.8,
-        0.8,
-        0.8,
-        0.8,
-        0.8
+      "length": [
+        1200,
+        1200,
+        1200,
+        1200,
+        1200,
+        1200
       ],
-      "damageTaken": [
+      "width": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "waveSpeed": [
+        1600,
+        1600,
+        1600,
+        1600,
+        1600,
+        1600
+      ],
+      "blades": [
         3,
         3,
         3,
@@ -3768,13 +3786,13 @@
         3,
         3
       ],
-      "duration": [
-        15,
-        15,
-        15,
-        15,
-        15,
-        15
+      "spreadSin": [
+        0.2079,
+        0.2079,
+        0.2079,
+        0.2079,
+        0.2079,
+        0.2079
       ]
     }
   },

@@ -8,6 +8,53 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Crisis step 2 reduced; walls, building, towers, crises and the director next (Petr, 2026-12-04)
+
+- Petr: "Hrdiny zatím moc nepředělávej, jen jim vybalancuj spelly s attackem tak jako máme u ostatních hrdinů. Pojďme
+  pracovat na dalších věcech, které potřebujeme pro to abychom zjistili, jestli hra bude po celou dobu zábavná, takže
+  crisis events - nejlépe všechny, directora eventů a dále." and "Dále taky ty barikády okolo hradu, jejich stavění a
+  věže".
+- So step 2 is only Task A plus a meter balance of the four pilot heroes (spells against the attack, the band of the
+  other heroes); the core mechanics and builds (plan sections 1, 3, 4) are postponed, not dropped.
+- Next: roadmap steps 3 (walls, three gates, barricades, 50 inside), 4 (building, tower spots, repairs), 5 (crises:
+  all of them, from the ideas backlog too) and the event director (batch 4 stage 6, roadmap step 7), each its own plan.
+
+## Crisis step 2: the four pilot heroes by the damage meter (2026-12-04; Petr: "jen jim vybalancuj spelly s attackem"; the numbers are Claude's)
+
+- Measured with `--gear mid` (20 seeds, world 1 normal): with no gear the autopilot falls at minutes 2-4 since the
+  crisis pace, before the ultimate, so its meter says little. Band of the other heroes there: top spell 20-35 %,
+  ultimate 10-20 %, attack 3-16 % (Sparkshot, Deadeye, Razorwind ride on the attack).
+- Frostweaver (4 wins; Ice Fall 17 %, Frost Slice 14 %, Frost Slap 9 %, attack 7 %) and Arcfang (5 wins; Storm Canopy
+  27 %, Forking Arc 24 %, attack 16 %; Storm Giant is a form) are in the band: unchanged.
+- Stonehorn: Groundbreaker `power` 3 -> 4.5, Seismic Echo 2 -> 3. Wins 5 -> 2 (one 20-seed run swings by 4);
+  Rock Rupture 36 -> 38 %, Groundbreaker 11 -> 13 %, Seismic Echo 5 -> 7 %, attack 12 -> 13 %.
+- Gravecaller: Soul Bolt 2 -> 4, Skull Ring 1 -> 1.5, Bone Stampede 2 -> 3. Wins 5 -> 8; Grave Grasp 33 -> 32 %, Bone
+  Stampede 10 -> 14 %, Soul Bolt 4 -> 7 %, Skull Ring 5 -> 6 %, attack 4 %.
+- Seen on the way, not changed: with `--gear mid` Serpent Shaman and Mistwarden (Wisp Ward = Serpent Totem since Task A)
+  win 20 of 20, Deadeye 15, Mirrorblade 13; with no gear most heroes win 0-2 since the pace. A balance pass of all
+  heroes waits for Petr's playtest of the pace.
+- Determinism digest `2b51f2b4` -> `dbaf1713`.
+
+## Crisis step 2, Task A: quick fixes (2026-12-04; batch 4 stage 1, approved by Petr 2026-11-30, the numbers are Claude's)
+
+- **Wisp Ward = Serpent Totem:** every row (cooldown, count, duration 7.5 s, bite, reach, interval, cap) is Serpent
+  Totem's; `power: 0.333` x Mistwarden's 1.2 = 0.4, the shaman's power, so a wisp bites like a totem. Autopilot
+  Mistwarden, no gear, 20 seeds: 0 -> 2 wins, the wisps' share 16 % -> 33 %.
+- **Summon target priority:** `priorityEnemy` (`sim/abilities/targeting.ts`) on `Run.targetPriority` per enemy type:
+  boss 3 > ranged (behavior `skirmish` or `caster`) 2 > faction elite 1 > other 0, then the nearest. Wards shoot it
+  within their reach; copies and pets run at it (within 650 of the hero) and strike it once in reach, else the
+  nearest enemy in reach.
+- **Shuriken Lane replaces Mirror Dance** (Mirrorblade slot 2; own design, no map source): a `line` with
+  `blades: 3` and `spreadSin: 0.2079` (12 degrees; sim/ has no trigonometry, half a spread comes from the half-angle
+  formulas). Each blade pierces and hits an enemy once (one bit per blade in `slot.hit`), so near the hero an enemy is
+  hit two or three times. Game rows: damage 61-300 (Cleaver Toss's design rows), length 1200, width 120, wave 1600,
+  cooldown 5.94. One cooldown and one `startCast`; one Cast event per blade (the look draws three lanes).
+  Mirrorblade power 0.8 -> 0.6: no gear 1 -> 2 wins (0.8 gave 4), `--gear mid` 6 -> 13; Shuriken Lane carries
+  17-21 % of his damage (the plan aimed at 25-40 %; a stronger lane made him win more, so the lower power wins).
+- **Stonehorn cleaves:** `attack.splash { radius: 225, share: 0.4 }`. No gear 0 -> 0 wins, `--gear mid` 4 -> 5, his
+  attack's share 4 % -> 12-18 %; power stays 0.38 (the plan's "about 2 of 20" was the old baseline; it did not rise).
+- Determinism digest `f7650ec7` -> `2b51f2b4` (four steps, one per fix).
+
 ## Session start and handoff through docs/NEXT.md (2026-12-04; Petr: "AI nemusí znát 100 000 tokenů starých diskuzí. Potřebuje znát aktuální stav projektu a případně si dohledat konkrétní mechaniku")
 
 - A new session reads `docs/NEXT.md` (at most about 60 lines: current step, branch, PR, what waits on Petr, next

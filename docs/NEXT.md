@@ -1,43 +1,53 @@
 # Next
 
 Updated: 2026-12-04. The crisis rebuild (spec `docs/superpowers/specs/2026-12-03-crisis-rebuild-design.md`, roadmap
-`docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`) is at step 2. Step 1 (pace 0.75 and the Lab) is
-merged to `main` (PR #65, at Petr's word 2026-12-04); Petr still plays it (checks in `docs/STATUS.md`, section
-Crisis step 1).
+`docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`): step 1 merged (PR #65); step 2 done in a reduced form
+on branch `claude/crisis-step-2-heroes`, draft PR #66 (not merged; merge only at Petr's word). Next: step 3.
 
-## Current step: 2, Heroes
-Roadmap row 2: "one feels good, then four (Stonehorn, Frostweaver, Arcfang, Gravecaller), two builds each"; done when
-Petr names what each hero does differently. Spec section 3, Hrdinové: each hero gets his own core mechanic and two
-builds; **Petr gets each hero's design before any code**; the other 20 heroes stay playable. It takes in batch 4's
-stage 1 (quick fixes), stage 10 (hero identity) and the pilot parts of 6b (statuses, hero tags) and 6c (build control).
-No plan file yet; branch: create `claude/crisis-step-2-heroes` from `main`.
+## Petr's order (2026-12-04, DECISIONS "Crisis step 2 reduced; walls, building, towers, crises and the director next")
+"Hrdiny zatím moc nepředělávej ... Pojďme pracovat na dalších věcech, které potřebujeme pro to abychom zjistili,
+jestli hra bude po celou dobu zábavná, takže crisis events - nejlépe všechny, directora eventů a dále." + "Dále taky
+ty barikády okolo hradu, jejich stavění a věže". So: step 3 (walls), step 4 (building, towers), step 5 (crises, all
+of them in time), the event director (batch 4 stage 6), each its own plan, branch and draft PR.
 
-## Waiting on Petr
-- His playtest of step 1 (pace 0.85 / 0.75 / 0.65, the Lab, dodging boss circles). If he asks for another pace or
-  more or fewer enemies, that comes before step 2's balance.
-- His approval of the hero designs (action 2). No hero mechanic code before it.
+## Current step: 3, Walls
+Roadmap row 3: three gates, barricades, 50 inside, castle hp removed, worlds 2-5 locked; done when a run is lost by 50
+points inside and the autopilot defends. No plan yet. Branch: `claude/crisis-step-3-walls` from
+`claude/crisis-step-2-heroes` (so the digest follows; rebase onto `main` once PR #66 merges).
+
+## Waiting on Petr (nothing below blocks step 3)
+- Playtest of step 1 (pace, Lab) and step 2 (STATUS, sections Crisis step 1 and Crisis step 2, with links).
+- The tag `classic-2026-11-30`: not pushed, needs his explicit word.
+- The hero core-mechanic designs (plan `2026-12-04-crisis-step-2-heroes.md` section 1) are postponed, not approved.
 
 ## Next actions
-1. Write the plan `docs/superpowers/plans/2026-12-04-crisis-step-2-heroes.md` (writing-plans skill):
-   Task A = batch 4 stage 1 quick fixes (Wisp Ward = Serpent Totem rows, summon target priority, Mirrorblade's
-   Shuriken Lane, Stonehorn cleave), already approved by Petr on 2026-11-30, so they may be built at once;
-   Task B = one hero first (Stonehorn) with his core mechanic and two builds; Task C = Frostweaver, Arcfang,
-   Gravecaller the same way; each task measured in the Lab (`sim/lab/measure.ts`) and with `npm run sim:run`.
-2. Write the four hero designs for Petr (Czech, short: core mechanic, the four spells' roles, the two builds,
-   strength and weakness, Lab numbers to aim for) into the plan's first section and ask him to approve them.
-3. Build Task A (TDD, `npm run check`, digest, DECISIONS, STATUS checks), push, draft PR.
-4. After Petr's approval: Task B, then Task C.
+1. Write `docs/superpowers/plans/2026-12-04-crisis-step-3-walls.md` (TDD tasks, small commits) from the spec's
+   sections "Hrad a hradby" and "Nepřátelé" (walls as a ring of radius ~700 with gates N, E, W; one barricade per
+   gate that enemies break; "inside" counter 1 / 3 / 10, lose at 50 after a 5 s countdown, warnings at 25 and 40;
+   castle hp removed; `heroDefendRange` rule dropped; enemies go to the nearest gate, a `hunterShare` part to heroes;
+   worlds 2-5 locked). Reuse the existing wall segments in `design/worlds.yaml` (`map`) and `sim/world-map/`.
+   Rules are approved; numbers marked [Já] in the spec may be tuned. Tell Petr in Czech, briefly, what the plan does.
+2. Build it: sim first (`sim/` deterministic, digest), then HUD counter and barricade look, autopilot defends
+   (`sim/bot.ts`), `npm run sim:run`, e2e `npx playwright test --project=webgl2-fallback --trace off`.
+3. Then step 4 (spec "Barikády a věže": repair for gold, three tower spots Frost / Lightning / Ballista, team build
+   speed 1 / 1.6 / 2 / 2.3), step 5 (spec "Krize" + `docs/superpowers/specs/2026-12-03-crisis-ideas-events.md`, 30
+   ideas: ram and caravan first, then the backlog order of the roadmap), the director (batch 4 plan, Stage 6).
 
 ## Read only these
-- `docs/superpowers/plans/2026-11-30-petr-batch-4.md`: sections "Stage 1: Quick fixes" (line ~167), "Stage 6b",
-  "Stage 6c", "Research results" and "Stage 10" (line ~710-745). Not the rest.
-- `docs/superpowers/specs/2026-12-01-batch-4-framework.md`: only if a hero rule there is unclear (search it).
-- `design/heroes.yaml` and `design/abilities.yaml` rows of the four heroes (search by id); `sim/abilities/` for the
-  kinds they use; `docs/TOOLS.md` for command flags.
+- Spec `2026-12-03-crisis-rebuild-design.md` sections 3 (Hrad a hradby, Nepřátelé, Barikády a věže, Krize) and 7.
+- Roadmap (short). Batch 4 plan `docs/superpowers/plans/2026-11-30-petr-batch-4.md`: "Enemy pathing with barricades"
+  (line ~492), "Barricades" (~580), "Stage 6: Intensity director" (~350), "Stage 8: Map events" (~626), as reference.
+- Search, do not read: `docs/superpowers/specs/2026-12-01-batch-4-framework.md` (sections 4-5: building spots,
+  co-op construction), `ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/TOOLS.md`.
 
 ## Known problems
-- `data/generated/rules.json`'s `pace` row was written by hand in a cloud session: Petr reruns `data:build` locally.
-- Lab minors left open (DECISIONS, Crisis Lab; PR #65 summary): Keep as A keeps a stale result, "-" when one side is
-  "> 60 s", item-effect cooldowns and projectile speeds are not paced (not listed as such).
-- `docs/STATUS.md` is ~500 lines; Petr has a local change that shortens it, not on GitHub: do not shorten it again,
+- Generated json rows written in the cloud (pace row of `rules.json`, Wisp Ward, Stonehorn splash, Shuriken Lane,
+  Mirrorblade power, ability powers of Stonehorn and Gravecaller, `audio.json` rename): Petr reruns `data:build` and
+  `audio:build` locally to confirm.
+- Balance since the pace: with no gear most heroes win 0-2 of 20; with `--gear mid` Serpent Shaman and Mistwarden win
+  20, Deadeye 15, Mirrorblade 13. A full pass waits for Petr's pace playtest. `sim:run --hero all --gear mid` takes
+  over 30 min: run heroes in parallel (4 cores), never one long background job.
+- Lab from a script: a `.ts` file inside the repo run with `npx tsx` (scratchpad files cannot resolve
+  `node_modules`); delete it after.
+- `docs/STATUS.md` is ~520 lines; Petr has a local change that shortens it, not on GitHub: do not shorten it again,
   ask him to push it.

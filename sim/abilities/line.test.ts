@@ -6,6 +6,7 @@ import { NO_INPUT } from "../input";
 import { createRun } from "../run";
 import { gameData } from "../testing/game-data";
 import { silenceSpawns } from "../testing/silence";
+import { abilityRun, addEnemy, eventsOf, quietData } from "../testing/ability-run";
 
 function newRun(intelligence = 24) {
   const data = gameData();
@@ -182,5 +183,39 @@ describe("line ability", () => {
     // Every kind of the schema has an updater now; a made-up kind has none.
     run.abilities[0].def = { ...run.abilities[0].def, kind: "warp" } as never;
     expect(() => run.step(NO_INPUT)).toThrow("sim: ability kind warp is not implemented");
+  });
+});
+
+describe("Shuriken Lane (batch 4 task 1.3)", () => {
+  it("three blades 12 degrees apart: an enemy in the lane is hit once per blade that crosses it", () => {
+    const data = quietData();
+    const hero = data.heroes.find((h) => h.id === "mirrorblade")!;
+    const slot = hero.signatureAbilities.indexOf("shuriken-lane");
+    expect(slot).toBe(2);
+    const ab = data.abilities.find((a) => a.id === "shuriken-lane");
+    if (!ab || ab.kind !== "line") throw new Error("test setup");
+    expect(ab.params.blades?.[0]).toBe(3);
+    const run = abilityRun("mirrorblade", { [slot]: 1 }, data);
+    const half = ab.params.width[0]! / 2 + run.data.enemies[0].collision;
+    // 300 ahead: every blade is within its half width there; 1000 ahead only the middle one
+    expect(300 * 0.2079).toBeLessThan(half);
+    expect(1000 * 0.2079).toBeGreaterThan(half);
+    const near = addEnemy(run, 300, 0);
+    const far = addEnemy(run, 1000, 0);
+    const side = addEnemy(run, 1076, 229); // on the 12 degree blade, 1100 out
+    const hits = new Map<number, number>([[near, 0], [far, 0], [side, 0]]);
+    let casts = 0;
+    for (let s = 0; s < 45; s++) {
+      run.step(NO_INPUT);
+      for (const k of eventsOf(run, EventKind.Hit)) {
+        const target = run.events.a[k]!;
+        if (run.events.u[k] === 1 && hits.has(target)) hits.set(target, hits.get(target)! + 1);
+      }
+      casts += eventsOf(run, EventKind.Cast).length;
+    }
+    expect(casts).toBe(3); // one Cast event per blade, one cooldown
+    expect(hits.get(near)).toBe(3);
+    expect(hits.get(far)).toBe(1);
+    expect(hits.get(side)).toBe(1);
   });
 });

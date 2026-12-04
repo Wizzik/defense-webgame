@@ -54,7 +54,7 @@
   description: { en: "Each of your spells sends a stunning shockwave around you.", cs: "Každé tvé kouzlo vyšle kolem tebe omračující otřes." }
   kind: on_cast
   targeting: on_cast
-  power: 2   # the meter pass of the first eight heroes (2026-11-29)
+  power: 3   # crisis step 2 meter pass (2026-12-04, --gear mid): was 2
   params:
     damage: { design: [150, 300, 450, 600, 750] }
     radius: { design: [350, 350, 350, 350, 350] }
@@ -78,7 +78,7 @@
   description: { en: "A massive blow to everything around you.", cs: "Mohutný úder do všeho kolem tebe." }
   kind: nova
   targeting: around_self
-  power: 3   # the meter pass of the first eight heroes (2026-11-29)
+  power: 4.5   # crisis step 2 meter pass (2026-12-04, --gear mid): was 3
   params:
     damage: DataA
     radius: area
@@ -172,6 +172,7 @@
   description: { en: "A ring of skulls bursts out around you.", cs: "Kolem tebe vyletí prstenec lebek." }
   kind: nova
   targeting: around_self
+  power: 1.5   # crisis step 2 meter pass (2026-12-04, --gear mid): was 1
   params:
     damage: DataA
     radius: area
@@ -182,7 +183,7 @@
   description: { en: "A seeking bolt that hits the nearest enemy hard.", cs: "Samonaváděná střela, která tvrdě zasáhne nejbližšího nepřítele." }
   kind: projectile
   targeting: nearest_elite_first
-  power: 2   # the meter pass of the first eight heroes (2026-11-29)
+  power: 4   # crisis step 2 meter pass (2026-12-04, --gear mid): was 2
   params:
     damage: { design: [500, 1000, 2500, 5000, 10000] }
     range: range
@@ -198,7 +199,7 @@
   description: { en: "Bones rain down around you for a while.", cs: "Kolem tebe chvíli prší kosti." }
   kind: ticking_area
   targeting: densest_cluster
-  power: 2   # the meter pass of the first eight heroes (2026-11-29)
+  power: 3   # crisis step 2 meter pass (2026-12-04, --gear mid): was 2
   # The map's cooldown is 60, 40 (19.8, 13.2 s in the game: with 10 s of bones it ran most of the time).
   # Petr doubled it on 2026-11-19.
   cooldown: { design: [120, 80] }
@@ -301,18 +302,18 @@
   description: { en: "Raises ghostly wards that shoot nearby enemies.", cs: "Postaví přízračné strážce, kteří střílí po nepřátelích v okolí." }
   kind: summon
   targeting: densest_cluster
+  # Petr 2026-11-30 (batch 4, task 1.1): every row is Serpent Totem's (cooldown, count, duration, bite, reach,
+  # interval, cap); power 0.333 x Mistwarden's 1.2 = 0.4, the shaman's power, so a wisp bites like a totem.
+  power: 0.333
+  cooldown: { design: [15, 15, 15, 15, 15] }
   params:
-    # The map's DataA is 1, 2, 1, 2, 2: level 3 raised fewer wards than level 2. Petr's values of
-    # 2026-11-12, shared with Serpent Totem.
-    count: { design: [1, 2, 2, 3, 3] }
-    duration: duration
+    count: { design: [2, 2, 2, 3, 3] }
+    duration: { design: [7.5, 7.5, 7.5, 7.5, 7.5] }
     range: range
-    # Design values: the map's first ward attacks for 101 and finds a target within 600; the damage is 93
-    # after the tuning of phase 2b-2 (task 6). The interval and the cap on living wards are our own.
-    damage: { design: [93, 93, 93, 93, 93] }
+    damage: { design: [333, 810, 1510, 2410, 3520] }
     attackRange: { design: [600, 600, 600, 600, 600] }
     attackInterval: { design: [0.5, 0.5, 0.5, 0.5, 0.5] }
-    maxAlive: { design: [2, 4, 4, 6, 6] }
+    maxAlive: { design: [20, 20, 20, 30, 30] }
 
 - id: mist-surge
   source: A00Y
@@ -1296,19 +1297,23 @@
       taken, 30 s; cooldown 45). Every row is a design value from those numbers but the damage dealt (90 %, the meter
       pass).
 
-- id: mirror-dance
-  source: A1C3
-  name: { en: Mirror Dance, cs: Mirror Dance }
-  description: { en: "Fragile copies of you join the fight for a moment.", cs: "Fragile copies of you join the fight for a moment." }
-  kind: summon
-  targeting: self
+# Shuriken Lane (Petr 2026-11-30, batch 4 task 1.3) replaces the map's Mirror Image (A1C3, "Mirror Dance"): an own
+# design, so no source. Three blades fly 12 degrees apart through the densest line; each pierces, so an enemy close
+# to the hero, where the blades still overlap, is hit by two or three. The damage rows are Cleaver Toss's design
+# rows; spreadSin is the sine of the angle between two blades (0.2079 = 12 degrees: sim/ has no trigonometry).
+- id: shuriken-lane
+  name: { en: Shuriken Lane, cs: Shuriken Lane }
+  description: { en: "You throw three spinning blades that cut through a lane of enemies.", cs: "You throw three spinning blades that cut through a lane of enemies." }
+  kind: line
+  targeting: move_direction
+  cooldown: { design: [18, 18, 18, 18, 18] }
   params:
-    # Mirror Image: DataA 1, 2, 3, 4, 6 images, DataB 20 % damage dealt (the game 80 %, the meter pass), DataC x3
-    # damage taken, 15 s.
-    count: DataA
-    damageDealt: { design: [0.8, 0.8, 0.8, 0.8, 0.8] }
-    damageTaken: DataC
-    duration: duration
+    damage: { design: [203, 613, 1230, 2460, 4917] }
+    length: { design: [1200, 1200, 1200, 1200, 1200] }
+    width: { design: [240, 240, 240, 240, 240] }
+    waveSpeed: { design: [1600, 1600, 1600, 1600, 1600] }
+    blades: { design: [3, 3, 3, 3, 3] }
+    spreadSin: { design: [0.2079, 0.2079, 0.2079, 0.2079, 0.2079] }
 
 # Steel Cyclone is the map's A003 (Bladestorm: DataA 100, 300, 500, 700, 1400 damage per second within area 400 for
 # 3 s, cooldown 15 / 25; script Trig_Blade_Storm_Actions, war3map.j v20.83, lines 20233-20268, ends it with a slam

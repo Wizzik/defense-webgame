@@ -15,6 +15,8 @@ type Effect = { kind: string; params: Record<string, number> };
 function runWith(effect: Effect, worn = true, seed = 11): Run {
   const data = gameData();
   silenceSpawns(data);
+  // Stonehorn's cleave (batch 4 task 1.4) left out: these tests count the hits of a plain blow
+  for (const hero of data.heroes) delete hero.baseAttack.splash;
   // the stunned dummies must stay where they are put
   data.rules.enemies.knockback = { attack: 0, ability: 0, seconds: 0.15 };
   data.items.push({

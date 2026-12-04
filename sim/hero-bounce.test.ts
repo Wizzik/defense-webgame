@@ -10,6 +10,8 @@ function newRun(bounce: { count: number; range: number; falloff: number } | unde
   silenceSpawns(data);
   const hero = data.heroes.find((h) => h.id === "stonehorn")!;
   hero.baseAttack = { ...hero.baseAttack, damageMin: 10, damageMax: 10 };
+  // Stonehorn's cleave (batch 4 task 1.4) left out: these tests count the hits of a plain blow
+  delete hero.baseAttack.splash;
   if (bounce !== undefined) hero.baseAttack.bounce = bounce;
   data.enemies[0].armor = 0;
   return createRun(data, { seed: 3, hero: "stonehorn", durationSeconds: 100000 });

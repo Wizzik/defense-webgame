@@ -43,3 +43,20 @@ describe("base attack blows and splash", () => {
     expect(run.enemies.hp[far]).toBe(100000);
   });
 });
+
+describe("Stonehorn cleaves (batch 4 task 1.4)", () => {
+  it("his basic attack hits a second enemy 150 from the target for 40 %", () => {
+    const data = gameData();
+    silenceSpawns(data);
+    data.enemies[0].armor = 0;
+    const hero = data.heroes.find((h) => h.id === "stonehorn")!;
+    expect(hero.baseAttack.splash).toEqual({ radius: 225, share: 0.4 });
+    const run = createRun(data, { seed: 3, hero: "stonehorn", durationSeconds: 100000 });
+    const t = run.enemies.spawn(0, Role.Hunter, run.hero.x + 100, run.hero.y, 100000, 1, 0);
+    const second = run.enemies.spawn(0, Role.Hunter, run.hero.x + 250, run.hero.y, 100000, 1, 0);
+    updateHeroCombat(run);
+    const lostMain = 100000 - run.enemies.hp[t];
+    expect(lostMain).toBeGreaterThan(0);
+    expect((100000 - run.enemies.hp[second]) / lostMain).toBeCloseTo(0.4, 6);
+  });
+});

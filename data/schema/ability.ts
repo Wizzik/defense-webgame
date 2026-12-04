@@ -98,7 +98,7 @@ export const AbilitySchema = z
       }
     })),
     variant("area", params(["damage", "radius", "range"], ["healPerHit", "slow", "slowSeconds"])),
-    variant("line", params(["damage", "length", "width"], ["stunSeconds", "waveSpeed"])),
+    variant("line", params(["damage", "length", "width"], ["stunSeconds", "waveSpeed", "blades", "spreadSin"])),
     variant("nova", params(["damage", "radius"], ["slow", "slowSeconds", "stunSeconds"])),
     variant("cone", params(["damage", "length", "endWidth", "maxTargets"])),
     variant("ticking_area", params(["tickDamage", "ticksPerSecond", "radius", "duration"], ["hitRadius"])),

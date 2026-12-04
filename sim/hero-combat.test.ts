@@ -24,6 +24,8 @@ function newRun() {
   };
   // The attack tests count ticks, so the base attack cooldown is pinned.
   for (const hero of data.heroes) hero.baseAttack.cooldown = 1.5;
+  // Stonehorn's cleave (batch 4 task 1.4) left out: these tests count the hits of a plain blow
+  for (const hero of data.heroes) delete hero.baseAttack.splash;
   data.rules.castle.hp = 3000;
   silenceSpawns(data);
   data.constants.defenseArmor = 0.02;
