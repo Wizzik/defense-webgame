@@ -449,6 +449,24 @@ test("the castle's ring wall: three barricades, the inside counter and the gates
   await expect(page.locator(".hud-gates")).toHaveText(/^Gates N \d+ % · E \d+ % · W \d+ %$/);
 });
 
+test("crisis step 7: a portal is announced, its keeper stands outside and the HUD shows it", async ({ page }) => {
+  await page.goto("/?seed=1&lang=en&debug=1&hero=stonehorn&phase=4");
+  await startRun(page);
+  await waitForScreen(page, "playing");
+  await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
+  await page.evaluate(() => window.__game!.debug!.crisis("portal"));
+  await expect(page.locator("#announce")).toContainText("A portal opens", { timeout: 30_000 });
+  const deadline = Date.now() + 120_000;
+  while (Date.now() < deadline) {
+    const { crisis, screen } = await page.evaluate(() => ({ crisis: window.__game!.crisis, screen: window.__game!.screen }));
+    if (crisis.portalGate >= 0) break;
+    if (screen === "levelUp") await pickCard(page);
+    await page.waitForTimeout(200);
+  }
+  expect(await page.evaluate(() => window.__game!.crisis.portalGate)).toBeGreaterThanOrEqual(0);
+  await expect(page.locator("#hud-crisis")).toContainText("Portal at the");
+});
+
 test("a crisis: a choice is announced, the ram and the caravan come, an escort shows in the HUD, G 2 pings", async ({ page }) => {
   await page.goto("/?seed=1&lang=en&debug=1&hero=stonehorn&phase=4");
   await startRun(page);

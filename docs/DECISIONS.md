@@ -8,6 +8,37 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Crisis step 7: more crises, the director picks them, the rest of the director (2026-12-04; Petr: "hlavně další eventy a dodělat directora"; numbers Claude's [tune])
+- Plan `docs/superpowers/plans/2026-12-04-crisis-step-7-events-director.md`.
+- **The director picks the crises** (replaces the step 5 schedule 300 / 440 / 640 s): with nothing warned or on the
+  field, from **240 s** to **880 s** and at least **100 s** after the last start, a crisis comes in a peak or **200 s**
+  after the last start (held at most 60 s by a relax or stress over 0.6, as in step 6). Kind by weight (all **1**)
+  among those whose time came (caravan and ram 240 s, saboteurs 300 s, portal 420 s, ritual 480 s), never the same
+  twice in a row; the first pick after **560 s** is the choice (ram + caravan, east / west), once a run. A late start
+  (`?phase=`) counts from its start. `rules.crises.schedule` stays for tests and debug.
+- **Saboteurs:** two groups of **3** of the phase's common foot at two different gates (spawn radius), hp and walking
+  x**1.5**; they ignore heroes and go for their gate's barricade (the castle once it is broken); one that reaches it
+  blows up: **40 %** of the barricade's max hp (or **300** to the castle) and is gone without a kill. All gone and none
+  blew up: **120 gold** to every player and an item.
+- **Portal:** a keeper (the phase's elite, hp x**5**, stands still) at **2000** on a gate's axis with **3** heavies;
+  every **12 s** a pack of **3 + the packs before** of the phase's common foot. Keeper killed: **200 gold** and an item;
+  not killed in **120 s**: the portal closes, no reward.
+- **Ritual:** a ritualist (the phase's elite, hp x**4**, stands still) at **1900** with **4** heavies for **45 s**.
+  Killed in time: **150 gold** and an item; else it leaves and **10** risen (the phase's common foot) rise inside the
+  wall, **600** from the castle (8 directions, 120 farther per ring).
+- **Elite affixes:** an elite spawned in a peak with dominance over **0.8** (always on Insane and Hell) gets one:
+  swift (walking x**1.35**), armored (damage taken x**0.6**), vampiric (heals **50 %** of its damage to a hero),
+  explosive (at death a danger circle of **180** lands after **1.2 s** for **3x** its attack damage, through armor).
+- **Boss modifiers:** when the team's gear score (worn share x permanent level / 5, averaged over the players; read at
+  the first step) is over **0.6** (always on Hell), every boss gets one: enraged (damage x**1.2**, walking x**1.15**),
+  shielded (a shield of **15 %** of its hp taken first, regrown **20 s** after it broke), summoner (**4** of the
+  phase's foot beside it every **15 s**).
+- **Pincer:** with **2+** players a peak's packs come from two opposite sides (one pack is split in two halves).
+- **Difficulty:** Insane and Hell peaks last x**1.25**; Insane and Hell affixes always; Hell boss modifiers always.
+- **Autopilot:** a saboteur within 900 of its gate is a target like the ram; it goes out to a keeper or a ritualist
+  (co-op: the last player; solo: nothing inside and at least **50 %** hp).
+- **Not built:** the relax merchant (needs a shop screen; its own plan if Petr wants it).
+
 ## Crisis step 6: the intensity director, core (2026-12-04; batch 4 plan stage 6; Petr: "Pokračuj s vývojem")
 - Plan `docs/superpowers/plans/2026-12-04-crisis-step-6-director.md`; `rules.director`, `sim/director.ts`. Once a
   second: **stress** = max(1 - the lowest living hero's hp share, (1 - castle share) x 1.5, alive / maxAlive, enemies

@@ -1,12 +1,44 @@
 # Status
 
-Updated 2026-12-04 (crisis steps 2-4 merged to `main`; step 5 next). Read this first when you resume work.
+Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Read this first when you resume work.
 
 ## Direction (Petr, 2026-12-03)
 
 **Start from `docs/NEXT.md`** (the current step and next actions). Crisis rebuild: roadmap
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
+
+## Crisis step 7: more crises, the director picks them, the rest of the director (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-7-events-director.md`; rules in `docs/DECISIONS.md`, "Crisis step 7".
+Built: the director picks the crises (a peak, or 200 s after the last; 240-880 s; the choice once after 560 s);
+three new crises: **saboteurs** (two groups blow up their gates), **portal** (a standing keeper sends growing packs),
+**ritual** (45 s to kill the ritualist, else 10 dead rise inside the wall); **elite affixes** in a dominant peak (swift,
+armored, vampiric, explosive; coloured rings), **boss modifiers** with high gear (enraged, shielded, summoner),
+**pincer** packs in co-op peaks, Insane / Hell director rules. Digest `aef46349`. Not built: the relax merchant.
+
+**Autopilot (`--gear mid`, seeds 1-3, step 6 -> step 7):** Mistwarden 1 of 3 -> 1 of 3; Serpent Shaman 1 of 3 ->
+**2 of 3**; Frostweaver 1 of 3 -> 1 of 3; Stonehorn 0 of 3 -> 0 of 3 (lost at 5:54-11:17). Crises over the 12 runs:
+rams 16 of 19 killed, caravans 2 of 15 saved, saboteurs 0 of 7 stopped (one hero cannot hold two gates), portals 1 of
+3 closed, rituals 2 of 2 broken.
+
+**Petr checks** (each link starts at phase 10; open the browser console):
+- Portal: [https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=10](https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=10), then
+  `__game.debug.crisis("portal")`: after 15 s a keeper stands outside one gate in a purple ring and sends a pack every
+  12 s (one bigger each time); kill it: "+200 gold" and an item.
+- Ritual: same link, `__game.debug.crisis("ritual")`: a green circle with a shrinking timer ring; wait 45 s and 10
+  enemies appear inside the walls; or kill the ritualist in time.
+- Saboteurs: same link, `__game.debug.crisis("saboteurs")`: orange marks under 3 + 3 enemies running for two gates;
+  each that reaches its gate blows a chunk out of it ("A saboteur blew up at ... gate").
+- The director's picks: a normal run from the start; the first crisis comes at about 4:00-5:00, then roughly every
+  2-3 minutes, never the same kind twice in a row, the ram-or-caravan choice once after 9:20.
+- Elite affixes: [https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&difficulty=insane&phase=6](https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&difficulty=insane&phase=6):
+  elites with coloured rings (light blue swift, grey armored, red vampiric, orange explosive: step out of the circle
+  it leaves when it dies).
+- Boss modifiers: [https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&difficulty=hell&phase=5](https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&difficulty=hell&phase=5):
+  the boss has a wide ring (red enraged, blue shielded: its hp bar holds until the shield breaks, purple summoner:
+  calls 4 foot every 15 s).
+- Questions: are the crises too often or too rare? Is the ritual's punishment (10 inside) too hard or too soft?
 
 ## Crisis step 6: the intensity director, core (branch `claude/crisis-step-5-crises`, draft PR #69)
 
