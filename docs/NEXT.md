@@ -20,6 +20,11 @@ Branch: `claude/crisis-step-5-crises` from `main` (holds only this docs update s
 - The tag `classic-2026-11-30`: not pushed, needs his explicit word.
 
 ## Next actions
+0. **First (Petr, 2026-12-04, DECISIONS "A big castle ring"):** widen the ring wall of world 1 to about radius 1500
+   and remove the old wall (`design/worlds.yaml` world 1 `map.feature.segments` and `map.castleWall`, the matching
+   rows of `data/generated/worlds.json` by the data-build rule, `paths`, `clear.castle`, `towerSpots`; the bot's
+   `DEFEND_RANGE` in `sim/bot.ts`; tests that place things by the old numbers: `sim/walls.test.ts`,
+   `sim/build.test.ts`, e2e `game.spec.ts`). Task 0 of the step 5 plan; digest; `sim:run --gear mid` before / after.
 1. Write `docs/superpowers/plans/2026-12-04-crisis-step-5-crises.md` from spec section 3 "Krize" and "Truhly a
    itemy" (lines ~57-77) and the ideas backlog `docs/superpowers/specs/2026-12-03-crisis-ideas-events.md` (item 13,
    the caravan): the ram goes for one gate and breaks its barricade if ignored; the caravan stands outside under

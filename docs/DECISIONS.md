@@ -8,6 +8,14 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## A big castle ring in place of the old wall (2026-12-04; Petr: "hradby udělej šiřší, nahraď ty původní...až tolik chceme mít uvnitř místa, celé by to mělo být spíše o tom, že uvnitř hradu se chceme pohybovat a ven chodit pro ty eventy pouze. Ty nahoře jsem myslel, že předěláme jako na ty hradby")
+- The castle's ring wall becomes much wider and **replaces the old wall** of world 1 (the straight wall at y = 1500
+  with its two gates and slanted ends): one ring, no second wall. The heroes live and fight inside it; they go out
+  only for events (crises, step 5).
+- The radius is Claude's to propose (about **1500**, the old wall's line; the spawn ring stays 2200-2600); gates N / E
+  / W with their barricades and tower spots move with it; paths, `clear.castle`, the inside radius and the autopilot's
+  `DEFEND_RANGE` follow. Built as task 0 of crisis step 5, numbers in its plan.
+
 ## Crisis step 4: building at the gates, repairs and towers (2026-12-04; spec "Barikády a věže"; Petr: "Pokračuj krokem 4, stavění a věže"; the numbers are Claude's [tune])
 - **Sites (sim/build.ts, `rules.build`):** per gate its barricade and one tower spot inside the wall beside it
   (`map.castleWall.towerSpots`, world 1: (220, 520), (520, -220), (-520, -220)). A hero is at a site within the site's
