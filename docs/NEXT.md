@@ -1,8 +1,8 @@
 # Next
 
-Updated: 2026-12-05. Crisis rebuild (spec `docs/superpowers/specs/2026-12-03-crisis-rebuild-design.md`, roadmap
-`docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`): steps 1-4 merged to `main`; steps 5-8c are built
-and pushed on one branch, waiting on Petr's playtest.
+Updated: 2026-12-05 (PR #69 merged). Crisis rebuild (spec `docs/superpowers/specs/2026-12-03-crisis-rebuild-design.md`, roadmap
+`docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`): steps 1-8c merged to `main` (PR #69 merged at Petr's word "mergni", 2026-12-05); enemies -15 % and gates
+15 000 hp after it (DECISIONS "Weaker enemies, weaker gates").
 
 ## Current step: 7 (7b, 7c) and 8 (8b, 8c) done (9 kinds of crisis; wide gates with palisades; 4 diagonal towers, 5 upgrades)
 Plan `docs/superpowers/plans/2026-12-04-crisis-step-7-events-director.md`, tasks 1-7 and step 7b (obelisk, co-op
@@ -10,17 +10,16 @@ saboteur split) and step 7c (refugees, nest, thieves) done, task 8 (autopilot ca
 relax merchant (DECISIONS "Crisis step 7c"). Step 8 (plan `docs/superpowers/plans/2026-12-04-crisis-step-8-tower-upgrades.md`):
 tower spots apart from the gates, longer ranges, tower upgrades; step 8b: gates 900 wide with a palisade across,
 upgrades as levels (Z Power, X Speed, V Special), up to 5 a tower; step 8c: four tower spots on the diagonals
-between the gates (3 gates: N, E, W), ranges 1300 / 1300 / 1450. Branch `claude/crisis-step-5-crises`, draft PR #69 to `main` (title "crisis steps 5-7"; not
-merged; merge only at Petr's word "sluč to"). Standing rules: no loss at 50 inside for now, the castle keeps 10 000 hp;
+between the gates (3 gates: N, E, W), ranges 1300 / 1300 / 1450. PR #69 (branch `claude/crisis-step-5-crises`) is merged to `main`; new work goes on a new branch from `main`. Standing rules: no loss at 50 inside for now, the castle keeps 10 000 hp;
 do not push the tag `classic-2026-11-30`; talk to Petr in Czech; a plan first for each rule change.
 
 ## Waiting on Petr (nothing below blocks the next actions)
 - Playtest of steps 5-8c (STATUS, sections "Crisis step 8c", "8b", "8", "7c", "7b", "7", "6", "5"; check links there);
-  ask whether the upgrade prices (250-950) and the palisade's hp (20 000 for a 3x wider gate) feel right.
+  ask whether the upgrade prices (250-950) feel right and how the -15 % enemies and 15 000 hp gates play.
   Questions to him: crises too often / too rare? the ritual's 10 risen inside too hard?
 
 ## Next actions
-0. Check PR #69 CI on the head (`gh api repos/wizzik/defense-webgame/commits/<sha>/check-runs`); fix a red job first.
+0. Start a new branch from `main` for the next block; check `main`'s CI (`gh api repos/wizzik/defense-webgame/commits/main/check-runs`).
 1. Apply Petr's playtest answers (numbers in `design/rules.yaml` `crises` / `director` + `data/generated/rules.json`
    by the data-build rule, `docs/DECISIONS.md` "Crisis step 7"); digest after each change.
 2. Without answers yet, pick from the plan's open ends (ask Petr which first only if he is around):
