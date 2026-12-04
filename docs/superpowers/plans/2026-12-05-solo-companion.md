@@ -2,7 +2,7 @@
 
 > Petr, 2026-12-05: "potřebujeme toho pomocníka do single playeru" and, asked how: a **permanent AI companion**
 > steered by pings, of the **complementary role**. Then (next step) a gates hp bar on the left, like the boss's but
-> friendly green. Branch `claude/solo-companion` from `main`. Numbers are Claude's [tune].
+> friendly green. Branch `claude/crisis-step-5-crises` (merged up to `main`). Numbers are Claude's [tune].
 
 ## Rules
 - In a solo run a second hero plays the whole run on the autopilot (the bot of `sim/bot.ts`), as a player of the run

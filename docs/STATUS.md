@@ -8,7 +8,7 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
-## Solo companion; gates' hp bars (branch `claude/solo-companion`, draft PR)
+## Solo companion; gates' hp bars (branch `claude/crisis-step-5-crises`, draft PR)
 
 Plan `docs/superpowers/plans/2026-12-05-solo-companion.md`; DECISIONS "Solo companion". Built: an AI companion of
 the complementary role in solo runs (not counted for the difficulty, 60 % damage), steered by pings (G + 2 hold,
