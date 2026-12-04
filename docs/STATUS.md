@@ -8,6 +8,21 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Crisis step 8: tower spots apart from the gates, tower upgrades (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-8-tower-upgrades.md`; DECISIONS "Crisis step 8". Built: the tower
+spots moved 22 degrees off the gates (their rings no longer touch the repair rings), ranges 850 / 850 / 1050 (a test
+checks they reach 250 beyond the gate); upgrades at a built tower: Z Power, X Speed, V Special (Frost +1 projectile,
+Lightning +3 chain jumps, Ballista splash), at most 2 a tower, 300 then 450 gold. Digest `bde2a9fc`.
+
+**Autopilot (`--gear mid`, seeds 1-3):** Mistwarden **2 of 3** (was 1), Serpent Shaman 3 of 3, Frostweaver **0 of 3**
+(was 1; loses at 4:42-5:04 before it builds), Stonehorn 0 of 3.
+
+**Petr checks** ([https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn](https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn), console `__game.debug.grantGold(3000)`): walk to the north gate; the gold tower ring
+stands right of it, apart from the grey repair ring. Build a tower (Z / X / V), wait 6-7 s, then the prompt reads
+"... upgrade 1 of 2 for 300 gold: Z Power · X Speed · V ..."; press one, stay 5 s; the second costs 450; after two
+the prompt lists what the tower has. Watch a Ballista with Splash hit a crowd, a Frost tower with two bolts.
+
 ## Crisis step 7c: refugees, nest, thieves (branch `claude/crisis-step-5-crises`, draft PR #69)
 
 Plan `docs/superpowers/plans/2026-12-04-crisis-step-7-events-director.md`, section "Step 7c"; DECISIONS "Crisis step

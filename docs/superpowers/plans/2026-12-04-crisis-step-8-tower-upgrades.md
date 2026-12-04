@@ -22,8 +22,8 @@
   `BuildState.towerUps` (a bit per option); a job id 10 + option. Input unchanged (the tower bits mean the option at a
   built tower), so no protocol change.
 - Autopilot: with spare gold (an upgrade and the next chest) it upgrades its towers, Special first, then Power.
-- Client: the spot's ring stays while an upgrade is possible; the HUD prompt lists the options and prices; small
-  pips on the tower for its upgrades; `__game.build.upgrades`.
+- Client: the spot's ring stays while an upgrade is possible; the HUD prompt lists the options and prices (or the
+  ones taken); `__game.build.upgrades`. (No pips on the model for now.)
 
 ## Tasks
 1. Spots and ranges (yaml + json, tests). 2. Upgrades in the sim (tests, digest). 3. Autopilot. 4. Client. 5. Docs.

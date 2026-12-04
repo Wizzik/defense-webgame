@@ -8,6 +8,19 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Crisis step 8: tower spots apart from the gates, tower upgrades (2026-12-04; Petr: "Kruhy na stavění tower se nesmí spojovat s repair kruhem ... ověř, že range bude dostatečný, klidně ho zvyš. Můžeme věže vylepšovat? Nějak custom, třeba +1 projektil, chain útok, zvýšení dmg, plošný dmg ... za goldy?"; numbers Claude's [tune])
+- Plan `docs/superpowers/plans/2026-12-04-crisis-step-8-tower-upgrades.md`.
+- **Spots:** world 1 `towerSpots` (468, 1159), (1159, -468), (-1159, -468): radius 1250, **22 degrees** off each gate's
+  axis, **579** from the barricade (its ring 300 + the spot's 180 = 480 must not touch). **Ranges:** Frost and
+  Lightning **850** (were 700), Ballista **1050** (900): each reaches 250 beyond its gate. `sim/build.test.ts` checks
+  both on every spot.
+- **Upgrades:** at a built tower the tower keys buy one: **Z Power** damage x**1.6**; **X Speed** shots x**0.65** apart;
+  **V Special**: Frost **+1 projectile** (the 2 nearest), Lightning **+3 chain jumps**, Ballista **splash** (**50 %** of
+  the hit to every other enemy within **160** of its target, no armor). At most **2** a tower, each option once;
+  **300** gold for the first, **450** for the second; a **5 s** job like building (the starter pays once, team speed,
+  decay). No protocol change (the tower bits mean the option at a built tower). `rules.build.upgrades`.
+- **Autopilot:** upgrades with gold for the upgrade and the next chest: special first, then power.
+
 ## Crisis step 7c: refugees, nest, thieves; no relax merchant (2026-12-04; Petr: "Obchodníka nedělej, pokračuj s vývojem dalších krizí"; numbers Claude's [tune])
 - **No relax merchant** (Petr): the batch 4 plan's merchant in the director's relax is dropped.
 - **Refugees** (backlog 14; pool from **300 s**): **5** villagers of **200** hp walk by themselves from **2600** on a
