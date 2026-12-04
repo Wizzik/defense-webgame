@@ -302,6 +302,9 @@ export class Hud {
       } else if (kind === EventKind.Enrage) {
         const name = enemyName(run.data, run.world, run.finalBossType, lang);
         this.announcer.push(t(lang, "announce.enrage", { name }), ANNOUNCE_TICKS);
+      } else if (kind === EventKind.BossPhase) {
+        const name = enemyName(run.data, run.world, events.value[i]!, lang);
+        this.announcer.push(t(lang, "announce.bossPhase", { name }), ANNOUNCE_TICKS);
       }
     }
     // a new faction waits behind the news of its step (a boss comes in the same step at 4:10 and 8:20)

@@ -376,7 +376,7 @@ export class Run {
    *   updateCrises(this);         // crisis step 5: warnings, the ram and the caravan's start
    *   spawnEnemies(this);         // Task 4
    *   updateEnemies(this);        // Task 4
-   *   updateBossSpells(this);     // Petr 2026-11-28: every boss casts rain, line and nova in turn
+   *   updateBossSpells(this);     // Petr 2026-11-28: every boss casts rain, line and nova in turn; from half hp also the ring, faster (crisis step 9)
    *   updateBossModifiers(this);  // crisis step 7: summoners call foot, broken boss shields regrow
    *   applyThorns(this);          // random items: thorns of gear hit back the melee enemies that hit a hero
    *   updateClouds(this);         // enemy factions: poison clouds hurt the hero (once per player)

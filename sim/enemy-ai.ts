@@ -1,4 +1,5 @@
 import { armorReduction, damageCastle, damageHero, rollDamage } from "./combat";
+import { bossPhaseSpeedScale } from "./boss-spells";
 import { TICK_SECONDS, TICKS_PER_SECOND } from "./constants";
 import { Action, CrisisRole, Role } from "./enemies";
 import { damageCaravan } from "./crises";
@@ -72,6 +73,7 @@ export function updateEnemies(run: Run): void {
     // Slow lowers walking speed only (not knockback) and runs down even while stunned.
     let walk = def.moveSpeed * auraSpeedScale(run, i) * bloodlustSpeedScale(run, i);
     if (run.enraged && i === run.finalBossSlot) walk *= rules.run.finale.enrage.moveSpeed;
+    walk *= bossPhaseSpeedScale(run, i);
     const crisis = e.crisis[i];
     if (crisis === CrisisRole.Ram) walk *= rules.crises!.ram.speedScale;
     else if (crisis === CrisisRole.Saboteur) walk *= rules.crises!.saboteurs!.speedScale;

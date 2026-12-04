@@ -241,6 +241,10 @@ bossSpells:
   rain: { count: 6, radius: 150, spread: 450, windupSeconds: 1.2 }
   line: { count: 7, radius: 130, step: 200, windupSeconds: 1 }
   nova: { radius: 280, windupSeconds: 1.1 }
+  # crisis step 9 (spec 2026-12-03: "boss mění chování při 50 % HP"): at half hp a boss enters phase 2 once: casts the
+  # ring (12 circles in a band around itself: step in or out) at once, then rain, line, nova and ring every 2 s x 0.75,
+  # and walks x 1.15. The same for every boss; modifiers and the final enrage stack on it.
+  phase2: { hpShare: 0.5, spellEvery: 0.75, speed: 1.15, ring: { count: 12, radius: 120, distance: 380, windupSeconds: 1.3 } }
 threat: { heroDamageTaken: 2 }
 # sustain (spec 2026-11-19 sustain, sim/buffs.ts, sim/orbs.ts): lifesteal from gear heals at most capPerSecond x max hp
 #   a second; a common enemy drops a heart with hearts.chance (elites and bosses always), a heart heals healShare x

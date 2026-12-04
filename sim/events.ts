@@ -102,6 +102,8 @@ export const EventKind = {
   /** A step of a crisis (crisis step 7b: an obelisk's rune stone lit): a = CrisisKind, value = the stone, x/y = where,
    *  u = stones lit so far, v = stones in all. */
   CrisisStep: 46,
+  /** A boss entered phase 2 at half its hp (crisis step 9): a = slot, value = its type, x/y = where. */
+  BossPhase: 47,
 } as const;
 
 /** Fixed-capacity event buffer, cleared every step. Events that do not fit only bump `dropped`. */

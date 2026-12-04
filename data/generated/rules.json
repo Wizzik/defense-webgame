@@ -874,6 +874,17 @@
     "nova": {
       "radius": 280,
       "windupSeconds": 1.1
+    },
+    "phase2": {
+      "hpShare": 0.5,
+      "spellEvery": 0.75,
+      "speed": 1.15,
+      "ring": {
+        "count": 12,
+        "radius": 120,
+        "distance": 380,
+        "windupSeconds": 1.3
+      }
     }
   },
   "threat": {

@@ -37,6 +37,7 @@ export const HANDLED_EVENTS: Record<keyof typeof EventKind, "sound" | "skip"> = 
   BossSpawn: "sound",
   Slam: "sound",
   Enrage: "sound",
+  BossPhase: "sound", // a boss at half hp: the enrage roar
   ChestSpawn: "skip",
   ChestOpen: "sound",
   ChestPick: "sound",
@@ -233,6 +234,7 @@ export function resolveEventCues(run: Run, data: AudioData, enemyIds: readonly s
         sound("enemy.raise", i);
         break;
       case EventKind.Enrage:
+      case EventKind.BossPhase:
         sound("enrage", i, false);
         break;
     }

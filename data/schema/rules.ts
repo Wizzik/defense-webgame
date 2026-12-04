@@ -405,6 +405,22 @@ export const RulesSchema = z.object({
     rain: z.object({ count: z.number().int().min(1).max(12), radius: positive, spread: positive, windupSeconds: positive }).strict(),
     line: z.object({ count: z.number().int().min(1).max(12), radius: positive, step: positive, windupSeconds: positive }).strict(),
     nova: z.object({ radius: positive, windupSeconds: positive }).strict(),
+    /**
+     * Crisis step 9 (spec: the boss changes at 50 % hp): at hpShare of its max hp a boss enters phase 2 once, casts
+     * the ring at once, then four spells in turn every everySeconds x spellEvery and walks x speed. The ring: `count`
+     * circles (a divisor of 12: fixed angles, no trig) of `radius` at `distance` around the boss.
+     */
+    phase2: z.object({
+      hpShare: z.number().positive().max(1),
+      spellEvery: positive,
+      speed: positive,
+      ring: z.object({
+        count: z.union([z.literal(4), z.literal(6), z.literal(12)]),
+        radius: positive,
+        distance: positive,
+        windupSeconds: positive,
+      }).strict(),
+    }).strict(),
   }).strict(),
   /** Multiplier on all damage enemies deal to the hero (not to the castle). */
   threat: z.object({ heroDamageTaken: positive }).strict(),

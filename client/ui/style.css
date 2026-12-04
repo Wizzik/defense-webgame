@@ -302,10 +302,23 @@
   border: 1px solid var(--edge);
   background: rgba(0, 0, 0, 0.55);
   overflow: hidden;
+  position: relative;
 }
 .boss-fill {
   height: 100%;
   background: #8a1f3c;
+}
+/* crisis step 9: the boss changes at half hp; phase 2 burns orange */
+.boss-mark {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(255, 220, 140, 0.85);
+}
+.boss-bar[data-phase="2"] .boss-fill {
+  background: #c2441a;
 }
 .hud-banner {
   margin-top: 8px;

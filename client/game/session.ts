@@ -285,6 +285,7 @@ export class Session {
         }
       } else if (events.kind[i] === EventKind.HeroHit && events.u[i] !== HeroHitSource.Cloud) this.camera.shake(SHAKE_HERO_HIT);
       else if (events.kind[i] === EventKind.Slam && events.value[i] === SlamEvent.Hit) this.camera.shake(SHAKE_ULTIMATE);
+      else if (events.kind[i] === EventKind.BossPhase) this.camera.shake(SHAKE_ULTIMATE);
     }
   }
 }

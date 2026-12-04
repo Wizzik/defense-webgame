@@ -155,6 +155,7 @@ export function stateHash(run: Run): number {
     mixInt(e.strikeCooldown[i]);
     mixInt(e.spellTicks[i]);
     mixInt(e.spellNext[i]);
+    mixInt(e.bossPhase[i]);
     mixFloat(e.maxHp[i]);
     mixFloat(e.damageScale[i]);
     mixInt(e.spawnTick[i]);

@@ -136,6 +136,7 @@ export const messagesEn = {
   "announce.rush": "An elite rush is coming",
   "announce.boss": "{name} has arrived",
   "announce.enrage": "{name} is enraged",
+  "announce.bossPhase": "{name} is furious: watch the ring!",
   "announce.faction.orc": "The Blood Clan approaches!",
   "announce.faction.undead": "The Restless Dead rise!",
   "announce.faction.elf": "The Moon Grove marches!",

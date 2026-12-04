@@ -91,6 +91,7 @@ function fixture(): any {
         rain: { count: 6, radius: 150, spread: 450, windupSeconds: 1.2 },
         line: { count: 7, radius: 130, step: 200, windupSeconds: 1 },
         nova: { radius: 280, windupSeconds: 1.1 },
+        phase2: { hpShare: 0.5, spellEvery: 0.75, speed: 1.15, ring: { count: 12, radius: 120, distance: 380, windupSeconds: 1.3 } },
       },
       threat: { heroDamageTaken: 2 },
       sustain: {
