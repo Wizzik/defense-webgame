@@ -47,21 +47,25 @@ walls:
 # least minMissing of its hp; price ceil(cost x missing share), time max(1, seconds x missing share). towers: one
 # spot per gate, a kind chosen once per spot; ranges reach well outside the gate (Petr 2026-12-04: at 450 / 600 the
 # towers hardly reached the enemies at the barricade); damage x (1 + enemies.levelScaling.hp x (hero level - 1)).
+# Petr 2026-12-05 ("stavění brán/oprava/stavění věží, aby trvalo třeba 5s pro singleplayer a násobilo se pro coop dle
+# počtu hráčů"): every job (repair, tower, upgrade) takes 5 s for one hero, x the players in the run (playerScale 1:
+# 2 players 10 s); more heroes at a site still build faster (teamSpeed); a repair takes its full time whatever it misses
 build:
+  playerScale: 1
   reachMargin: 120
   spotRadius: 60
   teamSpeed: [1, 1.6, 2, 2.3]
   decayAfterSeconds: 10
   decayPerSecond: 0.05
-  repair: { cost: 250, seconds: 4, minMissing: 0.1 }
+  repair: { cost: 250, seconds: 5, minMissing: 0.1 }
   # crisis step 8 [tune]: at a built tower Z power (+40 % damage a level), X speed (+30 % shots a level), V special a
   # level (Frost +1 projectile, Lightning +2 jumps, Ballista splash 160 / 50 %, +40 / +10 % a further level); up to 5
   # levels a tower in all (Petr), 250 / 350 / 500 / 700 / 950 gold, 5 s like a build job
   upgrades: { max: 5, cost: [250, 350, 500, 700, 950], seconds: 5, power: 0.4, speed: 0.3, frostTargets: 1, lightningJumps: 2, splash: { radius: 160, share: 0.5, radiusPerLevel: 40, sharePerLevel: 0.1 } }
   towers:
-    frost: { cost: 400, seconds: 6, range: 1300, everySeconds: 1, damage: 30, slow: 0.4, slowSeconds: 2, slowRadius: 160 }
-    lightning: { cost: 500, seconds: 6, range: 1300, everySeconds: 1.2, damage: 60, jumps: 3, jumpRange: 220, jumpScale: 0.8 }
-    ballista: { cost: 500, seconds: 7, range: 1450, everySeconds: 2, damage: 350 }
+    frost: { cost: 400, seconds: 5, range: 1300, everySeconds: 1, damage: 30, slow: 0.4, slowSeconds: 2, slowRadius: 160 }
+    lightning: { cost: 500, seconds: 5, range: 1300, everySeconds: 1.2, damage: 60, jumps: 3, jumpRange: 220, jumpScale: 0.8 }
+    ballista: { cost: 500, seconds: 5, range: 1450, everySeconds: 2, damage: 350 }
 # crises (crisis step 5, sim/crises.ts; plan 2026-12-04-crisis-step-5-crises.md; numbers [tune]): only in a world
 # with a ring wall. Each is announced warnSeconds ahead with its gate; a choice brings a ram and a caravan at once at
 # the east and west gates. ram: the faction's elite, hp x hpScale, walking at speedScale, it goes only for its gate's

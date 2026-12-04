@@ -124,7 +124,10 @@ describe("building at the ring wall (crisis step 4)", () => {
       for (let t = 0; t < 30; t++) run.step(idle(run.players.length));
     }
     const speed = duo.data.rules.build.teamSpeed;
-    expect(duo.build.progress[SPOT_N]! / solo.build.progress[SPOT_N]!).toBeCloseTo(speed[1]! / speed[0]!, 2);
+    // a job of a two-player run takes x (1 + playerScale) as long (Petr 2026-12-05); two heroes at it build x speed[1]
+    const longer = 1 + (duo.data.rules.build.playerScale ?? 0);
+    expect(duo.build.needTicks[SPOT_N]! / solo.build.needTicks[SPOT_N]!).toBeCloseTo(longer, 9);
+    expect(duo.build.progress[SPOT_N]! / solo.build.progress[SPOT_N]!).toBeCloseTo(speed[1]! / speed[0]! / longer, 2);
     duo.players[1]!.hero.hp = 0;
     const before = duo.build.progress[SPOT_N]!;
     duo.step(idle(2));
@@ -238,5 +241,21 @@ describe("building at the ring wall (crisis step 4)", () => {
       py = px * s1 + py * c;
       px = nx;
     }
+  });
+
+  it("every job takes its rule's seconds for one hero (5 s), x the players in the run; a repair its full time", () => {
+    const run = quietRun();
+    const rule = run.data.rules.build;
+    run.gold = 5000;
+    run.walls.hp[0] = run.walls.maxHp * 0.85;
+    stand(run, 0, 0, 1350);
+    run.step(press(InputAction.Repair));
+    expect(run.build.job[0]).toBe(BuildJob.Repair);
+    expect(run.build.needTicks[0]).toBe(rule.repair.seconds * TICKS_PER_SECOND);
+    const trio = quietRun(3);
+    for (const player of trio.players) player.gold = 5000;
+    stand(trio, 0, 841, 841);
+    trio.step(trio.players.map((_, p) => press(p === 0 ? towerBits(TowerKind.Frost) : 0)));
+    expect(trio.build.needTicks[SPOT_N]).toBe(rule.towers.frost.seconds * (1 + 2 * (rule.playerScale ?? 0)) * TICKS_PER_SECOND);
   });
 });

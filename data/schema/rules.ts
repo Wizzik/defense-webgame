@@ -102,6 +102,8 @@ export const RulesSchema = z.object({
    */
   build: z.object({
     reachMargin: positive,
+    /** Petr 2026-12-05: every job's seconds x (1 + playerScale x (players in the run - 1)); missing: 0 (no change). */
+    playerScale: nonNegative.optional(),
     spotRadius: positive,
     teamSpeed: z.array(positive).length(4),
     decayAfterSeconds: nonNegative,
