@@ -22,8 +22,8 @@ describe("decodeMessage", () => {
     { t: "gear", g: [] },
   ];
 
-  it("is version 6 (a guest sends new gear after a run ended)", () => {
-    expect(PROTOCOL_VERSION).toBe(6);
+  it("is version 7 (the crisis pace changes the game: old clients must not join)", () => {
+    expect(PROTOCOL_VERSION).toBe(7);
   });
 
   it.each(valid.map((m) => [m.t, m] as const))("round-trips %s", (_t, m) => {

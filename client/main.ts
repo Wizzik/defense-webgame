@@ -57,6 +57,7 @@ import { DamageMeterPanel } from "./ui/damage-meter";
 import { EndScreen } from "./ui/end-screen";
 import { GearPanel } from "./ui/gear-panel";
 import { GearScreen } from "./ui/gear-screen";
+import { LabScreen } from "./ui/lab-screen";
 import { Hud } from "./ui/hud";
 import { type Lang, pickLang, t } from "./ui/i18n";
 import { Menu } from "./ui/menu";
@@ -160,7 +161,9 @@ async function start(): Promise<void> {
   lang = pickLang(params.lang, readStoredLang(), navigator.language);
   document.documentElement.lang = lang;
 
-  const data = loadGameData();
+  // ?debug=1&pace=: a solo run at another pace; co-op always plays at rules.pace, so two windows cannot differ
+  const data = loadGameData(params.pace);
+  const coopData = params.pace === undefined ? data : loadGameData();
   // a debugging session starts from an empty collection and stores nothing
   const gear = await GearSession.load(data, params.debug ? memoryBackend() : await indexedDbBackend(), { persistent: !params.debug });
   // the world ladder: with debug every course is open and results stay in memory
@@ -203,7 +206,7 @@ async function start(): Promise<void> {
   const arenaView = new ArenaView(data, scene, lighting, worldModel);
   const followCamera = new FollowCamera(innerWidth / innerHeight);
   const keyboard = new Keyboard(window);
-  const session = new Session({ data, params, scene, camera: followCamera, keyboard });
+  const session = new Session({ data, coopData, params, scene, camera: followCamera, keyboard });
   session.world = course.world;
   session.difficulty = course.difficulty;
   // the run behind the menu starts once the first hero's model is loaded and uses this seed
@@ -444,6 +447,10 @@ function createUi(
     onLang: applyLang,
     onSound: () => setMuted(!muted),
     onGear: () => gearScreen.open(heroId, lang),
+    onLab: () => {
+      menu.setVisible(false);
+      labScreen.open(heroId, lang);
+    },
     onSettings: () => openSettings(false),
     onCoop: () => openCoop(),
   });
@@ -584,7 +591,7 @@ function createUi(
   // buttons of the menu, the settings and the gear screen click
   root.addEventListener("click", (event) => {
     const target = event.target as HTMLElement | null;
-    if (target?.closest("button, input") && target.closest("#menu, #settings-panel, #gear-screen, #world-screen")) {
+    if (target?.closest("button, input") && target.closest("#menu, #settings-panel, #gear-screen, #world-screen, #lab-screen")) {
       sound.engine.play(sound.data.sounds["ui.click"]);
     }
   });
@@ -608,6 +615,8 @@ function createUi(
       } else menu.setVisible(true);
     },
   });
+  // the Lab (crisis step 1): measures on this window's data (its debug pace too), back to the menu
+  const labScreen = new LabScreen(root, { data, loadoutFor: (id) => gear.loadout(id), onClose: () => menu.setVisible(true) });
   const useHero = makeUseHero((loading, failed) => menu.setLoading(loading, failed));
   let muted = readStoredMuted();
   const setMuted = (value: boolean): void => {

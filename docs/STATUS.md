@@ -1,6 +1,39 @@
 # Status
 
-Updated 2026-11-29 (Blender Stonehorn merged; later: Blender models for the rest, flying dragon waves). Read this first when you resume work.
+Updated 2026-12-03 (crisis step 1: pace and Lab on branch `claude/busy-faraday-oowdti`). Read this first when you resume work.
+
+## Direction (Petr, 2026-12-03)
+
+**Start from `docs/NEXT.md`** (the current step and next actions). Crisis rebuild: roadmap
+`docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
+step 2 (heroes) is next. It replaces the open points of the order below.
+
+## Crisis step 1: pace and Lab (PR #65, merged to `main` at Petr's word 2026-12-04, waits for his playtest)
+
+Plan `docs/superpowers/plans/2026-12-03-crisis-step-1-pace-lab.md`, Tasks 1-3, one commit each.
+- **Pace** (`data/pace.ts`, `rules.pace`): walking x0.75 (heroes, enemies, pets), spell cooldowns x1.25, enemy attack
+  pauses x1.25 (attack, heal, charge, slam, strike, raise, bloodlust, boss spell rhythm). Base attack, dash, blink,
+  warning circles, enemy count and the 16:40 final boss unchanged. `?debug=1&pace=0.85|0.75|0.65` for solo runs; co-op
+  always 0.75. Protocol 7, digest `f7650ec7`. Autopilot before / after in `docs/DECISIONS.md`, Crisis pace.
+- **Lab** (menu button Lab, `client/ui/lab-screen.ts` on `sim/lab/measure.ts`): hero, level 1-70, his spells (level
+  0 = not learned), two shared spells and four passives, "Use my gear", enemy (bosses too), count 1-100, phase,
+  difficulty, trial factors. Measure shows total DPS (30 s), DPS per source with share, average hit and hits per cast,
+  each spell's cooldown, range and area, first / all enemies down and hero down (up to 60 s, "> 60 s" when not),
+  enemy hp and enemy DPS. Keep as A adds a "vs A" column. Changing a control greys the result out ("Settings changed.
+  Measure again."). Nothing is saved; the hero stands south of the castle in world 1, no islands, no spawns.
+- Not done: enemy count retune (spec: after this playtest); the generated `rules.json` pace row was added by hand
+  (cloud session): rerun `data:build` locally and check that nothing changes.
+
+**Petr checks** (live after the merge: replace `http://localhost:5173/` by `https://wizzik.github.io/defense-webgame/`,
+for example `https://wizzik.github.io/defense-webgame/?debug=1&seed=7&pace=0.65`):
+1. Lab: `http://localhost:5173/?debug=1` -> menu Lab -> Measure with Stonehorn against 10 Shieldbearers; then level
+   20, Keep as A, add a spell, Measure: the "vs A" column. Change the count without measuring: the result greys out.
+   Pick Dread Regent: "All enemies down" shows "> 60 s".
+2. Pace 0.85 / 0.75 / 0.65 (the same run, compare the feel): `http://localhost:5173/?debug=1&seed=7&pace=0.85`,
+   `...&pace=0.75`, `...&pace=0.65`. Is 0.75 the right one?
+3. Boss circles: `http://localhost:5173/?debug=1&seed=7&phase=5` (Iron Marshal comes about 50 s in): can you still step out of
+   its slam and spell circles at the slower walk? (spec: the circles keep their length, so less room to dodge.)
+4. Without `debug=1` the game plays at 0.75 (the default for everyone after the merge).
 
 ## Order (Petr, 2026-11-26)
 
@@ -33,6 +66,15 @@ Updated 2026-11-29 (Blender Stonehorn merged; later: Blender models for the rest
     - **Flying dragons from 8 directions**: a new kind of enemy wave that comes at irregular times, at least 5-15
       times in one run, from minute 3 on. Needs its own plan (numbers, how they fly over walls and islands, what
       they hit, their models) before any code.
+
+11. **Petr's batch 4 (2026-11-30)**: party meter, Wisp Ward = Serpent Totem, summon target priority, Mirrorblade
+    Shuriken Lane, Stonehorn cleave, gear stat sheet, run length by world, health bars, intensity director, map
+    events, a hybrid tower-defense map (generated paths from a seed, towers, traps, barricades), castle progression,
+    all against Petr's design cookbook (statuses, evolutions, hero core mechanics).
+    Plan `docs/superpowers/plans/2026-11-30-petr-batch-4.md` (stages 1-11 with 2b, 6b, 6c; Petr's answers in it); next: stage 1 in a
+    fresh session. **Pending (2026-12-01):** Petr's revised framework
+    `docs/superpowers/specs/2026-12-01-batch-4-framework.md` replaces large parts of it (sockets, no traps, vertical
+    slice, stage order); to be worked into the plan later, at Petr's word.
 
 ## Co-op 25 % easier, enemy level scaling 3.5 % (pushed to `main` at Petr's word, 2026-11-30)
 

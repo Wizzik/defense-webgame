@@ -8,6 +8,53 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Session start and handoff through docs/NEXT.md (2026-12-04; Petr: "AI nemusí znát 100 000 tokenů starých diskuzí. Potřebuje znát aktuální stav projektu a případně si dohledat konkrétní mechaniku")
+
+- A new session reads `docs/NEXT.md` (at most about 60 lines: current step, branch, PR, what waits on Petr, next
+  actions, the few files to read) and only the files it names; STATUS, DECISIONS and ARCHITECTURE are searched.
+- `AGENTS.md` keeps the rules only (about 6 kB); command flags, URL parameters, `window.__game` and the asset pipeline
+  moved word for word to `docs/TOOLS.md`.
+- Skill `project-update` (`/project-update`) ends a block of work: decisions into DECISIONS, outcome into STATUS,
+  checks the names it writes against the code, rewrites `docs/NEXT.md`. A handoff prompt is "read docs/NEXT.md".
+
+## Crisis Lab (2026-12-03, crisis rebuild step 1; spec section Lab, the details are Claude's)
+
+- `measureLab` (`sim/lab/measure.ts`) drives normal runs with `RunOptions.lab`: no packs, bosses, faction changes,
+  orbs, pickups (so the hero keeps his level and is not healed by hearts), hazards, chests or card offers, no islands;
+  every enemy goes for a hero. The hero stands at (0, -1800) of world 1 (south of the castle, clear of the wall) with
+  no input; the enemies stand in a square grid 100 apart, its centre 300 north of him.
+- Three runs: DPS over 30 s (enemy hp 1e9, damage 0, the hero healed every step), kill times up to 60 s (real hp at
+  the phase's time scale and the hero's level, damage 0), hero death up to 60 s (hp 1e9, real damage). A time not
+  reached is `null`, shown "> 60 s". Casts = the steps in which a slot's cooldown rose; hits per cast = hits / casts, so a ticking area or a
+  wave that hits the same enemy again counts each tick (the column says so), not distinct enemies.
+  Enemy DPS = the hero's net hp lost per step / time.
+- The setup's spells: the hero's own three and ultimate exactly as listed (missing = level 0), shared spells and
+  passives into their free slots. Count clamps to 1-100, level to 1-70, phase to the run's phases. Seed 1.
+- The screen's trial factors (0.1-10) change a copy of the data: spell damage rows, spell cooldowns, the heroes' hp and
+  hp per Str, enemy hp, enemy attack / slam / strike damage. The Lab uses this window's data, so a debug `?pace=`
+  shows in its numbers too. New texts are English only (no `messages-cs.ts` rows: the English shows).
+
+## Crisis pace (2026-12-03, crisis rebuild step 1; Petr: "o 25 %": move x0.75, spell cooldowns x1.25, enemy attack pauses x1.25)
+
+- `rules.pace: { move: 0.75, spellCooldown: 1.25, enemyAttack: 1.25 }`. `data/pace.ts` `applyPace` applies it when the
+  game loads its data (`client/game/data.ts`, `sim/testing/game-data.ts`, `e2e/determinism.spec.ts`) and drops it, so
+  a second call changes nothing; `data:build` and the generated rows keep the unpaced numbers. No rounding.
+- move: hero, enemy and pet (`params.moveSpeed` of a summon) walking speed; images walk with the hero's speed.
+  spellCooldown: every `abilities[].cooldown` row. enemyAttack: `attack.cooldown`, `heal.cooldown`,
+  `charge.cooldownSeconds`, both ends of `slam.cooldownSeconds`, `strike`, `raise`, `bloodlust` and
+  `rules.bossSpells.everySeconds`. Unchanged: hero base attack, dash, blink, every warning circle and windup, the boss
+  spells' first delay, pack timing and size (enemy count), the run length (final boss at 16:40).
+- `?debug=1&pace=0.85|0.75|0.65` (`paceOf`: move x f, both cooldowns x 2 - f) for solo runs; co-op always plays at
+  `rules.pace`, so two windows cannot differ. `PROTOCOL_VERSION` 7: old and new clients do not join.
+- Digest `0289a3b0` -> `f7650ec7`. Eight unit tests pinned enemy cooldowns in ticks (slam, strike, roots, raise,
+  bloodlust); they now read them x1.25, and the slam-scale test allows a tick of rounding.
+- Autopilot, `npm run sim:run -- --hero all --seeds 1-20` (24 heroes x 20 seeds, world 1 normal, no gear), before
+  (`f48f15c`) -> after: won 3 -> 0 of 480; losses hero 453 -> 464, castle 24 -> 16; median loss 2:08 -> 2:07; average
+  level 13.3 -> 11.7; kills 1324 -> 951. Losses by phase (50 s each), before: 1: 92, 2: 39, 3: 180, 4: 67, 5: 37,
+  6: 32, 7: 8, 8-17: 20, finale 5; after: 1: 83, 2: 66, 3: 175, 4: 88, 5: 21, 6: 28, 7: 5, 8-16: 13, finale 1.
+  The bot dies about as early (it does not dodge); fewer kills and levels come from the slower hero and cooldowns.
+  Enemy count is not retuned here (spec: after Petr's first playtest).
+
 ## Co-op 25 % easier, enemy level scaling 3.5 % (2026-11-30; Petr: "snížení obtížnosti v multiplayeru o 25%, ale navýšení scalingu enemy z 2% na 3,5%")
 
 - `rules.coop.perPlayer`: the steps that make co-op harder x 0.75: hp 0.5 -> 0.375, damage 0.22 -> 0.165, pack size

@@ -40,7 +40,7 @@ describe("the gravebinder raises the fallen", () => {
     const slots = eventsOf(run, EventKind.Raise).map((k) => run.events.a[k]!);
     for (const slot of slots) expect(run.enemies.type[slot]).toBe(risen);
     expect(run.stats.raised).toBe(2);
-    expect(run.enemies.raiseCooldown[binder]).toBe(5 * 30);
+    expect(run.enemies.raiseCooldown[binder]).toBe(Math.round(5 * 1.25 * 30)); // 5 s x rules.pace.enemyAttack
     expect(run.corpses.take(300, 0, 10, 0)).toBeGreaterThanOrEqual(0);
   });
 

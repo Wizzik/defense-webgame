@@ -17,7 +17,18 @@ describe("readGameParams", () => {
       hero: undefined,
       startPhase: undefined,
       mates: [],
+      pace: undefined,
     });
+  });
+
+  it("reads the debug pace 0.85, 0.75 or 0.65 only with debug=1", () => {
+    expect(readGameParams("?debug=1&pace=0.65", random).pace).toBe(0.65);
+    expect(readGameParams("?debug=1&pace=0.85", random).pace).toBe(0.85);
+    expect(readGameParams("?debug=1&pace=0.75", random).pace).toBe(0.75);
+    expect(readGameParams("?pace=0.65", random).pace).toBeUndefined();
+    expect(readGameParams("?debug=1&pace=2", random).pace).toBeUndefined();
+    expect(readGameParams("?debug=1&pace=", random).pace).toBeUndefined();
+    expect(readGameParams("?debug=1&pace=0.7", random).pace).toBeUndefined();
   });
 
   it("clamps speed and duration", () => {

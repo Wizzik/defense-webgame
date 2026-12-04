@@ -1,3 +1,4 @@
+import { DEBUG_PACES, type DebugPace } from "../../data/pace";
 import { DIFFICULTY_IDS, type DifficultyId } from "../../data/schema";
 
 export interface GameParams {
@@ -22,6 +23,8 @@ export interface GameParams {
    * by the autopilot (no network), to see and test the co-op HUD and cards. The caller checks the ids against the data.
    */
   mates: string[];
+  /** ?pace=0.85|0.75|0.65, only with debug=1: the game's pace instead of rules.pace (solo runs only; co-op keeps rules.pace). */
+  pace?: DebugPace;
 }
 
 /** Worlds of the ladder (design/worlds.yaml). */
@@ -33,6 +36,11 @@ const MAX_START_PHASE = 21;
 function readInt(value: string | null): number | undefined {
   if (value === null || !/^-?\d+$/.test(value.trim())) return undefined;
   return Number.parseInt(value, 10);
+}
+
+function readPace(value: string | null): DebugPace | undefined {
+  const n = value === null || value.trim() === "" ? Number.NaN : Number(value);
+  return DEBUG_PACES.find((p) => p === n);
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -65,5 +73,6 @@ export function readGameParams(search: string, randomSeed: () => number): GamePa
     world: world !== undefined && world >= 1 && world <= MAX_WORLD ? world : undefined,
     difficulty: (DIFFICULTY_IDS as readonly string[]).includes(difficulty ?? "") ? (difficulty as DifficultyId) : undefined,
     mates: debug ? mates : [],
+    pace: debug ? readPace(params.get("pace")) : undefined,
   };
 }

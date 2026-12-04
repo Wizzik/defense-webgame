@@ -15,6 +15,12 @@ run:
   rushWarningSeconds: 7   # the map warns 7 s ahead too
   # packScale: pack sizes of the last phase while the finale lasts. The enrage counts from the boss's arrival.
   finale: { boss: dread-regent, packScale: 0.35, enrageAfterSeconds: 200, enrage: { damage: 2, moveSpeed: 1.3, slamCooldown: 0.5 } }
+# pace (crisis rebuild step 1, Petr 2026-12-03): the game runs about 25 % slower. data/pace.ts applies it when the
+# game loads the data (the generated rows keep the numbers above): move x hero, enemy and pet walking speed,
+# spellCooldown x every spell cooldown, enemyAttack x the pauses between enemy attacks and spells (attack, heal,
+# charge, slam, strike, raise, bloodlust, rules.bossSpells.everySeconds). Base attack, dash, blink, warning circles,
+# enemy count and the run length do not change.
+pace: { move: 0.75, spellCooldown: 1.25, enemyAttack: 1.25 }
 arena:   # the castle stands in the middle; packs come from random directions on the spawn ring
   width: 6000
   height: 6000

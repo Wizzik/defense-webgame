@@ -75,6 +75,11 @@ export interface RunOptions {
   world?: number;
   /** Defaults to "normal". */
   difficulty?: DifficultyId;
+  /**
+   * The Lab (sim/lab/measure.ts): no packs, bosses, faction changes, orbs, pickups, world events, chests or card
+   * offers, no islands, and every enemy goes for a hero. The caller places the enemies. Missing = a normal run.
+   */
+  lab?: boolean;
 }
 
 /** One boss of the run, for run summaries. */
@@ -201,6 +206,8 @@ export class Run {
   readonly orbs: OrbStore;
   /** The step in which the final boss comes. The run goes on until it falls. */
   readonly durationTicks: number;
+  /** A Lab run (RunOptions.lab). */
+  readonly lab: boolean;
   tick = 0;
   state: RunState = "playing";
   result: RunResult | null = null;
@@ -208,6 +215,7 @@ export class Run {
   constructor(data: GameData, options: RunOptions) {
     const { rules } = data;
     this.data = data;
+    this.lab = options.lab === true;
     this.world = options.world ?? 1;
     this.difficulty = checkCourse(data, this.world, options.difficulty ?? "normal");
     const players: readonly PlayerOptions[] = options.players ?? [{ hero: options.hero, loadout: options.loadout, gold: options.gold }];
@@ -262,7 +270,7 @@ export class Run {
       hp: castleHp, maxHp: castleHp, lastHitTick: -1,
     };
     this.mapRng = new Rng((options.seed ^ 0x68e31da4) >>> 0);
-    this.map = buildWorldMap(data, this.world, this.mapRng);
+    this.map = buildWorldMap(data, this.world, this.mapRng, !this.lab);
     this.heroFlows = this.players.map((_, p) => (p === 0 ? this.map.toHero : new FlowField()));
     this.chestRng = new Rng((options.seed ^ 0x5bd1e995) >>> 0);
     this.sustainRng = new Rng((options.seed ^ 0x27d4eb2f) >>> 0);
@@ -370,6 +378,9 @@ export class Run {
    * and orbs go to the nearest hero and XP to all (step 4). The run is lost when every hero has fallen at once; a fallen
    * hero does not move and is revived by a teammate standing by him (sim/revive.ts, step 6).
    *
+   * A Lab run (RunOptions.lab) skips updateFaction, updateTimeline, spawnEnemies, the pickups, updateOrbs, updateHazard,
+   * the offers and updateChests, so the hero keeps the level and the enemies the Lab gave him.
+   *
    * In the "chest" state only chooseChestCard runs (the KeepWorn bit keeps the worn item of a Choice), like chooseCard in "levelUp".
    */
   step(input: TickInput | readonly TickInput[]): void {
@@ -413,9 +424,11 @@ export class Run {
       tickSnares(this);
     }
     this.current = 0;
-    updateFaction(this);
-    updateTimeline(this);
-    spawnEnemies(this);
+    if (!this.lab) {
+      updateFaction(this);
+      updateTimeline(this);
+      spawnEnemies(this);
+    }
     updateEnemies(this);
     updateBossSpells(this);
     applyThorns(this);
@@ -440,21 +453,23 @@ export class Run {
     this.current = 0;
     updateProjectiles(this);
     updateAllies(this);
-    updatePickups(this, this.crystals, 0);
-    updatePickups(this, this.coins, 1);
-    updatePickups(this, this.hearts, 2);
-    updateOrbs(this);
+    if (!this.lab) {
+      updatePickups(this, this.crystals, 0);
+      updatePickups(this, this.coins, 1);
+      updatePickups(this, this.hearts, 2);
+      updateOrbs(this);
+    }
     for (let p = 0; p < count; p++) {
       this.current = p;
       updateBuffs(this);
     }
     this.current = 0;
-    updateHazard(this);
+    if (!this.lab) updateHazard(this);
     updateRevive(this);
     regenCastle(this);
     this.tick++;
     checkEnd(this);
-    if (this.state !== "playing") return;
+    if (this.state !== "playing" || this.lab) return;
     if (count > 1) {
       for (let p = 0; p < count; p++) {
         this.current = p;
