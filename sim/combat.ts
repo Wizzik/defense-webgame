@@ -1,3 +1,4 @@
+import { HitWay, recordCastleHit, recordHeroHit } from "./death-cause";
 import { companionDamage } from "./companion";
 import { blessingDamage } from "./crisis-obelisk";
 import { absorbShield } from "./boss-modifiers";
@@ -20,6 +21,8 @@ import { isChoosing } from "./player";
  * bolt of the storm (sim/hazard.ts).
  */
 export const HeroHitSource = { Hit: 0, Cloud: 1, Storm: 2, Fire: 3 } as const;
+/** The HitWay of each HeroHitSource, when the caller names none. */
+const SOURCE_WAY = [HitWay.Attack, HitWay.Cloud, HitWay.Storm, HitWay.Fire];
 
 /** Damage reduction from armor: 0 for armor <= 0, else armor * k / (1 + armor * k). */
 export function armorReduction(armor: number, k: number): number {
@@ -49,7 +52,9 @@ export function heroDamageScale(run: Run): number {
  * what it took. `attacker` is the enemy slot (-1 for none); `source` goes to the event's u (HeroHitSource), the player
  * to its v.
  */
-export function damageHero(run: Run, amount: number, attacker: number, source: number = HeroHitSource.Hit): number {
+export function damageHero(
+  run: Run, amount: number, attacker: number, source: number = HeroHitSource.Hit, way: number = -1, type: number = -2,
+): number {
   const hero = run.hero;
   if (run.shieldTicks > 0) return 0;
   // a fallen hero of a co-op run takes nothing more (one player: the run ends in this step anyway)
@@ -63,8 +68,14 @@ export function damageHero(run: Run, amount: number, attacker: number, source: n
     return 0;
   }
   const dealt = amount * heroDamageScale(run);
+  const before = hero.hp;
   hero.hp -= dealt;
-  if (dealt > 0) onGearHeroHit(run);
+  if (dealt > 0) {
+    onGearHeroHit(run);
+    // crisis step 9: remember who and how, for the end screen (`way` -1 follows the source; `type` -2 the attacker)
+    const by = type >= -1 ? type : attacker >= 0 ? run.enemies.type[attacker]! : -1;
+    recordHeroHit(run, by, way >= 0 ? way : SOURCE_WAY[source]!, before);
+  }
   if (hit && hero.stats.thorns > 0 && run.data.enemies[run.enemies.type[attacker]!]!.attack.kind === "melee") {
     run.thorns.add(attacker, dealt * hero.stats.thorns);
   }
@@ -76,8 +87,9 @@ export function damageHero(run: Run, amount: number, attacker: number, source: n
  * Subtracts `amount` (less the strongest castle_ward of the players' gear) from the castle (nothing while any
  * player's shield runs) and records the hit tick.
  */
-export function damageCastle(run: Run, amount: number, attacker: number): void {
+export function damageCastle(run: Run, amount: number, attacker: number, way: number = HitWay.Attack): void {
   for (let p = 0; p < run.players.length; p++) if (run.players[p]!.shieldTicks > 0) return;
+  recordCastleHit(run, attacker >= 0 ? run.enemies.type[attacker]! : -1, way);
   const castle = run.castle;
   const dealt = amount * (1 - castleWardShare(run));
   castle.hp -= dealt;

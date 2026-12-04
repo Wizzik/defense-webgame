@@ -1,4 +1,5 @@
-import { armorReduction, damageHero, rollDamage } from "./combat";
+import { armorReduction, damageHero, HeroHitSource, rollDamage } from "./combat";
+import { HitWay } from "./death-cause";
 import { TICK_SECONDS, TICKS_PER_SECOND } from "./constants";
 import { auraDamageScale } from "./enemy-aura";
 import { attackDelayTicks, bloodlustDamageScale } from "./enemy-bloodlust";
@@ -56,7 +57,7 @@ export function updateCharge(run: Run, i: number, targetsHero: boolean, heroDist
   if (heroDist <= def.collision + hero.stats.collision + TOUCH_MARGIN) {
     const buff = auraDamageScale(run, i) * bloodlustDamageScale(run, i);
     const raw = rollDamage(run.rng, def.attack.damageMin, def.attack.damageMax) * e.damageScale[i] * charge.damageMultiplier * buff;
-    damageHero(run, raw * (1 - armorReduction(hero.stats.armor, run.data.constants.defenseArmor)), i);
+    damageHero(run, raw * (1 - armorReduction(hero.stats.armor, run.data.constants.defenseArmor)), i, HeroHitSource.Hit, HitWay.Charge);
     e.attackCooldown[i] = attackDelayTicks(run, i);
     e.lastAttackTick[i] = run.tick;
     cancelCharge(run, i);

@@ -1,4 +1,5 @@
-import { armorReduction, damageCastle, damageHero } from "./combat";
+import { armorReduction, damageCastle, damageHero, HeroHitSource } from "./combat";
+import { HitWay } from "./death-cause";
 import { TICKS_PER_SECOND } from "./constants";
 import { endStrike } from "./enemy-strike";
 import { EventKind } from "./events";
@@ -52,11 +53,11 @@ export function updateSlam(run: Run, i: number, heroDist: number): boolean {
     const hx = hit.x - cx;
     const hy = hit.y - cy;
     if (hx * hx + hy * hy <= slam.radius * slam.radius) {
-      damageHero(run, raw * (1 - armorReduction(hit.stats.armor, run.data.constants.defenseArmor)), i);
+      damageHero(run, raw * (1 - armorReduction(hit.stats.armor, run.data.constants.defenseArmor)), i, HeroHitSource.Hit, HitWay.Slam);
     }
   }
   run.current = target;
-  if (wallDistance(run, cx, cy) <= slam.radius) damageCastle(run, raw, i);
+  if (wallDistance(run, cx, cy) <= slam.radius) damageCastle(run, raw, i, HitWay.Slam);
   endSlam(run, i);
   return true;
 }

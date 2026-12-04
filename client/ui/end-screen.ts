@@ -2,6 +2,7 @@ import type { Drop } from "../../meta";
 import type { Run } from "../../sim";
 import { meterLines, shortNumber } from "./damage-meter-lines";
 import { el, formatTime } from "./dom";
+import { deathCauseLine } from "./death-cause-lines";
 import { dropLine } from "./drop-lines";
 import { type Lang, type MessageKey, t } from "./i18n";
 
@@ -53,6 +54,8 @@ export class EndScreen {
     this.root.dataset.result = result;
     this.title.textContent = t(lang, RESULT_KEYS[result]);
     this.stats.replaceChildren();
+    const cause = deathCauseLine(run, lang);
+    if (cause !== null) el("p", "end-line end-cause", this.stats, cause);
     const lines = [
       // a win ends in the step the final boss falls
       t(lang, result === "won" ? "end.bossTime" : "end.time", { time: formatTime(run.timeSeconds) }),

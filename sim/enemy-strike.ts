@@ -1,4 +1,5 @@
-import { armorReduction, damageCastle, damageHero } from "./combat";
+import { armorReduction, damageCastle, damageHero, HeroHitSource } from "./combat";
+import { HitWay } from "./death-cause";
 import { TICK_SECONDS, TICKS_PER_SECOND } from "./constants";
 import { Slam, SlamEvent } from "./enemy-slam";
 import { EventKind } from "./events";
@@ -69,7 +70,7 @@ export function updateStrike(run: Run, i: number, targetsHero: boolean, heroDist
     const hy = hit.y - cy;
     if (hx * hx + hy * hy > strike.radius * strike.radius) continue;
     if (strike.effect === "root") rootHero(run, Math.round(strike.rootSeconds! * TICKS_PER_SECOND));
-    else damageHero(run, raw * (1 - armorReduction(hit.stats.armor, run.data.constants.defenseArmor)), i);
+    else damageHero(run, raw * (1 - armorReduction(hit.stats.armor, run.data.constants.defenseArmor)), i, HeroHitSource.Hit, HitWay.Strike);
   }
   run.current = target;
   if (strike.effect === "root") {
@@ -78,7 +79,7 @@ export function updateStrike(run: Run, i: number, targetsHero: boolean, heroDist
   }
   const wx = castle.x - cx;
   const wy = castle.y - cy;
-  if (Math.sqrt(wx * wx + wy * wy) - castle.radius <= strike.radius) damageCastle(run, raw, i);
+  if (Math.sqrt(wx * wx + wy * wy) - castle.radius <= strike.radius) damageCastle(run, raw, i, HitWay.Strike);
   endStrike(run, i);
   return true;
 }

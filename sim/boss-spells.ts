@@ -1,4 +1,5 @@
-import { armorReduction, damageHero } from "./combat";
+import { armorReduction, damageHero, HeroHitSource } from "./combat";
+import { HitWay } from "./death-cause";
 import { TICKS_PER_SECOND } from "./constants";
 import { EventKind } from "./events";
 import type { Run } from "./run";
@@ -35,6 +36,8 @@ export class BossZoneState {
   readonly damage = new Float64Array(BOSS_ZONE_CAPACITY);
   readonly cast = new Int32Array(BOSS_ZONE_CAPACITY);
   readonly source = new Int32Array(BOSS_ZONE_CAPACITY);
+  /** The caster's enemy type (-1 none): the end screen names it even when the caster is gone (crisis step 9). */
+  readonly sourceType = new Int32Array(BOSS_ZONE_CAPACITY);
   /** Per player: the last cast that hit him (-1 none). */
   readonly lastHit: Int32Array;
   casts = 0;
@@ -173,6 +176,7 @@ function addZone(run: Run, boss: number, cast: number, x: number, y: number, rad
     z.damage[s] = damage;
     z.cast[s] = cast;
     z.source[s] = boss;
+    z.sourceType[s] = boss >= 0 ? run.enemies.type[boss]! : -1;
     run.events.push(EventKind.BossZone, s, BossZoneEvent.Warning, cx, cy, radius, ticks);
     return;
   }
@@ -206,7 +210,7 @@ function landZones(run: Run): void {
       const hy = hero.y - cy;
       if (hx * hx + hy * hy > r2) continue;
       z.lastHit[p] = z.cast[s]!;
-      damageHero(run, z.damage[s]! * (1 - armorReduction(hero.stats.armor, k)), from);
+      damageHero(run, z.damage[s]! * (1 - armorReduction(hero.stats.armor, k)), from, HeroHitSource.Hit, HitWay.Spell, z.sourceType[s]!);
     }
     run.current = current;
   }
