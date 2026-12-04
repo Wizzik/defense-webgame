@@ -6,7 +6,7 @@ import { groundSpeedScale,
   type ChestOffer, chestPrice, debugDropHeart, debugGrantGold, debugGrantXp, debugSetAbilityLevel, debugSpawnEach, debugSpawnOrb,
   debugWear, killEnemy, recomputeGear, Rng, rollItem, wearRolled, learnAbility, OrbKind, debugHazard, hazardPending,
   type Run,
-  EMPTY_ITEM, itemStatAt, MAX_ROWS, ROLLED_ITEM, SLOT_IDS, type SlotId, slotTypeOf, TICKS_PER_SECOND, CrisisKind,
+  EMPTY_ITEM, itemStatAt, MAX_ROWS, ROLLED_ITEM, SLOT_IDS, type SlotId, slotTypeOf, TICKS_PER_SECOND, CrisisKind, saboteursLeft,
 } from "../../sim";
 import { enemyName } from "../ui/boss-name";
 import { latestBoss, runPhase } from "./boss";
@@ -25,6 +25,13 @@ type OrbType = (typeof ORB_TYPES)[number];
 let shownOffer: ChestOffer | null = null;
 
 /** Read by the e2e tests; refreshed every frame. */
+/** Crisis names for `debug.crisis` (crisis steps 5 and 7). */
+type CrisisName = "caravan" | "ram" | "choice" | "saboteurs" | "portal" | "ritual";
+const CRISIS_KINDS: Record<CrisisName, number> = {
+  caravan: CrisisKind.Caravan, ram: CrisisKind.Ram, choice: CrisisKind.Choice,
+  saboteurs: CrisisKind.Saboteurs, portal: CrisisKind.Portal, ritual: CrisisKind.Ritual,
+};
+
 export interface GameSnapshot {
   backend: Backend;
   gpu: GpuInfo;
@@ -44,7 +51,11 @@ export interface GameSnapshot {
   /** Crisis step 5: the ram's gate (-1 none), the caravan (gate -1 none, hp, escorted) and the outcomes so far. */
   /** Crisis step 6: the director's mode ("build", "peak", "relax"), stress and dominance (0..1, two decimals). */
   director: { state: string; stress: number; dominance: number };
-  crisis: { ramGate: number; caravanGate: number; caravanHp: number; escorted: boolean; saved: number; killed: number };
+  crisis: {
+    ramGate: number; caravanGate: number; caravanHp: number; escorted: boolean; saved: number; killed: number;
+    /** Crisis step 7: saboteurs left, the portal's and the ritual's gate (-1 none), crises done in all. */
+    saboteurs: number; portalGate: number; ritualGate: number; done: number;
+  };
   enemies: number;
   /** How many different enemy types are alive. */
   enemyTypes: number;
@@ -149,7 +160,7 @@ export interface GameSnapshot {
     grantXp(amount: number): void;
     grantGold(amount: number): void;
     /** Crisis steps 5 and 7: a crisis of `kind` is warned now (it starts after the warning), whatever the director says. */
-    crisis(kind: "caravan" | "ram" | "choice"): void;
+    crisis(kind: CrisisName): void;
     /** Puts an item into the collection at a permanent level. */
     grantItem(id: string, level: number): void;
     /** Empties the collection and the dolls. */
@@ -208,7 +219,10 @@ export function publishSnapshot(backend: Backend, gpu: GpuInfo): GameSnapshot {
   const snapshot: GameSnapshot = {
     backend, gpu, frames: 0, screen: "menu", tick: 0, level: 0, kills: 0, heroHp: 0, castleHp: 0, inside: 0, barricades: [], build: { jobs: [], progress: [], towers: [] },
     director: { state: "build", stress: 0, dominance: 0 },
-    crisis: { ramGate: -1, caravanGate: -1, caravanHp: 0, escorted: false, saved: 0, killed: 0 }, enemies: 0, enemyTypes: 0,
+    crisis: {
+      ramGate: -1, caravanGate: -1, caravanHp: 0, escorted: false, saved: 0, killed: 0, saboteurs: 0, portalGate: -1,
+      ritualGate: -1, done: 0,
+    }, enemies: 0, enemyTypes: 0,
     hero: "", heroX: 0, heroY: 0, abilityLevels: [], abilityCooldowns: [], abilityIds: [], ultimateAuto: true, allies: 0,
     projectiles: 0, packArrows: 0, charging: 0, phase: 1, boss: null, slams: 0,
     render: { enemyMeshes: 0, heroModels: 0, shadows: false, slamRings: 0, bossZoneRings: 0, hazardRings: 0, particles: 0, pools: 0, vfx: emptyCounts() },
@@ -259,12 +273,12 @@ export function addDebugHooks(
       const run = getRun();
       if (run) debugGrantGold(run, amount);
     },
-    crisis(kind: "caravan" | "ram" | "choice"): void {
+    crisis(kind: CrisisName): void {
       const run = getRun();
       const rule = run?.data.rules.crises;
       if (!run || !rule || run.walls.count === 0 || run.lab) return;
       const c = run.crises;
-      c.pendingKind = kind === "caravan" ? CrisisKind.Caravan : kind === "ram" ? CrisisKind.Ram : CrisisKind.Choice;
+      c.pendingKind = CRISIS_KINDS[kind];
       c.pendingTick = run.tick + 1 + Math.round(rule.warnSeconds * TICKS_PER_SECOND);
       c.warned = false;
       c.held = Number.MAX_SAFE_INTEGER;
@@ -408,6 +422,8 @@ export function updateSnapshot(snapshot: GameSnapshot, run: Run | null, menuOpen
   snapshot.crisis = {
     ramGate: c.ramSlot >= 0 ? c.ramGate : -1, caravanGate: c.caravanActive === 1 ? c.caravanGate : -1,
     caravanHp: Math.round(c.caravanHp), escorted: c.caravanEscorted === 1, saved: c.caravansSaved, killed: c.ramsKilled,
+    saboteurs: c.sabActive === 1 ? saboteursLeft(run) : 0, portalGate: c.portalGate, ritualGate: c.ritualGate,
+    done: c.ramsKilled + c.caravansSaved + c.saboteursStopped + c.portalsClosed + c.ritualsStopped,
   };
   snapshot.enemies = run.enemies.aliveCount;
   snapshot.enemyTypes = countTypes(run);

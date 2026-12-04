@@ -1,4 +1,8 @@
 import type { GameData } from "../data/schema";
+import { CrisisKind, gateDir, gateDirX as dirXOf, gateDirY as dirYOf, payAll } from "./crisis-common";
+import { startPortal, updatePortal } from "./crisis-portal";
+import { startRitual, updateRitual } from "./crisis-ritual";
+import { followSaboteurs, SABOTEUR_SLOTS, startSaboteurs } from "./crisis-saboteurs";
 import { TICKS_PER_SECOND } from "./constants";
 import { enemyDamageScale, enemyHp } from "./difficulty";
 import { CrisisRole, Role } from "./enemies";
@@ -7,8 +11,7 @@ import { EventKind } from "./events";
 import type { Run } from "./run";
 import { packHalf, scatterMember, timeScale } from "./spawner";
 
-/** The kinds of a crisis (`rules.crises`); a choice is a ram and a caravan at once. */
-export const CrisisKind = { None: 0, Caravan: 1, Ram: 2, Choice: 3, Saboteurs: 4, Portal: 5, Ritual: 6 } as const;
+export { CrisisKind } from "./crisis-common";
 const KIND_IDS = {
   caravan: CrisisKind.Caravan, ram: CrisisKind.Ram, choice: CrisisKind.Choice,
   saboteurs: CrisisKind.Saboteurs, portal: CrisisKind.Portal, ritual: CrisisKind.Ritual,
@@ -66,7 +69,37 @@ export class CrisisState {
   /** 1 while a living hero escorts it (the client shows it). */
   caravanEscorted = 0;
 
+  /** Saboteurs (crisis step 7): 1 while any is on the field; their slots, spawn ticks, gates and how many blew up. */
+  sabActive = 0;
+  readonly sabSlots = new Int32Array(SABOTEUR_SLOTS);
+  readonly sabSpawn = new Int32Array(SABOTEUR_SLOTS);
+  sabCount = 0;
+  sabBlown = 0;
+  sabGateA = -1;
+  sabGateB = -1;
+
+  /** The portal (crisis step 7): its keeper's slot (-1 none) and spawn tick, gate, place and the packs sent. */
+  portalSlot = -1;
+  portalSpawn = -1;
+  portalGate = -1;
+  portalX = 0;
+  portalY = 0;
+  portalPacks = 0;
+
+  /** The ritual (crisis step 7): its ritualist's slot (-1 none) and spawn tick, gate and place. */
+  ritualSlot = -1;
+  ritualSpawn = -1;
+  ritualGate = -1;
+  ritualX = 0;
+  ritualY = 0;
+
   /** Outcomes of the run (sim:run reports them). */
+  saboteursStopped = 0;
+  saboteursFailed = 0;
+  portalsClosed = 0;
+  portalsFailed = 0;
+  ritualsStopped = 0;
+  ritualsFailed = 0;
   ramsKilled = 0;
   ramsLost = 0;
   caravansSaved = 0;
@@ -89,7 +122,8 @@ export class CrisisState {
 /** Is a crisis on its way or on the field? */
 export function crisisBusy(run: Run): boolean {
   const c = run.crises;
-  return c.pendingKind !== 0 || c.ramSlot >= 0 || c.caravanActive === 1;
+  return c.pendingKind !== 0 || c.ramSlot >= 0 || c.caravanActive === 1 || c.sabActive === 1 || c.portalSlot >= 0 ||
+    c.ritualSlot >= 0;
 }
 
 /**
@@ -120,7 +154,7 @@ export function updateCrises(run: Run): void {
       // the start moves with the held warning
       c.pendingTick++;
       c.held++;
-      followRam(run);
+      followCrises(run);
       return;
     }
     if (!c.warned) {
@@ -133,8 +167,7 @@ export function updateCrises(run: Run): void {
       );
     }
     if (run.tick >= c.pendingTick) {
-      if (c.warnedRamGate >= 0 && c.ramSlot < 0) spawnRam(run, c.warnedRamGate);
-      if (c.warnedCaravanGate >= 0 && c.caravanActive === 0) startCaravan(run, c.warnedCaravanGate);
+      startCrisis(run, c.pendingKind, c.warnedRamGate, c.warnedCaravanGate);
       c.lastStartTick = run.tick;
       c.pendingKind = 0;
       c.held = 0;
@@ -143,7 +176,27 @@ export function updateCrises(run: Run): void {
       c.warnedCaravanGate = -1;
     }
   }
+  followCrises(run);
+}
+
+/** Starts a crisis of `kind` at its gates: a (the ram's, or the first) and b (the caravan's, or the second). */
+function startCrisis(run: Run, kind: number, a: number, b: number): void {
+  const c = run.crises;
+  if (kind === CrisisKind.Saboteurs) startSaboteurs(run, a, b);
+  else if (kind === CrisisKind.Portal) startPortal(run, a);
+  else if (kind === CrisisKind.Ritual) startRitual(run, a);
+  else {
+    if (a >= 0 && c.ramSlot < 0) spawnRam(run, a);
+    if (b >= 0 && c.caravanActive === 0) startCaravan(run, b);
+  }
+}
+
+/** Follows the crises on the field: the ram, the saboteurs, the portal and the ritual (each ends itself). */
+function followCrises(run: Run): void {
   followRam(run);
+  followSaboteurs(run);
+  updatePortal(run);
+  updateRitual(run);
 }
 
 /**
@@ -207,22 +260,14 @@ function drawGates(run: Run, kind: number): void {
     const ramEast = run.rng.next() < 0.5;
     c.warnedRamGate = ramEast ? EAST : WEST;
     c.warnedCaravanGate = ramEast ? WEST : EAST;
-  } else if (kind === CrisisKind.Ram) {
+  } else if (kind === CrisisKind.Ram || kind === CrisisKind.Portal || kind === CrisisKind.Ritual) {
     c.warnedRamGate = run.rng.int(gates);
+  } else if (kind === CrisisKind.Saboteurs) {
+    c.warnedRamGate = run.rng.int(gates);
+    c.warnedCaravanGate = gates > 1 ? (c.warnedRamGate + 1 + run.rng.int(gates - 1)) % gates : c.warnedRamGate;
   } else {
     c.warnedCaravanGate = run.rng.int(gates);
   }
-}
-
-/** A unit vector from the castle to gate `g`, in dirX / dirY. */
-let dirX = 0;
-let dirY = 0;
-function gateDir(run: Run, g: number): void {
-  const dx = run.walls.x[g]! - run.castle.x;
-  const dy = run.walls.y[g]! - run.castle.y;
-  const d = Math.sqrt(dx * dx + dy * dy);
-  dirX = dx / d;
-  dirY = dy / d;
 }
 
 /** The ram: the phase's elite, much tougher and slower, at the spawn ring on its gate's axis, with heavy escorts. */
@@ -233,8 +278,8 @@ function spawnRam(run: Run, gate: number): void {
   const store = run.enemies;
   if (store.aliveCount >= store.capacity) return;
   gateDir(run, gate);
-  const x = run.castle.x + dirX * rules.arena.spawn.radius;
-  const y = run.castle.y + dirY * rules.arena.spawn.radius;
+  const x = run.castle.x + dirXOf * rules.arena.spawn.radius;
+  const y = run.castle.y + dirYOf * rules.arena.spawn.radius;
   const faction = run.phaseFaction[run.phaseIndex]!;
   const type = run.eliteTypes[faction]!;
   const scale = timeScale(rules, run.tick);
@@ -275,10 +320,6 @@ function followRam(run: Run): void {
   c.ramGate = -1;
 }
 
-function payAll(run: Run, gold: number): void {
-  for (let p = 0; p < run.players.length; p++) run.players[p]!.gold += gold;
-  run.stats.goldGained += gold * run.players.length;
-}
 
 /** The caravan stands on its gate's axis at `distance` from the castle, under attack from its first raider pack. */
 function startCaravan(run: Run, gate: number): void {
@@ -287,8 +328,8 @@ function startCaravan(run: Run, gate: number): void {
   gateDir(run, gate);
   c.caravanActive = 1;
   c.caravanGate = gate;
-  c.caravanX = run.castle.x + dirX * rule.distance;
-  c.caravanY = run.castle.y + dirY * rule.distance;
+  c.caravanX = run.castle.x + dirXOf * rule.distance;
+  c.caravanY = run.castle.y + dirYOf * rule.distance;
   c.caravanMaxHp = rule.hp;
   c.caravanHp = rule.hp;
   c.caravanStartTick = run.tick;
@@ -355,8 +396,8 @@ function sendRaiders(run: Run, side: number): void {
   const a = (raiders.angle * Math.PI) / 180;
   const cos = 1 - (a * a) / 2 + (a * a * a * a) / 24 - (a * a * a * a * a * a) / 720;
   const sin = side * (a - (a * a * a) / 6 + (a * a * a * a * a) / 120 - (a * a * a * a * a * a * a) / 5040);
-  const rx = dirX * cos - dirY * sin;
-  const ry = dirX * sin + dirY * cos;
+  const rx = dirXOf * cos - dirYOf * sin;
+  const ry = dirXOf * sin + dirYOf * cos;
   const cx = run.castle.x + rx * distance;
   const cy = run.castle.y + ry * distance;
   const faction = run.phaseFaction[run.phaseIndex]!;

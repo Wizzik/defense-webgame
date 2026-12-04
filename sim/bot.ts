@@ -36,6 +36,8 @@ const DEFEND_EDGE_MARGIN = 150;
 const RAM_ENGAGE = 900;
 const CARAVAN_HP = 0.3;
 const CARAVAN_HERO_HP = 0.4;
+/** Crisis step 7: solo, the bot goes out to a portal's keeper or a ritualist only above this share of its hp. */
+const SORTIE_HERO_HP = 0.5;
 const ESCORT_STAND_SHARE = 0.5;
 /** With no threat the bot fights the enemy nearest to the hero within this distance. */
 export const CHASE_DISTANCE = 400;
@@ -291,6 +293,21 @@ export function botInput(run: Run, out: TickInput): TickInput {
     const ry = enemies.y[ram] - run.walls.y[g]!;
     if (rx * rx + ry * ry <= RAM_ENGAGE * RAM_ENGAGE && (crises.caravanActive === 0 || run.current === 0)) priority = ram;
   }
+  // crisis step 7: the nearest saboteur within RAM_ENGAGE of its gate is a target like the ram
+  if (crises.sabActive === 1) {
+    let best = RAM_ENGAGE * RAM_ENGAGE;
+    for (let k = 0; k < crises.sabCount; k++) {
+      const i = crises.sabSlots[k]!;
+      if (i < 0 || enemies.alive[i] === 0 || enemies.spawnTick[i] !== crises.sabSpawn[k]) continue;
+      const g = enemies.crisisGate[i]!;
+      const sx = enemies.x[i] - run.walls.x[g]!;
+      const sy = enemies.y[i] - run.walls.y[g]!;
+      if (sx * sx + sy * sy <= best) {
+        best = sx * sx + sy * sy;
+        priority = i;
+      }
+    }
+  }
 
   // a storm bolt waiting over the hero is dodged like a slam (spec 2026-11-21 difficulties 4.7)
   let boltX = 0;
@@ -414,6 +431,18 @@ export function botInput(run: Run, out: TickInput): TickInput {
     if (tx * tx + ty * ty > stand * stand) return walkTo(run, out, crises.caravanX, crises.caravanY);
   }
 
+  // crisis step 7: a sortie to the portal's keeper or the ritualist (outside the wall): in co-op the last player, solo
+  // when nothing is inside and the hero has SORTIE_HERO_HP of his hp; within reach it is the target
+  const sortie = sortieTarget(run, threat >= 0 && isInside(run, enemies.x[threat], enemies.y[threat]));
+  if (sortie >= 0) {
+    const tx = enemies.x[sortie] - hero.x;
+    const ty = enemies.y[sortie] - hero.y;
+    const def = run.data.heroes[run.heroIndex];
+    const reach = def.baseAttack.kind === "melee" ? MELEE_STOP : def.baseAttack.range - RANGED_MARGIN;
+    if (tx * tx + ty * ty > reach * reach) return walkTo(run, out, enemies.x[sortie], enemies.y[sortie]);
+    priority = sortie;
+  }
+
   if (run.finalBossSlot < 0) {
     // The nearest orb worth the walk (spec 2026-11-19 sustain, 4.5): boots and berserk near, heal when hurt.
     const { orbs } = run;
@@ -477,7 +506,7 @@ export function botInput(run: Run, out: TickInput): TickInput {
   const oy = hero.y - castle.y;
   const edge = DEFEND_RANGE - DEFEND_EDGE_MARGIN;
   const outside = Math.sqrt(ox * ox + oy * oy);
-  if (outside > edge + HOME_TOLERANCE) {
+  if (outside > edge + HOME_TOLERANCE && sortie < 0) {
     return walkTo(run, out, castle.x + (ox / outside) * edge, castle.y + (oy / outside) * edge);
   }
   const nearDist = Math.sqrt(nearSq);
@@ -514,7 +543,7 @@ export function botInput(run: Run, out: TickInput): TickInput {
         const ey = gy - castle.y;
         const edge = DEFEND_RANGE - DEFEND_EDGE_MARGIN;
         const far = Math.sqrt(ex * ex + ey * ey);
-        if (far > edge) {
+        if (far > edge && target !== sortie) {
           gx = castle.x + (ex / far) * edge;
           gy = castle.y + (ey / far) * edge;
         }
@@ -650,4 +679,15 @@ function walkTo(run: Run, out: TickInput, tx: number, ty: number): TickInput {
 /** -1, 0 or 1 for a component of a unit vector. */
 function axis(share: number): number {
   return share > AXIS_SHARE ? 1 : share < -AXIS_SHARE ? -1 : 0;
+}
+
+/** The portal's keeper or the ritualist the bot goes out for (crisis step 7), or -1. */
+function sortieTarget(run: Run, busyInside: boolean): number {
+  const c = run.crises;
+  const slot = c.ritualSlot >= 0 ? c.ritualSlot : c.portalSlot;
+  if (slot < 0 || run.enemies.alive[slot] === 0) return -1;
+  const count = run.players.length;
+  if (count > 1) return run.current === count - 1 ? slot : -1;
+  const hero = run.hero;
+  return !busyInside && hero.hp >= hero.stats.maxHp * SORTIE_HERO_HP ? slot : -1;
 }

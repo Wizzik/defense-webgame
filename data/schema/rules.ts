@@ -9,7 +9,7 @@ function slotCount(types: readonly SlotType[]): number {
 }
 
 /** The kinds of a crisis (sim/crises.ts CrisisKind). */
-const crisisKind = z.enum(["ram", "caravan", "choice"]);
+const crisisKind = z.enum(["ram", "caravan", "choice", "saboteurs", "portal", "ritual"]);
 
 export const PointSchema = z.object({ x: z.number(), y: z.number() }).strict();
 export type Point = z.infer<typeof PointSchema>;
@@ -152,6 +152,24 @@ export const RulesSchema = z.object({
         packs: z.number().int().min(0), size: z.number().int().min(1), everySeconds: positive, angle: positive,
       }).strict(),
     }).strict(),
+    /** Crisis step 7 (sim/crisis-saboteurs.ts): `group` per gate, hp and walking x `hpScale` / `speedScale`; a blast
+     *  takes `blast` of a barricade's max hp or `castleBlast` from the castle; none blew up: `gold` to every player. */
+    saboteurs: z.object({
+      group: z.number().int().min(1).max(6), hpScale: positive, speedScale: positive, blast: positive,
+      castleBlast: nonNegative, gold: nonNegative,
+    }).strict().optional(),
+    /** sim/crisis-portal.ts: the keeper at `distance` with `hpScale`, `guards`; a pack of `packBase` + `packGrowth` x
+     *  the packs before every `everySeconds`; it closes after `leaveSeconds`; killed: `gold` to every player. */
+    portal: z.object({
+      distance: positive, hpScale: positive, guards: z.number().int().min(0), everySeconds: positive,
+      packBase: z.number().int().min(1), packGrowth: z.number().int().min(0), leaveSeconds: positive, gold: nonNegative,
+    }).strict().optional(),
+    /** sim/crisis-ritual.ts: the ritualist at `distance` with `hpScale`, `guards` for `seconds`; then `risen` rise
+     *  `riseRadius` from the castle; killed in time: `gold` to every player. */
+    ritual: z.object({
+      distance: positive, hpScale: positive, guards: z.number().int().min(0), seconds: positive,
+      risen: z.number().int().min(0), riseRadius: positive, gold: nonNegative,
+    }).strict().optional(),
   }).strict().optional(),
   /**
    * The intensity director (crisis step 6, sim/director.ts): build -> peak -> relax. Stress (0..1, smoothed by

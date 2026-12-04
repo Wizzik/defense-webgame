@@ -126,6 +126,21 @@
         "kind": "ram",
         "weight": 1,
         "fromSeconds": 240
+      },
+      {
+        "kind": "saboteurs",
+        "weight": 1,
+        "fromSeconds": 300
+      },
+      {
+        "kind": "portal",
+        "weight": 1,
+        "fromSeconds": 420
+      },
+      {
+        "kind": "ritual",
+        "weight": 1,
+        "fromSeconds": 480
       }
     ],
     "ram": {
@@ -151,6 +166,33 @@
         "everySeconds": 20,
         "angle": 25
       }
+    },
+    "saboteurs": {
+      "group": 3,
+      "hpScale": 1.5,
+      "speedScale": 1.5,
+      "blast": 0.4,
+      "castleBlast": 300,
+      "gold": 120
+    },
+    "portal": {
+      "distance": 2000,
+      "hpScale": 5,
+      "guards": 3,
+      "everySeconds": 12,
+      "packBase": 3,
+      "packGrowth": 1,
+      "leaveSeconds": 120,
+      "gold": 200
+    },
+    "ritual": {
+      "distance": 1900,
+      "hpScale": 4,
+      "guards": 4,
+      "seconds": 45,
+      "risen": 10,
+      "riseRadius": 600,
+      "gold": 150
     }
   },
   "director": {

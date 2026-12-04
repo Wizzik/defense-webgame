@@ -2,7 +2,7 @@ import {
   BoxGeometry, CylinderGeometry, Group, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, RingGeometry,
 } from "three/webgpu";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import { EventKind, type Run, TICKS_PER_SECOND } from "../../sim";
+import { EventKind, ritualSecondsLeft, type Run, SABOTEUR_SLOTS, TICKS_PER_SECOND } from "../../sim";
 import type { RunView } from "../game/session";
 import { placed, size } from "./castle";
 import { SCENE_SCALE } from "./coords";
@@ -21,6 +21,12 @@ const ESCORT_COLOR = 0x7fe08a;
 const ALONE_COLOR = 0xe8c860;
 const RAM_COLOR = 0xff5a4f;
 const WARN_COLOR = 0xffb14a;
+/** Crisis step 7: saboteurs' marks, the portal and the ritual circle. */
+const SABOTEUR_COLOR = 0xff8a3a;
+const PORTAL_COLOR = 0xb36bff;
+const RITUAL_COLOR = 0x7dff9a;
+const PORTAL_RADIUS = 160;
+const RITUAL_RADIUS = 220;
 /** Ping colours by PingKind 1-6: Danger, Defend, Assist, On my way, Retreat, Repair. */
 const PING_COLORS = [0xff5a4f, 0x6fb4ff, 0xffd27a, 0x7fe08a, 0xc490ff, 0x9fe4ff];
 /** How long a ping's marker stays, seconds; markers in the pool. */
@@ -51,6 +57,11 @@ export class CrisisView implements RunView {
   private readonly warn: Mesh;
   private readonly warnMaterial = new MeshBasicNodeMaterial({ color: WARN_COLOR, transparent: true, opacity: 0.6, depthWrite: false });
   private warnUntil = -1;
+  private readonly saboteurs: Mesh[] = [];
+  private readonly portal = new Group();
+  private readonly ritual = new Group();
+  private readonly ritualTimer: Mesh;
+  private ritualSeconds = 1;
   private readonly pings: Group[] = [];
   private readonly pingMaterials: MeshBasicNodeMaterial[] = [];
   private readonly pingStart = new Float64Array(PING_POOL).fill(-1e9);
@@ -136,7 +147,34 @@ export class CrisisView implements RunView {
       this.pings.push(group);
       this.object.add(group);
     }
-    this.object.add(this.cart, this.escortRing, this.hpRing, this.ram, this.warn);
+    // crisis step 7: a mark under each saboteur, the portal's two rings, the ritual's circle and its shrinking timer
+    const sabMaterial = new MeshBasicNodeMaterial({ color: SABOTEUR_COLOR, transparent: true, opacity: 0.8, depthWrite: false });
+    const portalMaterial = new MeshBasicNodeMaterial({ color: PORTAL_COLOR, transparent: true, opacity: 0.75, depthWrite: false });
+    const ritualMaterial = new MeshBasicNodeMaterial({ color: RITUAL_COLOR, transparent: true, opacity: 0.6, depthWrite: false });
+    this.materials.push(sabMaterial, portalMaterial, ritualMaterial);
+    for (let k = 0; k < SABOTEUR_SLOTS; k++) {
+      const mark = new Mesh(thick, sabMaterial);
+      mark.scale.setScalar(45 * s);
+      mark.position.y = 0.06;
+      mark.visible = false;
+      this.saboteurs.push(mark);
+      this.object.add(mark);
+    }
+    for (const r of [1, 0.65]) {
+      const ring = new Mesh(thick, portalMaterial);
+      ring.scale.setScalar(PORTAL_RADIUS * r * s);
+      ring.position.y = 0.06 + r * 0.01;
+      this.portal.add(ring);
+    }
+    this.portal.visible = false;
+    const circle = new Mesh(unit, ritualMaterial);
+    circle.scale.setScalar(RITUAL_RADIUS * s);
+    circle.position.y = 0.06;
+    this.ritualTimer = new Mesh(thick, ritualMaterial);
+    this.ritualTimer.position.y = 0.07;
+    this.ritual.add(circle, this.ritualTimer);
+    this.ritual.visible = false;
+    this.object.add(this.cart, this.escortRing, this.hpRing, this.ram, this.warn, this.portal, this.ritual);
   }
 
   onEvents(run: Run): void {
@@ -164,6 +202,7 @@ export class CrisisView implements RunView {
     if (this.builtFor !== run) {
       this.builtFor = run;
       this.escortRange = run.data.rules.crises?.caravan.escortRange ?? 1;
+      this.ritualSeconds = run.data.rules.crises?.ritual?.seconds ?? 1;
       this.warnUntil = -1;
       this.pingStart.fill(-1e9);
     }
@@ -204,6 +243,33 @@ export class CrisisView implements RunView {
       const y = e.prevY[slot]! + (e.y[slot]! - e.prevY[slot]!) * alpha;
       this.ram.position.set(x * s, 0, -y * s);
       this.ram.rotation.y = Math.atan2(e.facingX[slot]!, e.facingY[slot]!);
+    }
+    // crisis step 7
+    const e = run.enemies;
+    let mark = 0;
+    for (let k = 0; k < c.sabCount && c.sabActive === 1; k++) {
+      const i = c.sabSlots[k]!;
+      if (i < 0 || e.alive[i] === 0 || e.spawnTick[i] !== c.sabSpawn[k]) continue;
+      const x = e.prevX[i]! + (e.x[i]! - e.prevX[i]!) * alpha;
+      const y = e.prevY[i]! + (e.y[i]! - e.prevY[i]!) * alpha;
+      const m = this.saboteurs[mark++]!;
+      m.visible = true;
+      m.position.x = x * s;
+      m.position.z = -y * s;
+    }
+    for (let k = mark; k < SABOTEUR_SLOTS; k++) this.saboteurs[k]!.visible = false;
+    this.portal.visible = c.portalSlot >= 0;
+    if (c.portalSlot >= 0) {
+      this.portal.position.set(c.portalX * s, 0, -c.portalY * s);
+      const pulse = 1 + 0.08 * Math.sin(this.now * 4);
+      this.portal.children[0]!.scale.setScalar(PORTAL_RADIUS * pulse * s);
+      this.portal.children[1]!.scale.setScalar(PORTAL_RADIUS * 0.65 * (2 - pulse) * s);
+    }
+    this.ritual.visible = c.ritualSlot >= 0;
+    if (c.ritualSlot >= 0) {
+      this.ritual.position.set(c.ritualX * s, 0, -c.ritualY * s);
+      const left = ritualSecondsLeft(run) / this.ritualSeconds;
+      this.ritualTimer.scale.setScalar(Math.max(0.05, left) * RITUAL_RADIUS * s);
     }
     const warning = now < this.warnUntil;
     this.warn.visible = warning;

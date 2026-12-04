@@ -4,6 +4,7 @@ import { damageEnemy } from "./combat";
 import { TICKS_PER_SECOND } from "./constants";
 import { CrisisKind } from "./crises";
 import { DirectorMode } from "./director";
+import { CrisisRole } from "./enemies";
 import { EventKind } from "./events";
 import { NO_INPUT } from "./input";
 import { createRun, type Run } from "./run";
@@ -26,7 +27,7 @@ function quietRun(seed = 5, tune?: (d: GameData) => void): Run {
 
 interface Warning { kind: number; tick: number }
 
-/** Steps `seconds`, ends every crisis at once (the ram killed, the caravan lost) and returns the warnings. */
+/** Steps `seconds`, ends every crisis at once (its units killed, the caravan lost) and returns the warnings. */
 function play(run: Run, seconds: number): Warning[] {
   const warnings: Warning[] = [];
   for (let t = 0; t < seconds * TICKS_PER_SECOND; t++) {
@@ -37,7 +38,10 @@ function play(run: Run, seconds: number): Warning[] {
       if (run.events.kind[k] === EventKind.CrisisWarning) warnings.push({ kind: run.events.a[k]!, tick: run.tick - 1 });
     }
     const c = run.crises;
-    if (c.ramSlot >= 0 && run.enemies.alive[c.ramSlot] === 1) damageEnemy(run, c.ramSlot, 1e12, 0);
+    const e = run.enemies;
+    for (let i = 0; i < e.capacity; i++) {
+      if (e.alive[i] === 1 && e.crisis[i] !== CrisisRole.None && e.crisis[i] !== CrisisRole.Raider) damageEnemy(run, i, 1e12, 0);
+    }
     if (c.caravanActive === 1) c.caravanHp = 0;
   }
   return warnings;

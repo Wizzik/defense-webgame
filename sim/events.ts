@@ -88,13 +88,17 @@ export const EventKind = {
   /** A crisis is coming (sim/crises.ts): a = its CrisisKind, value = seconds to go, x/y = its (first) gate, u = the
    *  ram's gate (-1 none), v = the caravan's gate (-1 none). */
   CrisisWarning: 41,
-  /** A crisis began: a = CrisisKind.Ram or Caravan, value = the ram's slot, x/y = where, u = its gate. */
+  /** A crisis began: a = its CrisisKind, value = the ram's, keeper's or ritualist's slot (a saboteur group: its size),
+   *  x/y = where, u = its gate (saboteurs: one event per group). */
   CrisisStart: 42,
-  /** A crisis ended: a = CrisisKind.Ram or Caravan, value = 1 done (ram killed, caravan saved) or 0 failed,
+  /** A crisis ended: a = its CrisisKind, value = 1 done (ram killed, caravan saved) or 0 failed,
    *  x/y = where, u = its gate, v = the gold each player got. */
   CrisisDone: 43,
   /** A player's ping (sim/pings.ts): a = its PingKind, value = the player, x/y = the marked point. */
   Ping: 44,
+  /** A crisis unit blew up (crisis step 7, a saboteur at its target): a = CrisisKind, value = its slot, x/y = where,
+   *  u = the barricade hit (-1 the castle). */
+  CrisisBlast: 45,
 } as const;
 
 /** Fixed-capacity event buffer, cleared every step. Events that do not fit only bump `dropped`. */

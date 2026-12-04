@@ -2,6 +2,7 @@ import { armorReduction, damageCastle, damageHero, rollDamage } from "./combat";
 import { TICK_SECONDS, TICKS_PER_SECOND } from "./constants";
 import { Action, CrisisRole, Role } from "./enemies";
 import { damageCaravan } from "./crises";
+import { saboteurBlast } from "./crisis-saboteurs";
 import { attackDelayTicks, bloodlustDamageScale, bloodlustSpeedScale, updateBloodlust } from "./enemy-bloodlust";
 import { slowHero } from "./hero-snares";
 import { updateRaise } from "./enemy-raise";
@@ -67,6 +68,8 @@ export function updateEnemies(run: Run): void {
     if (run.enraged && i === run.finalBossSlot) walk *= rules.run.finale.enrage.moveSpeed;
     const crisis = e.crisis[i];
     if (crisis === CrisisRole.Ram) walk *= rules.crises!.ram.speedScale;
+    else if (crisis === CrisisRole.Saboteur) walk *= rules.crises!.saboteurs!.speedScale;
+    else if (crisis === CrisisRole.Keeper || crisis === CrisisRole.Ritualist) walk = 0;
     walk *= groundSpeedScale(run.map, x, y) * weatherScale;
     if (e.slowTicks[i] > 0) {
       walk *= 1 - e.slowFactor[i];
@@ -119,6 +122,12 @@ export function updateEnemies(run: Run): void {
         targetsHero = false;
         cancelCharge(run, i);
         const gate = run.crises.ramGate;
+        barricade = gate >= 0 && run.walls.hp[gate]! > 0 ? gate : -1;
+      } else if (crisis === CrisisRole.Saboteur) {
+        // a saboteur (crisis step 7) ignores the heroes and goes for its gate's barricade, the castle once it is broken
+        targetsHero = false;
+        cancelCharge(run, i);
+        const gate = e.crisisGate[i]!;
         barricade = gate >= 0 && run.walls.hp[gate]! > 0 ? gate : -1;
       } else if (crisis === CrisisRole.Raider && run.crises.caravanActive === 1 && !targetsHero) {
         caravan = true;
@@ -173,6 +182,10 @@ export function updateEnemies(run: Run): void {
           if (e.attackCooldown[i] <= 0) {
             let raw = rollDamage(run.rng, def.attack.damageMin, def.attack.damageMax) * e.damageScale[i];
             raw *= auraDamageScale(run, i) * bloodlustDamageScale(run, i);
+            if (crisis === CrisisRole.Saboteur) {
+              saboteurBlast(run, i, barricade);
+              continue;
+            }
             if (targetsHero) {
               const k = 1 - armorReduction(hero.stats.armor, constants.defenseArmor);
               damageHero(run, raw * k, i);

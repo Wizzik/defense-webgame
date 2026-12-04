@@ -1,7 +1,10 @@
 export const Role = { Sieger: 0, Hunter: 1 } as const;
 export const Action = { Move: 0, Attack: 1, Stunned: 2 } as const;
-/** A crisis's part for an enemy (sim/crises.ts): none, the ram, or a raider of the caravan. */
-export const CrisisRole = { None: 0, Ram: 1, Raider: 2 } as const;
+/**
+ * A crisis's part for an enemy (sim/crises.ts): none, the ram, a raider of the caravan, a saboteur, the portal's
+ * keeper, the ritualist (crisis step 7).
+ */
+export const CrisisRole = { None: 0, Ram: 1, Raider: 2, Saboteur: 3, Keeper: 4, Ritualist: 5 } as const;
 
 /** Enemies in typed arrays of fixed capacity; a slot is stable while the enemy lives. */
 export class EnemyStore {
@@ -13,6 +16,8 @@ export class EnemyStore {
   readonly aggro: Uint8Array;
   /** CrisisRole of the slot. */
   readonly crisis: Uint8Array;
+  /** The gate a crisis unit belongs to (a saboteur's target), -1 none. */
+  readonly crisisGate: Int8Array;
   /** The player whose hero this enemy goes for (sim/targets.ts `enemyTarget`); -1 until it first looks. */
   readonly target: Int8Array;
   readonly action: Uint8Array;
@@ -74,6 +79,7 @@ export class EnemyStore {
     this.role = new Uint8Array(capacity);
     this.aggro = new Uint8Array(capacity);
     this.crisis = new Uint8Array(capacity);
+    this.crisisGate = new Int8Array(capacity);
     this.target = new Int8Array(capacity);
     this.action = new Uint8Array(capacity);
     this.x = new Float64Array(capacity);
@@ -136,6 +142,7 @@ export class EnemyStore {
     this.role[slot] = role;
     this.aggro[slot] = 0;
     this.crisis[slot] = 0;
+    this.crisisGate[slot] = -1;
     this.target[slot] = -1;
     this.action[slot] = Action.Move;
     this.x[slot] = x;

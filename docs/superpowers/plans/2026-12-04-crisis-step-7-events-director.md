@@ -72,7 +72,7 @@
   pool[], ram, caravan, saboteurs, portal, ritual }`, `director { affixes, bossModifiers, pincer }`,
   `difficulty.levels.*.director`; schema, test data, `data/generated/rules.json` (1:1 copies).
 - `sim/crises.ts` keeps the director's pick, the warning and the dispatch; `sim/crisis-saboteurs.ts`,
-  `sim/crisis-portal.ts`, `sim/crisis-ritual.ts` one per crisis; `CrisisRole` gains Saboteur, Keeper, Necromancer.
+  `sim/crisis-portal.ts`, `sim/crisis-ritual.ts` one per crisis; `CrisisRole` gains Saboteur, Keeper, Ritualist (no map names in the code).
   A standing crisis unit does not move (enemy-ai). Events `CrisisWarning / Start / Done` carry the new kinds.
 - Client: `client/ui/crisis-hud.ts` (news and status lines, English), `client/render/crisis-view.ts` (a portal ring,
   a ritual circle with its timer, saboteur marks), `window.__game.crises`.

@@ -78,6 +78,9 @@ crises:
   pool:
     - { kind: caravan, weight: 1, fromSeconds: 240 }
     - { kind: ram, weight: 1, fromSeconds: 240 }
+    - { kind: saboteurs, weight: 1, fromSeconds: 300 }
+    - { kind: portal, weight: 1, fromSeconds: 420 }
+    - { kind: ritual, weight: 1, fromSeconds: 480 }
   ram: { hpScale: 6, speedScale: 0.6, hit: 1500, everySeconds: 2.5, escorts: 4, gold: 150 }
   caravan:
     hp: 4000
@@ -89,6 +92,11 @@ crises:
     gold: 300
     radius: 70
     raiders: { packs: 2, size: 5, everySeconds: 20, angle: 25 }
+  # crisis step 7 [tune]: two groups of saboteurs at two gates; a portal keeper sending growing packs; a ritual whose
+  # risen dead rise inside the wall when it is not stopped in time
+  saboteurs: { group: 3, hpScale: 1.5, speedScale: 1.5, blast: 0.4, castleBlast: 300, gold: 120 }
+  portal: { distance: 2000, hpScale: 5, guards: 3, everySeconds: 12, packBase: 3, packGrowth: 1, leaveSeconds: 120, gold: 200 }
+  ritual: { distance: 1900, hpScale: 4, guards: 4, seconds: 45, risen: 10, riseRadius: 600, gold: 150 }
 # director (crisis step 6, sim/director.ts; plan 2026-12-04-crisis-step-6-director.md; numbers of the batch 4 plan,
 # insideFull and crisisMaxWaitSeconds Claude's [tune]): build -> peak -> relax, once a second. stress = max(1 - the
 # lowest living hero's hp share, (1 - castle share) x castleWeight, alive / maxAlive, inside / insideFull) + downStress

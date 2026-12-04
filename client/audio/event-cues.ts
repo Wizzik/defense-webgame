@@ -63,6 +63,7 @@ export const HANDLED_EVENTS: Record<keyof typeof EventKind, "sound" | "skip"> = 
   CrisisStart: "skip", // the warning had its horn
   CrisisDone: "sound", // a crisis done: the chest's pick chime; a lost caravan stays quiet
   Ping: "sound", // a short click for every player
+  CrisisBlast: "sound", // a saboteur blew up at a gate: the gate-broken cue
   HazardWave: "sound", // only the chill of a hero; the storm's first bolt is heard in the same step, a weather has no sound of its own
 };
 
@@ -173,6 +174,7 @@ export function resolveEventCues(run: Run, data: AudioData, enemyIds: readonly s
         break;
       case EventKind.BossSpawn:
       case EventKind.BarricadeBroken:
+      case EventKind.CrisisBlast:
         sound("bossArrive", i, false);
         break;
       case EventKind.RushWarning:

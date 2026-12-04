@@ -1,4 +1,4 @@
-import { CrisisKind, EventKind, type Run, TICKS_PER_SECOND } from "../../sim";
+import { CrisisKind, EventKind, ritualSecondsLeft, type Run, saboteursLeft, TICKS_PER_SECOND } from "../../sim";
 import type { Drop } from "../../meta";
 import type { Announcer } from "./announcer";
 import { el, setText } from "./dom";
@@ -7,6 +7,20 @@ import { type Lang, type MessageKey, t } from "./i18n";
 
 /** The item of a won run rolls as this crisis index (the last boss's table, its own rng; spec "Truhly a itemy"). */
 const WIN_INDEX = 99;
+/** The message name of each CrisisKind's end (crisis.done.* / crisis.lost.*). */
+const DONE_NAMES: Record<number, string> = {
+  [CrisisKind.Ram]: "ram", [CrisisKind.Caravan]: "caravan", [CrisisKind.Saboteurs]: "saboteurs",
+  [CrisisKind.Portal]: "portal", [CrisisKind.Ritual]: "ritual",
+};
+
+function share(hp: number, max: number): number {
+  return Math.max(0, Math.ceil((hp / max) * 100));
+}
+
+function join(a: string, b: string): string {
+  return a === "" ? b : `${a} · ${b}`;
+}
+
 /** How long a crisis's or a ping's news stays. */
 const NEWS_TICKS = 5 * TICKS_PER_SECOND;
 
@@ -55,7 +69,13 @@ export class CrisisHud {
         ? t(lang, "crisis.warn.choice", { ram: this.gateName(lang, ramGate), caravan: this.gateName(lang, caravanGate) })
         : a === CrisisKind.Ram
           ? t(lang, "crisis.warn.ram", { gate: this.gateName(lang, ramGate) })
-          : t(lang, "crisis.warn.caravan", { gate: this.gateName(lang, caravanGate) });
+          : a === CrisisKind.Saboteurs
+            ? t(lang, "crisis.warn.saboteurs", { a: this.gateName(lang, ramGate), b: this.gateName(lang, caravanGate) })
+            : a === CrisisKind.Portal
+              ? t(lang, "crisis.warn.portal", { gate: this.gateName(lang, ramGate) })
+              : a === CrisisKind.Ritual
+                ? t(lang, "crisis.warn.ritual", { gate: this.gateName(lang, ramGate) })
+                : t(lang, "crisis.warn.caravan", { gate: this.gateName(lang, caravanGate) });
       announcer.push(text, ticks, "crisis");
       return true;
     }
@@ -64,7 +84,7 @@ export class CrisisHud {
       const ram = events.a[i] === CrisisKind.Ram;
       if (!ok && ram) return true;
       const gold = events.v[i]!;
-      const key = ram ? "crisis.done.ram" : ok ? "crisis.done.caravan" : "crisis.lost.caravan";
+      const key = `crisis.${ok ? "done" : "lost"}.${DONE_NAMES[events.a[i]!] ?? "caravan"}` as MessageKey;
       announcer.push(t(lang, key, { gold }), NEWS_TICKS, ok ? "crisis" : "");
       if (ok && crisisDrop) {
         const line = dropLine(lang, crisisDrop(this.done));
@@ -79,6 +99,11 @@ export class CrisisHud {
       announcer.queue(line.text, NEWS_TICKS);
       onLoot?.(line.tone);
       return false;
+    }
+    if (kind === EventKind.CrisisBlast) {
+      const g = events.u[i]!;
+      if (g >= 0) announcer.push(t(lang, "crisis.blast", { gate: this.gateName(lang, g) }), NEWS_TICKS, "");
+      return true;
     }
     if (kind === EventKind.Ping) {
       const what = t(lang, `ping.${events.a[i]!}` as MessageKey);
@@ -103,6 +128,19 @@ export class CrisisHud {
         gate: this.gateName(lang, c.caravanGate), hp: share,
       });
       text = text === "" ? line : `${text} · ${line}`;
+    }
+    const e = run.enemies;
+    if (c.sabActive === 1) text = join(text, t(lang, "crisis.status.saboteurs", { n: saboteursLeft(run) }));
+    if (c.portalSlot >= 0 && e.alive[c.portalSlot] === 1) {
+      text = join(text, t(lang, "crisis.status.portal", {
+        gate: this.gateName(lang, c.portalGate), hp: share(e.hp[c.portalSlot]!, e.maxHp[c.portalSlot]!), packs: c.portalPacks,
+      }));
+    }
+    if (c.ritualSlot >= 0 && e.alive[c.ritualSlot] === 1) {
+      text = join(text, t(lang, "crisis.status.ritual", {
+        gate: this.gateName(lang, c.ritualGate), hp: share(e.hp[c.ritualSlot]!, e.maxHp[c.ritualSlot]!),
+        seconds: Math.ceil(ritualSecondsLeft(run)),
+      }));
     }
     setText(this.status, text);
     this.status.hidden = text === "";

@@ -488,13 +488,19 @@ function weatherEffect(data: GameData, world: number): { effect?: "sand" | "snow
   return h.kind === "weather" ? { effect: h.effect } : {};
 }
 
-/** Crisis step 5: the crises' outcomes, or nothing when none came. */
+/** Crisis steps 5 and 7: the crises' outcomes (done / came per kind), or nothing when none came. */
 function crisisLine(run: Run): { crises?: string } {
   const c = run.crises;
-  const rams = c.ramsKilled + c.ramsLost + (c.ramSlot >= 0 ? 1 : 0);
-  const caravans = c.caravansSaved + c.caravansLost + c.caravanActive;
-  if (rams + caravans === 0) return {};
-  return { crises: `rams ${c.ramsKilled}/${rams}, caravans ${c.caravansSaved}/${caravans}` };
+  const parts: string[] = [];
+  const add = (name: string, done: number, failed: number, running: number): void => {
+    if (done + failed + running > 0) parts.push(`${name} ${done}/${done + failed + running}`);
+  };
+  add("rams", c.ramsKilled, c.ramsLost, c.ramSlot >= 0 ? 1 : 0);
+  add("caravans", c.caravansSaved, c.caravansLost, c.caravanActive);
+  add("saboteurs", c.saboteursStopped, c.saboteursFailed, c.sabActive);
+  add("portals", c.portalsClosed, c.portalsFailed, c.portalSlot >= 0 ? 1 : 0);
+  add("rituals", c.ritualsStopped, c.ritualsFailed, c.ritualSlot >= 0 ? 1 : 0);
+  return parts.length === 0 ? {} : { crises: parts.join(", ") };
 }
 
 /** Crisis step 6: percent of the run's seconds in build / peak / relax, or nothing without a director. */

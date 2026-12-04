@@ -23,6 +23,8 @@ export { TICKS_PER_SECOND, TICK_SECONDS } from "./constants";
 export { ALLY_CAPACITY, AllyKind, AllyStore, updateAllies } from "./allies";
 export { Action, CrisisRole, EnemyStore, Role } from "./enemies";
 export { CrisisKind, CrisisState } from "./crises";
+export { SABOTEUR_SLOTS, saboteursLeft } from "./crisis-saboteurs";
+export { ritualSecondsLeft } from "./crisis-ritual";
 export { DirectorMode, DirectorState } from "./director";
 export { EventKind, EventLog } from "./events";
 export { PROJECTILE_CAPACITY, ProjectileStore, RETARGET_RANGE, updateProjectiles } from "./projectiles";
