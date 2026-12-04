@@ -8,6 +8,23 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; step 5 next). Read this f
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Crisis step 6: the intensity director, core (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-6-director.md`; rules in `docs/DECISIONS.md`, "Crisis step 6".
+Built: build -> peak -> relax once a second from stress and dominance; bigger packs and extra elites in a peak,
+sparser packs and held rushes and crises in a relax. `__game.director` shows `{ state, stress, dominance }`;
+`sim:run` prints `director build/peak/relax` in percent. Also fixed: a late start (`?phase=`) no longer fires past
+crises all at once. Digest `2319891f`. Not yet: elite affixes, boss modifiers, co-op combined attacks, the merchant.
+
+**Autopilot (`--gear mid`, seeds 1-3, crises -> crises + director):** Mistwarden 2 of 3 won -> 1 of 3 (the losses at
+19:53 and 20:02); Serpent Shaman 1 of 3 -> 1 of 3; Stonehorn lost at 4:15-9:56 -> **10:57-19:17**; Frostweaver lost
+at 4:30-9:28 -> **1 of 3 won** (lost at 13:15 and 6:34). Time share: strong heroes about 65 / 17 / 18 % (build /
+peak / relax; the plan's target 55-65 / 20-30 / 15-20), weak heroes relax 30-65 %. The autopilot kills most rams but
+saves **no caravan** (it escorts only with nobody inside the wall).
+
+**Petr checks:** in a normal run, browser console `__game.director` now and then: after about 2 minutes a "peak"
+(more enemies), then a "relax" (a quiet break); when you are hurt badly it relaxes at once.
+
 ## Chests: rings, trinkets and neck only (branch `claude/crisis-step-5-crises`, draft PR #69)
 
 Petr 2026-12-04: no spell chests; chests only get and raise rings, trinkets and the neck (`rules.chests.slotTypes`,
