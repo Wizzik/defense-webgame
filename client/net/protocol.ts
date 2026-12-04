@@ -5,9 +5,10 @@ import { InputAction, type TickInput } from "../../sim";
 /**
  * 2: the game's co-op lobby (`join` and `start`, multiplayer migration step 7); 3: up to 4 players (`room`, `left`,
  * `p`); 5: a worn random item travels with its rows (NetRolled); 6: a guest sends new gear after a run ended (`gear`);
- * 8: crisis step 3, the castle's ring wall and barricades (the same messages, other game rules).
+ * 8: crisis step 3, the castle's ring wall and barricades (the same messages, other game rules); 9: crisis step 4,
+ * the action bits Repair (32) and a tower kind (64-128), so `a` goes up to 255.
  */
-export const PROTOCOL_VERSION = 8;
+export const PROTOCOL_VERSION = 9;
 /** The longest blink aim an input may carry (world units from the hero). */
 const MAX_AIM = 4000;
 
@@ -142,7 +143,7 @@ export function decodeMessage(raw: unknown): NetMessage | null {
       return intIn(m.p, 1, MAX_PLAYERS - 1) ? { t: "left", p: m.p } : null;
     case "in":
       if (!intIn(m.k, 0, MAX_STEP) || !intIn(m.p, 0, MAX_PLAYERS - 1) || !intIn(m.mx, -1, 1) || !intIn(m.my, -1, 1)) return null;
-      if (!intIn(m.c, -1, 2) || !intIn(m.a, 0, 31)) return null;
+      if (!intIn(m.c, -1, 2) || !intIn(m.a, 0, 255)) return null;
       // the blink's aim (whole world units from the hero), sent only with the Blink bit
       if (m.ax !== undefined || m.ay !== undefined) {
         if (!intIn(m.ax, -MAX_AIM, MAX_AIM) || !intIn(m.ay, -MAX_AIM, MAX_AIM)) return null;

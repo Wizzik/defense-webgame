@@ -7,6 +7,12 @@ import {
   poolAt,
   WeatherPhase,
   maxDashCharges,
+  BuildJob,
+  repairPrice,
+  siteReach,
+  siteX,
+  siteY,
+  TowerKind,
 } from "../../sim";
 import { enemyName } from "./boss-name";
 import { abilityIconSvg } from "./ability-icons";
@@ -96,6 +102,8 @@ export class Hud {
   /** Crisis step 3: the weighted count of enemies inside the ring wall and the gates' barricades. */
   private readonly inside: HTMLElement;
   private readonly gates: HTMLElement;
+  /** Crisis step 4: what the hero can do at the site he stands at (repair, a tower) or the running job's progress. */
+  private readonly buildPrompt: HTMLElement;
   private readonly cells: Cell[] = [];
   private readonly passives: PassiveCell[] = [];
   private readonly abilityRow: HTMLElement;
@@ -142,6 +150,9 @@ export class Hud {
     this.announce.hidden = true;
     this.bossBar = new BossBar(center);
     this.banner = el("div", "hud-banner", center);
+    this.buildPrompt = el("div", "hud-build", center);
+    this.buildPrompt.id = "hud-build";
+    this.buildPrompt.hidden = true;
     const right = el("div", "hud-corner hud-right", this.root);
     this.castle = bar(right, "castle");
     this.inside = el("div", "hud-inside", right);
@@ -276,6 +287,35 @@ export class Hud {
     if (faction !== "" && faction !== "human") this.announcer.queue(t(lang, `announce.faction.${faction}` as MessageKey), ANNOUNCE_TICKS);
   }
 
+  private updateBuildPrompt(run: Run, lang: Lang): void {
+    const b = run.build;
+    const { hero } = run;
+    let text = "";
+    for (let s = 0; s < b.sites && text === "" && hero.hp > 0; s++) {
+      const dx = hero.x - siteX(run, s);
+      const dy = hero.y - siteY(run, s);
+      const reach = siteReach(run, s);
+      if (dx * dx + dy * dy > reach * reach) continue;
+      const tower = s >= b.gates;
+      const g = tower ? s - b.gates : s;
+      const job = b.job[s]!;
+      if (job !== BuildJob.None) {
+        const what = job === BuildJob.Repair ? t(lang, "hud.build.repairing") : t(lang, `hud.build.tower.${job}` as MessageKey);
+        text = t(lang, "hud.build.working", { what, n: Math.floor(b.progress[s]! * 100) });
+      } else if (!tower) {
+        const price = repairPrice(run, g);
+        if (price > 0) text = t(lang, "hud.build.repair", { gold: price });
+      } else if (b.tower[g] === TowerKind.None) {
+        const { towers } = run.data.rules.build;
+        text = t(lang, "hud.build.towers", { f: towers.frost.cost, l: towers.lightning.cost, b: towers.ballista.cost });
+      } else {
+        text = t(lang, `hud.build.tower.${b.tower[g]}` as MessageKey);
+      }
+    }
+    setText(this.buildPrompt, text);
+    this.buildPrompt.hidden = text === "";
+  }
+
   private loot(tone: string): void {
     if (tone === "rarity-legendary" || tone === "rarity-mythic") this.onLoot?.(tone);
   }
@@ -339,6 +379,8 @@ export class Hud {
       const gate = (b: number): string => walls.hp[b]! <= 0 ? t(lang, "hud.gateBroken") : `${Math.ceil((walls.hp[b]! / walls.maxHp) * 100)} %`;
       setText(this.gates, t(lang, "hud.gates", { n: gate(0), e: gate(1), w: gate(2) }));
     }
+
+    this.updateBuildPrompt(run, lang);
 
     const hazard = run.data.worlds[run.world - 1]!.hazard;
     const pending = hazardPending(run);

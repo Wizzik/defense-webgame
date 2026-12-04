@@ -14,7 +14,7 @@ class InputRing {
   readonly mx = new Int8Array(RING);
   readonly my = new Int8Array(RING);
   readonly card = new Int8Array(RING);
-  readonly actions = new Int8Array(RING);
+  readonly actions = new Uint8Array(RING);
   /** The blink's aim; `aimed` 1 when the input carried one. */
   readonly ax = new Int16Array(RING);
   readonly ay = new Int16Array(RING);

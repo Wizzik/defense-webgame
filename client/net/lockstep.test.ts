@@ -288,4 +288,13 @@ describe("Lockstep", () => {
     expect(out[1]).toEqual({ moveX: 0, moveY: 0, card: -1, actions: 0 });
     expect(out[0]!.moveY).toBe(1);
   });
+
+  it("carries the build bits (crisis step 4: actions up to 255)", () => {
+    const host = new Lockstep(2, 0);
+    const out = [{ ...NO_INPUT }, { ...NO_INPUT }];
+    host.receive(1, INPUT_DELAY, { moveX: 0, moveY: 0, card: -1, actions: 32 | 192 });
+    while (host.canQueue()) host.queueLocal({ ...NO_INPUT });
+    for (let k = 0; k <= INPUT_DELAY; k++) host.take(out);
+    expect(out[1]!.actions).toBe(224);
+  });
 });
