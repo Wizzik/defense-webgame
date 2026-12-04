@@ -80,8 +80,8 @@ describe("buildWorldMap", () => {
 
   it("a path speeds walking by its bonus on its axis only", () => {
     const map = buildWorldMap(data, 1, new Rng(1));
-    expect(groundSpeedScale(map, 0, -1500)).toBeCloseTo(1.15, 9);
-    expect(groundSpeedScale(map, 200, -1500)).toBe(1);
+    expect(groundSpeedScale(map, 1500, 0)).toBeCloseTo(1.15, 9);
+    expect(groundSpeedScale(map, 1500, 200)).toBe(1);
   });
 
   it("thicket slows walking inside a zone, a path wins over the thicket", () => {
@@ -92,7 +92,7 @@ describe("buildWorldMap", () => {
     expect(groundSpeedScale(map, 0, -600)).toBe(1);
     const one = buildWorldMap(data, 1, new Rng(1));
     expect(one.thicketSlow).toBe(0);
-    for (const [x, y] of [[300, -1500], [1800, 0], [0, 900]] as const) expect(groundSpeedScale(one, x, y)).toBe(1);
+    for (const [x, y] of [[300, -1500], [1800, 500], [300, 900]] as const) expect(groundSpeedScale(one, x, y)).toBe(1);
   });
 
   it("inThicket", () => {

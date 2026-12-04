@@ -15,11 +15,18 @@ import { cellOf } from "./world-map/grid";
 
 /** An enemy nearer to the castle than this is a threat: the bot goes for the threat nearest to the castle. */
 export const DEFEND_RADIUS = 1400;
+/** A threat's score is its distance to the castle plus this share of its distance to the hero (crisis step 3). */
+const THREAT_HERO_WEIGHT = 0.5;
 /** With no threat and nobody near, the bot stands at (castle.x, castle.y + HOME_OFFSET). */
 export const HOME_OFFSET = 400;
 /** The autopilot stands this share of the revive radius from a fallen teammate (co-op, step 6). */
 const REVIVE_STAND_SHARE = 0.5;
 const HOME_TOLERANCE = 100;
+/**
+ * The autopilot's defence circle around the castle (it was rules.enemies.heroDefendRange, dropped in crisis step 3):
+ * just beyond the ring wall (700), so it fights at the gates and inside.
+ */
+export const DEFEND_RANGE = 1000;
 /** The bot keeps this far inside the castle's defence circle when it walks to a target beyond the circle. */
 const DEFEND_EDGE_MARGIN = 150;
 /** With no threat the bot fights the enemy nearest to the hero within this distance. */
@@ -183,7 +190,7 @@ export function botInput(run: Run, out: TickInput): TickInput {
   // One pass: the threat nearest to the castle, the enemy nearest to the hero, the nearest charge winding up
   // and a slam circle the hero stands in (or within SLAM_MARGIN of).
   let threat = -1;
-  let threatSq = DEFEND_RADIUS * DEFEND_RADIUS;
+  let threatScore = Infinity;
   let near = -1;
   let nearSq = Infinity;
   let charger = -1;
@@ -198,14 +205,19 @@ export function botInput(run: Run, out: TickInput): TickInput {
     const cx = enemies.x[i] - castle.x;
     const cy = enemies.y[i] - castle.y;
     const castleSq = cx * cx + cy * cy;
-    if (castleSq < threatSq) {
-      threatSq = castleSq;
-      threat = i;
-    }
     const hx = enemies.x[i] - hero.x;
     const hy = enemies.y[i] - hero.y;
     const heroSq = hx * hx + hy * hy;
-    if (heroSq < nearSq) {
+    if (castleSq < DEFEND_RADIUS * DEFEND_RADIUS) {
+      // nearest to the castle, but the hero's own side wins a near tie (two gates under attack: no running between)
+      const score = Math.sqrt(castleSq) + THREAT_HERO_WEIGHT * Math.sqrt(heroSq);
+      if (score < threatScore) {
+        threatScore = score;
+        threat = i;
+      }
+    }
+    // an enemy beyond the wall is not near: the bot neither kites from it nor chases it there (crisis step 3)
+    if (heroSq < nearSq && !crossesFeature(run.map, hero.x, hero.y, enemies.x[i], enemies.y[i], 0)) {
       nearSq = heroSq;
       near = i;
     }
@@ -381,7 +393,7 @@ export function botInput(run: Run, out: TickInput): TickInput {
   // hero in reach of a target beyond the circle would otherwise stand and shoot from out there).
   const ox = hero.x - castle.x;
   const oy = hero.y - castle.y;
-  const edge = run.data.rules.enemies.heroDefendRange - DEFEND_EDGE_MARGIN;
+  const edge = DEFEND_RANGE - DEFEND_EDGE_MARGIN;
   const outside = Math.sqrt(ox * ox + oy * oy);
   if (outside > edge + HOME_TOLERANCE) {
     return walkTo(run, out, castle.x + (ox / outside) * edge, castle.y + (oy / outside) * edge);
@@ -412,13 +424,13 @@ export function botInput(run: Run, out: TickInput): TickInput {
         }
       }
       if (d > stop) {
-        // Stay inside the castle's defence circle (rules.enemies.heroDefendRange): out of it the castle's attackers
-        // turn back to the castle, so the bot walks only to the circle's edge towards a target beyond it.
+        // Stay inside the castle's defence circle (DEFEND_RANGE): beyond it the bot would leave the
+        // walls and the gates to the packs, so the bot walks only to the circle's edge towards a target beyond it.
         let gx = enemies.x[target];
         let gy = enemies.y[target];
         const ex = gx - castle.x;
         const ey = gy - castle.y;
-        const edge = run.data.rules.enemies.heroDefendRange - DEFEND_EDGE_MARGIN;
+        const edge = DEFEND_RANGE - DEFEND_EDGE_MARGIN;
         const far = Math.sqrt(ex * ex + ey * ey);
         if (far > edge) {
           gx = castle.x + (ex / far) * edge;

@@ -16,6 +16,7 @@ import { PASS_MARGIN } from "./world-map/grid";
 import { groundSpeedScale, pushOut as pushOutOfMap, pushX as mapPushX, pushY as mapPushY } from "./world-map/geometry";
 import type { Run } from "./run";
 import { enemyTarget } from "./targets";
+import { damageBarricade, isInside, nearestBarricade } from "./walls";
 
 const MAX_NEIGHBOURS = 64;
 const neighbours = new Int32Array(MAX_NEIGHBOURS);
@@ -90,14 +91,24 @@ export function updateEnemies(run: Run): void {
         if (heroDist < rules.enemies.siegerAggroRange) e.aggro[i] = 1;
         else if (heroDist > rules.enemies.leashRange) e.aggro[i] = 0;
       }
-      // a hero who defends near the castle draws every enemy; farther out the siegers turn to the castle
-      const cx = hero.x - castle.x;
-      const cy = hero.y - castle.y;
-      const defendRange = rules.enemies.heroDefendRange;
-      const defending = cx * cx + cy * cy <= defendRange * defendRange;
       // a Lab run (sim/lab/measure.ts) has no castle to take: every enemy goes for a hero
-      const targetsHero = !ignored && (run.lab || defending || e.role[i] === Role.Hunter || e.aggro[i] === 1 ||
+      let targetsHero = !ignored && (run.lab || e.role[i] === Role.Hunter || e.aggro[i] === 1 ||
         run.enemyHunter[e.type[i]] === 1 || run.enemyBehavior[e.type[i]] === Behavior.Flank);
+      // The ring wall (crisis step 3, sim/walls.ts): inside it an enemy goes for its hero only when he stands inside
+      // too, else for the castle; outside, an enemy whose target is inside breaks the live barricade nearest to it.
+      let barricade = -1;
+      if (!run.lab && run.walls.count > 0) {
+        const heroInside = !ignored && isInside(run, hero.x, hero.y);
+        if (isInside(run, x, y)) {
+          targetsHero = heroInside;
+        } else if (!targetsHero || heroInside) {
+          barricade = nearestBarricade(run, x, y, rules.walls.barricade.aggroRange);
+          if (barricade >= 0) {
+            targetsHero = false;
+            cancelCharge(run, i);
+          }
+        }
+      }
       // a strike from afar and a slam come before a charge and never start in the middle of one
       const free = e.chargeState[i] === Charge.None;
       const striking = free && updateStrike(run, i, targetsHero, heroDist);
@@ -121,6 +132,10 @@ export function updateEnemies(run: Run): void {
           tx = hero.x;
           ty = hero.y;
           targetRadius = hero.stats.collision;
+        } else if (barricade >= 0) {
+          tx = run.walls.x[barricade]!;
+          ty = run.walls.y[barricade]!;
+          targetRadius = run.walls.radius;
         } else {
           targetRadius = castle.radius;
         }
@@ -145,6 +160,8 @@ export function updateEnemies(run: Run): void {
               if (def.web !== undefined && run.shieldTicks === 0) {
                 slowHero(run, def.web.slow, Math.round(def.web.seconds * TICKS_PER_SECOND));
               }
+            } else if (barricade >= 0) {
+              damageBarricade(run, barricade, raw, i);
             } else {
               damageCastle(run, raw, i);
             }
@@ -206,6 +223,13 @@ export function updateEnemies(run: Run): void {
     }
     nx = pushOut(nx, ny, castle.x, castle.y, castle.radius + def.collision);
     ny = pushOutY;
+    // and out of the standing barricades of the ring wall (a charge or a leap too: nobody jumps a barricade)
+    const walls = run.walls;
+    for (let b = 0; b < walls.count; b++) {
+      if (walls.hp[b]! <= 0) continue;
+      nx = pushOut(nx, ny, walls.x[b]!, walls.y[b]!, walls.radius + def.collision);
+      ny = pushOutY;
+    }
     // Out of the wall and the islands; a charge or a leap flies over them and is pushed out after it lands. The radius
     // is at most the one the flow field routes for (PASS_MARGIN): islands keep gaps of 120, so a bigger enemy (a boss)
     // pushed out with its whole collision stuck in a gap the field sends it through.

@@ -75,6 +75,8 @@ export function stateHash(run: Run): number {
   mixInt(run.stats.kills);
   mixInt(run.stats.spawned);
   mixFloat(run.castle.hp);
+  for (let b = 0; b < run.walls.count; b++) mixFloat(run.walls.hp[b]!);
+  mixFloat(run.walls.inside);
   mixInt(run.nextPackTick);
   mixInt(run.elitePhase);
   mixInt(run.factionIndex);
