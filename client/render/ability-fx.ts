@@ -3,9 +3,7 @@ import { Group } from "three/webgpu";
 import { AllyKind, EventKind, type PlayerState, type Run, TICKS_PER_SECOND, TowerKind } from "../../sim";
 import type { RunView } from "../game/session";
 import { SCENE_SCALE } from "./coords";
-
-/** The height a tower's shot starts at (the tops of the models of client/render/build-view.ts). */
-const TOWER_TOP = 3;
+import { TOWER_TOP } from "./build-view";
 import { type Palette, palette } from "./elements";
 import { BoltFx } from "./fx/bolts";
 import { Bubbles } from "./fx/bubbles";

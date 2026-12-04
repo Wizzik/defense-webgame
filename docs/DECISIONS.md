@@ -23,6 +23,10 @@ file is there; search it (`grep -n`) before you change a rule of those areas, do
   the gate a range of 450 barely reached the enemies at the barricade and the shot, a thin flash at chest height, hid
   behind the wall. Ranges now Frost and Lightning **700**, Ballista **900** [tune]; the shot is drawn from the tower's
   top, wider and for 0.3 s, with a burst at the target; a built tower shows a faint ring at its range.
+- **Tower look (Petr 2026-12-04: "sehnat nějaké vizualy věžek ... vyšší než hradba, ale zároveň nepřekáželo ve
+  výhledu"):** the kit's towers from the pinned CC0 KayKit Medieval Hexagon pack: Frost `tower` (tower A) with an
+  ice crystal on top, Lightning `tower-b` (tower B) with a glowing orb, Ballista `tower-catapult`; 300 units high
+  (the wall 120, gate posts 175); a tower fades to 30 % while the local hero is within 420 of it.
 
 ## Crisis step 4: building at the gates, repairs and towers (2026-12-04; spec "Barikády a věže"; Petr: "Pokračuj krokem 4, stavění a věže"; the numbers are Claude's [tune])
 - **Sites (sim/build.ts, `rules.build`):** per gate its barricade and one tower spot inside the wall beside it

@@ -193,11 +193,13 @@ async function start(): Promise<void> {
     if (!gltf) throw new Error(`env model ${id} is not loaded`);
     return gltf;
   };
-  const [enemyModels, castle, tower, flag] = await Promise.all([
+  const [enemyModels, castle, tower, flag, towerB, towerCatapult] = await Promise.all([
     Promise.all(data.enemies.map((enemy) => models.get(modelUrl("enemies", enemyModelId(enemy))))),
     env("castle"),
     env("tower"),
     env("flag"),
+    env("tower-b"),
+    env("tower-catapult"),
     loadWorld(course.world),
   ]);
 
@@ -240,7 +242,7 @@ async function start(): Promise<void> {
   const orbView = new OrbView();
   const chestView = new ChestView(document.getElementById("ui")!, followCamera.camera);
   const barricadeView = new BarricadeView();
-  const buildView = new BuildView();
+  const buildView = new BuildView({ frost: tower, lightning: towerB, ballista: towerCatapult }, () => session.local);
   const effects = new Effects(data);
   const abilityFx = new AbilityFx(() => session.local);
   const enemyFx = new EnemyFx(data);

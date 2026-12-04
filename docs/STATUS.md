@@ -15,13 +15,16 @@ castle ring". Built: one ring wall of radius 1500 in place of the old straight w
 W, 33 segments), tower spots beside the gates, no islands inside, the north path straight out of the north gate;
 autopilot defends to 1800. Petr's report mid-step ("towers ... na nic neútočí"): they shot, but barely reached past
 the gate and the shot hid behind the wall: ranges 700 / 700 / 900, the shot from the tower's top, wider, a range ring
-around a built tower. Digest `e0a3bf48`.
+around a built tower. Then (Petr) real tower models from the KayKit kit, higher than the wall, that fade when
+your hero comes near. Digest `e0a3bf48`.
 
 **Petr checks** (once the branch is merged or on a local `npm run dev`):
 1. The castle is a big ring; inside there is room to move, no rocks or trees:
    `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=4`.
 2. Build a Lightning Tower at the north gate (`__game.debug.grantGold(2000)`, stand on the gold ring, X): a faint
    ring shows its reach well outside the gate, and its bolts come from the orb on top, over the wall.
+3. The tower is a real tower (Frost: tower with an ice crystal, Lightning: tower with an orb, Ballista: a
+   catapult tower), clearly higher than the wall; walk up to it and it turns see-through, walk away and it is solid.
 
 ## Crisis step 4: building and towers (PR #68, merged to `main` at Petr's word 2026-12-04, waits for his playtest)
 

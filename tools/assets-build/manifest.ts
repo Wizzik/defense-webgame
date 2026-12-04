@@ -171,6 +171,9 @@ const ENV: [string, string][] = [
   ["castle", "buildings/blue/building_castle_blue"],
   ["tower", "buildings/blue/building_tower_A_blue"],
   ["flag", "decoration/props/flag_blue"],
+  // the towers of the ring wall's spots (crisis step 4; Petr 2026-12-04: real towers, higher than the wall)
+  ["tower-b", "buildings/blue/building_tower_B_blue"],
+  ["tower-catapult", "buildings/blue/building_tower_catapult_blue"],
   ["tree-a", "decoration/nature/tree_single_A"],
   ["tree-b", "decoration/nature/tree_single_B"],
   ["trees-a", "decoration/nature/trees_A_large"],

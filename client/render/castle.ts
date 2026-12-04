@@ -20,7 +20,7 @@ function castShadows(object: Object3D): Object3D {
 }
 
 /** A copy of the model scaled by `scale`, standing on y = 0, centred on x = z = 0, with the box of the result. */
-function placed(gltf: GLTF, scale: number): { object: Group; box: Box3 } {
+export function placed(gltf: GLTF, scale: number): { object: Group; box: Box3 } {
   const inner = castShadows(gltf.scene.clone(true));
   inner.scale.setScalar(scale);
   const outer = new Group();
@@ -31,7 +31,7 @@ function placed(gltf: GLTF, scale: number): { object: Group; box: Box3 } {
   return { object: outer, box: new Box3().setFromObject(outer) };
 }
 
-function size(gltf: GLTF): Vector3 {
+export function size(gltf: GLTF): Vector3 {
   return new Box3().setFromObject(gltf.scene).getSize(new Vector3());
 }
 
