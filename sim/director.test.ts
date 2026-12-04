@@ -109,4 +109,10 @@ describe("the intensity director (crisis step 6)", () => {
     };
     expect(play()).toBe(play());
   });
+
+  it("a run started at a later phase counts its first peak from its start", () => {
+    const run = createRun(gameData(), { seed: 2, startPhase: 6 });
+    expect(run.director.lastPeakTick).toBe(run.tick);
+  });
 });
+
