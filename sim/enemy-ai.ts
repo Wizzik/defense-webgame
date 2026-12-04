@@ -120,6 +120,14 @@ export function updateEnemies(run: Run): void {
             targetsHero = false;
             cancelCharge(run, i);
           }
+          // Petr 2026-12-05: a ranged enemy outside shoots a hero inside within its reach through a gate (over the
+          // palisade; no wall segment between them), instead of breaking the barricade; a leaping strike does not jump in
+          if (barricade >= 0 && heroInside && def.attack.kind === "ranged" && def.strike?.leap !== true &&
+            heroDist <= def.collision + hero.stats.collision + def.attack.range &&
+            !crossesFeature(run.map, x, y, hero.x, hero.y, def.collision)) {
+            barricade = -1;
+            targetsHero = true;
+          }
         }
       }
       // Crises (crisis step 5, sim/crises.ts): the ram goes only for its gate's barricade (the castle once it is
