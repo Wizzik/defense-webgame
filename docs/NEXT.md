@@ -17,8 +17,9 @@ castle keeps 10 000 hp; do not push the tag `classic-2026-11-30`; talk to Petr i
 
 ## Next actions
 0. Check PR #69 CI on the head (`gh api repos/wizzik/defense-webgame/commits/<sha>/check-runs`); fix a red job first.
-1. Autopilot: it saves no caravan (`sim/bot.ts`, the escort needs nobody inside the wall); let it escort when the
-   inside count is low (e.g. under 10) and measure with `sim:run --gear mid` (4 heroes in parallel).
+1. Autopilot: it saves no caravan (`sim/bot.ts`, the escort needs nobody inside the wall). Tried 2026-12-04:
+   escorting while fewer than 10 are inside saved 1 of 18 caravans and cost Mistwarden a win (the inside count is
+   rarely that low): reverted. A better rule needs thought (e.g. escort only right after a peak's relax starts).
 2. The director's next parts from the batch 4 plan `docs/superpowers/plans/2026-11-30-petr-batch-4.md`, "Stage 6",
    each its own short plan and commit: elite affixes (`sim/elite-affixes.ts`: swift, armored, vampiric, explosive in a
    dominant peak), boss modifiers (`sim/boss-modifiers.ts`), the relax merchant. Ask Petr which first only if unsure.
