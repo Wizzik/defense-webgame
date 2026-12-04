@@ -45,4 +45,4 @@ talk to Petr in Czech.
   do not wrap it in a 2-minute timeout. Never run `git stash` around a background command.
 - Generated json written in the cloud (`worlds.json`, `rules.json` this step): Petr reruns `data:build` locally.
 - Worlds 2-5 have no ring wall or tower spots (closed in the world screen, debug only).
-- `docs/STATUS.md` is long (~620 lines); Petr has a local change that shortens it: do not shorten it, ask him to push it.
+- `docs/STATUS.md` is long (~590 lines); Petr has a local change that shortens it: do not shorten it, ask him to push it.
