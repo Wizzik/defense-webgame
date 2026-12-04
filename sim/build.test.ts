@@ -51,15 +51,15 @@ describe("building at the ring wall (crisis step 4)", () => {
     const run = quietRun();
     expect(run.build.gates).toBe(3);
     expect(run.build.sites).toBe(6);
-    expect([...run.build.spotX]).toEqual([220, 520, -520]);
-    expect([...run.build.spotY]).toEqual([520, -220, -220]);
+    expect([...run.build.spotX]).toEqual([220, 1350, -1350]);
+    expect([...run.build.spotY]).toEqual([1350, -220, -220]);
   });
 
   it("a hero at a spot pays once and builds a tower in its time; it then stays", () => {
     const run = quietRun();
     const rule = run.data.rules.build.towers.lightning;
     run.gold = 2000;
-    stand(run, 0, 220, 520);
+    stand(run, 0, 220, 1350);
     run.step(press(towerBits(TowerKind.Lightning)));
     expect(run.gold).toBe(2000 - rule.cost);
     expect(run.build.job[SPOT_N]).toBe(TowerKind.Lightning);
@@ -85,7 +85,7 @@ describe("building at the ring wall (crisis step 4)", () => {
   it("without the gold, or away from the spot, nothing starts", () => {
     const run = quietRun();
     run.gold = 10;
-    stand(run, 0, 220, 520);
+    stand(run, 0, 220, 1350);
     run.step(press(towerBits(TowerKind.Frost)));
     expect(run.build.job[SPOT_N]).toBe(BuildJob.None);
     run.gold = 5000;
@@ -97,8 +97,8 @@ describe("building at the ring wall (crisis step 4)", () => {
   it("two players pressing in the same step: only the first pays", () => {
     const run = quietRun(2);
     for (const player of run.players) player.gold = 1000;
-    stand(run, 0, 220, 520);
-    stand(run, 1, 240, 500);
+    stand(run, 0, 220, 1350);
+    stand(run, 1, 240, 1300);
     run.step([press(towerBits(TowerKind.Frost)), press(towerBits(TowerKind.Ballista))]);
     expect(run.players[0]!.gold).toBe(1000 - run.data.rules.build.towers.frost.cost);
     expect(run.players[1]!.gold).toBe(1000);
@@ -111,8 +111,8 @@ describe("building at the ring wall (crisis step 4)", () => {
     const duo = quietRun(2);
     for (const run of [solo, duo]) {
       for (const player of run.players) player.gold = 1000;
-      stand(run, 0, 220, 520);
-      if (run.players.length > 1) stand(run, 1, 220, 540);
+      stand(run, 0, 220, 1350);
+      if (run.players.length > 1) stand(run, 1, 220, 1340);
       run.step(run.players.map((_, p) => press(p === 0 ? towerBits(TowerKind.Frost) : 0)));
       for (let t = 0; t < 30; t++) run.step(idle(run.players.length));
     }
@@ -129,7 +129,7 @@ describe("building at the ring wall (crisis step 4)", () => {
     const run = quietRun();
     const rule = run.data.rules.build;
     run.gold = 1000;
-    stand(run, 0, 220, 520);
+    stand(run, 0, 220, 1350);
     run.step(press(towerBits(TowerKind.Frost)));
     for (let t = 0; t < 60; t++) run.step(NO_INPUT);
     const reached = run.build.progress[SPOT_N]!;
@@ -150,7 +150,7 @@ describe("building at the ring wall (crisis step 4)", () => {
     run.walls.hp[0] = 0;
     expect(repairPrice(run, 0)).toBe(repair.cost);
     run.gold = 1000;
-    stand(run, 0, 0, 600);
+    stand(run, 0, 0, 1400);
     run.step(press(InputAction.Repair));
     expect(run.gold).toBe(1000 - repair.cost);
     expect(run.build.job[0]).toBe(BuildJob.Repair);
@@ -166,7 +166,7 @@ describe("building at the ring wall (crisis step 4)", () => {
     expect(repairPrice(run, 1)).toBe(Math.ceil(repair.cost * 0.4));
     run.walls.hp[1] = run.walls.maxHp * 0.95;
     run.gold = 1000;
-    stand(run, 0, 600, 0);
+    stand(run, 0, 1400, 0);
     run.step(press(InputAction.Repair));
     expect(run.build.job[1]).toBe(BuildJob.None);
     expect(run.gold).toBe(1000);
@@ -178,9 +178,9 @@ describe("building at the ring wall (crisis step 4)", () => {
     run.build.tower[0] = TowerKind.Frost;
     run.build.tower[1] = TowerKind.Ballista;
     const type = run.data.enemies.findIndex((e) => e.id === "shieldbearer");
-    const north = run.enemies.spawn(type, Role.Sieger, 220, 800, 1e6, 0, 0);
-    const weak = run.enemies.spawn(type, Role.Sieger, 800, -220, 1000, 0, 0);
-    const strong = run.enemies.spawn(type, Role.Sieger, 850, -150, 5000, 0, 0);
+    const north = run.enemies.spawn(type, Role.Sieger, 220, 1600, 1e6, 0, 0);
+    const weak = run.enemies.spawn(type, Role.Sieger, 1600, -220, 1000, 0, 0);
+    const strong = run.enemies.spawn(type, Role.Sieger, 1650, -150, 5000, 0, 0);
     run.step(NO_INPUT);
     expect(count(run, EventKind.TowerShot)).toBe(2);
     expect(run.enemies.slowTicks[north]).toBeGreaterThan(0);
@@ -194,7 +194,7 @@ describe("building at the ring wall (crisis step 4)", () => {
     stand(run, 0, 0, -400);
     run.build.tower[0] = TowerKind.Lightning;
     const type = run.data.enemies.findIndex((e) => e.id === "shieldbearer");
-    const slots = [0, 1, 2, 3, 4].map((k) => run.enemies.spawn(type, Role.Sieger, 220 + k * 150, 800, 1e6, 0, 0));
+    const slots = [0, 1, 2, 3, 4].map((k) => run.enemies.spawn(type, Role.Sieger, 220 + k * 150, 1600, 1e6, 0, 0));
     run.step(NO_INPUT);
     const rule = run.data.rules.build.towers.lightning;
     expect(count(run, EventKind.TowerShot)).toBe(rule.jumps + 1);

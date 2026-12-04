@@ -10,6 +10,8 @@ import { gameData } from "./testing/game-data";
 describe("event player column", () => {
   it("credits casts to the player whose hero cast", () => {
     const run = createRun(gameData(), { seed: 5, players: [{ hero: "stonehorn" }, { hero: "sparkshot" }] });
+    // outside the north gate of the big ring (crisis step 5): inside it no enemy reaches a hero in the first 30 s
+    for (const player of run.players) player.hero.y = player.hero.prevY = 1900;
     const seen = [new Set<number>(), new Set<number>()];
     for (let k = 0; k < 900; k++) {
       run.step([NO_INPUT, NO_INPUT]);

@@ -64,8 +64,8 @@ describe("buildWorldMap", () => {
   it("blocks the wall's cells and leaves the gates open", () => {
     const map = buildWorldMap(data, 1, new Rng(1));
     expect(map.blocked.length).toBe(MAP_SIZE * MAP_SIZE);
-    expect(isFree(map, 0, 1500, 10)).toBe(false);
-    expect(isFree(map, -625, 1500, 32)).toBe(true);
+    expect(isFree(map, 0, -1495, 10)).toBe(false);
+    expect(isFree(map, 0, 1500, 32)).toBe(true);
   });
 
   it("does not touch run.rng", () => {

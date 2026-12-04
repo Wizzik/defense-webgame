@@ -456,7 +456,7 @@ test("building at the gates: X builds a Lightning Tower at the north spot, the H
   await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
   await page.evaluate(() => {
     window.__game!.debug!.grantGold(2000);
-    window.__game!.debug!.teleport(220, 520); // the north gate's tower spot
+    window.__game!.debug!.teleport(220, 1350); // the north gate's tower spot
   });
   await expect(page.locator("#hud-build")).toContainText("X Lightning");
   await page.keyboard.press("KeyX");

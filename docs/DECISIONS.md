@@ -15,6 +15,14 @@ file is there; search it (`grep -n`) before you change a rule of those areas, do
 - The radius is Claude's to propose (about **1500**, the old wall's line; the spawn ring stays 2200-2600); gates N / E
   / W with their barricades and tower spots move with it; paths, `clear.castle`, the inside radius and the autopilot's
   `DEFEND_RANGE` follow. Built as task 0 of crisis step 5, numbers in its plan.
+- **Built (task 0):** radius **1500**, thickness 90, gates 300 wide at (0, 1500), (1500, 0), (-1500, 0), 33 segments
+  of about 10 degrees; tower spots (220, 1350), (1350, -220), (-1350, -220); the north path runs (0, 200) -> (0, 1800)
+  and forks to (-1100, 2800) and (1100, 2800); `clear.castle` 1500 (no islands inside); autopilot `DEFEND_RANGE`
+  1800, `DEFEND_RADIUS` 1900.
+- **Tower reach (Petr 2026-12-04: "towers sice postavíme ale na nic neútočí"):** the towers did shoot, but from beside
+  the gate a range of 450 barely reached the enemies at the barricade and the shot, a thin flash at chest height, hid
+  behind the wall. Ranges now Frost and Lightning **700**, Ballista **900** [tune]; the shot is drawn from the tower's
+  top, wider and for 0.3 s, with a burst at the target; a built tower shows a faint ring at its range.
 
 ## Crisis step 4: building at the gates, repairs and towers (2026-12-04; spec "Barikády a věže"; Petr: "Pokračuj krokem 4, stavění a věže"; the numbers are Claude's [tune])
 - **Sites (sim/build.ts, `rules.build`):** per gate its barricade and one tower spot inside the wall beside it

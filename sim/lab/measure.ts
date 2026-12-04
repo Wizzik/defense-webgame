@@ -80,9 +80,9 @@ export const LAB_SECONDS = { dps: 30, limit: 60 } as const;
 export const LAB_MAX_COUNT = 100;
 export const LAB_MAX_LEVEL = 70;
 
-/** Where the hero stands: south of the castle, away from the walls of every world 1 map and from the castle. */
+/** Where the hero stands: south of the castle, inside world 1's ring wall (radius 1500), away from it and the castle. */
 const HERO_X = 0;
-const HERO_Y = -1800;
+const HERO_Y = -900;
 /** The enemy group: a square grid this far apart, its centre this far north of the hero. */
 const GRID_STEP = 100;
 const GROUP_NORTH = 300;

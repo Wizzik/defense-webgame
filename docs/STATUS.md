@@ -8,6 +8,21 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; step 5 next). Read this f
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Crisis step 5, task 0: the big castle ring and tower reach (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-5-crises.md` (crises next); numbers in `docs/DECISIONS.md`, "A big
+castle ring". Built: one ring wall of radius 1500 in place of the old straight wall and the small ring (gates N / E /
+W, 33 segments), tower spots beside the gates, no islands inside, the north path straight out of the north gate;
+autopilot defends to 1800. Petr's report mid-step ("towers ... na nic neútočí"): they shot, but barely reached past
+the gate and the shot hid behind the wall: ranges 700 / 700 / 900, the shot from the tower's top, wider, a range ring
+around a built tower. Digest `e0a3bf48`.
+
+**Petr checks** (once the branch is merged or on a local `npm run dev`):
+1. The castle is a big ring; inside there is room to move, no rocks or trees:
+   `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=4`.
+2. Build a Lightning Tower at the north gate (`__game.debug.grantGold(2000)`, stand on the gold ring, X): a faint
+   ring shows its reach well outside the gate, and its bolts come from the orb on top, over the wall.
+
 ## Crisis step 4: building and towers (PR #68, merged to `main` at Petr's word 2026-12-04, waits for his playtest)
 
 Plan `docs/superpowers/plans/2026-12-04-crisis-step-4-building.md`; rules and numbers in `docs/DECISIONS.md`, Crisis

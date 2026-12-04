@@ -83,7 +83,7 @@
       "frost": {
         "cost": 400,
         "seconds": 6,
-        "range": 450,
+        "range": 700,
         "everySeconds": 1,
         "damage": 30,
         "slow": 0.4,
@@ -93,7 +93,7 @@
       "lightning": {
         "cost": 500,
         "seconds": 6,
-        "range": 450,
+        "range": 700,
         "everySeconds": 1.2,
         "damage": 60,
         "jumps": 3,
@@ -103,7 +103,7 @@
       "ballista": {
         "cost": 500,
         "seconds": 7,
-        "range": 600,
+        "range": 900,
         "everySeconds": 2,
         "damage": 350
       }

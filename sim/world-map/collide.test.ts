@@ -34,11 +34,13 @@ function len(x: number, y: number): number {
 describe("hero collisions", () => {
   it("stops the hero under the wall and lets it through a gate", () => {
     const run = createRun(wallData(), { seed: 1 });
+    // the ring wall (radius 1500, half thickness 45; its chords lie inside the circle): south of the castle it stops
+    // the hero, through the north gate he walks out
     run.hero.x = 0;
-    run.hero.y = 1200;
-    walk(run, 0, 1, 90);
-    expect(run.hero.y).toBeLessThanOrEqual(1500 - 45 - 32 + 1e-6);
-    run.hero.x = -625;
+    run.hero.y = -1200;
+    walk(run, 0, -1, 90);
+    expect(len(run.hero.x, run.hero.y)).toBeLessThanOrEqual(1500 - 45 - 32 + 1e-6);
+    run.hero.x = 0;
     run.hero.y = 1200;
     walk(run, 0, 1, 90);
     expect(run.hero.y).toBeGreaterThan(1600);
@@ -47,12 +49,12 @@ describe("hero collisions", () => {
   it("a dash stops at the wall instead of passing through it", () => {
     const run = createRun(wallData(), { seed: 1 });
     run.hero.x = 0;
-    run.hero.y = 1380;
+    run.hero.y = -1380;
     run.hero.dashDirX = 0;
-    run.hero.dashDirY = 1;
+    run.hero.dashDirY = -1;
     run.hero.dashTicks = 5;
     walk(run, 0, 0, 5);
-    expect(run.hero.y).toBeLessThanOrEqual(1500 - 45 - 32 + 1e-6);
+    expect(len(run.hero.x, run.hero.y)).toBeLessThanOrEqual(1500 - 45 - 32 + 1e-6);
     expect(run.hero.dashTicks).toBe(0);
   });
 
@@ -109,14 +111,14 @@ describe("hero collisions", () => {
   it("walks 1.15 times as far on a path", () => {
     const run = createRun(wallData(), { seed: 1 });
     // the east path runs along y = 0 (world 1)
-    run.hero.x = 1200;
+    run.hero.x = 300;
     run.hero.y = 0;
     walk(run, 1, 0, 30);
-    const onPath = run.hero.x - 1200;
-    run.hero.x = 1200;
-    run.hero.y = -1000;
+    const onPath = run.hero.x - 300;
+    run.hero.x = 300;
+    run.hero.y = -600;
     walk(run, 1, 0, 30);
-    const off = run.hero.x - 1200;
+    const off = run.hero.x - 300;
     expect(onPath / off).toBeCloseTo(1.15, 6);
   });
 });

@@ -15,7 +15,7 @@ import { computeFlow, crossesFeature, crossesIsland, flowDir, flowX, flowY } fro
 import { cellOf } from "./world-map/grid";
 
 /** An enemy nearer to the castle than this is a threat: the bot goes for the threat nearest to the castle. */
-export const DEFEND_RADIUS = 1400;
+export const DEFEND_RADIUS = 1900;
 /** A threat's score is its distance to the castle plus this share of its distance to the hero (crisis step 3). */
 const THREAT_HERO_WEIGHT = 0.5;
 /** With no threat and nobody near, the bot stands at (castle.x, castle.y + HOME_OFFSET). */
@@ -25,9 +25,9 @@ const REVIVE_STAND_SHARE = 0.5;
 const HOME_TOLERANCE = 100;
 /**
  * The autopilot's defence circle around the castle (it was rules.enemies.heroDefendRange, dropped in crisis step 3):
- * just beyond the ring wall (700), so it fights at the gates and inside.
+ * just beyond the ring wall (radius 1500 since crisis step 5), so it fights at the gates and inside.
  */
-export const DEFEND_RANGE = 1000;
+export const DEFEND_RANGE = 1800;
 /** The bot keeps this far inside the castle's defence circle when it walks to a target beyond the circle. */
 const DEFEND_EDGE_MARGIN = 150;
 /** With no threat the bot fights the enemy nearest to the hero within this distance. */
