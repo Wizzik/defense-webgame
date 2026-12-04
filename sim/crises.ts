@@ -2,36 +2,51 @@ import type { GameData } from "../data/schema";
 import { TICKS_PER_SECOND } from "./constants";
 import { enemyDamageScale, enemyHp } from "./difficulty";
 import { CrisisRole, Role } from "./enemies";
-import { directorHoldsCrisis } from "./director";
+import { DirectorMode, directorHoldsCrisis } from "./director";
 import { EventKind } from "./events";
 import type { Run } from "./run";
 import { packHalf, scatterMember, timeScale } from "./spawner";
 
-/** The kinds of a crisis (`rules.crises.schedule`); a choice is a ram and a caravan at once. */
-export const CrisisKind = { None: 0, Caravan: 1, Ram: 2, Choice: 3 } as const;
-const KIND_IDS = { caravan: CrisisKind.Caravan, ram: CrisisKind.Ram, choice: CrisisKind.Choice } as const;
+/** The kinds of a crisis (`rules.crises`); a choice is a ram and a caravan at once. */
+export const CrisisKind = { None: 0, Caravan: 1, Ram: 2, Choice: 3, Saboteurs: 4, Portal: 5, Ritual: 6 } as const;
+const KIND_IDS = {
+  caravan: CrisisKind.Caravan, ram: CrisisKind.Ram, choice: CrisisKind.Choice,
+  saboteurs: CrisisKind.Saboteurs, portal: CrisisKind.Portal, ritual: CrisisKind.Ritual,
+} as const;
 
 /** Gate indices of world 1 (map.castleWall.gates): north, east, west. A choice brings its two at east and west. */
 const EAST = 1;
 const WEST = 2;
 
 /**
- * The crises of a run (crisis step 5, rules.crises): a schedule of rams, caravans and choices, each announced
- * `warnSeconds` ahead with its gate. Only in a world with a ring wall and outside the Lab. One ram and one caravan at
- * most at a time. Typed fields, so a step does not allocate.
+ * The crises of a run (crisis steps 5 and 7, rules.crises): the director picks the next one from `rules.crises.pool`
+ * (crisis step 7), or a fixed `schedule` (tests, debug) gives them; each is announced `warnSeconds` ahead with its
+ * gate. Only in a world with a ring wall and outside the Lab. One crisis at a time (a choice is two at once). Typed
+ * fields, so a step does not allocate.
  */
 export class CrisisState {
-  /** The schedule: the tick each crisis starts and its CrisisKind. */
+  /** A fixed schedule (when `rules.crises.schedule` is given): the tick each crisis starts and its CrisisKind. */
   readonly ticks: Int32Array;
   readonly kinds: Uint8Array;
   /** The next crisis of the schedule (ticks.length when none is left). */
   next = 0;
-  /** The gates of the next crisis, drawn at its warning: the ram's (or -1) and the caravan's (or -1). */
+  /** The pool the director picks from (empty with a schedule or without crises): kind, weight, first tick. */
+  readonly poolKinds: Uint8Array;
+  readonly poolWeights: Float64Array;
+  readonly poolFrom: Int32Array;
+  /** The crisis on its way (CrisisKind, 0 none) and the tick it starts. */
+  pendingKind = 0;
+  pendingTick = 0;
+  /** The gates of the pending crisis, drawn at its warning: the ram's or the first (-1 none), the caravan's or the second. */
   warnedRamGate = -1;
   warnedCaravanGate = -1;
   warned = false;
-  /** Steps the director has held back the next crisis's warning (crisis step 6). */
+  /** Steps the director has held back the pending crisis's warning (crisis step 6). */
   held = 0;
+  /** The tick the last crisis started (0 before the first), the last kind picked, 1 once the choice came. */
+  lastStartTick = 0;
+  lastKind = 0;
+  choiceDone = 0;
 
   /** The ram on the field: its slot (-1 none), the step it spawned (a slot is reused after death) and its gate. */
   ramSlot = -1;
@@ -60,47 +75,68 @@ export class CrisisState {
   constructor(data: GameData, world: number, lab: boolean) {
     const rule = data.rules.crises;
     const walled = data.worlds[world - 1]!.map.castleWall !== undefined;
-    const schedule = rule && walled && !lab ? rule.schedule : [];
+    const on = rule !== undefined && walled && !lab;
+    const schedule = on ? rule.schedule ?? [] : [];
     this.ticks = Int32Array.from(schedule, (c) => Math.round(c.atSeconds * TICKS_PER_SECOND));
     this.kinds = Uint8Array.from(schedule, (c) => KIND_IDS[c.kind]);
+    const pool = on && schedule.length === 0 ? rule.pool : [];
+    this.poolKinds = Uint8Array.from(pool, (c) => KIND_IDS[c.kind]);
+    this.poolWeights = Float64Array.from(pool, (c) => c.weight);
+    this.poolFrom = Int32Array.from(pool, (c) => Math.round(c.fromSeconds * TICKS_PER_SECOND));
   }
 }
 
+/** Is a crisis on its way or on the field? */
+export function crisisBusy(run: Run): boolean {
+  const c = run.crises;
+  return c.pendingKind !== 0 || c.ramSlot >= 0 || c.caravanActive === 1;
+}
+
 /**
- * Warns of and starts the scheduled crises (called after updateTimeline). The gates are drawn from the run's rng at
- * the warning (or at the start when the run began after it): a ram or a caravan at any gate; a choice brings the ram
- * to east or west and the caravan to the other. Then follows the ram (paid once when killed).
+ * Picks, warns of and starts the crises (called after updateTimeline). The gates are drawn from the run's rng at
+ * the warning: a ram or a caravan at any gate; a choice brings the ram to east or west and the caravan to the other.
+ * Then follows the ram (paid once when killed).
  */
 export function updateCrises(run: Run): void {
   const c = run.crises;
   const rule = run.data.rules.crises;
   if (!rule) return;
-  if (c.next < c.ticks.length) {
-    const start = c.ticks[c.next]!;
-    const kind = c.kinds[c.next]!;
-    const warnAt = start - Math.round(rule.warnSeconds * TICKS_PER_SECOND);
+  const warnTicks = Math.round(rule.warnSeconds * TICKS_PER_SECOND);
+  if (c.pendingKind === 0) {
+    if (c.next < c.ticks.length) {
+      if (run.tick >= c.ticks[c.next]! - warnTicks) {
+        c.pendingKind = c.kinds[c.next]!;
+        c.pendingTick = c.ticks[c.next]!;
+        c.next++;
+      }
+    } else if (c.poolKinds.length > 0) {
+      pickFromPool(run, warnTicks);
+    }
+  }
+  if (c.pendingKind !== 0) {
     // the director (crisis step 6) holds a warning back in a relax or under stress, at most crisisMaxWaitSeconds
     const hold = run.data.rules.director?.crisisMaxWaitSeconds ?? 0;
-    if (!c.warned && run.tick >= warnAt && directorHoldsCrisis(run) && c.held < Math.round(hold * TICKS_PER_SECOND)) {
+    if (!c.warned && directorHoldsCrisis(run) && c.held < Math.round(hold * TICKS_PER_SECOND)) {
       // the start moves with the held warning
-      c.ticks[c.next] = start + 1;
+      c.pendingTick++;
       c.held++;
       followRam(run);
       return;
     }
-    if (!c.warned && run.tick >= warnAt) {
-      drawGates(run, kind);
+    if (!c.warned) {
+      drawGates(run, c.pendingKind);
       c.warned = true;
       const g = c.warnedRamGate >= 0 ? c.warnedRamGate : c.warnedCaravanGate;
       run.events.push(
-        EventKind.CrisisWarning, kind, (start - run.tick) / TICKS_PER_SECOND, run.walls.x[g]!, run.walls.y[g]!,
-        c.warnedRamGate, c.warnedCaravanGate,
+        EventKind.CrisisWarning, c.pendingKind, (c.pendingTick - run.tick) / TICKS_PER_SECOND, run.walls.x[g]!,
+        run.walls.y[g]!, c.warnedRamGate, c.warnedCaravanGate,
       );
     }
-    if (run.tick >= start) {
+    if (run.tick >= c.pendingTick) {
       if (c.warnedRamGate >= 0 && c.ramSlot < 0) spawnRam(run, c.warnedRamGate);
       if (c.warnedCaravanGate >= 0 && c.caravanActive === 0) startCaravan(run, c.warnedCaravanGate);
-      c.next++;
+      c.lastStartTick = run.tick;
+      c.pendingKind = 0;
       c.held = 0;
       c.warned = false;
       c.warnedRamGate = -1;
@@ -108,6 +144,60 @@ export function updateCrises(run: Run): void {
     }
   }
   followRam(run);
+}
+
+/**
+ * The director's pick (crisis step 7): with nothing on its way or on the field, from `firstSeconds` to `lastSeconds`
+ * and `gapSeconds` after the last start, a crisis comes in a peak, or once `overdueSeconds` passed since the last
+ * start; the director may hold it back (relax, stress) at most `crisisMaxWaitSeconds` past that. The first pick after
+ * `choiceSeconds` is the choice (once a run); else a kind of the pool by weight, not the last kind again.
+ */
+function pickFromPool(run: Run, warnTicks: number): void {
+  const c = run.crises;
+  const rule = run.data.rules.crises!;
+  if (crisisBusy(run)) return;
+  const now = run.tick;
+  const first = Math.round(rule.firstSeconds * TICKS_PER_SECOND);
+  if (now < first || now > Math.round(rule.lastSeconds * TICKS_PER_SECOND)) return;
+  if (now - c.lastStartTick < Math.round(rule.gapSeconds * TICKS_PER_SECOND)) return;
+  const due = Math.max(first, c.lastStartTick + Math.round(rule.overdueSeconds * TICKS_PER_SECOND));
+  const peak = run.data.rules.director !== undefined && run.director.mode === DirectorMode.Peak;
+  if (!peak && now < due) return;
+  const wait = Math.round((run.data.rules.director?.crisisMaxWaitSeconds ?? 0) * TICKS_PER_SECOND);
+  if (directorHoldsCrisis(run) && now < due + wait) return;
+  const kind = pickKind(run);
+  if (kind === CrisisKind.None) return;
+  c.pendingKind = kind;
+  c.pendingTick = now + warnTicks;
+  c.lastKind = kind;
+  // picked when the director let it (or after the longest wait): the warning does not wait again
+  c.held = wait;
+}
+
+function pickKind(run: Run): number {
+  const c = run.crises;
+  const rule = run.data.rules.crises!;
+  const now = run.tick;
+  if (c.choiceDone === 0 && now >= Math.round(rule.choiceSeconds * TICKS_PER_SECOND) && run.walls.count > WEST) {
+    c.choiceDone = 1;
+    return CrisisKind.Choice;
+  }
+  let total = 0;
+  for (let k = 0; k < c.poolKinds.length; k++) {
+    if (now >= c.poolFrom[k]! && c.poolKinds[k] !== c.lastKind) total += c.poolWeights[k]!;
+  }
+  if (total <= 0) return CrisisKind.None;
+  let roll = run.rng.next() * total;
+  for (let k = 0; k < c.poolKinds.length; k++) {
+    if (now < c.poolFrom[k]! || c.poolKinds[k] === c.lastKind) continue;
+    roll -= c.poolWeights[k]!;
+    if (roll < 0) return c.poolKinds[k]!;
+  }
+  // rounding: the last allowed kind
+  for (let k = c.poolKinds.length - 1; k >= 0; k--) {
+    if (now >= c.poolFrom[k]! && c.poolKinds[k] !== c.lastKind) return c.poolKinds[k]!;
+  }
+  return CrisisKind.None;
 }
 
 function drawGates(run: Run, kind: number): void {

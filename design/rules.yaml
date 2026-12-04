@@ -64,12 +64,20 @@ build:
 # distance from the castle on its gate's axis, it rolls to the gate at speed while a living hero is within
 # escortRange; within arriveRange of the gate it is saved (gold to every player); 0 hp or leaveSeconds: lost.
 # raiders: packs of size heavies, every everySeconds from the start, angle degrees to either side of the cart.
+# crises: the director picks them (crisis step 7, plan 2026-12-04-crisis-step-7-events-director.md; numbers Claude's
+# [tune]): from firstSeconds to lastSeconds, gapSeconds after the last start, in a peak or overdueSeconds after the last
+# start; the first pick after choiceSeconds is the choice (ram + caravan at once), else a pool kind by weight, never the
+# same twice in a row. The step 5 schedule (caravan 300, ram 440, choice 640) is gone.
 crises:
   warnSeconds: 15
-  schedule:
-    - { atSeconds: 300, kind: caravan }
-    - { atSeconds: 440, kind: ram }
-    - { atSeconds: 640, kind: choice }
+  firstSeconds: 240
+  gapSeconds: 100
+  overdueSeconds: 200
+  lastSeconds: 880
+  choiceSeconds: 560
+  pool:
+    - { kind: caravan, weight: 1, fromSeconds: 240 }
+    - { kind: ram, weight: 1, fromSeconds: 240 }
   ram: { hpScale: 6, speedScale: 0.6, hit: 1500, everySeconds: 2.5, escorts: 4, gold: 150 }
   caravan:
     hp: 4000

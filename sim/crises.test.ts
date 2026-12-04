@@ -195,7 +195,9 @@ describe("crises (crisis step 5)", () => {
     expect(run.crises.ticks.length).toBe(0);
     const lab = createRun(gameData(), { seed: 1, lab: true });
     expect(lab.crises.ticks.length).toBe(0);
-    expect(createRun(gameData(), { seed: 1 }).crises.ticks.length).toBe(3);
+    expect(run.crises.poolKinds.length).toBe(0);
+    expect(lab.crises.poolKinds.length).toBe(0);
+    expect(createRun(gameData(), { seed: 1 }).crises.poolKinds.length).toBeGreaterThan(0);
   });
 
   it("is deterministic", () => {
@@ -236,12 +238,23 @@ describe("crises (crisis step 5)", () => {
   });
 
   it("a run that starts after a crisis's warning skips it", () => {
-    const late = createRun(gameData(), { seed: 3, startPhase: 10 });
+    const scheduled = (startPhase: number): Run => {
+      const data = gameData();
+      data.rules.crises!.schedule = [
+        { atSeconds: 300, kind: "caravan" }, { atSeconds: 440, kind: "ram" }, { atSeconds: 640, kind: "choice" },
+      ];
+      return createRun(data, { seed: 3, startPhase });
+    };
+    const late = scheduled(10);
     const warn = late.data.rules.crises!.warnSeconds * TICKS_PER_SECOND;
     for (let k = 0; k < late.crises.next; k++) expect(late.crises.ticks[k]! - warn).toBeLessThan(late.tick);
     expect(late.crises.next).toBeGreaterThan(0);
-    const finale = createRun(gameData(), { seed: 3, startPhase: 21 });
+    const finale = scheduled(21);
     expect(finale.crises.next).toBe(finale.crises.ticks.length);
+    // the director's picks count from the late start
+    const picked = createRun(gameData(), { seed: 3, startPhase: 15 });
+    expect(picked.crises.lastStartTick).toBe(picked.tick);
+    expect(picked.crises.choiceDone).toBe(1);
   });
 });
 

@@ -13,6 +13,7 @@ function quietRun(tune?: (d: GameData) => void): Run {
   const data = gameData();
   silenceSpawns(data);
   data.rules.crises!.schedule = [];
+  data.rules.crises!.pool = [];
   tune?.(data);
   const run = createRun(data, { seed: 4, durationSeconds: 100000 });
   run.nextEvent = run.timeline.length;

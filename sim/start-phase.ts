@@ -24,6 +24,9 @@ export function applyStartPhase(run: Run, phase: number): void {
   const crises = run.crises;
   const warn = Math.round((rules.crises?.warnSeconds ?? 0) * TICKS_PER_SECOND);
   while (crises.next < crises.ticks.length && crises.ticks[crises.next]! - warn < run.tick) crises.next++;
+  // the director's picks (crisis step 7) count from the late start; a choice whose time passed is skipped
+  crises.lastStartTick = run.tick;
+  if (run.tick >= Math.round((rules.crises?.choiceSeconds ?? Infinity) * TICKS_PER_SECOND)) crises.choiceDone = 1;
   run.nextPackTick = run.tick + Math.round(rules.run.firstPackSeconds * TICKS_PER_SECOND);
   // the XP is shared: one grant levels every hero, then each spends his level-ups
   gainXp(run, rules.debug.phaseXp[Math.min(phase, count) - 1], 1);

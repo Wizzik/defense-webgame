@@ -8,6 +8,9 @@ function slotCount(types: readonly SlotType[]): number {
   return new Set(types).size + (types.includes("ring") ? 1 : 0) + (types.includes("trinket") ? 1 : 0);
 }
 
+/** The kinds of a crisis (sim/crises.ts CrisisKind). */
+const crisisKind = z.enum(["ram", "caravan", "choice"]);
+
 export const PointSchema = z.object({ x: z.number(), y: z.number() }).strict();
 export type Point = z.infer<typeof PointSchema>;
 
@@ -116,9 +119,12 @@ export const RulesSchema = z.object({
     }).strict(),
   }).strict(),
   /**
-   * Crises (crisis step 5, sim/crises.ts; plan 2026-12-04-crisis-step-5-crises.md), only in a world with a ring wall.
-   * `schedule`: when each comes (a choice brings a ram and a caravan at once on opposite gates), announced
-   * `warnSeconds` ahead. ram: the faction's elite with `hpScale` x its hp walking at `speedScale` to one gate, a hit on
+   * Crises (crisis steps 5 and 7, sim/crises.ts; plans 2026-12-04-crisis-step-5-crises.md and -step-7-), only in a
+   * world with a ring wall. The director picks them (step 7): with nothing on its way or on the field, from
+   * `firstSeconds` to `lastSeconds` and `gapSeconds` after the last start, one comes in a peak or once `overdueSeconds`
+   * passed since the last start; the first pick after `choiceSeconds` is the choice (a ram and a caravan at once on
+   * opposite gates, once a run), else a kind of `pool` by `weight` from its `fromSeconds`, never the last kind again.
+   * `schedule` (tests, debug) replaces the pool by fixed times. Each is announced `warnSeconds` ahead. ram: the faction's elite with `hpScale` x its hp walking at `speedScale` to one gate, a hit on
    * its barricade of `hit` every `everySeconds`, with `escorts` heavies; killed it pays `gold` to every player.
    * caravan: a cart of `hp` at `distance` from the castle on its gate's axis; it rolls to the gate at `speed` while a
    * living hero is within `escortRange`; saved within `arriveRange` of the gate's centre it pays `gold` to every
@@ -128,7 +134,13 @@ export const RulesSchema = z.object({
    */
   crises: z.object({
     warnSeconds: positive,
-    schedule: z.array(z.object({ atSeconds: positive, kind: z.enum(["ram", "caravan", "choice"]) }).strict()),
+    schedule: z.array(z.object({ atSeconds: positive, kind: crisisKind }).strict()).optional(),
+    firstSeconds: nonNegative,
+    gapSeconds: nonNegative,
+    overdueSeconds: positive,
+    lastSeconds: positive,
+    choiceSeconds: positive,
+    pool: z.array(z.object({ kind: crisisKind.exclude(["choice"]), weight: positive, fromSeconds: nonNegative }).strict()),
     ram: z.object({
       hpScale: positive, speedScale: positive, hit: positive, everySeconds: positive,
       escorts: z.number().int().min(0), gold: nonNegative,

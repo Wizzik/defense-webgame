@@ -111,18 +111,21 @@
   },
   "crises": {
     "warnSeconds": 15,
-    "schedule": [
+    "firstSeconds": 240,
+    "gapSeconds": 100,
+    "overdueSeconds": 200,
+    "lastSeconds": 880,
+    "choiceSeconds": 560,
+    "pool": [
       {
-        "atSeconds": 300,
-        "kind": "caravan"
+        "kind": "caravan",
+        "weight": 1,
+        "fromSeconds": 240
       },
       {
-        "atSeconds": 440,
-        "kind": "ram"
-      },
-      {
-        "atSeconds": 640,
-        "kind": "choice"
+        "kind": "ram",
+        "weight": 1,
+        "fromSeconds": 240
       }
     ],
     "ram": {

@@ -148,7 +148,7 @@ export interface GameSnapshot {
   debug?: {
     grantXp(amount: number): void;
     grantGold(amount: number): void;
-    /** Crisis step 5: the next crisis of the schedule becomes `kind` and is warned now (it starts after the warning). */
+    /** Crisis steps 5 and 7: a crisis of `kind` is warned now (it starts after the warning), whatever the director says. */
     crisis(kind: "caravan" | "ram" | "choice"): void;
     /** Puts an item into the collection at a permanent level. */
     grantItem(id: string, level: number): void;
@@ -262,11 +262,12 @@ export function addDebugHooks(
     crisis(kind: "caravan" | "ram" | "choice"): void {
       const run = getRun();
       const rule = run?.data.rules.crises;
-      if (!run || !rule || run.crises.next >= run.crises.ticks.length) return;
+      if (!run || !rule || run.walls.count === 0 || run.lab) return;
       const c = run.crises;
-      c.ticks[c.next] = run.tick + 1 + Math.round(rule.warnSeconds * TICKS_PER_SECOND);
-      c.kinds[c.next] = kind === "caravan" ? CrisisKind.Caravan : kind === "ram" ? CrisisKind.Ram : CrisisKind.Choice;
+      c.pendingKind = kind === "caravan" ? CrisisKind.Caravan : kind === "ram" ? CrisisKind.Ram : CrisisKind.Choice;
+      c.pendingTick = run.tick + 1 + Math.round(rule.warnSeconds * TICKS_PER_SECOND);
       c.warned = false;
+      c.held = Number.MAX_SAFE_INTEGER;
     },
     setAbilityLevel(slot: number, level: number): void {
       const run = getRun();
