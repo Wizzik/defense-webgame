@@ -53,6 +53,8 @@ const LOOKS: Record<string, Omit<SpellLook, "element"> & { element?: ElementId }
   "frost-slap": { impact: "zap" },
   "chill-field": { sustain: "vortex" },
   "ice-fall": { cast: "castFlash", sustain: "vortex", tick: "meteor", scale: 0.8 },
+  // Mirrorblade (batch 4 task 1.3): a small spinning blade flies along each of the three lanes
+  "shuriken-lane": { step: "hitSpark", travel: "orb", scale: 0.5 },
 };
 
 /** The look of an ability by its kind alone, for those without a bespoke one. */

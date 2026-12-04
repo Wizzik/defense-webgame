@@ -1296,19 +1296,23 @@
       taken, 30 s; cooldown 45). Every row is a design value from those numbers but the damage dealt (90 %, the meter
       pass).
 
-- id: mirror-dance
-  source: A1C3
-  name: { en: Mirror Dance, cs: Mirror Dance }
-  description: { en: "Fragile copies of you join the fight for a moment.", cs: "Fragile copies of you join the fight for a moment." }
-  kind: summon
-  targeting: self
+# Shuriken Lane (Petr 2026-11-30, batch 4 task 1.3) replaces the map's Mirror Image (A1C3, "Mirror Dance"): an own
+# design, so no source. Three blades fly 12 degrees apart through the densest line; each pierces, so an enemy close
+# to the hero, where the blades still overlap, is hit by two or three. The damage rows are Cleaver Toss's design
+# rows; spreadSin is the sine of the angle between two blades (0.2079 = 12 degrees: sim/ has no trigonometry).
+- id: shuriken-lane
+  name: { en: Shuriken Lane, cs: Shuriken Lane }
+  description: { en: "You throw three spinning blades that cut through a lane of enemies.", cs: "You throw three spinning blades that cut through a lane of enemies." }
+  kind: line
+  targeting: move_direction
+  cooldown: { design: [18, 18, 18, 18, 18] }
   params:
-    # Mirror Image: DataA 1, 2, 3, 4, 6 images, DataB 20 % damage dealt (the game 80 %, the meter pass), DataC x3
-    # damage taken, 15 s.
-    count: DataA
-    damageDealt: { design: [0.8, 0.8, 0.8, 0.8, 0.8] }
-    damageTaken: DataC
-    duration: duration
+    damage: { design: [203, 613, 1230, 2460, 4917] }
+    length: { design: [1200, 1200, 1200, 1200, 1200] }
+    width: { design: [240, 240, 240, 240, 240] }
+    waveSpeed: { design: [1600, 1600, 1600, 1600, 1600] }
+    blades: { design: [3, 3, 3, 3, 3] }
+    spreadSin: { design: [0.2079, 0.2079, 0.2079, 0.2079, 0.2079] }
 
 # Steel Cyclone is the map's A003 (Bladestorm: DataA 100, 300, 500, 700, 1400 damage per second within area 400 for
 # 3 s, cooldown 15 / 25; script Trig_Blade_Storm_Actions, war3map.j v20.83, lines 20233-20268, ends it with a slam

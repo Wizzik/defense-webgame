@@ -110,7 +110,7 @@ const ICONS: Record<string, Icon> = {
   // Mirrorblade
   "flash-cut": { element: "steel", glyph: '<path d="M4 20L20 4"/><path d="M14 4h6v6"/><path d="M5 9l3 1M9 5l1 3M15 15l3 1M19 19l-1-3"/>' },
   "twin-shades": { element: "shadow", glyph: '<path d="M6 21v-5l3-3V8a2 2 0 0 1 4 0v5"/><path d="M13 21v-5l3-3V8a2 2 0 0 1 4 0" stroke-dasharray="2 2"/>' },
-  "mirror-dance": { element: "arcane", glyph: '<path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 6L4 12l5 6M15 6l5 6-5 6"/>' },
+  "shuriken-lane": { element: "steel", glyph: '<path d="M12 9l1.5-5 1 4.5 4.5 1-5 1.5"/><path d="M12 9l-1.5 5-1-4.5-4.5-1 5-1.5"/><path d="M4 20l5-5M10 21l3-4M3 14l4-1"/>' },
   "steel-cyclone": { element: "steel", glyph: '<path d="M12 12m-2 0a2 2 0 1 0 4 0a4 4 0 1 0-8 0a6 6 0 1 0 12 0a8 8 0 1 0-16 0"/><path d="M20 12l2-2"/>' },
   // Lightbinder
   "radiant-pulse": { element: "holy", glyph: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7" stroke-dasharray="2 2"/><circle cx="12" cy="12" r="10.5"/>' },

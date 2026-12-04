@@ -501,7 +501,7 @@ abilities:
   last-rites: { cast: bone-ring }
   flash-cut: { cast: stone-tap }
   twin-shades: { cast: moon-whisper }
-  mirror-dance: { cast: moon-whisper }
+  shuriken-lane: { cast: moon-whisper }
   steel-cyclone: { cast: shared-blades }
   # new heroes, batch 3 (2026-11-28): existing cues until the spell graphics and sounds task
   radiant-pulse: { cast: mist-burst }
