@@ -41,6 +41,12 @@
 .end {
   background: rgba(10, 13, 17, 0.62);
 }
+/* Petr 2026-12-05: the in-run menu (Esc) and the co-op hero choice of the end screen */
+.game-menu,
+.hero-picker {
+  background: rgba(10, 13, 17, 0.72);
+  z-index: 6;
+}
 .cards {
   background: rgba(10, 13, 17, 0.7);
 }

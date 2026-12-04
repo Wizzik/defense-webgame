@@ -548,6 +548,25 @@ test("building: 2 builds a Lightning Tower at the north-east spot, the HUD shows
   await expect(page.locator("#hud-build")).toContainText("3 +3 chain jumps 1");
 });
 
+test("Esc opens the in-run menu: the run waits, Resume goes on, Leave returns to the main menu", async ({ page }) => {
+  await page.goto("/?seed=1&lang=en&debug=1");
+  await startRun(page);
+  await waitForScreen(page, "playing");
+  await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#game-menu")).toBeVisible();
+  const tick = await page.evaluate(() => window.__game!.tick);
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => window.__game!.tick)).toBe(tick);
+  await page.locator("#game-menu-resume").click();
+  await expect(page.locator("#game-menu")).toBeHidden();
+  await page.waitForFunction((t) => window.__game!.tick > t, tick);
+  await page.keyboard.press("Escape");
+  await page.locator("#game-menu-leave").click();
+  await expect(page.locator("#game-menu")).toBeHidden();
+  await expect(page.locator("#start")).toBeVisible();
+});
+
 test("Space dashes", async ({ page }) => {
   await page.goto("/?seed=1&lang=en");
   await startRun(page); // the Start button hides; keyboard focus then falls back to the page, so Space reaches the game

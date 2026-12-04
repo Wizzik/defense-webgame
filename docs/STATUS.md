@@ -8,6 +8,12 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## In-run menu, co-op hero change, passives to level 9 (branch `claude/crisis-step-9-boss`, PR #74, 2026-12-05)
+- Done: Esc opens Resume / Settings / Leave (e2e); the co-op end screen's Change hero (protocol test; not tested with
+  two real windows); the six passives go to level 9 with linear rows. Digest `798f47b0`.
+- Petr checks: Esc in a run (https://wizzik.github.io/defense-webgame/?debug=1); in a real co-op run lose, then Change
+  hero on both windows and Again: the new heroes play; take a passive past level 5 (cards offer it up to 9).
+
 ## Two-phase bosses, cause of death, tower keys 1/2/3, barricade upgrades (branch `claude/crisis-step-9-boss`, draft PR #74, 2026-12-05)
 - Done: boss phase 2 at half hp (Ring spell, faster casts, x1.15 walk, news, shake, boss-bar mark); the end screen names
   the killer; tower keys 1/2/3, upgrades 2.5 s and much stronger; barricade upgrades (key 1, 5 s, +25 % hp, 5x); no

@@ -4,7 +4,7 @@ Updated: 2026-12-05. Crisis rebuild (spec `docs/superpowers/specs/2026-12-03-cri
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`): steps 1-5 and the director are in `main`; roadmap
 step 6 (two-phase boss, cause of death) is built on `claude/crisis-step-9-boss`, draft PR #74 (not merged), with
 Petr's 2026-12-05 requests: tower keys 1/2/3, faster and stronger tower upgrades, barricade upgrades, no range rings,
-big crisis banners.
+big crisis banners; then an in-run menu (Esc), Change hero on the co-op end screen and passives to level 9.
 
 ## Current step: roadmap step 6 done, waiting on Petr's play; then more crises
 Plan `docs/superpowers/plans/2026-12-05-crisis-step-9-boss-phases.md` (rules 1-10). Branch `claude/crisis-step-9-boss`,
@@ -14,7 +14,7 @@ Standing rules: no loss at 50 inside for now, the castle keeps 10 000 hp; do not
 talk to Petr in Czech; a plan first for each rule change, tell Petr briefly; merge to `main` only at his word.
 
 ## Waiting on Petr (nothing below blocks the next actions)
-- Play PR #74 (STATUS, section "Two-phase bosses, cause of death ..."), then his word to merge.
+- Play PR #74 (STATUS, sections "In-run menu ..." and "Two-phase bosses ..."), then his word to merge.
 - Playtest of everything since step 5 (STATUS, older sections) and a local `data:build` rerun:
   `data/generated/rules.json` and `worlds.json` were written in the cloud (steps 5-9).
 - The leftover branch `claude/solo-companion` on GitHub (deleting it needs Petr).
@@ -38,7 +38,8 @@ talk to Petr in Czech; a plan first for each rule change, tell Petr briefly; mer
 - Search, do not read: `docs/DECISIONS.md` (newest first), `docs/STATUS.md`, `ARCHITECTURE.md`.
 
 ## Known problems
-- Determinism digest now `7d83d14c` (boss phase, upgrade numbers).
+- Determinism digest now `798f47b0` (boss phase, upgrade numbers, passives to level 9).
+- Change hero on the co-op end screen is not tested with two real windows (no two-peer e2e); Petr should try it.
 - Autopilot `--gear mid` not measured since the weaker enemies, build times, companion, boss phase or tower changes.
 - Slow tests: `npm test` about 6 min; the immortal late-phase run test about 50 s locally, 85-99 s on CI (limit 130 s).
 - Worlds 2-5 have no ring wall, tower spots or crises (closed in the world screen, debug only).
