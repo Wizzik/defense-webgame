@@ -52,19 +52,20 @@ function len(x: number, y: number): number {
 }
 
 describe("building at the ring wall (crisis step 4)", () => {
-  it("world 1 has a tower spot by each gate", () => {
+  it("world 1 has three gates and four tower spots on the diagonals (crisis step 8c)", () => {
     const run = quietRun();
     expect(run.build.gates).toBe(3);
-    expect(run.build.sites).toBe(6);
-    expect([...run.build.spotX]).toEqual([681, 1048, -1048]);
-    expect([...run.build.spotY]).toEqual([1048, -681, -681]);
+    expect(run.build.spots).toBe(4);
+    expect(run.build.sites).toBe(7);
+    expect([...run.build.spotX]).toEqual([841, -841, -841, 841]);
+    expect([...run.build.spotY]).toEqual([841, 841, -841, -841]);
   });
 
   it("a hero at a spot pays once and builds a tower in its time; it then stays", () => {
     const run = quietRun();
     const rule = run.data.rules.build.towers.lightning;
     run.gold = 2000;
-    stand(run, 0, 681, 1048);
+    stand(run, 0, 841, 841);
     run.step(press(towerBits(TowerKind.Lightning)));
     expect(run.gold).toBe(2000 - rule.cost);
     expect(run.build.job[SPOT_N]).toBe(TowerKind.Lightning);
@@ -91,7 +92,7 @@ describe("building at the ring wall (crisis step 4)", () => {
   it("without the gold, or away from the spot, nothing starts", () => {
     const run = quietRun();
     run.gold = 10;
-    stand(run, 0, 681, 1048);
+    stand(run, 0, 841, 841);
     run.step(press(towerBits(TowerKind.Frost)));
     expect(run.build.job[SPOT_N]).toBe(BuildJob.None);
     run.gold = 5000;
@@ -103,7 +104,7 @@ describe("building at the ring wall (crisis step 4)", () => {
   it("two players pressing in the same step: only the first pays", () => {
     const run = quietRun(2);
     for (const player of run.players) player.gold = 1000;
-    stand(run, 0, 681, 1048);
+    stand(run, 0, 841, 841);
     stand(run, 1, 240, 1300);
     run.step([press(towerBits(TowerKind.Frost)), press(towerBits(TowerKind.Ballista))]);
     expect(run.players[0]!.gold).toBe(1000 - run.data.rules.build.towers.frost.cost);
@@ -117,8 +118,8 @@ describe("building at the ring wall (crisis step 4)", () => {
     const duo = quietRun(2);
     for (const run of [solo, duo]) {
       for (const player of run.players) player.gold = 1000;
-      stand(run, 0, 681, 1048);
-      if (run.players.length > 1) stand(run, 1, 681, 1038);
+      stand(run, 0, 841, 841);
+      if (run.players.length > 1) stand(run, 1, 841, 831);
       run.step(run.players.map((_, p) => press(p === 0 ? towerBits(TowerKind.Frost) : 0)));
       for (let t = 0; t < 30; t++) run.step(idle(run.players.length));
     }
@@ -135,7 +136,7 @@ describe("building at the ring wall (crisis step 4)", () => {
     const run = quietRun();
     const rule = run.data.rules.build;
     run.gold = 1000;
-    stand(run, 0, 681, 1048);
+    stand(run, 0, 841, 841);
     run.step(press(towerBits(TowerKind.Frost)));
     for (let t = 0; t < 60; t++) run.step(NO_INPUT);
     const reached = run.build.progress[SPOT_N]!;
@@ -182,7 +183,7 @@ describe("building at the ring wall (crisis step 4)", () => {
     const run = quietRun();
     stand(run, 0, 0, -400);
     run.build.tower[0] = TowerKind.Frost;
-    run.build.tower[1] = TowerKind.Ballista;
+    run.build.tower[3] = TowerKind.Ballista;
     const type = run.data.enemies.findIndex((e) => e.id === "shieldbearer");
     const north = run.enemies.spawn(type, Role.Sieger, 220, 1600, 1e6, 0, 0);
     const weak = run.enemies.spawn(type, Role.Sieger, 1600, -220, 1000, 0, 0);
@@ -200,7 +201,7 @@ describe("building at the ring wall (crisis step 4)", () => {
     stand(run, 0, 0, -400);
     run.build.tower[0] = TowerKind.Lightning;
     const type = run.data.enemies.findIndex((e) => e.id === "shieldbearer");
-    const slots = [0, 1, 2, 3, 4].map((k) => run.enemies.spawn(type, Role.Sieger, 681 - k * 150, 1200, 1e6, 0, 0));
+    const slots = [0, 1, 2, 3, 4].map((k) => run.enemies.spawn(type, Role.Sieger, 841 - k * 150, 991, 1e6, 0, 0));
     run.step(NO_INPUT);
     const rule = run.data.rules.build.towers.lightning;
     expect(count(run, EventKind.TowerShot)).toBe(rule.jumps + 1);
@@ -211,23 +212,31 @@ describe("building at the ring wall (crisis step 4)", () => {
     expect(lost[4]).toBe(0);
   });
 
-  it("a tower spot's ring never touches its barricade's ring, and every tower reaches 250 beyond its gate", () => {
+  it("no tower spot's ring touches a barricade's; the shortest-reaching towers cover 250 outside the wall all round", () => {
     const run = quietRun();
     const b = run.build;
     const { towers } = run.data.rules.build;
     const shortest = Math.min(towers.frost.range, towers.lightning.range, towers.ballista.range);
-    for (let g = 0; g < b.gates; g++) {
+    for (let g = 0; g < b.spots; g++) {
       for (let h = 0; h < b.gates; h++) {
-        const gap = barricadeDistance(run, h, b.spotX[g]!, b.spotY[g]!);
-        expect(gap).toBeGreaterThan(siteReach(run, h) + siteReach(run, b.gates + g));
+        expect(barricadeDistance(run, h, b.spotX[g]!, b.spotY[g]!)).toBeGreaterThan(siteReach(run, h) + siteReach(run, b.gates + g));
       }
-      // the point 250 outside the gate, on its axis
-      const gateLen = len(run.walls.x[g]!, run.walls.y[g]!);
-      const ox = (run.walls.x[g]! / gateLen) * (gateLen + 250);
-      const oy = (run.walls.y[g]! / gateLen) * (gateLen + 250);
-      expect(len(b.spotX[g]! - ox, b.spotY[g]! - oy)).toBeLessThan(shortest);
       // inside the wall
       expect(len(b.spotX[g]!, b.spotY[g]!) + siteReach(run, b.gates + g)).toBeLessThan(run.walls.insideRadius);
+    }
+    // every point 250 outside the ring wall, all round (every degree; a rotation, no trigonometry), is in some reach
+    const outside = run.data.worlds[0]!.map.castleWall!.radius + 250;
+    const c = 0.9998476951563913; // cos 1 degree
+    const s1 = 0.01745240643728351; // sin 1 degree
+    let px = outside;
+    let py = 0;
+    for (let k = 0; k < 360; k++) {
+      let best = Infinity;
+      for (let g = 0; g < b.spots; g++) best = Math.min(best, len(b.spotX[g]! - px, b.spotY[g]! - py));
+      expect(best, `degree ${k}`).toBeLessThan(shortest);
+      const nx = px * c - py * s1;
+      py = px * s1 + py * c;
+      px = nx;
     }
   });
 });

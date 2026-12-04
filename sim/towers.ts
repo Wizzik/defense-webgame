@@ -20,7 +20,7 @@ export function updateTowers(run: Run): void {
   const b = run.build;
   const { towers, upgrades: ups } = run.data.rules.build;
   const level = 1 + run.data.rules.enemies.levelScaling.hp * (run.players[0]!.hero.level - 1);
-  for (let g = 0; g < b.gates; g++) {
+  for (let g = 0; g < b.spots; g++) {
     const kind = b.tower[g]!;
     if (kind === TowerKind.None) continue;
     if (b.towerCooldown[g]! > 0) {

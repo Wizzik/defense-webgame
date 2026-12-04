@@ -419,7 +419,7 @@ export function updateSnapshot(snapshot: GameSnapshot, run: Run | null, menuOpen
     jobs: Array.from(run.build.job),
     progress: Array.from(run.build.progress, (p) => Math.round(p * 100) / 100),
     towers: Array.from(run.build.tower),
-    upgrades: Array.from({ length: run.build.gates }, (_, g) => Array.from(run.build.towerUps.subarray(g * 3, g * 3 + 3))),
+    upgrades: Array.from({ length: run.build.spots }, (_, g) => Array.from(run.build.towerUps.subarray(g * 3, g * 3 + 3))),
   };
   const d = run.director;
   snapshot.director = {

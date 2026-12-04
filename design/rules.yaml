@@ -59,9 +59,9 @@ build:
   # levels a tower in all (Petr), 250 / 350 / 500 / 700 / 950 gold, 5 s like a build job
   upgrades: { max: 5, cost: [250, 350, 500, 700, 950], seconds: 5, power: 0.4, speed: 0.3, frostTargets: 1, lightningJumps: 2, splash: { radius: 160, share: 0.5, radiusPerLevel: 40, sharePerLevel: 0.1 } }
   towers:
-    frost: { cost: 400, seconds: 6, range: 1000, everySeconds: 1, damage: 30, slow: 0.4, slowSeconds: 2, slowRadius: 160 }
-    lightning: { cost: 500, seconds: 6, range: 1000, everySeconds: 1.2, damage: 60, jumps: 3, jumpRange: 220, jumpScale: 0.8 }
-    ballista: { cost: 500, seconds: 7, range: 1200, everySeconds: 2, damage: 350 }
+    frost: { cost: 400, seconds: 6, range: 1300, everySeconds: 1, damage: 30, slow: 0.4, slowSeconds: 2, slowRadius: 160 }
+    lightning: { cost: 500, seconds: 6, range: 1300, everySeconds: 1.2, damage: 60, jumps: 3, jumpRange: 220, jumpScale: 0.8 }
+    ballista: { cost: 500, seconds: 7, range: 1450, everySeconds: 2, damage: 350 }
 # crises (crisis step 5, sim/crises.ts; plan 2026-12-04-crisis-step-5-crises.md; numbers [tune]): only in a world
 # with a ring wall. Each is announced warnSeconds ahead with its gate; a choice brings a ram and a caravan at once at
 # the east and west gates. ram: the faction's elite, hp x hpScale, walking at speedScale, it goes only for its gate's

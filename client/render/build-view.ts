@@ -70,7 +70,7 @@ export class BuildView implements RunView {
     if (this.builtFor !== run) this.build(run);
     const b = run.build;
     const hero = (run.players[this.local()] ?? run.players[0]!).hero;
-    for (let g = 0; g < b.gates; g++) {
+    for (let g = 0; g < b.spots; g++) {
       const dx = hero.x - b.spotX[g]!;
       const dy = hero.y - b.spotY[g]!;
       const goal = dx * dx + dy * dy < FADE_DISTANCE * FADE_DISTANCE ? FADED_OPACITY : 1;
@@ -193,7 +193,7 @@ export class BuildView implements RunView {
       }
       this.arcs.push(arcs);
     }
-    for (let g = 0; g < b.gates; g++) {
+    for (let g = 0; g < b.spots; g++) {
       const materials: Material[] = [];
       const models = [
         this.tower(this.models.frost, this.frost, "cone", materials),

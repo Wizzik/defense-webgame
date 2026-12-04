@@ -18,9 +18,9 @@
   color: "#1e3b40"
   ready: true
   # The fixed skeleton of world 1 (spec 4.5; north is +y). Since crisis step 5 (Petr, 2026-12-04, DECISIONS "A big
-  # castle ring") one wall only: the castle's ring wall, radius 1500 (the old straight wall's line), three gates 300
-  # wide, north, east and west, one barricade in each and a tower spot inside beside it (castleWall). Its 33 segments
-  # (arcs of about 10 degrees) are `segments`. The heroes live inside it and go out for events. Paths (+15 % speed)
+  # castle ring") one wall only: the castle's ring wall, radius 1500 (the old straight wall's line), three gates 900
+  # wide (crisis step 8b), north, east and west, a palisade across each, and four tower spots on the diagonals
+  # between them (crisis step 8c) (castleWall). Its 27 segments (arcs of about 9 degrees) are `segments`. The heroes live inside it and go out for events. Paths (+15 % speed)
   # lead from the castle out through the three gates.
   map:
     paths:
@@ -65,7 +65,7 @@
       radius: 1500
       gateWidth: 900
       gates: [[0, 1500], [1500, 0], [-1500, 0]]
-      towerSpots: [[681, 1048], [1048, -681], [-1048, -681]]
+      towerSpots: [[841, 841], [-841, 841], [-841, -841], [841, -841]]
     islands:
       count: { min: 30, max: 40 }
       radius: { min: 40, max: 220 }

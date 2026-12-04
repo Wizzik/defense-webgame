@@ -495,14 +495,14 @@ test("a crisis: a choice is announced, the ram and the caravan come, an escort s
   await expect(page.locator("#announce")).toContainText("Player 1: Defend here!", { timeout: 10_000 });
 });
 
-test("building at the gates: X builds a Lightning Tower at the north spot, the HUD shows the prompt and progress, V upgrades it", async ({ page }) => {
+test("building: X builds a Lightning Tower at the north-east spot, the HUD shows the prompt and progress, V upgrades it", async ({ page }) => {
   await page.goto("/?seed=1&lang=en&debug=1");
   await startRun(page);
   await waitForScreen(page, "playing");
   await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
   await page.evaluate(() => {
     window.__game!.debug!.grantGold(2000);
-    window.__game!.debug!.teleport(681, 1048); // the north gate's tower spot
+    window.__game!.debug!.teleport(841, 841); // the north-east tower spot
   });
   await expect(page.locator("#hud-build")).toContainText("X Lightning");
   await page.keyboard.press("KeyX");

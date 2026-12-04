@@ -24,8 +24,11 @@ export const TowerUpgrade = { Power: 1, Speed: 2, Special: 3 } as const;
  */
 export class BuildState {
   readonly gates: number;
+  /** Tower spots (map.castleWall.towerSpots; crisis step 8c: on the diagonals between the gates, not one per gate). */
+  readonly spots: number;
+  /** Sites: the gates' barricades (0..gates-1), then the tower spots (gates..gates+spots-1). */
   readonly sites: number;
-  /** The tower spots, one per gate (map.castleWall.towerSpots). */
+  /** The tower spots. */
   readonly spotX: Float64Array;
   readonly spotY: Float64Array;
   /** Per site: the running job (BuildJob.None, BuildJob.Repair or a TowerKind). */
@@ -40,11 +43,11 @@ export class BuildState {
   readonly payer: Int8Array;
   /** Per site: living heroes there in the last step (the client shows it). */
   readonly workers: Uint8Array;
-  /** Per gate: the tower built at its spot (TowerKind, 0 none). */
+  /** Per spot: the tower built there (TowerKind, 0 none). */
   readonly tower: Uint8Array;
-  /** Per gate and TowerUpgrade: the level of that upgrade (index g x 3 + option - 1; Petr: up to 5 in all). */
+  /** Per spot and TowerUpgrade: the level of that upgrade (index g x 3 + option - 1; Petr: up to 5 in all). */
   readonly towerUps: Uint8Array;
-  /** Per gate: steps until its tower shoots again. */
+  /** Per spot: steps until its tower shoots again. */
   readonly towerCooldown: Int32Array;
   /** Repairs finished in the run (sim:run reports it). */
   repairsDone = 0;
@@ -53,7 +56,8 @@ export class BuildState {
     const ring = data.worlds[world - 1]!.map.castleWall;
     const spots = ring?.towerSpots ?? [];
     this.gates = ring?.gates.length ?? 0;
-    this.sites = this.gates * 2;
+    this.spots = spots.length;
+    this.sites = this.gates + this.spots;
     this.spotX = Float64Array.from(spots, (s) => s[0]);
     this.spotY = Float64Array.from(spots, (s) => s[1]);
     this.job = new Int8Array(this.sites).fill(BuildJob.None);
@@ -62,9 +66,9 @@ export class BuildState {
     this.idleTicks = new Int32Array(this.sites);
     this.payer = new Int8Array(this.sites).fill(-1);
     this.workers = new Uint8Array(this.sites);
-    this.tower = new Uint8Array(this.gates);
-    this.towerCooldown = new Int32Array(this.gates);
-    this.towerUps = new Uint8Array(this.gates * 3);
+    this.tower = new Uint8Array(this.spots);
+    this.towerCooldown = new Int32Array(this.spots);
+    this.towerUps = new Uint8Array(this.spots * 3);
   }
 }
 
@@ -160,6 +164,8 @@ export function applyBuild(run: Run, p: number, input: Readonly<TickInput>): voi
         start(run, g, BuildJob.Repair, price, seconds, p);
       }
     }
+  }
+  for (let g = 0; g < b.spots; g++) {
     const s = b.gates + g;
     if (kind !== 0 && b.tower[g] === 0 && b.job[s] === BuildJob.None && atSite(run, s, hero.x, hero.y)) {
       const rule = towerRule(run, kind);
