@@ -21,7 +21,7 @@ export class HeroPicker {
     const row = el("div", "menu-heroes", panel);
     for (const hero of heroes) {
       const button = el("button", "button hero-button", row);
-      button.dataset.hero = hero.id;
+      button.dataset.pickHero = hero.id;
       button.addEventListener("click", () => onPick(hero.id));
       this.buttons.set(hero.id, button);
     }
