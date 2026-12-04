@@ -8,7 +8,7 @@ Updated 2026-12-04 (crisis step 3: walls on branch `claude/crisis-step-3-walls`)
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) is built (below). It replaces the open points of the order below.
 
-## Crisis step 3: walls (branch `claude/crisis-step-3-walls` from step 2, draft PR, DONE, waits for Petr's playtest, 2026-12-04)
+## Crisis step 3: walls (branch `claude/crisis-step-3-walls` from step 2, draft PR #67, DONE, waits for Petr's playtest, 2026-12-04)
 
 Plan `docs/superpowers/plans/2026-12-04-crisis-step-3-walls.md`; rules and numbers in `docs/DECISIONS.md`, Crisis
 step 3. Petr mid-step: no loss at 50 inside for now, the castle keeps hp (10 000). Built: the ring wall of world 1
