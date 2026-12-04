@@ -145,9 +145,16 @@ function twinSlot(slot: number): number {
 export function rollChestOffer(run: Run): ChestOffer {
   const { data, gear, chestRng: rng } = run;
   const weights = magicFindWeights(data.rules.chests.rarityWeights, runMagicFind(run), data.rules.magicFind);
-  const count = Math.min(data.rules.chests.slotsPerOffer, SLOT_COUNT);
-  const power = chestPower(data, run.phaseIndex + 1, run.world, run.difficulty);
+  // only the slots of the chests' item types get cards (Petr 2026-12-04: rings, trinkets and the neck)
+  const types = data.rules.chests.slotTypes;
   const taken = new Uint8Array(SLOT_COUNT);
+  let open = 0;
+  for (let slot = 0; slot < SLOT_COUNT; slot++) {
+    if (types !== undefined && !types.includes(slotTypeOf(slot))) taken[slot] = 1;
+    else open++;
+  }
+  const count = Math.min(data.rules.chests.slotsPerOffer, open);
+  const power = chestPower(data, run.phaseIndex + 1, run.world, run.difficulty);
   const cards: ChestCard[] = [];
   for (let c = 0; c < count; c++) {
     const rarity: Rarity = drawRarity(weights, rng);

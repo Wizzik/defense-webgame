@@ -59,10 +59,10 @@ export const HANDLED_EVENTS: Record<keyof typeof EventKind, "sound" | "skip"> = 
   BuildStart: "sound", // gold spent at a site: the chest's open cue
   BuildDone: "sound", // a repair or a tower finished: the chest pick cue
   TowerShot: "skip", // towers shoot every second or two; the hit numbers show them
-  CrisisWarning: "skip", // crisis step 5: the HUD and the news line show crises
-  CrisisStart: "skip",
-  CrisisDone: "skip",
-  Ping: "skip", // the ping view plays its own tone
+  CrisisWarning: "sound", // crisis step 5: the rush's horn
+  CrisisStart: "skip", // the warning had its horn
+  CrisisDone: "sound", // a crisis done: the chest's pick chime; a lost caravan stays quiet
+  Ping: "sound", // a short click for every player
   HazardWave: "sound", // only the chill of a hero; the storm's first bolt is heard in the same step, a weather has no sound of its own
 };
 
@@ -176,7 +176,14 @@ export function resolveEventCues(run: Run, data: AudioData, enemyIds: readonly s
         sound("bossArrive", i, false);
         break;
       case EventKind.RushWarning:
+      case EventKind.CrisisWarning:
         sound("rushWarning", i, false);
+        break;
+      case EventKind.CrisisDone:
+        if (events.value[i] === 1) sound("chest.pick", i, false);
+        break;
+      case EventKind.Ping:
+        sound("ui.click", i, false);
         break;
       case EventKind.Slam: {
         // roots warn with their own creak and land silently: the hero's binding sound follows (HeroSnared)

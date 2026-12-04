@@ -8,6 +8,14 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; step 5 next). Read this f
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Chests: rings, trinkets and neck only (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+Petr 2026-12-04: no spell chests; chests only get and raise rings, trinkets and the neck (`rules.chests.slotTypes`,
+DECISIONS "Chests: only rings, trinkets and the neck"). The offer's other rules stay.
+
+**Petr checks:** open a few chests (`?debug=1&hero=stonehorn&phase=4`, `__game.debug.grantGold(2000)`, walk to a chest):
+every card is a ring, a trinket or a necklace.
+
 ## Crisis step 5: crises, rewards and pings (branch `claude/crisis-step-5-crises`, draft PR #69)
 
 Plan `docs/superpowers/plans/2026-12-04-crisis-step-5-crises.md` ("As built"); rules and numbers in

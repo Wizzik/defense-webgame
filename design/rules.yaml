@@ -190,8 +190,10 @@ gear: { levelStep: 0.15, chestLevelStep: 0.25, maxPermanentLevel: 5 }
 #   or a higher one gets a Level card of its item (loot.upgradeShare) or the card moves to a slot where the rarity is
 #   an upgrade (sim/chests.ts). An empty slot takes the item at chest level 1, a taken higher rarity replaces the worn
 #   item with the slot's whole level + 1, a Level card or a kept one adds a level to the worn item.
+#   slotTypes (Petr 2026-12-04: "omezíme truhly na získávání a vylepšování pouze rings, trinkets, neck"; no spells
+#   from chests): only these item types get cards (ring1, ring2, trinket1, trinket2, neck: 5 slots).
 chests: { count: 3, basePrice: 100, priceGrowth: 1.12, minCastleDistance: 700, maxCastleDistance: 2000, minSpacing: 600, pickupRadius: 80, slotsPerOffer: 3,
-  rarityWeights: { common: 25, rare: 30, epic: 37, legendary: 6, mythic: 2 } }
+  rarityWeights: { common: 25, rare: 30, epic: 37, legendary: 6, mythic: 2 }, slotTypes: [neck, ring, trinket] }
 # magicFind: the hero's magic find MF (sum over worn items, 0.12 = 12 %) has diminishing returns:
 #   effective = MF x limit / (MF + limit) (50 % -> 37.5 %, 100 % -> 60 %, 300 % -> 100 %). Every rarity above the
 #   lowest one of a weight table (chests, boss drops) gets its weight x (1 + effective x rarityFactor); the lowest

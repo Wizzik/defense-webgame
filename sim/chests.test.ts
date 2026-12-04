@@ -18,6 +18,12 @@ const { basePrice: BASE, priceGrowth: GROWTH } = gameData().rules.chests;
 /** Game data whose chest cards are always named items (the rules from before random items). */
 function namedData(data: GameData = gameData()): GameData {
   for (const rarity of RARITIES) data.rules.loot.namedShare[rarity] = 1;
+  return allSlots(data);
+}
+
+/** Chests for every slot type: the general rules of the offer (the game limits them to rings, trinkets and neck). */
+function allSlots(data: GameData): GameData {
+  delete data.rules.chests.slotTypes;
   return data;
 }
 
@@ -28,7 +34,7 @@ function quietRun(seed = 3, data: GameData = namedData(), loadout: LoadoutEntry[
 
 /** Game data whose chests roll only these weights and offer `cards` cards. */
 function chestData(weights: Partial<Record<Rarity, number>>, cards = 3, named = true): GameData {
-  const data = named ? namedData() : gameData();
+  const data = named ? namedData() : allSlots(gameData());
   data.rules.chests.rarityWeights = weights;
   data.rules.chests.slotsPerOffer = cards;
   return data;
@@ -672,3 +678,19 @@ describe("chests with random items", () => {
     }
   });
 });
+
+describe("chest slots (Petr 2026-12-04)", () => {
+  it("a chest offers only rings, trinkets and the neck", () => {
+    const run = createRun(gameData(), { seed: 9, durationSeconds: 100000 });
+    const allowed = new Set(["neck", "ring", "trinket"]);
+    for (let k = 0; k < 40; k++) {
+      const offer = rollChestOffer(run);
+      expect(offer.cards.length).toBe(run.data.rules.chests.slotsPerOffer);
+      for (const card of offer.cards) {
+        expect(allowed.has(slotTypeOf(card.slot))).toBe(true);
+        expect(allowed.has(cardType(run, card))).toBe(true);
+      }
+    }
+  });
+});
+

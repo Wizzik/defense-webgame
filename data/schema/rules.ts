@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { LocalizedText, Slug } from "./common";
 import { FactionId } from "./enemy";
-import { EffectSchema, RaritySchema } from "./item";
+import { EffectSchema, RaritySchema, SlotTypeSchema, type SlotType } from "./item";
+
+/** Gear slots of these item types (a ring and a trinket have two slots each). */
+function slotCount(types: readonly SlotType[]): number {
+  return new Set(types).size + (types.includes("ring") ? 1 : 0) + (types.includes("trinket") ? 1 : 0);
+}
 
 export const PointSchema = z.object({ x: z.number(), y: z.number() }).strict();
 export type Point = z.infer<typeof PointSchema>;
@@ -309,7 +314,13 @@ export const RulesSchema = z.object({
     slotsPerOffer: z.number().int().min(1).max(16),
     /** Weights of the rarity each card of an offer rolls, before magic find. */
     rarityWeights: RarityWeightsSchema,
-  }).strict().refine((c) => c.minCastleDistance < c.maxCastleDistance, "minCastleDistance is not below maxCastleDistance"),
+    /**
+     * The item types a chest offers (Petr 2026-12-04: chests only get and raise rings, trinkets and the neck); every
+     * slot of these types can get a card. Missing: every type.
+     */
+    slotTypes: z.array(SlotTypeSchema).min(1).optional(),
+  }).strict().refine((c) => c.minCastleDistance < c.maxCastleDistance, "minCastleDistance is not below maxCastleDistance")
+    .refine((c) => c.slotTypes === undefined || slotCount(c.slotTypes) >= c.slotsPerOffer, "slotTypes have fewer slots than slotsPerOffer"),
   /**
    * Magic find: effective = MF x limit / (MF + limit); every rarity above the lowest of a weight table is
    * multiplied by (1 + effective x rarityFactor[rarity]) (sim/magic-find.ts).

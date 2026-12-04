@@ -730,7 +730,12 @@
       "epic": 37,
       "legendary": 6,
       "mythic": 2
-    }
+    },
+    "slotTypes": [
+      "neck",
+      "ring",
+      "trinket"
+    ]
   },
   "magicFind": {
     "limit": 1.5,

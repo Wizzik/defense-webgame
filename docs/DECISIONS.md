@@ -8,6 +8,12 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Chests: only rings, trinkets and the neck; no spell chests (2026-12-04; Petr: "Spelly z truhel nebudeme dělat, ale omezíme truhly na získávání a vylepšování pouze rings, trinkets, neck")
+- Replaces the spec's spell chests (step 5b is dropped). A chest still costs gold and offers `slotsPerOffer` (3) cards
+  by the old rules (rarity, New / Choice / Level, named or rolled), but only for the slots of `rules.chests.slotTypes`:
+  **neck, ring, trinket** (5 slots: neck, ring1, ring2, trinket1, trinket2). The other 11 slots get items only from
+  bosses, crises, a won run and the permanent loadout.
+
 ## Crisis step 5: crises, rewards and pings (2026-12-04; spec "Krize", "Truhly a itemy"; Petr: "pokračuj krizemi"; numbers Claude's [tune])
 - **Schedule (`rules.crises`, world 1 only, not in the Lab):** caravan at **300 s**, ram at **440 s**, the choice at
   **640 s**; each warned **15 s** ahead with its gate (news line, a pulsing ring at the gate). At most one ram and one
