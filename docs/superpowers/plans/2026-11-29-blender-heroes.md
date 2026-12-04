@@ -69,6 +69,8 @@ A hero model of our own that drops into the existing pipeline unchanged: same fi
 5. **Recipe**: shared body parts and parameters (build, armour set, head, weapon, colours) pulled out of Stonehorn, so a
    hero is a small file.
 6. **Other heroes in batches of 4**, Petr plays each batch (like new heroes and spell graphics).
+   **Stages 5-6 DONE 2026-12-04** at once (Petr: all heroes, roughly): `lib/kit.py` and 23 recipes in `heroes/`, built
+   in the cloud with `pip install bpy`; Petr plays them together.
 
 ## Risks
 
