@@ -301,18 +301,18 @@
   description: { en: "Raises ghostly wards that shoot nearby enemies.", cs: "Postaví přízračné strážce, kteří střílí po nepřátelích v okolí." }
   kind: summon
   targeting: densest_cluster
+  # Petr 2026-11-30 (batch 4, task 1.1): every row is Serpent Totem's (cooldown, count, duration, bite, reach,
+  # interval, cap); power 0.333 x Mistwarden's 1.2 = 0.4, the shaman's power, so a wisp bites like a totem.
+  power: 0.333
+  cooldown: { design: [15, 15, 15, 15, 15] }
   params:
-    # The map's DataA is 1, 2, 1, 2, 2: level 3 raised fewer wards than level 2. Petr's values of
-    # 2026-11-12, shared with Serpent Totem.
-    count: { design: [1, 2, 2, 3, 3] }
-    duration: duration
+    count: { design: [2, 2, 2, 3, 3] }
+    duration: { design: [7.5, 7.5, 7.5, 7.5, 7.5] }
     range: range
-    # Design values: the map's first ward attacks for 101 and finds a target within 600; the damage is 93
-    # after the tuning of phase 2b-2 (task 6). The interval and the cap on living wards are our own.
-    damage: { design: [93, 93, 93, 93, 93] }
+    damage: { design: [333, 810, 1510, 2410, 3520] }
     attackRange: { design: [600, 600, 600, 600, 600] }
     attackInterval: { design: [0.5, 0.5, 0.5, 0.5, 0.5] }
-    maxAlive: { design: [2, 4, 4, 6, 6] }
+    maxAlive: { design: [20, 20, 20, 30, 30] }
 
 - id: mist-surge
   source: A00Y

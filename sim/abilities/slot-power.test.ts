@@ -49,3 +49,28 @@ describe("slotSpellPower", () => {
     expect(slotSpellPower(r, first)).toBeCloseTo(r.hero.stats.spellPower, 9);
   });
 });
+
+describe("wisp ward", () => {
+  it("bites like serpent totem at the same Int, every level", () => {
+    const mist = run("mistwarden", 0.4);
+    const shaman = run("serpent-shaman", 0.4);
+    mist.hero.int = shaman.hero.int;
+    mist.hero.gear.int = shaman.hero.gear.int;
+    refreshHeroStats(mist);
+    const wispSlot = mist.abilities.findIndex((a) => a?.def.id === "wisp-ward");
+    const totemSlot = shaman.abilities.findIndex((a) => a?.def.id === "serpent-totem");
+    const wispDef = mist.abilities[wispSlot]!.def;
+    const totemDef = shaman.abilities[totemSlot]!.def;
+    const wisp = wispDef.params as Record<string, number[]>;
+    const totem = totemDef.params as Record<string, number[]>;
+    for (const level of [0, 5]) {
+      const a = wisp.damage![level]! * slotSpellPower(mist, wispSlot);
+      const b = totem.damage![level]! * slotSpellPower(shaman, totemSlot);
+      expect(Math.abs(a / b - 1), `level ${level + 1}`).toBeLessThan(0.01);
+    }
+    expect(wisp.count).toEqual(totem.count);
+    expect(wisp.maxAlive).toEqual(totem.maxAlive);
+    expect(wisp.duration).toEqual(totem.duration);
+    expect(wispDef.cooldown).toEqual(totemDef.cooldown);
+  });
+});
