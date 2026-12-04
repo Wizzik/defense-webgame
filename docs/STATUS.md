@@ -17,6 +17,11 @@ caravan rolls to its gate only while a hero stands by it, saved it pays 300 gold
 won run; pings on G + 1-6 (protocol 10); HUD line of the running crises; the autopilot fights the ram and escorts the
 caravan. Not yet: spell chests (step 5b), sounds of the crises.
 
+**Autopilot (`--gear mid`, seeds 1-3, ring only -> with crises):** Mistwarden 3 of 3 won -> 2 of 3 (lost at 10:29);
+Serpent Shaman 1 of 3 -> 1 of 3; Stonehorn lost at 4:15-6:37 -> 4:15-9:56; Frostweaver 4:30-9:21 -> 4:30-9:28. The
+weak heroes save neither the caravan nor the ram (Stonehorn seed 3: `crises: rams 0/1, caravans 0/1`); `sim:run`
+now prints the crises' outcomes. Not tuned: Petr plays first.
+
 **Petr checks** (once the branch is merged or on a local `npm run dev`):
 1. A choice now: `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=4`, browser console
    `__game.debug.crisis("choice")`: the news names the ram's gate and the caravan's, a ring pulses at the gate, after

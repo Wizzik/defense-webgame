@@ -29,6 +29,8 @@ export interface RunSummary {
   /** Crisis step 4: towers standing at the end and repairs finished. */
   towers: number;
   repairs: number;
+  /** Crisis step 5: "rams killed/come, caravans saved/come" when any crisis came. */
+  crises?: string;
   heroHp: number;
   heroMaxHp: number;
   /** Lowest hero hp / max hp seen during the run, in whole percent. */
@@ -155,6 +157,7 @@ export function playBot(
     gatesOpen: run.walls.hp.filter((hp) => hp <= 0).length,
     towers: run.build.tower.filter((kind) => kind !== 0).length,
     repairs: run.build.repairsDone,
+    ...crisisLine(run),
     heroHp: Math.max(0, Math.round(run.hero.hp)),
     heroMaxHp: Math.round(run.hero.stats.maxHp),
     minHeroHpPercent: Math.max(0, Math.round(lowest * 100)),
@@ -208,6 +211,7 @@ export function formatSummary(s: RunSummary): string {
   return (
     `${s.hero} seed ${s.seed}: ${outcome} at ${m}:${sec}, kills ${s.kills}, spawned ${s.spawned}, level ${s.level}, ` +
     `castle ${s.castleHpPercent}%, inside peak ${s.insidePeak}, gates open ${s.gatesOpen}, towers ${s.towers}, repairs ${s.repairs}, hero ${s.heroHp}/${s.heroMaxHp}, hero low ${s.minHeroHpPercent}%, chests ${s.chests}, gold ${s.gold}` +
+    (s.crises ? `, crises: ${s.crises}` : "") +
     (bosses ? `, bosses: ${bosses}` : "") +
     (s.enraged ? ", enraged" : "")
   );
@@ -478,4 +482,13 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) main();
 function weatherEffect(data: GameData, world: number): { effect?: "sand" | "snow" } {
   const h = data.worlds[world - 1]!.hazard;
   return h.kind === "weather" ? { effect: h.effect } : {};
+}
+
+/** Crisis step 5: the crises' outcomes, or nothing when none came. */
+function crisisLine(run: Run): { crises?: string } {
+  const c = run.crises;
+  const rams = c.ramsKilled + c.ramsLost + (c.ramSlot >= 0 ? 1 : 0);
+  const caravans = c.caravansSaved + c.caravansLost + c.caravanActive;
+  if (rams + caravans === 0) return {};
+  return { crises: `rams ${c.ramsKilled}/${rams}, caravans ${c.caravansSaved}/${caravans}` };
 }
