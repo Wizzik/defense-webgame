@@ -212,13 +212,6 @@
   color: #ffd27a;
   font-weight: 600;
 }
-.hud-pings {
-  margin-top: 6px;
-  padding: 4px 10px;
-  border-radius: 6px;
-  background: rgba(16, 22, 34, 0.8);
-  font-size: 13px;
-}
 .hud-announce[data-tone="crisis"] {
   color: #ffd27a;
 }
@@ -255,6 +248,42 @@
   border: 1px solid var(--edge);
   font-weight: 700;
   white-space: nowrap;
+}
+/* Petr 2026-12-05: the gates' hp in the left column, like the boss bar but friendly green */
+.gate-bars {
+  margin-top: 8px;
+  width: min(240px, 40vw);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.gate-name {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: capitalize;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.gate-track {
+  margin-top: 2px;
+  height: 9px;
+  border-radius: 4px;
+  border: 1px solid var(--edge);
+  background: rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+.gate-fill {
+  height: 100%;
+  background: #3fae5a;
+}
+.gate-row[data-tone="low"] .gate-fill {
+  background: #d6a23a;
+}
+.gate-row[data-tone="open"] .gate-name {
+  color: #ff8a7a;
+}
+.gate-row[data-hit="1"] .gate-track {
+  border-color: #ffd27a;
 }
 .boss-bar {
   margin-top: 8px;
@@ -1475,7 +1504,8 @@
 /* co-op: the teammates under the own bars, the plates over their heroes, the banner when down */
 .team {
   position: absolute;
-  top: 150px;
+  /* below the hero's bars, the gold and the gates' bars (2026-12-05) */
+  top: 228px;
   left: 14px;
   width: min(220px, 26vw);
   font-size: 13px;
@@ -1832,4 +1862,59 @@
 .lab-table th:first-child,
 .lab-table td:first-child {
   text-align: left;
+}
+
+/* the ping wheel (Petr 2026-12-05): hold G, point at a ping, release */
+.ping-wheel {
+  position: fixed;
+  /* 1 px: a zero-size box counts as hidden (its labels stand around it) */
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  z-index: 20;
+}
+.ping-wheel-hub {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: rgba(10, 16, 24, 0.45);
+}
+.ping-wheel-item {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 84px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--edge);
+  background: rgba(10, 16, 24, 0.78);
+  text-align: center;
+  font-weight: 700;
+  font-size: 13px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+.ping-wheel-order {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+.ping-wheel-order:empty {
+  display: none;
+}
+.ping-wheel-item[data-kind="1"] { color: #ff8a7f; }
+.ping-wheel-item[data-kind="2"] { color: #8fc4ff; }
+.ping-wheel-item[data-kind="3"] { color: #ffe08f; }
+.ping-wheel-item[data-kind="4"] { color: #9fe8a8; }
+.ping-wheel-item[data-kind="5"] { color: #d2a8ff; }
+.ping-wheel-item[data-kind="6"] { color: #b2ecff; }
+.ping-wheel[data-picked="1"] .ping-wheel-item[data-kind="1"],
+.ping-wheel[data-picked="2"] .ping-wheel-item[data-kind="2"],
+.ping-wheel[data-picked="3"] .ping-wheel-item[data-kind="3"],
+.ping-wheel[data-picked="4"] .ping-wheel-item[data-kind="4"],
+.ping-wheel[data-picked="5"] .ping-wheel-item[data-kind="5"],
+.ping-wheel[data-picked="6"] .ping-wheel-item[data-kind="6"] {
+  background: rgba(40, 56, 78, 0.95);
+  border-color: currentColor;
+  transform: translate(-50%, -50%) scale(1.12);
 }

@@ -8,6 +8,27 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## The ping wheel (2026-12-05; Petr: "pingy při držení G vytvořili nabídku (kolečko s možnostmi) a já jen přejel myší které chci pingnout, žádné g+1 atd")
+- Hold **G**: a wheel of the six pings opens at the pointer (Danger at the top, then clockwise Defend, Assist, On my
+  way, Retreat, Repair); the pointer's direction from the centre picks one (60-degree sectors, nothing within
+  **28 px**); releasing G sends it at the place the pointer was when G went down. No G + digit any more. With a solo
+  companion each item says what it orders it. Client only (`client/game/keyboard.ts`, `client/ui/ping-wheel.ts`).
+
+## Solo companion; the gates' hp on the left (2026-12-05; Petr: "potřebujeme toho pomocníka do single playeru, a ukazatel hp of gates někde vlevo, podobně jako je hp bosse, ale friendly"; asked: a permanent AI companion steered by pings, of the complementary role; numbers Claude's [tune])
+- Plan `docs/superpowers/plans/2026-12-05-solo-companion.md`; `rules.companion`, `sim/companion.ts`.
+- **Companion:** in a solo run a second hero plays the whole run on the autopilot: **serpent-shaman** with a melee
+  hero, **stonehorn** with a ranged one (never the player's own). It is no player for the difficulty (`Run.humans`:
+  enemies, castle, gates, chests, build times, the pincer count humans only) and deals **60 %** of its damage. It
+  revives the player and the player it; the run is lost when both are down.
+- **Orders = the human's pings** (a newer one replaces the older): Defend holds the point **45 s** (walks there,
+  fights within **500** of it, stands within **250**), Assist / On my way **30 s**, Retreat to the castle **15 s**,
+  Repair the gate nearest the point (at most **30 s**, done when it misses nothing); Danger is no order. Without an
+  order it plays the normal autopilot (it is the "last player": it makes the sorties to keepers, thieves...).
+- **Menu:** the world screen's "Companion: on / off" (on by default, kept in the browser); `?companion=0|1`; a
+  `debug=1` run has none unless `companion=1`. The ping list (G held) says what each ping orders.
+- **Gates' hp:** the left column under the gold shows a green bar per gate (amber below 40 %, "broken, repair it
+  (E)" when open, the frame flashing while it is hit); the teammates' panel moved below it.
+
 ## Ranged enemies shoot through the gates (2026-12-05; Petr: "Ranged enemy můžou střílet skrz bránu na hrdiny")
 - A ranged enemy outside the wall that would break a barricade (within its aggro range 300) shoots instead a hero
   inside who is within its reach (collisions + attack range) when no wall segment stands between them: over the

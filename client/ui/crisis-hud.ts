@@ -35,7 +35,6 @@ const NEWS_TICKS = 5 * TICKS_PER_SECOND;
  */
 export class CrisisHud {
   private readonly status: HTMLElement;
-  private readonly pings: HTMLElement;
   /** Crises completed in this run (the order of their items). */
   private done = 0;
   private run: Run | null = null;
@@ -44,9 +43,7 @@ export class CrisisHud {
     this.status = el("div", "hud-crisis", parent);
     this.status.id = "hud-crisis";
     this.status.hidden = true;
-    this.pings = el("div", "hud-pings", parent);
-    this.pings.id = "hud-pings";
-    this.pings.hidden = true;
+    // the ping wheel (G held) is client/ui/ping-wheel.ts
   }
 
   gateName(lang: Lang, g: number): string {
@@ -192,7 +189,5 @@ export class CrisisHud {
     }
     setText(this.status, text);
     this.status.hidden = text === "";
-    this.pings.hidden = !pingMenu;
-    if (pingMenu) setText(this.pings, t(lang, "ping.menu"));
   }
 }
