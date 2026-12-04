@@ -18,6 +18,31 @@ export function nearestEnemy(run: Run, x: number, y: number, range: number): num
   return best;
 }
 
+/**
+ * The live enemy within `range` of (x, y) a summon goes for first (batch 4 task 1.2, Petr 2026-11-30): the highest
+ * `run.targetPriority` class (boss 3, ranged 2, elite 1, other 0), then the nearest, then the lower slot; -1 when none.
+ */
+export function priorityEnemy(run: Run, x: number, y: number, range: number): number {
+  const e = run.enemies;
+  const maxSq = range * range;
+  let best = -1;
+  let bestClass = 0;
+  let bestSq = 0;
+  for (let i = 0; i < e.capacity; i++) {
+    if (e.alive[i] === 0) continue;
+    const dx = e.x[i] - x;
+    const dy = e.y[i] - y;
+    const sq = dx * dx + dy * dy;
+    if (sq > maxSq) continue;
+    const cls = run.targetPriority[e.type[i]]!;
+    if (best >= 0 && (cls < bestClass || (cls === bestClass && sq >= bestSq))) continue;
+    best = i;
+    bestClass = cls;
+    bestSq = sq;
+  }
+  return best;
+}
+
 /** Number of live enemies whose centre is at most `radius + collision` from (x, y). */
 export function countEnemiesWithin(run: Run, x: number, y: number, radius: number): number {
   const e = run.enemies;

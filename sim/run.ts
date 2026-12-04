@@ -170,6 +170,8 @@ export class Run {
   rushDirY = 0;
   /** 1 for every enemy type that is a boss. */
   readonly isBoss: Uint8Array;
+  /** Summon target class per enemy type: boss 3, ranged (skirmish or caster) 2, faction elite 1, other 0. */
+  readonly targetPriority: Uint8Array;
   /** Living bosses. */
   bossCount = 0;
   /** Type index of the final boss (`rules.run.finale.boss`). */
@@ -238,6 +240,8 @@ export class Run {
     this.heavyTypes = factions.heavyTypes;
     this.isElite = factions.isElite;
     this.isBoss = Uint8Array.from(data.enemies, (e) => (e.boss ? 1 : 0));
+    this.targetPriority = Uint8Array.from(data.enemies, (e, type) =>
+      e.boss ? 3 : e.behavior === "skirmish" || e.caster ? 2 : this.isElite[type] === 1 ? 1 : 0);
     this.phaseTables = buildPhaseTables(data);
     this.timeline = buildTimeline(data, this.difficulty);
     this.finalBossType = enemyType(data, rules.run.finale.boss, "rules.run.finale.boss");
