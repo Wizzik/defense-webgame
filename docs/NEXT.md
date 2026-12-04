@@ -14,6 +14,8 @@ between the gates (3 gates: N, E, W), ranges 1300 / 1300 / 1450. PR #69 (branch 
 do not push the tag `classic-2026-11-30`; talk to Petr in Czech; a plan first for each rule change.
 
 ## Waiting on Petr (nothing below blocks the next actions)
+- Blender models of all 24 heroes (branch `claude/festive-rubin-hxymc7`, STATUS "Blender heroes, stages 5-6"):
+  which look does not fit its hero; a fix is a few lines in `tools/blender-build/heroes/<id>.py`.
 - Playtest of steps 5-8c (STATUS, sections "Crisis step 8c", "8b", "8", "7c", "7b", "7", "6", "5"; check links there);
   ask whether the upgrade prices (250-950) feel right and how the -15 % enemies and 15 000 hp gates play.
   Questions to him: crises too often / too rare? the ritual's 10 risen inside too hard?

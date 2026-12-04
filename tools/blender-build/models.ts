@@ -12,8 +12,42 @@ export interface BlenderModel {
   rig: string;
 }
 
-export const BLENDER_MODELS: BlenderModel[] = [
-  { id: "stonehorn", out: "heroes/stonehorn.glb", mesh: "Stonehorn", rig: "adv:Characters/gltf/Knight.glb" },
+const RIG = "adv:Characters/gltf/Knight.glb";
+
+/** Every hero: the pilot Stonehorn (2026-11-29) and the rest from the shared kit `lib/kit.py` (2026-12-04). */
+const HEROES: [id: string, mesh: string][] = [
+  ["stonehorn", "Stonehorn"],
+  ["nightglaive", "Nightglaive"],
+  ["gravecaller", "Gravecaller"],
+  ["serpent-shaman", "SerpentShaman"],
+  ["mistwarden", "Mistwarden"],
+  ["sparkshot", "Sparkshot"],
+  ["redcleaver", "Redcleaver"],
+  ["tidecaller", "Tidecaller"],
+  ["razorwind", "Razorwind"],
+  ["dawnhammer", "Dawnhammer"],
+  ["frostweaver", "Frostweaver"],
+  ["deadeye", "Deadeye"],
+  ["ashsinger", "Ashsinger"],
+  ["thunderhoof", "Thunderhoof"],
+  ["stormseer", "Stormseer"],
+  ["mirrorblade", "Mirrorblade"],
+  ["lightbinder", "Lightbinder"],
+  ["skyweaver", "Skyweaver"],
+  ["ironroar", "Ironroar"],
+  ["stonebeard", "Stonebeard"],
+  ["rimebreaker", "Rimebreaker"],
+  ["arcfang", "Arcfang"],
+  ["emberclaw", "Emberclaw"],
+  ["galestrider", "Galestrider"],
 ];
 
-export const blenderModel = (id: string): BlenderModel | undefined => BLENDER_MODELS.find((m) => m.id === id);
+export const BLENDER_MODELS: BlenderModel[] = HEROES.map(([id, mesh]) => ({
+  id,
+  out: `heroes/${id}.glb`,
+  mesh,
+  rig: RIG,
+}));
+
+export const blenderModel = (id: string): BlenderModel | undefined =>
+  BLENDER_MODELS.find((m) => m.id === id);

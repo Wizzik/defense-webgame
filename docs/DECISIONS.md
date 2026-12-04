@@ -1290,6 +1290,17 @@ random items that come next: `docs/superpowers/specs/2026-11-26-random-items-des
   listed model writes `assets/models/<out>` and its license row (author "Defense Webgame", license "own work; rig and
   clips CC0 1.0", source URL the KayKit rig file); a row with the same sha256 stays with its date. `assets:build`
   keeps the rows of the Blender models.
+- Blender heroes, all of them (2026-12-04, stages 5-6, Petr: "all heroes, roughly"; the looks are Claude's): every
+  hero is a Blender model of our own on the KayKit Knight rig and clips; looks follow the spells (bull-headed
+  Thunderhoof, lion Ironroar, fox Arcfang, lizard Emberclaw, dwarf Stonebeard, ice brute Rimebreaker, ...). Shared
+  parts live in `tools/blender-build/lib/kit.py`; a palette has `black` and `white` plus at most 14 colours of the
+  hero. Weapons are built in the hand slot's item frame (+Z along the weapon, +Y up; the same for both hands);
+  shields face forward (item +Z). Galestrider fights with fists: Punch is `Unarmed_Melee_Attack_Punch_A`.
+- Hero weapons (2026-12-04, Petr: "more striking and showy rather than bigger, at most 20 % bigger"): weapons live
+  in `tools/blender-build/lib/weapons.py`, scaled 1.2 around the grip; blades are flat outlines with a bright `edge`
+  colour (a third base palette colour) around a darker core, plus glowing rune lines, gems, studded rims, wrapped
+  grips, ribbons on hammers, axes and staffs, and a ring of floating sparks around orb, crystal, sun, antler and
+  skull staff tops.
 - WebGPU on SwiftShader (2026-11-29, Claude's investigation): the project `webgpu-swiftshader` picks ANGLE's backend by
   host in `playwright.config.ts`: `--use-angle=swiftshader` (GL) by default and on the GitHub runner,
   `--use-angle=vulkan` in the Claude Code cloud container (`CLAUDE_CODE_REMOTE` is set); `PW_ANGLE` overrides it.
