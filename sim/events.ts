@@ -73,6 +73,11 @@ export const EventKind = {
   /** A boss spell's danger circle (sim/boss-spells.ts): a = its place, value = 0 the warning starts / 1 it lands,
    *  x/y = the centre, u = radius, v = steps of the warning (0 when it lands). */
   BossZone: 35,
+  /** A barricade of the castle's ring wall was hit (sim/walls.ts): a = the enemy slot, value = hp lost, x/y = the
+   *  barricade, u = its index (gate). */
+  BarricadeHit: 36,
+  /** A barricade broke: a = its index (gate), x/y = where. */
+  BarricadeBroken: 37,
 } as const;
 
 /** Fixed-capacity event buffer, cleared every step. Events that do not fit only bump `dropped`. */

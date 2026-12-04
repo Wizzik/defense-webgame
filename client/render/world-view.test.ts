@@ -18,8 +18,8 @@ describe("worldInstances", () => {
     const islands = list.filter((i) => i.model !== "wall" && i.model !== "gate-post");
     expect(islands).toHaveLength(map.islandCount);
     expect(list.filter((i) => i.model === "wall")).toHaveLength(pieces);
-    // world 1: two gates (four ends) and the two outer ends of the wall
-    expect(list.filter((i) => i.model === "gate-post")).toHaveLength(6);
+    // the old wall: two gates (four ends) and its two outer ends; the ring wall (crisis step 3): three gates, six ends
+    expect(list.filter((i) => i.model === "gate-post")).toHaveLength(12);
     for (const i of islands) expect(["rock-a", "rock-b", "rock-c", "tree-a", "tree-b", "trees-a", "trees-b", "trees-c", "ruin"]).toContain(i.model);
   });
 

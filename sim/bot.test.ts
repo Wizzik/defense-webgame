@@ -338,7 +338,8 @@ const HEROES = gameData().heroes.map((h) => h.id);
 describe("abilities of every hero", () => {
   for (const hero of HEROES) {
     it(`every hero casts all its abilities in a run (${hero})`, () => {
-      const run = createRun(gameData(), { seed: 1, hero, durationSeconds: 120 });
+      // no walls: enemies come to the castle and the hero, so every spell finds a target
+      const run = createRun(openArena(gameData()), { seed: 1, hero, durationSeconds: 120 });
       for (let i = 0; i < run.abilities.length; i++) debugSetAbilityLevel(run, i, 1);
       const casts = run.abilities.map(() => 0);
       const input: TickInput = { moveX: 0, moveY: 0, card: -1, actions: 0 };
@@ -557,7 +558,7 @@ describe("balance", () => {
 
 describe("orbs", () => {
   const quietRun = () => {
-    const data = gameData();
+    const data = openArena(gameData()); // no walls between the hero and the orbs
     silenceSpawns(data);
     const run = createRun(data, { seed: 3, durationSeconds: 100000 });
     run.hero.x = run.castle.x;

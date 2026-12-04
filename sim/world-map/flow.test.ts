@@ -51,6 +51,7 @@ describe("flow fields", () => {
     for (let seed = 1; seed <= 5; seed++) {
       for (const [ux, uy] of dirs) {
         const run = createRun(data, { seed, durationSeconds: 100000 });
+        run.walls.hp.fill(0); // the gates stand open (crisis step 3): the way through the ring wall
         run.hero.x = 2950;
         run.hero.y = -2950;
         const slot = spawnAt(run, 0, Role.Sieger, ux * 2400, uy * 2400);

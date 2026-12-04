@@ -23,6 +23,7 @@ export function openArena(data: GameData): GameData {
     world.map.paths.lines = [];
     world.map.paths.speedBonus = 0;
     world.map.feature.segments = [[-9000, -9000, -8999, -9000]];
+    delete world.map.castleWall;
   }
   return data;
 }

@@ -73,7 +73,7 @@ export class WorldScreen {
   }
 
   private async begin(): Promise<void> {
-    if (this.start.disabled || !this.progress.isUnlocked(this.world, this.difficulty)) return;
+    if (this.start.disabled || !this.isOpenWorld(this.world, this.difficulty)) return;
     this.start.disabled = true;
     this.start.textContent = t(this.lang, "world.loading");
     try {
@@ -93,7 +93,7 @@ export class WorldScreen {
   open(world: number, difficulty: DifficultyId, lang: Lang): void {
     this.lang = lang;
     this.difficulty = this.progress.isUnlocked(1, difficulty) ? difficulty : "normal";
-    this.world = this.progress.isUnlocked(world, this.difficulty) ? world : this.highestOpen(this.difficulty);
+    this.world = this.isOpenWorld(world, this.difficulty) ? world : this.highestOpen(this.difficulty);
     this.root.hidden = false;
     this.render();
     this.start.focus();
@@ -105,20 +105,29 @@ export class WorldScreen {
     this.onBack();
   }
 
+  /**
+   * Unlocked by the progress, and the world has the castle's ring wall: worlds 2-5 are closed until theirs are built
+   * (crisis step 3); saved progress stays. Debug (`unlockAll`) opens them.
+   */
+  private isOpenWorld(world: number, difficulty: DifficultyId): boolean {
+    const walled = this.data.worlds[world - 1]?.map.castleWall !== undefined || this.progress.unlockAll;
+    return walled && this.progress.isUnlocked(world, difficulty);
+  }
+
   private highestOpen(difficulty: DifficultyId): number {
-    for (let w = this.data.worlds.length; w >= 1; w--) if (this.progress.isUnlocked(w, difficulty)) return w;
+    for (let w = this.data.worlds.length; w >= 1; w--) if (this.isOpenWorld(w, difficulty)) return w;
     return 1;
   }
 
   private chooseDifficulty(id: DifficultyId): void {
     if (!this.progress.isUnlocked(1, id)) return;
     this.difficulty = id;
-    if (!this.progress.isUnlocked(this.world, id)) this.world = this.highestOpen(id);
+    if (!this.isOpenWorld(this.world, id)) this.world = this.highestOpen(id);
     this.render();
   }
 
   private chooseWorld(world: number): void {
-    if (!this.progress.isUnlocked(world, this.difficulty)) return;
+    if (!this.isOpenWorld(world, this.difficulty)) return;
     this.world = world;
     this.render();
   }
@@ -137,14 +146,15 @@ export class WorldScreen {
       const world = i + 1;
       const lines = worldCard(
         this.data, world, this.progress.progress.best[courseKey(world, this.difficulty)],
-        this.progress.isUnlocked(world, this.difficulty), lang,
+        this.isOpenWorld(world, this.difficulty), lang,
       );
       card.replaceChildren();
       el("span", "world-card-name", card, lines.name);
       el("span", "world-card-status", card, lines.locked ? "🔒" : lines.status);
       if (lines.preparing) el("span", "world-card-tag", card, t(lang, "world.preparing"));
       card.disabled = lines.locked;
-      card.title = lines.locked ? t(lang, "world.lockedHint") : "";
+      const walled = this.data.worlds[i]!.map.castleWall !== undefined;
+      card.title = lines.locked ? t(lang, walled ? "world.lockedHint" : "world.wallsHint") : "";
       card.setAttribute("aria-pressed", String(world === this.world));
     });
     this.detail.replaceChildren();

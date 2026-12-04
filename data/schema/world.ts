@@ -36,6 +36,15 @@ export const WorldMapSchema = z.object({
     kinds: z.object({ rock: nonNegative, trees: nonNegative, ruin: nonNegative }).strict()
       .refine((k) => k.rock + k.trees + k.ruin > 0, { message: "the island kind weights must sum above 0" }),
   }).strict(),
+  /**
+   * The castle's ring wall (crisis step 3): its segments are part of `feature.segments`; `gates` are the middles of
+   * its gaps (one barricade each, rules.walls), `radius` the ring's axis. A world without one is locked in the menu.
+   */
+  castleWall: z.object({
+    radius: positive,
+    gateWidth: positive,
+    gates: z.array(Point).min(1),
+  }).strict().optional(),
   /** Zones kept free of islands. */
   clear: z.object({
     castle: positive,

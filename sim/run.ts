@@ -9,6 +9,7 @@ import { coopChoose, coopOpen } from "./coop-choice";
 import type { CardOffer } from "./cards";
 import { type ChestOffer, ChestStore, chooseChestCard, placeChest, updateChests } from "./chests";
 import { regenCastle } from "./castle";
+import { updateWalls, WallState } from "./walls";
 import { BossZoneState, updateBossSpells } from "./boss-spells";
 import { HazardState, updateHazard } from "./hazard";
 import { ALLY_CAPACITY, AllyStore, updateAllies } from "./allies";
@@ -116,6 +117,8 @@ export class Run {
   /** The player whose card or chest offer holds the run in the "levelUp" or "chest" state. */
   choosing = 0;
   readonly castle: CastleState;
+  /** The castle's ring wall: its barricades and the count of enemies inside (sim/walls.ts, crisis step 3). */
+  readonly walls: WallState;
   readonly enemies: EnemyStore;
   readonly grid: SpatialHash;
   /** Thorns damage the enemies owe from melee hits on heroes, paid after updateEnemies (sim/thorns.ts). */
@@ -273,6 +276,7 @@ export class Run {
       x: rules.arena.castle.x, y: rules.arena.castle.y, radius: rules.castle.radius,
       hp: castleHp, maxHp: castleHp, lastHitTick: -1,
     };
+    this.walls = new WallState(data, this.world, players.length);
     this.mapRng = new Rng((options.seed ^ 0x68e31da4) >>> 0);
     this.map = buildWorldMap(data, this.world, this.mapRng, !this.lab);
     this.heroFlows = this.players.map((_, p) => (p === 0 ? this.map.toHero : new FlowField()));
@@ -365,6 +369,7 @@ export class Run {
    *   updateBuffs(this);          // sustain plan, Task 2: orb timers, heal over time, lifesteal budget and its event
    *   updateHazard(this);         // difficulties plan 2: the storm's bolts and waves
    *   updateRevive(this);         // multiplayer step 6: a teammate standing by a fallen hero revives him (co-op only)
+   *   updateWalls(this);          // crisis step 3: barricades regenerate, the enemies inside are counted
    *   regenCastle(this);          // Task 4
    *   this.tick++;
    *   checkEnd(this);             // castle (Task 4) -> hero (Task 5) -> the final boss fell (phase 2b-3); a loss wins over a win
@@ -470,6 +475,7 @@ export class Run {
     this.current = 0;
     if (!this.lab) updateHazard(this);
     updateRevive(this);
+    updateWalls(this);
     regenCastle(this);
     this.tick++;
     checkEnd(this);

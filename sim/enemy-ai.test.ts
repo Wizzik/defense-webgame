@@ -171,15 +171,15 @@ describe("enemy AI", () => {
   });
 });
 
-describe("hero defending near the castle (rules.enemies.heroDefendRange)", () => {
-  it("a sieger far from the hero goes for him while he stands within the range of the castle", () => {
+describe("no defend range (crisis step 3 dropped rules.enemies.heroDefendRange)", () => {
+  it("a sieger far from the hero keeps to the castle while he stands near it", () => {
     const run = newRun();
     run.hero.x = 0;
     run.hero.y = -2000 + 800; // 800 north of the castle
     const s = add(run, Role.Sieger, -1500, -2000); // west of the castle: the castle lies due east, the hero north-east
     for (let t = 0; t < 30; t++) tickAI(run);
-    expect(run.enemies.y[s]).toBeGreaterThan(-2000 + 50); // turns north towards the hero
-    expect(run.enemies.aggro[s]).toBe(0); // not by aggro: by the defend range
+    expect(run.enemies.x[s]).toBeGreaterThan(-1500 + 50); // east, towards the castle
+    expect(Math.abs(run.enemies.y[s]! + 2000)).toBeLessThan(50); // not north to the hero
   });
 
   it("a sieger turns to the castle once the hero is beyond the range", () => {

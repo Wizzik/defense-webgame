@@ -19,7 +19,16 @@ export interface MatrixCase {
   /** Defaults: world 1, normal. */
   world?: number;
   difficulty?: DifficultyId;
+  /**
+   * The castle's hp in place of the rules' (set on the run after it is made). Worlds 2-5 have no ring wall yet
+   * (crisis step 3): every sieger walks straight at the castle of 10 000 hp and the case would end in seconds, so their
+   * cases keep a standing castle and still cover the world's hazard.
+   */
+  castleHp?: number;
 }
+
+/** The castle of the cases in worlds without a ring wall (MatrixCase.castleHp). */
+const UNWALLED_CASTLE_HP = 1_000_000;
 
 export interface CaseResult {
   id: string;
@@ -45,25 +54,25 @@ export function matrixCases(data: GameData): MatrixCase[] {
     { id: "p11", hero: "gravecaller", seed: 3, startPhase: 11, gear: "full", maxTicks: 6000 },
     { id: "p16", hero: "tidecaller", seed: 4, startPhase: 16, gear: "full", maxTicks: 6000 },
     { id: "p21", hero: "sparkshot", seed: 5, startPhase: 21, gear: "full", maxTicks: 6000 },
-    { id: "w3-insane", hero: "stonehorn", seed: 6, durationSeconds: 300, gear: "none", maxTicks: 9000, world: 3, difficulty: "insane" },
-    { id: "w5-hell", hero: "redcleaver", seed: 7, startPhase: 6, gear: "full", maxTicks: 6000, world: 5, difficulty: "hell" },
+    { id: "w3-insane", hero: "stonehorn", seed: 6, durationSeconds: 300, gear: "none", maxTicks: 9000, world: 3, difficulty: "insane", castleHp: UNWALLED_CASTLE_HP },
+    { id: "w5-hell", hero: "redcleaver", seed: 7, startPhase: 6, gear: "full", maxTicks: 6000, world: 5, difficulty: "hell", castleHp: UNWALLED_CASTLE_HP },
     // obstacles and the summer storm from its first wave (difficulties plan 2)
     { id: "w1-storm", hero: "sparkshot", seed: 9, startPhase: 3, gear: "none", maxTicks: 4500 },
     // the sandstorm through a whole storm, and the thicket (difficulties plan 3a) (gravecaller since 2026-11-26: the mistwarden of seed 11 fell before the storm once every enemy went for her)
-    { id: "w2-sand", hero: "gravecaller", seed: 11, startPhase: 4, gear: "full", maxTicks: 6000, world: 2 },
-    { id: "w3-thicket", hero: "stonehorn", seed: 13, startPhase: 2, gear: "mid", maxTicks: 4500, world: 3 },
+    { id: "w2-sand", hero: "gravecaller", seed: 11, startPhase: 4, gear: "full", maxTicks: 6000, world: 2, castleHp: UNWALLED_CASTLE_HP },
+    { id: "w3-thicket", hero: "stonehorn", seed: 13, startPhase: 2, gear: "mid", maxTicks: 4500, world: 3, castleHp: UNWALLED_CASTLE_HP },
     // the blizzard through a whole storm, with chill (difficulties plan 3b)
     // (seed 16 since random items: with seed 15 the tidecaller fell before the blizzard ended; seed 17 since the
     // kiting autopilot of batch 2, and the sandstorm case wears full gear, else the hero falls before the storm ends)
-    { id: "w4-blizzard", hero: "tidecaller", seed: 17, startPhase: 3, gear: "full", maxTicks: 6000, world: 4 },
+    { id: "w4-blizzard", hero: "tidecaller", seed: 17, startPhase: 3, gear: "full", maxTicks: 6000, world: 4, castleHp: UNWALLED_CASTLE_HP },
     // green meteors and their pools of fire from phase 1 (difficulties plan 3b)
-    { id: "w5-meteors", hero: "gravecaller", seed: 17, startPhase: 1, gear: "mid", maxTicks: 3600, world: 5 },
+    { id: "w5-meteors", hero: "gravecaller", seed: 17, startPhase: 1, gear: "mid", maxTicks: 3600, world: 5, castleHp: UNWALLED_CASTLE_HP },
     // random items from chests with item power for T3 rows (world 3 insane from phase 11, random items plan stage 2);
     // full gear since the kiting autopilot (batch 2): with mid gear it falls before it opens a chest
     // (since the salvage bank of stage 4 it starts with 300 gold: its first chests come at once); rolled-mid
     // since 2026-11-28: full is mythic everywhere, where a chest offers only Level cards, and on mid (legendary
     // named items now) the autopilot keeps its named items
-    { id: "loot-t3", hero: "gravecaller", seed: 27, startPhase: 11, gear: "rolled-full", maxTicks: 4500, world: 3, difficulty: "insane", gold: 1500 },
+    { id: "loot-t3", hero: "gravecaller", seed: 27, startPhase: 11, gear: "rolled-full", maxTicks: 4500, world: 3, difficulty: "insane", gold: 1500, castleHp: UNWALLED_CASTLE_HP },
   );
   return cases;
 }
@@ -88,6 +97,10 @@ export function runCase(
     seed: c.seed, hero: c.hero, startPhase: c.startPhase, durationSeconds: c.durationSeconds, loadout,
     world: c.world, difficulty: c.difficulty, gold: c.gold,
   });
+  if (c.castleHp !== undefined) {
+    run.castle.hp = c.castleHp;
+    run.castle.maxHp = c.castleHp;
+  }
   const input: TickInput = { moveX: 0, moveY: 0, card: -1, actions: 0 };
   const checkpoints: number[] = [];
   let ticks = 0;

@@ -26,6 +26,9 @@ const ANNOUNCE_TICKS = 4 * TICKS_PER_SECOND;
 const CHILL_NEWS_TICKS = 20 * TICKS_PER_SECOND;
 /** The castle counts as under attack for this long after a hit. */
 const ATTACK_BANNER_TICKS = 2 * TICKS_PER_SECOND;
+/** The inside counter turns amber and red at these counts (the spec's warning lines; only shown, crisis step 3). */
+const INSIDE_AMBER = 25;
+const INSIDE_RED = 40;
 
 interface Bar {
   fill: HTMLElement;
@@ -90,6 +93,9 @@ export class Hud {
   private readonly phase: HTMLElement;
   private readonly castle: Bar;
   private readonly kills: HTMLElement;
+  /** Crisis step 3: the weighted count of enemies inside the ring wall and the gates' barricades. */
+  private readonly inside: HTMLElement;
+  private readonly gates: HTMLElement;
   private readonly cells: Cell[] = [];
   private readonly passives: PassiveCell[] = [];
   private readonly abilityRow: HTMLElement;
@@ -138,6 +144,9 @@ export class Hud {
     this.banner = el("div", "hud-banner", center);
     const right = el("div", "hud-corner hud-right", this.root);
     this.castle = bar(right, "castle");
+    this.inside = el("div", "hud-inside", right);
+    this.inside.id = "hud-inside";
+    this.gates = el("div", "hud-gates", right);
     this.kills = el("div", "hud-kills", right);
     this.muteKey = el("div", "hud-mute", right);
     const abilities = el("div", "hud-abilities", this.root);
@@ -255,6 +264,9 @@ export class Hud {
         }
       } else if (kind === EventKind.Faction) {
         faction = run.data.rules.factions[events.a[i]!]!.id;
+      } else if (kind === EventKind.BarricadeBroken) {
+        const gate = t(lang, `gate.${events.a[i]!}` as MessageKey);
+        this.announcer.push(t(lang, "announce.barricadeBroken", { gate }), ANNOUNCE_TICKS);
       } else if (kind === EventKind.Enrage) {
         const name = enemyName(run.data, run.world, run.finalBossType, lang);
         this.announcer.push(t(lang, "announce.enrage", { name }), ANNOUNCE_TICKS);
@@ -302,13 +314,31 @@ export class Hud {
     this.announce.hidden = news === "";
     this.bossBar.update(run, lang);
     const attacked = castle.lastHitTick >= 0 && run.tick - castle.lastHitTick <= ATTACK_BANNER_TICKS;
-    setText(this.banner, attacked ? t(lang, "hud.castleAttacked") : "");
-    this.banner.hidden = !attacked;
+    let barricadeHit = false;
+    for (let b = 0; b < run.walls.count; b++) {
+      const hit = run.walls.lastHitTick[b]!;
+      // only a barricade below half its hp: the gates are under attack most of the run
+      if (run.walls.hp[b]! > 0 && run.walls.hp[b]! < run.walls.maxHp / 2 && hit >= 0 && run.tick - hit <= ATTACK_BANNER_TICKS) barricadeHit = true;
+    }
+    setText(this.banner, attacked ? t(lang, "hud.castleAttacked") : barricadeHit ? t(lang, "hud.barricadeAttacked") : "");
+    this.banner.hidden = !attacked && !barricadeHit;
 
     setText(this.castle.label, `${t(lang, "hud.castle")} ${Math.max(0, Math.ceil(castle.hp))} / ${castle.maxHp}`);
     this.castle.fill.style.width = fraction(castle.hp, castle.maxHp);
     setText(this.muteKey, `${t(lang, "gear.key")} · ${t(lang, "settings.key")} · ${t(lang, "meter.key")} · ${t(lang, "hud.muteKey")}`);
     setText(this.kills, t(lang, "hud.kills", { n: run.stats.kills }));
+    const { walls } = run;
+    this.inside.hidden = walls.count === 0;
+    this.gates.hidden = walls.count !== 3;
+    if (walls.count > 0) {
+      setText(this.inside, t(lang, "hud.inside", { n: walls.inside }));
+      const tone = walls.inside >= INSIDE_RED ? "red" : walls.inside >= INSIDE_AMBER ? "amber" : "";
+      if (this.inside.dataset.tone !== tone) this.inside.dataset.tone = tone;
+    }
+    if (walls.count === 3) {
+      const gate = (b: number): string => walls.hp[b]! <= 0 ? t(lang, "hud.gateBroken") : `${Math.ceil((walls.hp[b]! / walls.maxHp) * 100)} %`;
+      setText(this.gates, t(lang, "hud.gates", { n: gate(0), e: gate(1), w: gate(2) }));
+    }
 
     const hazard = run.data.worlds[run.world - 1]!.hazard;
     const pending = hazardPending(run);

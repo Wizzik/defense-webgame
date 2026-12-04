@@ -13,7 +13,8 @@ export class ProgressSession {
   persistent: boolean;
   readonly droppedOnLoad: number;
   private readonly worldCount: number;
-  private readonly unlockAll: boolean;
+  /** Debug: every course is open (worlds without a ring wall too, crisis step 3). */
+  readonly unlockAll: boolean;
   private readonly backend: SaveBackend<ProgressData> | null;
   private pending: Promise<void> = Promise.resolve();
 

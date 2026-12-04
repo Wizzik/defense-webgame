@@ -108,14 +108,15 @@ describe("hero collisions", () => {
 
   it("walks 1.15 times as far on a path", () => {
     const run = createRun(wallData(), { seed: 1 });
-    run.hero.x = 0;
+    // the east path runs along y = 0 (world 1)
+    run.hero.x = 1200;
+    run.hero.y = 0;
+    walk(run, 1, 0, 30);
+    const onPath = run.hero.x - 1200;
+    run.hero.x = 1200;
     run.hero.y = -1000;
-    walk(run, 0, -1, 30);
-    const onPath = -1000 - run.hero.y;
-    run.hero.x = 1000;
-    run.hero.y = -1000;
-    walk(run, 0, -1, 30);
-    const off = -1000 - run.hero.y;
+    walk(run, 1, 0, 30);
+    const off = run.hero.x - 1200;
     expect(onPath / off).toBeCloseTo(1.15, 6);
   });
 });
@@ -134,15 +135,16 @@ describe("enemy collisions", () => {
     const run = createRun(wallData(), { seed: 1 });
     run.hero.x = 2500;
     run.hero.y = 2500;
-    placeIsland(run.map, 0, -1200, 150, IslandKind.Rock);
-    const slot = spawnAt(run, 0, Role.Sieger, 0, -2000);
+    run.walls.hp.fill(0); // the gates stand open
+    placeIsland(run.map, 2000, 0, 150, IslandKind.Rock);
+    const slot = spawnAt(run, 0, Role.Sieger, 2800, 0);
     const def = run.data.enemies[run.enemies.type[slot]!]!;
     let reached = false;
     for (let s = 0; s < 600 && !reached; s++) {
       updateEnemies(run);
       const x = run.enemies.x[slot]!;
       const y = run.enemies.y[slot]!;
-      expect(len(x, y + 1200), `step ${s}`).toBeGreaterThanOrEqual(150 + def.collision - 2);
+      expect(len(x - 2000, y), `step ${s}`).toBeGreaterThanOrEqual(150 + def.collision - 2);
       reached = len(x, y) <= run.castle.radius + def.collision + def.attack.range + 1;
     }
     expect(reached).toBe(true);

@@ -18,16 +18,17 @@
   color: "#1e3b40"
   ready: true
   # The fixed skeleton of world 1 (spec 4.5; north is +y): the old wall with two gates 250 wide at x = -625 and 625,
-  # its ends about 1960 from the castle (inside the arrival ring), four paths (+15 % speed). Worlds 2-5 share it until
-  # the worlds plan 3.
+  # its ends about 1960 from the castle (inside the arrival ring), and (crisis step 3) the castle's ring wall: radius
+  # 700 with three gates 300 wide, north, east and west, one barricade in each (castleWall; its 21 segments, arcs of
+  # about 13-14 degrees, follow the old wall in `segments`). Paths (+15 % speed) lead to the three gates.
   map:
     paths:
       width: 160
       speedBonus: 0.15
       lines:
-        - [[0, 200], [-625, 1300], [-625, 1700], [-1100, 2800]]
-        - [[0, 200], [625, 1300], [625, 1700], [1100, 2800]]
-        - [[0, -200], [0, -2850]]
+        - [[0, 200], [0, 1000], [-625, 1300], [-625, 1700], [-1100, 2800]]
+        - [[0, 200], [0, 1000], [625, 1300], [625, 1700], [1100, 2800]]
+        - [[200, 0], [2850, 0]]
         - [[-200, 0], [-2850, -300]]
     feature:
       thickness: 90
@@ -37,12 +38,37 @@
         - [-500, 1500, 500, 1500]
         - [750, 1500, 1400, 1500]
         - [1400, 1500, 1650, 1050]
+        - [684, 150, 632, 301]
+        - [632, 301, 548, 436]
+        - [548, 436, 436, 548]
+        - [436, 548, 301, 632]
+        - [301, 632, 150, 684]
+        - [-150, 684, -301, 632]
+        - [-301, 632, -436, 548]
+        - [-436, 548, -548, 436]
+        - [-548, 436, -632, 301]
+        - [-632, 301, -684, 150]
+        - [-684, -150, -627, -312]
+        - [-627, -312, -531, -456]
+        - [-531, -456, -404, -571]
+        - [-404, -571, -253, -653]
+        - [-253, -653, -86, -695]
+        - [-86, -695, 86, -695]
+        - [86, -695, 253, -653]
+        - [253, -653, 404, -571]
+        - [404, -571, 531, -456]
+        - [531, -456, 627, -312]
+        - [627, -312, 684, -150]
+    castleWall:
+      radius: 700
+      gateWidth: 300
+      gates: [[0, 700], [700, 0], [-700, 0]]
     islands:
       count: { min: 30, max: 40 }
       radius: { min: 40, max: 220 }
       gap: 120
       kinds: { rock: 5, trees: 4, ruin: 2 }
-    clear: { castle: 600, ringInner: 2200, ringOuter: 2600, pathMargin: 60, featureMargin: 150 }
+    clear: { castle: 1000, ringInner: 2200, ringOuter: 2600, pathMargin: 60, featureMargin: 150 }
   # Bolts in waves from phase 3: a blue-white warning circle 1.2 s before each strike (spec 4.7).
   hazard:
     kind: storm

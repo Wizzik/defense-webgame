@@ -69,6 +69,19 @@ export const RulesSchema = z.object({
     { path: ["spawn"], message: "arena.spawn: the ring does not fit the arena" },
   ),
   castle: z.object({ hp: positive, radius: positive, regenPercentPerMinute: nonNegative }).strict(),
+  /**
+   * The ring wall's barricades and the inside counter (crisis step 3, sim/walls.ts). barricade: one per gate of the
+   * world's `map.castleWall`; enemies outside whose target is inside attack the live one nearest to them within
+   * `aggroRange`. inside: the weights per enemy class of the count shown in the HUD.
+   */
+  walls: z.object({
+    barricade: z.object({
+      hp: positive, radius: positive, regenPercentPerMinute: nonNegative, aggroRange: positive,
+    }).strict(),
+    inside: z.object({
+      weights: z.object({ common: positive, elite: positive, boss: positive }).strict(),
+    }).strict(),
+  }).strict(),
   hero: z.object({
     collision: positive,
     baseRegen: nonNegative,
@@ -110,8 +123,6 @@ export const RulesSchema = z.object({
     maxAlive: z.number().int().positive(),
     siegerAggroRange: positive,
     leashRange: positive,
-    /** While the hero stands within this distance of the castle, every enemy goes for him instead of the castle. */
-    heroDefendRange: positive,
     /** New enemies get 1 + hp (damage) x (hero level - 1) times their hp (damage), on top of the time scaling. */
     levelScaling: z.object({ hp: z.number().min(0), damage: z.number().min(0) }).strict(),
     /** Knockback for the base attack and for an ability: initial speed = value / `seconds` (world units),
@@ -353,7 +364,7 @@ export const RulesSchema = z.object({
   }).strict(),
   /**
    * Co-op (multiplayer migration step 6, sim/difficulty.ts, sim/revive.ts): with n players enemy hp, damage, pack
-   * sizes, elite hp and the castle's hp (`castleHp`, step 8) are each x (1 + perPlayer.x x (n - 1)) on top of the
+   * sizes, elite hp, the castle's hp (`castleHp`, step 8) and the barricades' hp (`barricadeHp`, crisis step 3) are each x (1 + perPlayer.x x (n - 1)) on top of the
    * difficulty; `chests` more chests lie on
    * the map per extra player. `extraPlayers` (2026-11-28) is the count of extra players (n - 1 before) that the
    * multipliers and the XP share use for 2, 3 and 4 players, so a bigger group need not grow harder in a straight
@@ -363,7 +374,7 @@ export const RulesSchema = z.object({
   coop: z.object({
     extraPlayers: z.array(nonNegative).length(3),
     perPlayer: z.object({
-      hp: nonNegative, damage: nonNegative, packSize: nonNegative, eliteHp: nonNegative, castleHp: nonNegative,
+      hp: nonNegative, damage: nonNegative, packSize: nonNegative, eliteHp: nonNegative, castleHp: nonNegative, barricadeHp: nonNegative,
       chests: z.number().int().min(0).max(4),
     }).strict(),
     revive: z.object({ seconds: positive, radius: positive, hpShare: z.number().gt(0).max(1) }).strict(),

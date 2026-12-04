@@ -23,7 +23,7 @@ describe("decodeMessage", () => {
   ];
 
   it("is version 7 (the crisis pace changes the game: old clients must not join)", () => {
-    expect(PROTOCOL_VERSION).toBe(7);
+    expect(PROTOCOL_VERSION).toBe(8);
   });
 
   it.each(valid.map((m) => [m.t, m] as const))("round-trips %s", (_t, m) => {

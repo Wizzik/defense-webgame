@@ -543,6 +543,7 @@ describe("world maps", () => {
       paths: { width: number; lines: Pt[][] };
       feature: { thickness: number; segments: [number, number, number, number][] };
       clear: { castle: number; ringInner: number; ringOuter: number };
+      castleWall?: { radius: number; gateWidth: number; gates: Pt[] };
     };
   };
   const worlds = JSON.parse(read("worlds.json")) as WorldJson[];
@@ -554,6 +555,27 @@ describe("world maps", () => {
     return Math.hypot(x1 + t * dx - cx, y1 + t * dy - cy);
   };
 
+  // A segment of the castle's ring wall (crisis step 3): both ends on its circle.
+  const onCastleWall = (w: WorldJson, [x1, y1, x2, y2]: [number, number, number, number]): boolean => {
+    const ring = w.map.castleWall;
+    if (ring === undefined) return false;
+    return Math.abs(Math.hypot(x1 - cx, y1 - cy) - ring.radius) < 2 && Math.abs(Math.hypot(x2 - cx, y2 - cy) - ring.radius) < 2;
+  };
+
+  it("the castle's ring wall leaves its gates open, each gate gateWidth wide between two segment ends", () => {
+    for (const w of worlds) {
+      const ring = w.map.castleWall;
+      if (ring === undefined) continue;
+      const ends = w.map.feature.segments.filter((s) => onCastleWall(w, s)).flatMap((s): Pt[] => [[s[0], s[1]], [s[2], s[3]]]);
+      for (const [gx, gy] of ring.gates) {
+        expect(Math.abs(Math.hypot(gx - cx, gy - cy) - ring.radius), w.id).toBeLessThan(2);
+        const near = ends.map(([x, y]) => Math.hypot(x - gx, y - gy)).sort((a, b) => a - b);
+        expect(near[0]!, `${w.id} gate ${gx},${gy}`).toBeGreaterThan(ring.gateWidth / 2 - 5);
+        expect(near[1]!, `${w.id} gate ${gx},${gy}`).toBeLessThan(ring.gateWidth / 2 + 5);
+      }
+    }
+  });
+
   // The river of Red Waste crosses the whole arena (and the arrival ring) on purpose: enemies north of it walk over
   // the bridges. Closed features (the wall, the tree ring) stay inside the ring.
   const crossesArena = new Set(["red-waste"]);
@@ -562,6 +584,7 @@ describe("world maps", () => {
     for (const w of worlds) {
       const half = w.map.feature.thickness / 2;
       for (const s of w.map.feature.segments) {
+        if (onCastleWall(w, s)) continue;
         expect(nearestToCastle(s), w.id).toBeGreaterThan(w.map.clear.castle + half);
         if (crossesArena.has(w.id)) continue;
         const far = Math.max(Math.hypot(s[0] - cx, s[1] - cy), Math.hypot(s[2] - cx, s[3] - cy));
@@ -575,6 +598,7 @@ describe("world maps", () => {
       const segs = w.map.feature.segments;
       for (let i = 0; i + 1 < segs.length; i++) {
         const a = segs[i]!, b = segs[i + 1]!;
+        if (onCastleWall(w, a) !== onCastleWall(w, b)) continue;
         const gap = Math.hypot(b[0] - a[2], b[1] - a[3]);
         if (gap === 0) continue;
         expect(gap, `${w.id} gate ${i}`).toBeGreaterThanOrEqual(200);

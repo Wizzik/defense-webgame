@@ -185,6 +185,20 @@
 .hud-kills {
   font-weight: 600;
 }
+/* crisis step 3: enemies inside the ring wall (amber from 25, red from 40) and the gates' barricades */
+.hud-inside {
+  font-weight: 600;
+}
+.hud-inside[data-tone="amber"] {
+  color: #f2b84b;
+}
+.hud-inside[data-tone="red"] {
+  color: #ff5a4f;
+}
+.hud-gates {
+  font-size: 12px;
+  color: var(--muted);
+}
 .hud-center {
   position: absolute;
   top: 14px;

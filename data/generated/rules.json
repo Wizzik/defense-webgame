@@ -44,9 +44,24 @@
     }
   },
   "castle": {
-    "hp": 58000,
+    "hp": 10000,
     "radius": 180,
     "regenPercentPerMinute": 1
+  },
+  "walls": {
+    "barricade": {
+      "hp": 20000,
+      "radius": 180,
+      "regenPercentPerMinute": 1,
+      "aggroRange": 300
+    },
+    "inside": {
+      "weights": {
+        "common": 1,
+        "elite": 3,
+        "boss": 10
+      }
+    }
   },
   "hero": {
     "collision": 32,
@@ -82,7 +97,6 @@
     "maxAlive": 600,
     "siegerAggroRange": 250,
     "leashRange": 900,
-    "heroDefendRange": 1000,
     "levelScaling": {
       "hp": 0.035,
       "damage": 0.035
@@ -1021,6 +1035,7 @@
       "packSize": 0.225,
       "eliteHp": 0.1875,
       "castleHp": 0.25,
+      "barricadeHp": 0.25,
       "chests": 1
     },
     "revive": {

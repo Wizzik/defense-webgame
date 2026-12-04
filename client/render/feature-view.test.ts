@@ -44,8 +44,9 @@ describe("featureInstances", () => {
       pieces += Math.ceil(Math.sqrt(dx * dx + dy * dy) / WALL_PIECE);
     }
     expect(list.filter((i) => i.model === "wall")).toHaveLength(pieces);
-    expect(list.filter((i) => i.model === "gate-post")).toHaveLength(6);
-    expect(list).toHaveLength(pieces + 6);
+    // the old wall: two gates (four ends) and its two outer ends; the ring wall (crisis step 3): three gates, six ends
+    expect(list.filter((i) => i.model === "gate-post")).toHaveLength(12);
+    expect(list).toHaveLength(pieces + 12);
   });
 });
 

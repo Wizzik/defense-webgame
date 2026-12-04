@@ -67,11 +67,12 @@ function fixture(): any {
         spawn: { radius: 2000, spread: 150 },
       },
       castle: { hp: 3000, radius: 180, regenPercentPerMinute: 2 },
+      walls: { barricade: { hp: 6000, radius: 180, regenPercentPerMinute: 1, aggroRange: 300 }, inside: { weights: { common: 1, elite: 3, boss: 10 } } },
       hero: { collision: 32, baseRegen: 0.25, regenPerStr: 0.05, spellPowerPerInt: 0.01, cooldownSpeedPerInt: 0.01,
         dash: { distance: 350, seconds: 0.15, cooldownSeconds: 4, charges: { fromLevel: 20, count: 3 } },
         blink: { fromLevel: 40, cooldownSeconds: 10, aheadDistance: 900, radius: 300, damage: 300, stunSeconds: 0.5 } },
       autocast: { novaMinEnemies: 1, healBelow: 0.6, shieldBelow: 0.35 },
-      enemies: { maxAlive: 150, siegerAggroRange: 250, leashRange: 900, heroDefendRange: 1000, levelScaling: { hp: 0.009, damage: 0.009 }, knockback: { attack: 40, ability: 90, seconds: 0.15 }, bossStunScale: 0.25 },
+      enemies: { maxAlive: 150, siegerAggroRange: 250, leashRange: 900, levelScaling: { hp: 0.009, damage: 0.009 }, knockback: { attack: 40, ability: 90, seconds: 0.15 }, bossStunScale: 0.25 },
       events: [
         { atSeconds: 60, kind: "rush", elites: 1, heavies: 2 },
         { atSeconds: 100, kind: "boss", enemy: "warlord" },
@@ -121,7 +122,7 @@ function fixture(): any {
       },
       coop: {
         extraPlayers: [1, 2, 3],
-        perPlayer: { hp: 0.6, damage: 0.15, packSize: 0.5, eliteHp: 0.4, castleHp: 0, chests: 1 },
+        perPlayer: { hp: 0.6, damage: 0.15, packSize: 0.5, eliteHp: 0.4, castleHp: 0, barricadeHp: 0, chests: 1 },
         revive: { seconds: 5, radius: 120, hpShare: 0.5 },
       },
       loot: {
