@@ -75,7 +75,7 @@ describe("timeline", () => {
     expect(aliveOfType(run, typeOf(run, "captain"))).toEqual([0, 1, 2]);
     expect(aliveOfType(run, typeOf(run, "lancer"))).toEqual([3, 4, 5, 6]);
     for (let i = 0; i < 7; i++) expect(run.enemies.role[i]).toBe(Role.Sieger);
-    expect(run.enemies.hp[0]).toBe(run.data.enemies[typeOf(run, "captain")]!.hp * timeScale(run.data.rules, run.tick));
+    expect(run.enemies.hp[0]).toBeCloseTo(run.data.enemies[typeOf(run, "captain")]!.hp * (run.data.rules.enemies.base?.hp ?? 1) * timeScale(run.data.rules, run.tick), 6);
     expect(run.stats.spawned).toBe(7);
     expect(run.nextEvent).toBe(1);
     expect(at(run, 180 + 1 / TICKS_PER_SECOND)).toEqual([]);
@@ -116,9 +116,9 @@ describe("timeline", () => {
     expect(aliveOfType(run, marshal)).toEqual([slot]);
     expect(run.enemies.role[slot]).toBe(Role.Hunter);
     const scale = timeScale(run.data.rules, run.tick);
-    expect(run.enemies.hp[slot]).toBe(run.data.enemies[marshal]!.hp * scale);
+    expect(run.enemies.hp[slot]).toBeCloseTo(run.data.enemies[marshal]!.hp * (run.data.rules.enemies.base?.hp ?? 1) * scale, 6);
     expect(run.enemies.maxHp[slot]).toBe(run.enemies.hp[slot]);
-    expect(run.enemies.damageScale[slot]).toBe(scale);
+    expect(run.enemies.damageScale[slot]).toBeCloseTo((run.data.rules.enemies.base?.damage ?? 1) * scale, 12);
     expect(run.enemies.x[slot]).toBe(came[0]!.x);
     const { castle, spawn } = run.data.rules.arena;
     const dx = came[0]!.x - castle.x;

@@ -351,8 +351,8 @@ describe("spawner", () => {
     spawnEnemies(run);
     expect(run.enemies.aliveCount).toBeGreaterThan(0);
     const def = run.data.enemies[run.enemies.type[0]!]!;
-    expect(run.enemies.hp[0]).toBeCloseTo(def.hp * 1.5, 6);
-    expect(run.enemies.damageScale[0]).toBeCloseTo(1.5, 6);
+    expect(run.enemies.hp[0]).toBeCloseTo(def.hp * (run.data.rules.enemies.base?.hp ?? 1) * 1.5, 6);
+    expect(run.enemies.damageScale[0]).toBeCloseTo((run.data.rules.enemies.base?.damage ?? 1) * 1.5, 6);
   });
 
   it("same seed spawns at the same positions", () => {

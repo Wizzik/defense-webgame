@@ -8,6 +8,15 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Weaker enemies, weaker gates; steps 5-8c merged (2026-12-05)
+
+Petr: enemies' base hp and damage -15 % (`rules.enemies.base` 0.85 / 0.85, every difficulty), palisades 15 000 hp.
+Digest `5d7ca3ca`. Not measured with `sim:run` (Petr asked to merge right away). PR #69 (crisis steps 5-8c) merged to
+`main` at Petr's word "mergni".
+
+**Petr checks:** a normal run feels a little easier than before (enemies die faster, hit softer); the gates break
+sooner (15 000 hp).
+
 ## Crisis step 8c: four tower spots on the diagonals (branch `claude/crisis-step-5-crises`, draft PR #69)
 
 DECISIONS "Crisis step 8c". World 1 has 3 gates (N, E, W); the towers now stand on the four diagonals (NE, NW, SW,

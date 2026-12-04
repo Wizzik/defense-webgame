@@ -302,6 +302,8 @@ export const RulesSchema = z.object({
     shieldBelow: z.number().min(0).max(1),
   }).strict(),
   enemies: z.object({
+    /** Every enemy's base hp and damage x this on every difficulty (Petr 2026-12-05: -15 %). Missing: x 1. */
+    base: z.object({ hp: positive, damage: positive }).strict().optional(),
     maxAlive: z.number().int().positive(),
     siegerAggroRange: positive,
     leashRange: positive,

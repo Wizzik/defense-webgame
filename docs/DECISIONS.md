@@ -8,6 +8,12 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Weaker enemies, weaker gates (2026-12-05; Petr: "sniž enemy základní hp a dmg ještě o 15% a hp bran sniž na 15000, pak mergni")
+- **Enemies:** every enemy's hp and damage x**0.85** on every difficulty, bosses and crisis units included
+  (`rules.enemies.base { hp, damage }`, applied in `sim/difficulty.ts` `enemyHp` / `enemyDamageScale`; the
+  difficulty table and `data/generated/enemies.json` stay as they were, so `data:build` needs no map change).
+- **Gates:** a palisade has **15 000** hp (was 20 000), x the co-op rule as before.
+
 ## Crisis step 8c: four tower spots on the diagonals (2026-12-04; Petr: "Nemůžeš věžky dát do úhlopříčky mezi dvě brány, aby pak jejich range byl dostatečný při 3/4 věžích na 360°, nevím kolik máme bran"; numbers Claude's [tune])
 - World 1 has **3 gates** (N, E, W). Three spots on the diagonals would leave a 135-degree gap in the south, so
   **four** spots on the diagonals NE, NW, SW, SE at radius **1190**: (841, 841), (-841, 841), (-841, -841),

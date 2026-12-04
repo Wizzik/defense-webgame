@@ -26,7 +26,7 @@ describe("debugSpawnEach", () => {
       expect(e.type[i]).toBe(human[i]);
       expect(e.role[i]).toBe(Role.Hunter);
       expect(e.y[i]).toBe(run.hero.y + 600);
-      expect(e.hp[i]).toBe(run.data.enemies[human[i]!]!.hp);
+      expect(e.hp[i]).toBeCloseTo(run.data.enemies[human[i]!]!.hp * (run.data.rules.enemies.base?.hp ?? 1), 9);
       if (i > 0) expect(e.x[i]! - e.x[i - 1]!).toBe(300);
     }
     // the row is centred on the hero

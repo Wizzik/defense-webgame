@@ -38,7 +38,7 @@ castle: { hp: 10000, radius: 180, regenPercentPerMinute: 1 }
 # aggroRange. inside: every enemy within the wall counts by weights (common, faction elite, boss), shown in the HUD
 # (the loss at 50 of the spec waits for Petr's word).
 walls:
-  barricade: { hp: 20000, radius: 60, regenPercentPerMinute: 1, aggroRange: 300 }
+  barricade: { hp: 15000, radius: 60, regenPercentPerMinute: 1, aggroRange: 300 }
   inside: { weights: { common: 1, elite: 3, boss: 10 } }
 # build (crisis step 4, sim/build.ts and sim/towers.ts; plan 2026-12-04-crisis-step-4-building.md): a living hero
 # within reachMargin of a site's edge (a barricade's radius, a tower spot's spotRadius) works there; teamSpeed by the
@@ -164,7 +164,8 @@ autocast: { novaMinEnemies: 1, healBelow: 0.6, shieldBelow: 0.35 }
 # 0.009 -> 0.02 a hero level, from the start: about +7 % at level 10 (minute 2), +22 % at level 25 (minute 5), +32 % at
 # level 40 against before. A player is about 25 % stronger than the autopilot (Petr), so its wins may drop.
 # Petr 2026-11-30: levelScaling 0.02 -> 0.035 a hero level.
-enemies: { maxAlive: 600, siegerAggroRange: 250, leashRange: 900, levelScaling: { hp: 0.035, damage: 0.035 }, knockback: { attack: 40, ability: 90, seconds: 0.15 }, bossStunScale: 0.25, bossStunImmuneSeconds: 3 }
+# base: every enemy's hp and damage x this on every difficulty (Petr 2026-12-05: "sniž enemy základní hp a dmg ještě o 15%")
+enemies: { base: { hp: 0.85, damage: 0.85 }, maxAlive: 600, siegerAggroRange: 250, leashRange: 900, levelScaling: { hp: 0.035, damage: 0.035 }, knockback: { attack: 40, ability: 90, seconds: 0.15 }, bossStunScale: 0.25, bossStunImmuneSeconds: 3 }
 # A phase sends `packs` packs every interval, each from its own side: `mix` weights the enemy types, `pack` is
 # the size and the interval, `hunterShare` the chance that a pack hunts the hero, `elites` the elites
 # (the elite of the phase's faction) that come with the first pack of the phase.

@@ -145,14 +145,14 @@ describe("run world and difficulty", () => {
       const type = run.enemies.type[slot]!;
       const def = run.data.enemies[type]!;
       const elite = run.isElite[type] === 1 ? 1.5 : 1;
-      expect(run.enemies.maxHp[slot], def.id).toBeCloseTo(def.hp * scale * 3.75 * elite, 6);
-      expect(run.enemies.damageScale[slot], def.id).toBeCloseTo(scale * 3.75, 12);
+      expect(run.enemies.maxHp[slot], def.id).toBeCloseTo(def.hp * (run.data.rules.enemies.base?.hp ?? 1) * scale * 3.75 * elite, 6);
+      expect(run.enemies.damageScale[slot], def.id).toBeCloseTo((run.data.rules.enemies.base?.damage ?? 1) * scale * 3.75, 12);
     }
     expect(slots.some((s) => run.isElite[run.enemies.type[s]!] === 1)).toBe(true);
     const bossType = run.data.enemies.findIndex((e) => e.id === "iron-marshal");
     const boss = spawnBoss(run, bossType, Role.Hunter);
-    expect(run.enemies.maxHp[boss]).toBeCloseTo(run.data.enemies[bossType]!.hp * scale * 3.75 * 1.5, 6);
-    expect(run.enemies.damageScale[boss]).toBeCloseTo(scale * 3.75, 12);
+    expect(run.enemies.maxHp[boss]).toBeCloseTo(run.data.enemies[bossType]!.hp * (run.data.rules.enemies.base?.hp ?? 1) * scale * 3.75 * 1.5, 6);
+    expect(run.enemies.damageScale[boss]).toBeCloseTo((run.data.rules.enemies.base?.damage ?? 1) * scale * 3.75, 12);
   });
 
   it("insane adds a rush at 90 s announced 7 s ahead; normal does not", () => {

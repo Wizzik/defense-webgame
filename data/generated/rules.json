@@ -50,7 +50,7 @@
   },
   "walls": {
     "barricade": {
-      "hp": 20000,
+      "hp": 15000,
       "radius": 60,
       "regenPercentPerMinute": 1,
       "aggroRange": 300
@@ -368,6 +368,10 @@
     "shieldBelow": 0.35
   },
   "enemies": {
+    "base": {
+      "hp": 0.85,
+      "damage": 0.85
+    },
     "maxAlive": 600,
     "siegerAggroRange": 250,
     "leashRange": 900,
