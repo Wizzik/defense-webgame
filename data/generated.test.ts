@@ -202,7 +202,7 @@ describe("generated game data", () => {
     }
     for (const id of p.passives) {
       expect(abilities.get(id)?.kind, id).toBe("passive");
-      expect(abilities.get(id)?.levels, id).toBe(5); // design/scaling.yaml abilities.passiveLevels
+      expect(abilities.get(id)?.levels, id).toBe(9); // design/scaling.yaml abilities.passiveLevels
     }
     expect(new Set(p.sharedSpells.map((id) => abilities.get(id)?.kind))).toContain("chain");
     expect(new Set(p.sharedSpells.map((id) => abilities.get(id)?.kind))).toContain("instant");

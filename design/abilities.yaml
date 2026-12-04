@@ -716,57 +716,57 @@
   description: { en: "Your basic attacks hit harder.", cs: "Tvé základní útoky udeří silněji." }
   kind: passive
   targeting: self
-  cooldown: { design: [0, 0, 0, 0, 0] }
+  cooldown: { design: [0, 0, 0, 0, 0, 0, 0, 0, 0] }
   params:
-    attackBonus: { design: [0.08, 0.16, 0.24, 0.32, 0.40] }
+    attackBonus: { design: [0.08, 0.16, 0.24, 0.32, 0.40, 0.48, 0.56, 0.64, 0.72] }
 
 - id: arcane-focus
   name: { en: Arcane Focus, cs: Soustředění }
   description: { en: "All your spells deal more damage and heal more.", cs: "Všechna tvá kouzla dávají větší poškození a víc léčí." }
   kind: passive
   targeting: self
-  cooldown: { design: [0, 0, 0, 0, 0] }
+  cooldown: { design: [0, 0, 0, 0, 0, 0, 0, 0, 0] }
   params:
-    spellPowerBonus: { design: [0.08, 0.16, 0.24, 0.32, 0.40] }
+    spellPowerBonus: { design: [0.08, 0.16, 0.24, 0.32, 0.40, 0.48, 0.56, 0.64, 0.72] }
 
 - id: haste
   name: { en: Haste, cs: Spěch }
   description: { en: "Your spells come back faster.", cs: "Tvá kouzla se rychleji obnovují." }
   kind: passive
   targeting: self
-  cooldown: { design: [0, 0, 0, 0, 0] }
+  cooldown: { design: [0, 0, 0, 0, 0, 0, 0, 0, 0] }
   params:
-    cooldownBonus: { design: [0.05, 0.10, 0.15, 0.20, 0.25] }
+    cooldownBonus: { design: [0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45] }
 
 - id: vigor
   name: { en: Vigor, cs: Houževnatost }
   description: { en: "More health, and it comes back faster.", cs: "Víc zdraví, které se rychleji obnovuje." }
   kind: passive
   targeting: self
-  cooldown: { design: [0, 0, 0, 0, 0] }
+  cooldown: { design: [0, 0, 0, 0, 0, 0, 0, 0, 0] }
   params:
-    hpBonus: { design: [0.08, 0.16, 0.24, 0.32, 0.40] }
-    regenBonus: { design: [1, 2, 3, 4, 5] }
+    hpBonus: { design: [0.08, 0.16, 0.24, 0.32, 0.40, 0.48, 0.56, 0.64, 0.72] }
+    regenBonus: { design: [1, 2, 3, 4, 5, 6, 7, 8, 9] }
 
 - id: fleet-foot
   name: { en: Fleet Foot, cs: Lehký krok }
   description: { en: "You move and attack faster.", cs: "Pohybuješ se a útočíš rychleji." }
   kind: passive
   targeting: self
-  cooldown: { design: [0, 0, 0, 0, 0] }
+  cooldown: { design: [0, 0, 0, 0, 0, 0, 0, 0, 0] }
   params:
-    moveSpeedBonus: { design: [0.04, 0.08, 0.12, 0.16, 0.20] }
-    attackSpeedBonus: { design: [0.06, 0.12, 0.18, 0.24, 0.30] }
+    moveSpeedBonus: { design: [0.04, 0.08, 0.12, 0.16, 0.20, 0.24, 0.28, 0.32, 0.36] }
+    attackSpeedBonus: { design: [0.06, 0.12, 0.18, 0.24, 0.30, 0.36, 0.42, 0.48, 0.54] }
 
 - id: fortune
   name: { en: Fortune, cs: Štěstěna }
   description: { en: "More gold from every coin, and pickups fly to you from farther away.", cs: "Víc zlata z každé mince a věci k tobě létají z větší dálky." }
   kind: passive
   targeting: self
-  cooldown: { design: [0, 0, 0, 0, 0] }
+  cooldown: { design: [0, 0, 0, 0, 0, 0, 0, 0, 0] }
   params:
-    goldBonus: { design: [0.08, 0.16, 0.24, 0.32, 0.40] }
-    magnetBonus: { design: [40, 80, 120, 160, 200] }
+    goldBonus: { design: [0.08, 0.16, 0.24, 0.32, 0.40, 0.48, 0.56, 0.64, 0.72] }
+    magnetBonus: { design: [40, 80, 120, 160, 200, 240, 280, 320, 360] }
 
 # New heroes (2026-11-28, docs/superpowers/plans/2026-11-28-new-heroes.md). Their blocks come after the shared spells
 # and passives so the indices of the older abilities (the state hash mixes them) stay.
