@@ -22,7 +22,9 @@ describe("nova", () => {
     expect(run.events.value[casts[0]]).toBe(p.radius[0]);
     const hits = eventsOf(run, EventKind.Hit).filter((k) => run.events.u[k] === 1); // spell hits only
     expect(hits.length).toBe(1);
-    expect(run.events.value[hits[0]]).toBeCloseTo(p.damage[0] * run.hero.stats.spellPower, 9);
+    // times the ability's own power (design/abilities.yaml `power`)
+    const own = data.abilities.find((a) => a.id === "skull-ring")!.power ?? 1;
+    expect(run.events.value[hits[0]]).toBeCloseTo(p.damage[0] * run.hero.stats.spellPower * own, 9);
     expect(run.events.a[hits[0]]).toBe(e);
   });
 

@@ -8,7 +8,11 @@
 **Goal:** four heroes (Stonehorn, Frostweaver, Arcfang, Gravecaller) that play differently: each has one core
 mechanic his four spells feed and spend, and two builds. Done when Petr names what each one does differently.
 
-**Order:** Task A (quick fixes, approved 2026-11-30) at once. Tasks B and C only after Petr approves the designs
+**Petr, 2026-12-04:** "Hrdiny zatím moc nepředělávej, jen jim vybalancuj spelly s attackem": sections 1, 3 and 4
+are postponed; the step ends with Task A and a meter balance of the four (DECISIONS, Crisis step 2: the four pilot
+heroes).
+
+**Order (before that decision):** Task A (quick fixes, approved 2026-11-30) at once. Tasks B and C only after Petr approves the designs
 below. The other 20 heroes stay playable and unchanged.
 
 ## 1. Návrhy hrdinů (pro Petra ke schválení)

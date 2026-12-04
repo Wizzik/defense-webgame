@@ -54,7 +54,7 @@
   description: { en: "Each of your spells sends a stunning shockwave around you.", cs: "Každé tvé kouzlo vyšle kolem tebe omračující otřes." }
   kind: on_cast
   targeting: on_cast
-  power: 2   # the meter pass of the first eight heroes (2026-11-29)
+  power: 3   # crisis step 2 meter pass (2026-12-04, --gear mid): was 2
   params:
     damage: { design: [150, 300, 450, 600, 750] }
     radius: { design: [350, 350, 350, 350, 350] }
@@ -78,7 +78,7 @@
   description: { en: "A massive blow to everything around you.", cs: "Mohutný úder do všeho kolem tebe." }
   kind: nova
   targeting: around_self
-  power: 3   # the meter pass of the first eight heroes (2026-11-29)
+  power: 4.5   # crisis step 2 meter pass (2026-12-04, --gear mid): was 3
   params:
     damage: DataA
     radius: area
@@ -172,6 +172,7 @@
   description: { en: "A ring of skulls bursts out around you.", cs: "Kolem tebe vyletí prstenec lebek." }
   kind: nova
   targeting: around_self
+  power: 1.5   # crisis step 2 meter pass (2026-12-04, --gear mid): was 1
   params:
     damage: DataA
     radius: area
@@ -182,7 +183,7 @@
   description: { en: "A seeking bolt that hits the nearest enemy hard.", cs: "Samonaváděná střela, která tvrdě zasáhne nejbližšího nepřítele." }
   kind: projectile
   targeting: nearest_elite_first
-  power: 2   # the meter pass of the first eight heroes (2026-11-29)
+  power: 4   # crisis step 2 meter pass (2026-12-04, --gear mid): was 2
   params:
     damage: { design: [500, 1000, 2500, 5000, 10000] }
     range: range
@@ -198,7 +199,7 @@
   description: { en: "Bones rain down around you for a while.", cs: "Kolem tebe chvíli prší kosti." }
   kind: ticking_area
   targeting: densest_cluster
-  power: 2   # the meter pass of the first eight heroes (2026-11-29)
+  power: 3   # crisis step 2 meter pass (2026-12-04, --gear mid): was 2
   # The map's cooldown is 60, 40 (19.8, 13.2 s in the game: with 10 s of bones it ran most of the time).
   # Petr doubled it on 2026-11-19.
   cooldown: { design: [120, 80] }

@@ -142,7 +142,7 @@
         3
       ]
     },
-    "power": 2
+    "power": 3
   },
   {
     "id": "groundbreaker",
@@ -174,7 +174,7 @@
         300
       ]
     },
-    "power": 3
+    "power": 4.5
   },
   {
     "id": "hunters-focus",
@@ -448,7 +448,8 @@
         235,
         275
       ]
-    }
+    },
+    "power": 1.5
   },
   {
     "id": "soul-bolt",
@@ -497,7 +498,7 @@
         1200
       ]
     },
-    "power": 2
+    "power": 4
   },
   {
     "id": "bone-stampede",
@@ -544,7 +545,7 @@
         175
       ]
     },
-    "power": 2
+    "power": 3
   },
   {
     "id": "serpent-totem",
