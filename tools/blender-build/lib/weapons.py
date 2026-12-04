@@ -195,6 +195,7 @@ def axe(b: Builder, rig, sx: int, head_c: str, haft: str, length: float = 0.7, s
         tassel: str | None = None) -> None:
     """A bearded axe with a crescent edge, a back spike (single) or a second blade (double) and a spiked top."""
     m, bone = item(rig, sx)
+    m = m @ Matrix.Diagonal((-1, 1, 1, 1))  # the edge on the item's -X, like the KayKit axes (else it is upside down)
     L, s = length * 1.1, size * 1.15
     trim = trim or head_c
     wrap(b, m, bone, -0.24, L + 0.02, 0.04, haft, trim, 4)
@@ -221,6 +222,7 @@ def axe(b: Builder, rig, sx: int, head_c: str, haft: str, length: float = 0.7, s
 def cleaver(b: Builder, rig, sx: int, blade: str, handle: str, edge: str = "edge", stain: str | None = None) -> None:
     """A butcher's cleaver: a wide slab with a bright edge, a notch, rivets and a stain."""
     m, bone = item(rig, sx)
+    m = m @ Matrix.Diagonal((-1, 1, 1, 1))  # the edge on the item's -X, like an axe
     outline = [(-0.06, 0.1), (0.08, 0.06), (0.46, 0.08), (0.5, 0.74), (0.32, 0.8), (0.3, 0.72), (0.2, 0.74),
                (-0.06, 0.72)]
     plate(b, outline, 0.045, edge, bone, m)
