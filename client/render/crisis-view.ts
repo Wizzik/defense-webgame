@@ -26,6 +26,9 @@ const SABOTEUR_COLOR = 0xff8a3a;
 const PORTAL_COLOR = 0xb36bff;
 const RITUAL_COLOR = 0x7dff9a;
 const PORTAL_RADIUS = 160;
+/** Crisis step 7: a ring under an elite with an affix or a boss with a modifier, by Affix 1-7. */
+const AFFIX_COLORS = [0, 0x7fe0ff, 0xb0b8c8, 0xd0304a, 0xff9a2a, 0xff3a2a, 0x6fb4ff, 0xb36bff];
+const AFFIX_POOL = 24;
 const RITUAL_RADIUS = 220;
 /** Ping colours by PingKind 1-6: Danger, Defend, Assist, On my way, Retreat, Repair. */
 const PING_COLORS = [0xff5a4f, 0x6fb4ff, 0xffd27a, 0x7fe08a, 0xc490ff, 0x9fe4ff];
@@ -62,6 +65,8 @@ export class CrisisView implements RunView {
   private readonly ritual = new Group();
   private readonly ritualTimer: Mesh;
   private ritualSeconds = 1;
+  private readonly affixRings: Mesh[] = [];
+  private readonly affixMaterials: MeshBasicNodeMaterial[] = [];
   private readonly pings: Group[] = [];
   private readonly pingMaterials: MeshBasicNodeMaterial[] = [];
   private readonly pingStart = new Float64Array(PING_POOL).fill(-1e9);
@@ -167,6 +172,16 @@ export class CrisisView implements RunView {
       this.portal.add(ring);
     }
     this.portal.visible = false;
+    for (let k = 0; k < AFFIX_POOL; k++) {
+      const material = new MeshBasicNodeMaterial({ color: AFFIX_COLORS[1], transparent: true, opacity: 0.75, depthWrite: false });
+      this.affixMaterials.push(material);
+      this.materials.push(material);
+      const ring = new Mesh(thick, material);
+      ring.position.y = 0.055;
+      ring.visible = false;
+      this.affixRings.push(ring);
+      this.object.add(ring);
+    }
     const circle = new Mesh(unit, ritualMaterial);
     circle.scale.setScalar(RITUAL_RADIUS * s);
     circle.position.y = 0.06;
@@ -258,6 +273,22 @@ export class CrisisView implements RunView {
       m.position.z = -y * s;
     }
     for (let k = mark; k < SABOTEUR_SLOTS; k++) this.saboteurs[k]!.visible = false;
+    let ring = 0;
+    for (let i = 0; i < e.capacity && ring < AFFIX_POOL; i++) {
+      const a = e.affix[i]!;
+      if (e.alive[i] === 0 || a === 0) continue;
+      const x = e.prevX[i]! + (e.x[i]! - e.prevX[i]!) * alpha;
+      const y = e.prevY[i]! + (e.y[i]! - e.prevY[i]!) * alpha;
+      const r = this.affixRings[ring]!;
+      this.affixMaterials[ring]!.color.setHex(AFFIX_COLORS[a] ?? AFFIX_COLORS[1]!);
+      r.visible = true;
+      r.position.x = x * s;
+      r.position.z = -y * s;
+      // a boss's ring is wider; a shielded boss's ring is thick while its shield stands
+      r.scale.setScalar((run.isBoss[e.type[i]!] === 1 ? 110 : 60) * (e.shield[i]! > 0 ? 1.15 : 1) * s);
+      ring++;
+    }
+    for (let k = ring; k < AFFIX_POOL; k++) this.affixRings[k]!.visible = false;
     this.portal.visible = c.portalSlot >= 0;
     if (c.portalSlot >= 0) {
       this.portal.position.set(c.portalX * s, 0, -c.portalY * s);

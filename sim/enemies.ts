@@ -18,6 +18,12 @@ export class EnemyStore {
   readonly crisis: Uint8Array;
   /** The gate a crisis unit belongs to (a saboteur's target), -1 none. */
   readonly crisisGate: Int8Array;
+  /** An elite's affix or a boss's modifier (sim/elite-affixes.ts Affix, crisis step 7), 0 none. */
+  readonly affix: Uint8Array;
+  /** A shielded boss's shield hp (taken before its hp). */
+  readonly shield: Float64Array;
+  /** A modifier's timer: a summoner's next call, a broken shield's regrowth. */
+  readonly affixTicks: Int32Array;
   /** The player whose hero this enemy goes for (sim/targets.ts `enemyTarget`); -1 until it first looks. */
   readonly target: Int8Array;
   readonly action: Uint8Array;
@@ -80,6 +86,9 @@ export class EnemyStore {
     this.aggro = new Uint8Array(capacity);
     this.crisis = new Uint8Array(capacity);
     this.crisisGate = new Int8Array(capacity);
+    this.affix = new Uint8Array(capacity);
+    this.shield = new Float64Array(capacity);
+    this.affixTicks = new Int32Array(capacity);
     this.target = new Int8Array(capacity);
     this.action = new Uint8Array(capacity);
     this.x = new Float64Array(capacity);
@@ -143,6 +152,9 @@ export class EnemyStore {
     this.aggro[slot] = 0;
     this.crisis[slot] = 0;
     this.crisisGate[slot] = -1;
+    this.affix[slot] = 0;
+    this.shield[slot] = 0;
+    this.affixTicks[slot] = 0;
     this.target[slot] = -1;
     this.action[slot] = Action.Move;
     this.x[slot] = x;

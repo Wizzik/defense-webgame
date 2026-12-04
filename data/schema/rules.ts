@@ -38,6 +38,9 @@ const DifficultyLevelSchema = z.object({
     elites: z.number().int().min(0),
     heavies: z.number().int().min(0),
   }).strict().refine((r) => r.elites + r.heavies > 0, "needs at least one unit")),
+  /** Crisis step 7: the director's rules of this difficulty (sim/director.ts): elite affixes always (not only in a
+   *  dominant peak), peaks `peakScale` x longer, boss modifiers always (not only with high gear). Missing: none. */
+  director: z.object({ affixesAlways: z.boolean(), peakScale: positive, bossModifiers: z.boolean() }).strict().optional(),
 }).strict();
 
 export const RulesSchema = z.object({
@@ -198,6 +201,26 @@ export const RulesSchema = z.object({
     relaxIntervalScale: positive,
     crisisStress: z.number().min(0).max(1),
     crisisMaxWaitSeconds: nonNegative,
+    /** Crisis step 7 (sim/elite-affixes.ts): an elite spawned in a peak with dominance over `dominance` gets one affix:
+     *  swift (walking x `swift`), armored (damage taken x `armored`), vampiric (heals `vampiric` of its damage to a
+     *  hero), explosive (at death a danger circle of `explosive.radius` lands after `explosive.seconds` for
+     *  `explosive.damage` x its attack damage). */
+    affixes: z.object({
+      dominance: z.number().min(0).max(1), swift: positive, armored: positive, vampiric: nonNegative,
+      explosive: z.object({ radius: positive, seconds: positive, damage: positive }).strict(),
+    }).strict().optional(),
+    /** Crisis step 7 (sim/boss-modifiers.ts): with the team's gear score (worn share x permanent level / max, 0..1) over
+     *  `gear`, every boss gets one: enraged (damage x `enraged.damage`, walking x `enraged.speed`), shielded (a shield
+     *  of `shield.share` of its hp taken first, regrown `shield.regrowSeconds` after it broke), summoner (`summoner.count`
+     *  of the faction's foot beside it every `summoner.everySeconds`). */
+    bossModifiers: z.object({
+      gear: z.number().min(0).max(1),
+      enraged: z.object({ damage: positive, speed: positive }).strict(),
+      shield: z.object({ share: z.number().gt(0).max(1), regrowSeconds: positive }).strict(),
+      summoner: z.object({ count: z.number().int().min(1), everySeconds: positive }).strict(),
+    }).strict().optional(),
+    /** Crisis step 7: with this many players or more, a peak's packs come from two opposite sides (0 = never). */
+    pincerPlayers: z.number().int().min(0).optional(),
   }).strict().optional(),
   hero: z.object({
     collision: positive,

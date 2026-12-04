@@ -1,4 +1,6 @@
+import { teamGearScore } from "./boss-modifiers";
 import { TICKS_PER_SECOND } from "./constants";
+import { difficultyDirector } from "./elite-affixes";
 import type { Run } from "./run";
 
 /** The director's states (crisis step 6, rules.director). */
@@ -30,6 +32,8 @@ export class DirectorState {
   cell = 0;
   lastKills = 0;
   lastSpawned = 0;
+  /** The team's gear score 0..1 (sim/boss-modifiers.ts), read at the first step; -1 before. */
+  gearScore = -1;
   /** Seconds spent in each mode (sim:run reports the shares). */
   readonly seconds = new Int32Array(3);
 }
@@ -47,6 +51,7 @@ export function updateDirector(run: Run): void {
   const rule = run.data.rules.director;
   if (!rule || run.lab) return;
   const d = run.director;
+  if (d.gearScore < 0) d.gearScore = teamGearScore(run);
   if (d.downTicks > 0) d.downTicks--;
   let fallen = 0;
   for (let p = 0; p < run.players.length; p++) if (run.players[p]!.hero.hp <= 0) fallen++;
@@ -101,7 +106,9 @@ export function updateDirector(run: Run): void {
       d.mode = DirectorMode.Peak;
       d.lastPeakTick = run.tick;
       d.dominantSeconds = 0;
-      d.until = run.tick + drawTicks(run, rule.peakSeconds.min, rule.peakSeconds.max);
+      // a hard difficulty's peaks last longer (crisis step 7)
+      const scale = difficultyDirector(run)?.peakScale ?? 1;
+      d.until = run.tick + Math.round(drawTicks(run, rule.peakSeconds.min, rule.peakSeconds.max) * scale);
     }
   } else if (run.tick >= d.until) {
     if (d.mode === DirectorMode.Peak) startRelax(run);
@@ -151,4 +158,11 @@ export function directorHoldsCrisis(run: Run): boolean {
   if (!active(run)) return false;
   const d = run.director;
   return d.mode === DirectorMode.Relax || d.stress > run.data.rules.director!.crisisStress;
+}
+
+/** Do a peak's packs come from two opposite sides (crisis step 7, co-op with pincerPlayers or more)? */
+export function directorPincer(run: Run): boolean {
+  if (!active(run) || run.director.mode !== DirectorMode.Peak) return false;
+  const players = run.data.rules.director!.pincerPlayers ?? 0;
+  return players > 0 && run.players.length >= players;
 }

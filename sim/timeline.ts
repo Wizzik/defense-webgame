@@ -1,3 +1,4 @@
+import { bossModifiersOn, rollBossModifier } from "./boss-modifiers";
 import { directorHoldsRush } from "./director";
 import type { DifficultyId, GameData } from "../data/schema";
 import { enemyDamageScale, enemyHp } from "./difficulty";
@@ -155,6 +156,8 @@ export function spawnBoss(run: Run, type: number, role: number): number {
     record.spawnTick = run.tick;
     record.deathTick = -1;
   }
+  // crisis step 7: a modifier when the team's gear is high (or on Hell)
+  if (bossModifiersOn(run)) rollBossModifier(run, slot);
   run.events.push(EventKind.BossSpawn, slot, type, x, y, 0, 0);
   return slot;
 }

@@ -3,6 +3,7 @@ import { TICK_SECONDS, TICKS_PER_SECOND } from "./constants";
 import { Action, CrisisRole, Role } from "./enemies";
 import { damageCaravan } from "./crises";
 import { saboteurBlast } from "./crisis-saboteurs";
+import { affixHeal, affixWalk } from "./elite-affixes";
 import { attackDelayTicks, bloodlustDamageScale, bloodlustSpeedScale, updateBloodlust } from "./enemy-bloodlust";
 import { slowHero } from "./hero-snares";
 import { updateRaise } from "./enemy-raise";
@@ -70,7 +71,7 @@ export function updateEnemies(run: Run): void {
     if (crisis === CrisisRole.Ram) walk *= rules.crises!.ram.speedScale;
     else if (crisis === CrisisRole.Saboteur) walk *= rules.crises!.saboteurs!.speedScale;
     else if (crisis === CrisisRole.Keeper || crisis === CrisisRole.Ritualist) walk = 0;
-    walk *= groundSpeedScale(run.map, x, y) * weatherScale;
+    walk *= groundSpeedScale(run.map, x, y) * weatherScale * affixWalk(run, i);
     if (e.slowTicks[i] > 0) {
       walk *= 1 - e.slowFactor[i];
       e.slowTicks[i]--;
@@ -189,6 +190,7 @@ export function updateEnemies(run: Run): void {
             if (targetsHero) {
               const k = 1 - armorReduction(hero.stats.armor, constants.defenseArmor);
               damageHero(run, raw * k, i);
+              affixHeal(run, i, raw * k);
               if (def.web !== undefined && run.shieldTicks === 0) {
                 slowHero(run, def.web.slow, Math.round(def.web.seconds * TICKS_PER_SECOND));
               }

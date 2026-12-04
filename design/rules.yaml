@@ -119,6 +119,14 @@ director:
   relaxIntervalScale: 1.8
   crisisStress: 0.6
   crisisMaxWaitSeconds: 60
+  # crisis step 7 [tune]: elite affixes in a dominant peak, boss modifiers with high gear, co-op pincer in a peak
+  affixes: { dominance: 0.8, swift: 1.35, armored: 0.6, vampiric: 0.5, explosive: { radius: 180, seconds: 1.2, damage: 3 } }
+  bossModifiers:
+    gear: 0.6
+    enraged: { damage: 1.2, speed: 1.15 }
+    shield: { share: 0.15, regrowSeconds: 20 }
+    summoner: { count: 4, everySeconds: 15 }
+  pincerPlayers: 2
 hero: { collision: 32, baseRegen: 0.25, regenPerStr: 0.05, spellPowerPerInt: 0.005,   # spec 2026-11-19 4.2: was 0.01
         cooldownSpeedPerInt: 0.01,
         # Petr 2026-11-29: a shared spell (Sentry Ward and the others in slots 4-5) scales with this power in place of
@@ -357,13 +365,15 @@ difficulty:
   reward: { goldPerWorld: 0.1, magicFindPerWorld: 0.1 }
   levels:
     normal: { hp: 1, damage: 1, packSize: 2, eliteHp: 1, magicFind: 0, extraRushes: [] }
-    insane: { hp: 1.35, damage: 1.35, packSize: 2.4, eliteHp: 1, magicFind: 0.25, extraRushes: &extraRushes [
+    insane: { hp: 1.35, damage: 1.35, packSize: 2.4, eliteHp: 1, magicFind: 0.25,
+      director: { affixesAlways: true, peakScale: 1.25, bossModifiers: false }, extraRushes: &extraRushes [
       { atSeconds: 90, elites: 1, heavies: 2 },
       { atSeconds: 270, elites: 2, heavies: 3 },
       { atSeconds: 450, elites: 3, heavies: 4 },
       { atSeconds: 630, elites: 4, heavies: 6 },
       { atSeconds: 810, elites: 5, heavies: 8 } ] }
-    hell: { hp: 1.75, damage: 1.75, packSize: 2.8, eliteHp: 1.2, magicFind: 0.5, extraRushes: *extraRushes }
+    hell: { hp: 1.75, damage: 1.75, packSize: 2.8, eliteHp: 1.2, magicFind: 0.5,
+      director: { affixesAlways: true, peakScale: 1.25, bossModifiers: true }, extraRushes: *extraRushes }
 # coop (multiplayer migration step 6, sim/difficulty.ts, sim/revive.ts, docs/DECISIONS.md section Multiplayer
 #   migration, steps 6 and 8): with n players enemy hp, damage, pack sizes, elite hp, the castle hp (castleHp) and the barricades' hp (barricadeHp)
 #   are each x (1 + perPlayer x (n - 1))

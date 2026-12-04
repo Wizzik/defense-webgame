@@ -1,3 +1,4 @@
+import { updateBossModifiers } from "./boss-modifiers";
 import type { DifficultyId, GameData } from "../data/schema";
 import { createAbilitySlots, updateAbilities } from "./abilities/slots";
 import { type BuffState, fillLifestealBudget, updateBuffs } from "./buffs";
@@ -370,6 +371,7 @@ export class Run {
    *   spawnEnemies(this);         // Task 4
    *   updateEnemies(this);        // Task 4
    *   updateBossSpells(this);     // Petr 2026-11-28: every boss casts rain, line and nova in turn
+   *   updateBossModifiers(this);  // crisis step 7: summoners call foot, broken boss shields regrow
    *   applyThorns(this);          // random items: thorns of gear hit back the melee enemies that hit a hero
    *   updateClouds(this);         // enemy factions: poison clouds hurt the hero (once per player)
    *   healEnemies(this);          // phase 2b-1 (reads the grid built by updateEnemies)
@@ -464,6 +466,7 @@ export class Run {
     }
     updateEnemies(this);
     updateBossSpells(this);
+    updateBossModifiers(this);
     applyThorns(this);
     for (let p = 0; p < count; p++) {
       this.current = p;

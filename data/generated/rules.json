@@ -217,7 +217,34 @@
     "peakEliteChance": 0.15,
     "relaxIntervalScale": 1.8,
     "crisisStress": 0.6,
-    "crisisMaxWaitSeconds": 60
+    "crisisMaxWaitSeconds": 60,
+    "affixes": {
+      "dominance": 0.8,
+      "swift": 1.35,
+      "armored": 0.6,
+      "vampiric": 0.5,
+      "explosive": {
+        "radius": 180,
+        "seconds": 1.2,
+        "damage": 3
+      }
+    },
+    "bossModifiers": {
+      "gear": 0.6,
+      "enraged": {
+        "damage": 1.2,
+        "speed": 1.15
+      },
+      "shield": {
+        "share": 0.15,
+        "regrowSeconds": 20
+      },
+      "summoner": {
+        "count": 4,
+        "everySeconds": 15
+      }
+    },
+    "pincerPlayers": 2
   },
   "hero": {
     "collision": 32,
@@ -1120,6 +1147,11 @@
         "packSize": 2.4,
         "eliteHp": 1,
         "magicFind": 0.25,
+        "director": {
+          "affixesAlways": true,
+          "peakScale": 1.25,
+          "bossModifiers": false
+        },
         "extraRushes": [
           {
             "atSeconds": 90,
@@ -1154,6 +1186,11 @@
         "packSize": 2.8,
         "eliteHp": 1.2,
         "magicFind": 0.5,
+        "director": {
+          "affixesAlways": true,
+          "peakScale": 1.25,
+          "bossModifiers": true
+        },
         "extraRushes": [
           {
             "atSeconds": 90,
