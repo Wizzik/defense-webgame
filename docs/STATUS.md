@@ -16,6 +16,28 @@ repair always takes its full time. Digest `1a591736`.
 **Petr checks:** solo, repair a damaged gate (E) and build a tower: both take 5 s; with `&mate=stonehorn` (debug
 co-op) the same jobs take 10 s for one hero, about 6 s for both heroes at the site.
 
+## Blender heroes, stages 5-6: every hero our own model (branch `claude/festive-rubin-hxymc7`, DONE, waits for Petr, 2026-12-05)
+
+- Petr, 2026-12-04: "namodeluj všechny postavičky, zhruba". All 24 heroes are now Blender models of our own; the
+  KayKit manifest cuts no hero any more (`HEROES` is empty), `tools/blender-build/models.ts` lists all 24.
+- Shared kit `tools/blender-build/lib/kit.py` (heads, hats, hoods, horns, ears, snouts, manes, beards, torso, robe,
+  cape, wings, shell, tail, arms, legs, and the weapons: sword, axe, cleaver, hammer, staff with 9 tops, wand, book,
+  dagger, glaive, shield, crossbow, gun, spark rifle, gauntlet); each hero is one short recipe
+  `tools/blender-build/heroes/<id>.py` whose docstring says the look and which spells it comes from.
+- 1300-1820 triangles and 181-226 kB a hero (KayKit cut: about 5000 and 330 kB); clips as before (Punch per hero as
+  in the old manifest row, Galestrider now `Unarmed_Melee_Attack_Punch_A`: he fights with his fists). Stonehorn is
+  unchanged.
+- Built in the cloud container: `pip install bpy` (5.3) plus `apt-get install libegl1 libegl-mesa0` for the review
+  renders; `BLENDER` points to a small wrapper that runs `build.py` with `python3` (docs/TOOLS.md).
+- Checked: `tests/assets.test.ts`, the hero shots (`hero-<id>`), review renders of every clip (no tearing; robes
+  follow the hips, the legs swing inside them).
+- Weapons redone the same day (Petr: prettier, more striking, at most 20 % bigger): `lib/weapons.py` (edged blades,
+  runes, gems, ribbons, sparks around staff tops); heroes now 1460-2314 triangles, 196-248 kB.
+- **Petr checks**: each hero at game distance, e.g.
+  `https://wizzik.github.io/defense-webgame/?debug=1&hero=thunderhoof&mate=stonebeard,arcfang,lightbinder`, and the
+  others by swapping the ids in `hero` and `mate` (ids in docs/TOOLS.md). Tell which look is wrong for the hero's
+  spells; a change is a few lines in its recipe. On Petr's computer `npm run blender:build -- <id>` rebuilds one.
+
 ## Weaker enemies, weaker gates; steps 5-8c merged (2026-12-05)
 
 Petr: enemies' base hp and damage -15 % (`rules.enemies.base` 0.85 / 0.85, every difficulty), palisades 15 000 hp.

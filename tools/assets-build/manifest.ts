@@ -53,42 +53,8 @@ interface HeroRow {
   attach?: ModelSpec["attach"];
 }
 
-/** Heroes cut from KayKit; heroes of our own (Stonehorn) are built in Blender: `tools/blender-build/models.ts`. */
-const HEROES: HeroRow[] = [
-  { id: "redcleaver", body: "Barbarian", keep: ["1H_Axe", "1H_Axe_Offhand", "Barbarian_Hat"], punch: "Dualwield_Melee_Attack_Chop" },
-  { id: "nightglaive", body: "Rogue_Hooded", keep: ["Knife", "Rogue_Cape"], punch: "Throw" },
-  { id: "sparkshot", body: "Rogue", keep: ["2H_Crossbow"], punch: "2H_Ranged_Shoot" },
-  { id: "gravecaller", body: "Mage", keep: ["2H_Staff", "Mage_Hat", "Mage_Cape"], punch: "Spellcast_Shoot" },
-  { id: "mistwarden", body: "Mage", keep: ["Spellbook_open", "1H_Wand", "Mage_Hat"], punch: "Spellcasting" },
-  { id: "serpent-shaman", body: "Mage", keep: ["2H_Staff"], punch: "Spellcast_Raise" },
-  {
-    id: "tidecaller",
-    body: "Rogue_Hooded",
-    keep: ["Rogue_Cape"],
-    punch: "Spellcast_Shoot",
-    attach: [{ file: "adv:Assets/gltf/staff.gltf", slot: "handslot.r" }],
-  },
-  // new heroes, batch 1 (2026-11-28)
-  { id: "razorwind", body: "Knight", keep: ["1H_Sword", "1H_Sword_Offhand", "Knight_Helmet"], punch: "Dualwield_Melee_Attack_Slice" },
-  { id: "dawnhammer", body: "Knight", keep: ["1H_Sword", "Rectangle_Shield", "Knight_Cape"], punch: "1H_Melee_Attack_Chop" },
-  { id: "frostweaver", body: "Mage", keep: ["1H_Wand", "Spellbook", "Mage_Cape"], punch: "Spellcast_Shoot" },
-  { id: "deadeye", body: "Rogue_Hooded", keep: ["1H_Crossbow", "Rogue_Cape"], punch: "1H_Ranged_Shoot" },
-  // new heroes, batch 2 (2026-11-28)
-  { id: "ashsinger", body: "Mage", keep: ["2H_Staff", "Mage_Cape"], punch: "Spellcast_Raise" },
-  { id: "thunderhoof", body: "Barbarian", keep: ["2H_Axe", "Barbarian_Cape"], punch: "2H_Melee_Attack_Chop" },
-  { id: "stormseer", body: "Mage", keep: ["Spellbook_open", "Mage_Cape"], punch: "Spellcasting" },
-  { id: "mirrorblade", body: "Rogue", keep: ["Knife", "Knife_Offhand", "Rogue_Cape"], punch: "Dualwield_Melee_Attack_Slice" },
-  // new heroes, batch 3 (2026-11-28)
-  { id: "lightbinder", body: "Mage", keep: ["1H_Wand", "Spellbook_open", "Mage_Cape"], punch: "Spellcasting" },
-  { id: "skyweaver", body: "Mage", keep: ["2H_Staff", "Mage_Hat", "Spellbook"], punch: "Spellcast_Raise" },
-  { id: "ironroar", body: "Barbarian", keep: ["1H_Axe", "Barbarian_Hat", "Barbarian_Cape"], punch: "1H_Melee_Attack_Chop" },
-  { id: "stonebeard", body: "Barbarian", keep: ["1H_Axe", "Barbarian_Round_Shield", "Barbarian_Cape"], punch: "1H_Melee_Attack_Chop" },
-  // new heroes, batch 4 (2026-11-28)
-  { id: "rimebreaker", body: "Knight", keep: ["2H_Sword", "Knight_Cape"], punch: "2H_Melee_Attack_Slice" },
-  { id: "arcfang", body: "Mage", keep: ["1H_Wand", "Spellbook_open"], punch: "Spellcast_Shoot" },
-  { id: "emberclaw", body: "Rogue_Hooded", keep: ["1H_Crossbow"], punch: "1H_Ranged_Shoot" },
-  { id: "galestrider", body: "Barbarian", keep: ["2H_Axe"], punch: "2H_Melee_Attack_Slice" },
-];
+/** Heroes cut from KayKit: none since 2026-12-04, every hero is built in Blender (`tools/blender-build/models.ts`). */
+const HEROES: HeroRow[] = [];
 
 /** Body part nodes of a character; the hooded rogue shares the rogue's parts except the head. */
 export function bodyNodes(body: string): string[] {
