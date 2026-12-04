@@ -200,9 +200,10 @@ describe("bot run speed", () => {
     // the end of this immortal run (about 340 instead of 190); a step costs the same per enemy
     // 15 -> 25 s in crisis step 3: the packs crowd at the gates of the ring wall (231 alive on average instead of 145,
     // 401 at the end) and the run lasts 33 000 steps instead of 24 000; alone it takes about 13.5 s
-    // 25 -> 50 s in crisis step 4: the autopilot repairs the gates, so the run lasts 45 800 steps instead of 33 000 with
-    // 272 enemies alive on average instead of 231 (a step costs the same: 0.79 ms against 0.72 ms); alone about 36 s
-    expect(performance.now() - start).toBeLessThan(50000);
+    // 25 -> 75 s in crisis step 4: the autopilot repairs the gates, so the run lasts 45 800 steps instead of 33 000 with
+    // 272 enemies alive on average instead of 231 (a step costs the same: 0.79 ms against 0.72 ms); alone about 36 s,
+    // 45 s on CI, so the limit is 75 s
+    expect(performance.now() - start).toBeLessThan(75000);
   }, 90_000);
 });
 

@@ -189,7 +189,9 @@ describe("timeline", () => {
     expect(a.next).toBe(2);
     expect(play(7)).toEqual(a);
     expect(play(8).hash).not.toBe(a.hash);
-  });
+    // three full runs of 300 s: since the ring wall (crisis step 3) the shield keeps the barricades whole, so hundreds of
+    // enemies crowd at the gates (CI: 9.6 s before step 3, 24 s after, 27-34 s after step 4; 30 s was the default limit)
+  }, 90_000);
 
   describe("finale", () => {
     /** No timed events, so only the finale speaks. */

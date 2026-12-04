@@ -192,5 +192,5 @@ describe("free places", () => {
         }
       }
     }
-  });
+  }, 90_000); // 25 heroes x 3000 steps: 29 s on CI after crisis step 4 (the default limit is 30 s)
 });
