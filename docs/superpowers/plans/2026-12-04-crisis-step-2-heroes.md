@@ -85,13 +85,14 @@ Dnes je u všech čtyř hlavní zdroj škody jeden velký plošný spell. Cíl: 
 - Každá mechanika: data v `design/heroes.yaml` + `design/abilities.yaml`, nanejvýš jeden nový soubor v `sim/`,
   test na mechaniku, digest, Lab před/po, `npm run sim:run -- --hero <id> --seeds 1-20`.
 
-## 2. Task A: quick fixes (approved 2026-11-30)
+## 2. Task A: quick fixes (approved 2026-11-30) - DONE 2026-12-04 (numbers in DECISIONS, Crisis step 2, Task A)
 
 As written in `2026-11-30-petr-batch-4.md`, Stage 1, Tasks 1.1-1.4; one commit each.
 - A1 Wisp Ward = Serpent Totem rows, `power: 0.333` (Mistwarden 1.2 x 0.333 = 0.4, the shaman's power).
 - A2 Summon target priority: `priorityEnemy` (boss > ranged > elite > other, then nearest) for wards, copies, pets.
 - A3 Mirrorblade's Shuriken Lane replaces Mirror Dance (`line` with `blades` and `spreadDegrees`).
-- A4 Stonehorn cleave: `attack.splash { radius: 225, share: 0.4 }`, power retuned to about 2 of 20 wins.
+- A4 Stonehorn cleave: `attack.splash { radius: 225, share: 0.4 }`; wins did not rise, power stays 0.38.
+- A3 outcome: Mirrorblade power 0.8 -> 0.6 (no gear 2 of 20 wins); the lane carries 17-21 %, not 25-40 %.
 
 ## 3. Task B: Stonehorn (after Petr's approval)
 1. `sim/status.ts`: per enemy slot `Uint16Array` ticks of shaken; set by his stuns, read by the attack and echo.
