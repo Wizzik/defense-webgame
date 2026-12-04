@@ -32,7 +32,11 @@
       "range": 128,
       "cooldown": 0.75,
       "damageMin": 2,
-      "damageMax": 12
+      "damageMax": 12,
+      "splash": {
+        "radius": 225,
+        "share": 0.4
+      }
     },
     "signatureAbilities": [
       "rock-rupture",

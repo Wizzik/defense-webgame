@@ -5,6 +5,13 @@ import { NO_INPUT } from "../input";
 import { abilityRun, addEnemy, eventsOf, quietData } from "../testing/ability-run";
 import { abilityCooldownTicks } from "./slots";
 
+
+/** quietData without Stonehorn's cleave (batch 4 task 1.4): these tests count the hits of a plain blow. */
+function plainData() {
+  const data = quietData();
+  for (const hero of data.heroes) delete hero.baseAttack.splash;
+  return data;
+}
 function totem(data: ReturnType<typeof quietData>) {
   const ab = data.abilities.find((a) => a.id === "enhanced-totem");
   if (!ab || ab.kind !== "on_hit") throw new Error("test setup");
@@ -18,7 +25,7 @@ function attackHits(run: ReturnType<typeof abilityRun>): number[] {
 
 /** A Stonehorn with the totem at level 1, armed (one quiet step) and an enemy in attack reach. */
 function armedRun(extra: Record<number, number> = {}) {
-  const data = quietData();
+  const data = plainData();
   const run = abilityRun("stonehorn", { 1: 1, ...extra }, data);
   run.step(NO_INPUT);
   expect(run.abilities[1].active).toBe(true);
@@ -129,7 +136,7 @@ describe("on_hit extra targets", () => {
   });
 
   it("an unlearned slot adds no targets", () => {
-    const data = quietData();
+    const data = plainData();
     const ab = data.abilities.find((a) => a.id === "enhanced-totem");
     if (!ab || ab.kind !== "on_hit") throw new Error("test setup");
     ab.params = { bonusDamage: five(0), extraTargets: five(3) };
@@ -144,7 +151,7 @@ describe("on_hit extra targets", () => {
 
 /** A Stonehorn whose totem is rewritten to the given on_hit params (level 1 learned), with an enemy in reach. */
 function bonusRun(params: Record<string, number[]>) {
-  const data = quietData();
+  const data = plainData();
   const ab = data.abilities.find((a) => a.id === "enhanced-totem");
   if (!ab || ab.kind !== "on_hit") throw new Error("test setup");
   ab.params = params;
