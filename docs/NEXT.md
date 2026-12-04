@@ -1,43 +1,47 @@
 # Next
 
 Updated: 2026-12-04. The crisis rebuild (spec `docs/superpowers/specs/2026-12-03-crisis-rebuild-design.md`, roadmap
-`docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`) is at step 2. Step 1 (pace 0.75 and the Lab) is
-merged to `main` (PR #65, at Petr's word 2026-12-04); Petr still plays it (checks in `docs/STATUS.md`, section
-Crisis step 1).
+`docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`) is at step 2. Step 1 (pace and Lab) is merged (PR #65);
+step 2's Task A (quick fixes) is built and the four hero designs wait for Petr.
 
 ## Current step: 2, Heroes
-Roadmap row 2: "one feels good, then four (Stonehorn, Frostweaver, Arcfang, Gravecaller), two builds each"; done when
-Petr names what each hero does differently. Spec section 3, Hrdinové: each hero gets his own core mechanic and two
-builds; **Petr gets each hero's design before any code**; the other 20 heroes stay playable. It takes in batch 4's
-stage 1 (quick fixes), stage 10 (hero identity) and the pilot parts of 6b (statuses, hero tags) and 6c (build control).
-No plan file yet; branch: create `claude/crisis-step-2-heroes` from `main`.
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-2-heroes.md`. Branch `claude/crisis-step-2-heroes`, draft PR #66
+(not merged; merge only at Petr's word). Task A done (Wisp Ward = Serpent Totem, summon target priority, Shuriken
+Lane for Mirrorblade, Stonehorn cleave; digest `2b51f2b4`). Tasks B (Stonehorn) and C (Frostweaver, Arcfang,
+Gravecaller) not started.
 
 ## Waiting on Petr
-- His playtest of step 1 (pace 0.85 / 0.75 / 0.65, the Lab, dodging boss circles). If he asks for another pace or
-  more or fewer enemies, that comes before step 2's balance.
-- His approval of the hero designs (action 2). No hero mechanic code before it.
+- **His approval of the four hero designs** (plan section 1, Czech). No hero-mechanic code before it. If he changes a
+  design, rewrite that section first.
+- His playtest of step 1 (pace, Lab; `docs/STATUS.md`, Crisis step 1) and of Task A (STATUS, Crisis step 2, checks 1-4).
+  A pace or enemy-count change he asks for comes before step 2's balance.
+- The tag `classic-2026-11-30` is not pushed: it needs his explicit word.
 
 ## Next actions
-1. Write the plan `docs/superpowers/plans/2026-12-04-crisis-step-2-heroes.md` (writing-plans skill):
-   Task A = batch 4 stage 1 quick fixes (Wisp Ward = Serpent Totem rows, summon target priority, Mirrorblade's
-   Shuriken Lane, Stonehorn cleave), already approved by Petr on 2026-11-30, so they may be built at once;
-   Task B = one hero first (Stonehorn) with his core mechanic and two builds; Task C = Frostweaver, Arcfang,
-   Gravecaller the same way; each task measured in the Lab (`sim/lab/measure.ts`) and with `npm run sim:run`.
-2. Write the four hero designs for Petr (Czech, short: core mechanic, the four spells' roles, the two builds,
-   strength and weakness, Lab numbers to aim for) into the plan's first section and ask him to approve them.
-3. Build Task A (TDD, `npm run check`, digest, DECISIONS, STATUS checks), push, draft PR.
-4. After Petr's approval: Task B, then Task C.
+1. When Petr approves: Task B, Stonehorn's "Otřes" (plan section 3): new `sim/status.ts` (per enemy slot
+   `Uint16Array` ticks of shaken, no allocation), set by his stuns (`sim/abilities/line.ts`, `sim/abilities/echo.ts`
+   via `stunEnemy` in `sim/combat.ts`), +50 % from his attack and Seismic Echo on shaken, Groundbreaker
+   (`sim/abilities/nova.ts`) +100 % per shaken in its radius; data in `design/abilities.yaml` + generated json
+   (skill `data-change`). TDD; Lab before / after (both builds); `npm run sim:run -- --hero stonehorn --seeds 1-20`
+   with and without `--gear mid`; digest; DECISIONS; STATUS links.
+2. Petr plays Stonehorn; then Task C one hero per commit (Frostweaver chill stacks / freeze, Arcfang mark,
+   Gravecaller souls and skeletons as a new ally kind in `sim/allies.ts`).
+3. After the four: tell Petr, ask for a merge of PR #66.
 
 ## Read only these
-- `docs/superpowers/plans/2026-11-30-petr-batch-4.md`: sections "Stage 1: Quick fixes" (line ~167), "Stage 6b",
-  "Stage 6c", "Research results" and "Stage 10" (line ~710-745). Not the rest.
-- `docs/superpowers/specs/2026-12-01-batch-4-framework.md`: only if a hero rule there is unclear (search it).
-- `design/heroes.yaml` and `design/abilities.yaml` rows of the four heroes (search by id); `sim/abilities/` for the
-  kinds they use; `docs/TOOLS.md` for command flags.
+- The plan `docs/superpowers/plans/2026-12-04-crisis-step-2-heroes.md` (short).
+- `sim/abilities/line.ts`, `sim/abilities/echo.ts`, `sim/abilities/nova.ts`, `sim/combat.ts` (`stunEnemy`,
+  `damageEnemy`), `sim/hero-splash.ts`; the rows of `rock-rupture`, `enhanced-totem`, `seismic-echo`, `groundbreaker`.
+- Lab from a script: `measureLab` in `sim/lab/measure.ts` with `gameData()` of `sim/testing/game-data.ts`; run it with
+  `npx tsx` from a file inside the repo (scratchpad files cannot resolve `node_modules`), then delete the file.
 
 ## Known problems
-- `data/generated/rules.json`'s `pace` row was written by hand in a cloud session: Petr reruns `data:build` locally.
-- Lab minors left open (DECISIONS, Crisis Lab; PR #65 summary): Keep as A keeps a stale result, "-" when one side is
-  "> 60 s", item-effect cooldowns and projectile speeds are not paced (not listed as such).
-- `docs/STATUS.md` is ~500 lines; Petr has a local change that shortens it, not on GitHub: do not shorten it again,
+- Generated json rows written in the cloud (pace row of `rules.json`, Wisp Ward, Stonehorn splash, Shuriken Lane,
+  Mirrorblade power, `audio.json` rename): Petr reruns `data:build` and `audio:build` locally to confirm.
+- Shuriken Lane carries 17-21 % of Mirrorblade's damage, below the plan's 25-40 %: a stronger lane made him win too
+  often; Petr may want it retuned after playing.
+- Tests that use Stonehorn as a plain melee hero delete his splash (`sim/hero-combat.test.ts`, `sim/hero-bounce.test.ts`,
+  `sim/gear-effects.test.ts`, `sim/abilities/on-hit.test.ts`).
+- Lab minors left open (DECISIONS, Crisis Lab).
+- `docs/STATUS.md` is ~515 lines; Petr has a local change that shortens it, not on GitHub: do not shorten it again,
   ask him to push it.
