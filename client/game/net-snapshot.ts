@@ -17,6 +17,11 @@ export interface PlayerSnapshot {
   choosing: number;
   /** "card", "chest" or "" for the offer he has open. */
   offer: "card" | "chest" | "";
+  /** The solo companion (2026-12-05): whether this player is one, its order (a PingKind, 0 none) and the order's point. */
+  companion: boolean;
+  order: number;
+  orderX: number;
+  orderY: number;
 }
 
 /** Copies the players and the net loop into the snapshot; `window.__net` is the net loop's numbers too. */
@@ -31,7 +36,10 @@ export function updateNet(snapshot: GameSnapshot, session: Session): void {
   for (let p = 0; p < run.players.length; p++) {
     const player = run.players[p]!;
     const { hero } = player;
-    const shot = (players[p] ??= { hero: "", hp: 0, maxHp: 0, x: 0, y: 0, gold: 0, down: false, revive: 0, choosing: 0, offer: "" });
+    const shot = (players[p] ??= {
+      hero: "", hp: 0, maxHp: 0, x: 0, y: 0, gold: 0, down: false, revive: 0, choosing: 0, offer: "", companion: false,
+      order: 0, orderX: 0, orderY: 0,
+    });
     shot.hero = hero.def.id;
     shot.hp = hero.hp;
     shot.maxHp = hero.stats.maxHp;
@@ -42,5 +50,9 @@ export function updateNet(snapshot: GameSnapshot, session: Session): void {
     shot.revive = reviveShare(run, p);
     shot.choosing = player.choosingTicks / TICKS_PER_SECOND;
     shot.offer = player.offer ? "card" : player.chestOffer ? "chest" : "";
+    shot.companion = player.companion;
+    shot.order = player.companion && run.tick < player.orderUntil ? player.orderKind : 0;
+    shot.orderX = player.orderX;
+    shot.orderY = player.orderY;
   }
 }

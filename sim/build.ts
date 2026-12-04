@@ -186,7 +186,7 @@ function start(run: Run, s: number, job: number, price: number, seconds: number,
   b.job[s] = job;
   b.progress[s] = 0;
   // co-op: x the players in the run (rules.build.playerScale, Petr 2026-12-05)
-  const scale = 1 + (run.data.rules.build.playerScale ?? 0) * (run.players.length - 1);
+  const scale = 1 + (run.data.rules.build.playerScale ?? 0) * (run.humans - 1);
   b.needTicks[s] = Math.round(seconds * scale * TICKS_PER_SECOND);
   b.idleTicks[s] = 0;
   b.payer[s] = p;

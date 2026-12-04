@@ -1,4 +1,5 @@
 import { CrisisRole } from "./enemies";
+import { barricadeDistance } from "./walls";
 import { nearestRefugee } from "./crisis-refugees";
 import { RARITIES, stormOf } from "../data/schema";
 import { poolAt } from "./fire-pools";
@@ -9,7 +10,7 @@ import { ChestAction, type ChestCard, chestPrice } from "./chests";
 import { Charge } from "./enemy-charge";
 import { wornRarity } from "./gear";
 import { Slam, windupRadius } from "./enemy-slam";
-import { InputAction, TowerKind, towerBits } from "./input";
+import { InputAction, PingKind, TowerKind, towerBits } from "./input";
 import { BuildJob, upgradeLevel, repairPrice, siteReach, siteX, siteY, towerPrice, TowerUpgrade, upgradePrice } from "./build";
 import type { TickInput } from "./input";
 import type { Run } from "./run";
@@ -411,6 +412,9 @@ export function botInput(run: Run, out: TickInput): TickInput {
     }
   }
 
+  // solo companion: the human's last ping is its order (defend / come to a point, retreat, repair a gate)
+  if (followOrder(run, out)) return out;
+
   // crisis step 4: repair a barricade below half of its hp, else build the tower of a free spot it can pay for
   const site = buildSite(run);
   if (site >= 0) {
@@ -789,4 +793,70 @@ function botUpgrade(run: Run, g: number): number {
   if (special <= power && special < 2) return TowerUpgrade.Special;
   if (power < 2) return TowerUpgrade.Power;
   return TowerUpgrade.Speed;
+}
+
+/**
+ * A companion's order (solo companion, sim/companion.ts), while it lasts: Retreat walks to the castle and stays;
+ * Repair walks to the gate nearest the point and repairs it (done when it misses nothing); Defend, Assist and On my
+ * way walk to the point and fight what comes within the order's fight radius of it. Returns whether it steered.
+ */
+function followOrder(run: Run, out: TickInput): boolean {
+  const player = run.players[run.current]!;
+  if (!player.companion || player.orderKind === PingKind.None || run.tick >= player.orderUntil) return false;
+  const rule = run.data.rules.companion!;
+  const { hero, castle, enemies } = run;
+  const kind = player.orderKind;
+  if (kind === PingKind.Retreat) {
+    const tx = castle.x - hero.x;
+    const ty = castle.y + HOME_OFFSET - hero.y;
+    if (tx * tx + ty * ty > HOME_TOLERANCE * HOME_TOLERANCE) walkTo(run, out, castle.x, castle.y + HOME_OFFSET);
+    return true;
+  }
+  if (kind === PingKind.Repair) {
+    const walls = run.walls;
+    let gate = -1;
+    let best = Infinity;
+    for (let g = 0; g < walls.count; g++) {
+      const d = barricadeDistance(run, g, player.orderX, player.orderY);
+      if (d < best) {
+        best = d;
+        gate = g;
+      }
+    }
+    if (gate < 0 || (run.build.job[gate] === BuildJob.None && repairPrice(run, gate) <= 0)) return false;
+    const stand = siteReach(run, gate) * BUILD_STAND_SHARE;
+    if (barricadeDistance(run, gate, hero.x, hero.y) > stand) {
+      walkTo(run, out, siteX(run, gate), siteY(run, gate));
+      return true;
+    }
+    if (run.build.job[gate] === BuildJob.None) out.actions |= InputAction.Repair;
+    return true;
+  }
+  // defend / assist / on my way: hold the point and fight there
+  const px = player.orderX;
+  const py = player.orderY;
+  const hx = px - hero.x;
+  const hy = py - hero.y;
+  let target = -1;
+  let targetSq = rule.orders.fightRadius * rule.orders.fightRadius;
+  for (let i = 0; i < enemies.capacity; i++) {
+    if (enemies.alive[i] === 0) continue;
+    const ex = enemies.x[i] - px;
+    const ey = enemies.y[i] - py;
+    const sq = ex * ex + ey * ey;
+    if (sq < targetSq) {
+      targetSq = sq;
+      target = i;
+    }
+  }
+  if (target < 0) {
+    if (hx * hx + hy * hy > rule.orders.holdRadius * rule.orders.holdRadius) walkTo(run, out, px, py);
+    return true;
+  }
+  const def = run.data.heroes[run.heroIndex];
+  const reach = def.baseAttack.kind === "melee" ? MELEE_STOP : def.baseAttack.range - RANGED_MARGIN;
+  const tx = enemies.x[target] - hero.x;
+  const ty = enemies.y[target] - hero.y;
+  if (tx * tx + ty * ty > reach * reach) walkTo(run, out, enemies.x[target], enemies.y[target]);
+  return true;
 }

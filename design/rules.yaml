@@ -149,6 +149,15 @@ director:
     shield: { share: 0.15, regrowSeconds: 20 }
     summoner: { count: 4, everySeconds: 15 }
   pincerPlayers: 2
+# companion (Petr 2026-12-05: "potřebujeme toho pomocníka do single playeru"; a permanent AI companion of the
+# complementary role, steered by pings; plan 2026-12-05-solo-companion.md; numbers Claude's [tune]): not counted for
+# the difficulty, 60 % of its damage; orders: Defend holds the point 45 s, Assist / On my way 30 s, Retreat 15 s,
+# Repair at most 30 s
+companion:
+  forMelee: serpent-shaman
+  forRanged: stonehorn
+  damage: 0.6
+  orders: { defendSeconds: 45, assistSeconds: 30, retreatSeconds: 15, repairSeconds: 30, holdRadius: 250, fightRadius: 500 }
 hero: { collision: 32, baseRegen: 0.25, regenPerStr: 0.05, spellPowerPerInt: 0.005,   # spec 2026-11-19 4.2: was 0.01
         cooldownSpeedPerInt: 0.01,
         # Petr 2026-11-29: a shared spell (Sentry Ward and the others in slots 4-5) scales with this power in place of

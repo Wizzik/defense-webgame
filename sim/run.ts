@@ -60,6 +60,8 @@ export interface PlayerOptions {
   loadout?: readonly LoadoutEntry[];
   /** Gold the player starts with (salvage gold of the bank, meta/salvage.ts); defaults to 0. */
   gold?: number;
+  /** An AI companion (solo companion, 2026-12-05): steered by the autopilot, not counted for the difficulty. */
+  companion?: boolean;
 }
 
 /** How far apart the heroes of several players start, east and west of `arena.heroStart` (player 0 stands on it). */
@@ -109,6 +111,8 @@ export class Run {
   readonly events = new EventLog(EVENT_CAPACITY);
   /** The players of the run; `players[0]` is the single player (sim/player.ts). */
   readonly players: PlayerState[] = [];
+  /** Players who are not AI companions (at least 1): the difficulty, castle, gates, chests and build times count them. */
+  readonly humans: number;
   /**
    * The player whose systems run now. `run.hero`, `run.abilities`, `run.gold`, ... read and write
    * `players[current]`: `Run.step` sets it around every per-player system and around each ally and bolt
@@ -239,7 +243,9 @@ export class Run {
     if (players.length < 1 || players.length > MAX_PLAYERS) {
       throw new Error(`createRun: 1 to ${MAX_PLAYERS} players, got ${players.length}`);
     }
-    this.mods = difficultyMods(rules, this.world, this.difficulty, players.length, data.worlds[this.world - 1]!.strength ?? 1);
+    // an AI companion is no player for the difficulty: enemies, the castle, gates, chests and build times count humans
+    this.humans = Math.max(1, players.filter((p) => p.companion !== true).length);
+    this.mods = difficultyMods(rules, this.world, this.difficulty, this.humans, data.worlds[this.world - 1]!.strength ?? 1);
     this.rng = new Rng(options.seed);
     this.enemies = new EnemyStore(rules.enemies.maxAlive);
     this.grid = new SpatialHash(128, rules.enemies.maxAlive);
@@ -283,12 +289,12 @@ export class Run {
     this.current = 0;
 
     // co-op (multiplayer migration step 8): every extra player (rules.coop.extraPlayers) adds perPlayer.castleHp
-    const castleHp = rules.castle.hp * (1 + rules.coop.perPlayer.castleHp * extraPlayers(rules, players.length));
+    const castleHp = rules.castle.hp * (1 + rules.coop.perPlayer.castleHp * extraPlayers(rules, this.humans));
     this.castle = {
       x: rules.arena.castle.x, y: rules.arena.castle.y, radius: rules.castle.radius,
       hp: castleHp, maxHp: castleHp, lastHitTick: -1,
     };
-    this.walls = new WallState(data, this.world, players.length);
+    this.walls = new WallState(data, this.world, this.humans);
     this.build = new BuildState(data, this.world);
     this.crises = new CrisisState(data, this.world, this.lab);
     this.mapRng = new Rng((options.seed ^ 0x68e31da4) >>> 0);
@@ -302,7 +308,7 @@ export class Run {
     this.bossZones = new BossZoneState(this.players.length);
     this.orbs = createOrbs(this);
     // co-op: more chests per extra player; each player pays his own price curve (PlayerState.chestPriceRaw)
-    const chestCount = rules.chests.count + rules.coop.perPlayer.chests * (this.players.length - 1);
+    const chestCount = rules.chests.count + rules.coop.perPlayer.chests * (this.humans - 1);
     this.chests = new ChestStore(chestCount);
     for (let i = 0; i < chestCount; i++) placeChest(this, i, true);
     if (options.startPhase !== undefined) applyStartPhase(this, options.startPhase);
@@ -579,6 +585,7 @@ function createPlayer(data: GameData, options: PlayerOptions, p: number): Player
   hero.hp = stats.maxHp;
   const player = new PlayerState(hero, heroIndex, rules.enemies.maxAlive);
   player.chestPriceRaw = rules.chests.basePrice;
+  player.companion = options.companion === true;
   return player;
 }
 
