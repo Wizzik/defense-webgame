@@ -120,4 +120,36 @@ describe("the castle's ring wall (crisis step 3)", () => {
     expect(run.walls.hp[1]).toBeCloseTo(100 + perMinute, 3);
     expect(run.walls.hp[2]).toBe(0);
   });
+
+  it("a ranged enemy at a gate shoots a hero inside through it; a melee one breaks the palisade; no shot through the wall", () => {
+    const run = quietRun();
+    const hero = run.hero;
+    hero.stats.maxHp = 1e9;
+    hero.hp = 1e9;
+    const archer = place(run, "musketeer", Role.Sieger, 0, 1560);
+    const brute = place(run, "brute", Role.Sieger, 120, 1560);
+    // the hero just inside the north gate, within the musketeer's reach
+    for (let t = 0; t < 4 * 30; t++) {
+      hero.x = 0;
+      hero.y = 1250;
+      run.step(NO_INPUT);
+    }
+    expect(hero.hp).toBeLessThan(1e9);
+    expect(run.walls.hp[0]).toBeLessThan(run.walls.maxHp);
+    expect(run.enemies.alive[archer]).toBe(1);
+    expect(run.enemies.alive[brute]).toBe(1);
+
+    // behind the wall (north-east, no gate between them) the musketeer does not shoot the hero
+    const walled = quietRun();
+    const h = walled.hero;
+    h.stats.maxHp = 1e9;
+    h.hp = 1e9;
+    place(walled, "musketeer", Role.Sieger, 1110, 1110);
+    for (let t = 0; t < 30; t++) {
+      h.x = 920;
+      h.y = 920;
+      walled.step(NO_INPUT);
+    }
+    expect(h.hp).toBe(1e9);
+  });
 });

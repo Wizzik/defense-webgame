@@ -8,6 +8,13 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Ranged enemies shoot through the gates (2026-12-05)
+
+DECISIONS "Ranged enemies shoot through the gates". Digest `9e63493d`.
+
+**Petr checks:** stand just inside a gate while shooters (musketeers, spear throwers, archers) press against the
+palisade: they shoot you; the melee ones keep hitting the palisade; behind the wall away from a gate nobody shoots you.
+
 ## Build times 5 s, x the players in co-op (2026-12-05)
 
 DECISIONS "Build times". Repair, towers and upgrades take 5 s solo, x the players in co-op (2 players 10 s); a

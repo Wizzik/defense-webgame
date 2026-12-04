@@ -8,6 +8,11 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Ranged enemies shoot through the gates (2026-12-05; Petr: "Ranged enemy můžou střílet skrz bránu na hrdiny")
+- A ranged enemy outside the wall that would break a barricade (within its aggro range 300) shoots instead a hero
+  inside who is within its reach (collisions + attack range) when no wall segment stands between them: over the
+  palisade, through the gate. A strike that leaps never jumps in. Melee enemies still break the palisade.
+
 ## Build times: 5 s, x the players (2026-12-05; Petr: "stavění brán/oprava/stavění věží, aby trvalo třeba 5s pro singlaplayer a násobilo se pro coop dle počtu hráčů, nyní je to moc rychlé")
 - Every job takes **5 s** for one hero: a repair (its full time whatever it misses; was 4 s x the missing share, at
   least 1 s), each tower (were 6 / 6 / 7 s), each upgrade (5 s as before).
