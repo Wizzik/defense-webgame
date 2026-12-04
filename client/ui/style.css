@@ -92,7 +92,8 @@
   }
 }
 .hero-button,
-.coop-hero-button {
+.coop-hero-button,
+.pick-hero-button {
   min-width: 112px;
 }
 .menu-hero-role {
