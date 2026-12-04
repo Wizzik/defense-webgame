@@ -1,12 +1,37 @@
 # Status
 
-Updated 2026-12-04 (crisis step 3: walls on branch `claude/crisis-step-3-walls`). Read this first when you resume work.
+Updated 2026-12-04 (crisis step 4: building and towers on branch `claude/crisis-step-4-building`). Read this first when you resume work.
 
 ## Direction (Petr, 2026-12-03)
 
 **Start from `docs/NEXT.md`** (the current step and next actions). Crisis rebuild: roadmap
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
-step 2 (heroes) done in a reduced form; step 3 (walls) is built (below). It replaces the open points of the order below.
+step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
+
+## Crisis step 4: building and towers (branch `claude/crisis-step-4-building` from step 3, draft PR, DONE, waits for Petr's playtest, 2026-12-04)
+
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-4-building.md`; rules and numbers in `docs/DECISIONS.md`, Crisis
+step 4. Built: **E** repairs the gate you stand by (price by the missing hp, a broken one 250 gold, up to 4 s);
+by each gate a tower spot inside the wall: **Z** Frost (400), **X** Lightning (500), **V** Ballista (500), 6-7 s,
+the kind stays for the run. A job runs only while a living hero stands there (2 heroes x1.6, 3 x2, 4 x2.3), stops
+when you leave and decays after 10 s; the one who starts pays once (two presses in one step: only the first). A ring
+at each site (grey / gold = needs work / green = building, with a progress arc), a prompt in the HUD, tower models
+and shots. Protocol 9, digest `a2148d5d`. The autopilot repairs gates below 50 % and builds towers before chests.
+
+**Autopilot (`--gear mid`, seeds 1-3, step 3 -> step 4):** Serpent Shaman 1 of 3 won -> **3 of 3**; Mistwarden 0 of 3
+-> **2 of 3** (the third: the hero fell at 17:10); Stonehorn lost at 4:33 / 4:09 / 7:43 -> 12:05 / 10:40 / 20:47;
+Frostweaver lost at 3:25-3:50 -> 4:17-4:47 (no gear upgrades early, its gates still fall). Gates open at the end:
+3 in almost every run -> 0-2.
+
+**Petr checks** (on the branch locally, `http://localhost:5173/`):
+1. Stand at the gold ring beside the north gate, press X: the ring turns green, the arc fills, a Lightning Tower
+   rises in 6 s and shoots: `http://localhost:5173/?debug=1&hero=stonehorn&phase=5` (gold at once: browser console
+   `__game.debug.grantGold(2000)`).
+2. Leave the spot mid-build: the arc stops, after 10 s it shrinks; come back and it goes on without paying again.
+3. Let a gate break (`phase=8`), stand in it, press E: "Repair" fills and the fence comes back at full hp.
+4. Co-op (two windows): both stand at one spot, it builds faster; both press at once, only one pays.
+5. Do the prices (250 a repair, 400-500 a tower) and times feel right? Is a Frost / Lightning / Ballista choice
+   interesting, or is one clearly the best?
 
 ## Crisis step 3: walls (branch `claude/crisis-step-3-walls` from step 2, draft PR #67, DONE, waits for Petr's playtest, 2026-12-04)
 
