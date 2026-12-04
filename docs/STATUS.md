@@ -8,6 +8,21 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Crisis step 7b: the obelisk; saboteurs in co-op (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-7-events-director.md`, section "Step 7b"; DECISIONS "Crisis step 7b".
+Built: the obelisk (light three rune stones outside the gates within 75 s for gold, an item and a 90 s blessing:
+heroes x1.25 damage, gates take half; no penalty when ignored); the autopilot splits the two saboteur groups in
+co-op. Digest unchanged (`aef46349`).
+
+**Autopilot (`--gear mid`, seeds 1-3):** wins unchanged (Mistwarden 1, Serpent Shaman 2, Frostweaver 1, Stonehorn 0
+of 3); the one obelisk that came was not lit in time.
+
+**Petr checks:** [https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=10](https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=10), console
+`__game.debug.crisis("obelisk")`: after 15 s three grey stones with blue rings stand outside the gates; stand by one
+for 5 s (its inner ring grows, then turns gold, "Rune stone lit: 1 of 3", 4 enemies come); light all three within
+75 s: "The obelisk blesses you", the HUD counts the blessing's 90 s. Question: is the reward worth the walk?
+
 ## Crisis step 7: more crises, the director picks them, the rest of the director (branch `claude/crisis-step-5-crises`, draft PR #69)
 
 Plan `docs/superpowers/plans/2026-12-04-crisis-step-7-events-director.md`; rules in `docs/DECISIONS.md`, "Crisis step 7".

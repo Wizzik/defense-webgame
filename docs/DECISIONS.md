@@ -8,6 +8,16 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Crisis step 7b: the obelisk; saboteurs in co-op (2026-12-04; Petr: "Pokračuj"; numbers Claude's [tune])
+- **Obelisk** (backlog 19, a chance, not a threat; in the director's pool from **360 s**, weight 1): three rune
+  stones outside, one on each gate's axis at **1900**. A living hero within **120** of a stone fills it in **5 s**
+  (more heroes do not speed it; the fill stays when he leaves); a lit stone calls **4** of the phase's heavies
+  (hunters) beside it. All three within **75 s**: **100 gold** to every player, an item, and a **blessing** for
+  **90 s**: the heroes' hits x**1.25**, damage to barricades x**0.5**. Not in time: the stones go dark, no penalty.
+- **Autopilot:** walks to the nearest unlit stone on the sortie's terms (co-op the last player; solo nothing inside
+  and at least half hp). Saboteurs in co-op: an even player takes the first group's gate, an odd one the second's
+  (the other once his own is clear).
+
 ## Crisis step 7: more crises, the director picks them, the rest of the director (2026-12-04; Petr: "hlavně další eventy a dodělat directora"; numbers Claude's [tune])
 - Plan `docs/superpowers/plans/2026-12-04-crisis-step-7-events-director.md`.
 - **The director picks the crises** (replaces the step 5 schedule 300 / 440 / 640 s): with nothing warned or on the

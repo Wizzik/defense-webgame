@@ -179,7 +179,7 @@ export class CrisisView implements RunView {
       this.portal.add(ring);
     }
     this.portal.visible = false;
-    const block = new BoxGeometry(40 * s, 110 * s, 40 * s);
+    const block = new BoxGeometry(70 * s, 220 * s, 70 * s);
     this.geometries.push(block);
     const rock = new MeshStandardNodeMaterial({ color: 0x5a6070, roughness: 0.9 });
     this.materials.push(rock);
@@ -189,7 +189,7 @@ export class CrisisView implements RunView {
       this.materials.push(material);
       const group = new Group();
       const body = new Mesh(block, rock);
-      body.position.y = 55 * s;
+      body.position.y = 110 * s;
       body.castShadow = true;
       const ring = new Mesh(unit, material);
       ring.scale.setScalar(STONE_RING * s);
