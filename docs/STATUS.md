@@ -18,6 +18,12 @@ the gate and the shot hid behind the wall: ranges 700 / 700 / 900, the shot from
 around a built tower. Then (Petr) real tower models from the KayKit kit, higher than the wall, that fade when
 your hero comes near. Digest `e0a3bf48`.
 
+**Autopilot (`--gear mid`, seeds 1-3, step 4 -> task 0):** Mistwarden 2 of 3 won -> **3 of 3**; Serpent Shaman 3 of
+3 -> 1 of 3 (the two losses late, at 20:15 castle and 20:46 hero); Stonehorn lost at 10:40-20:47 -> **4:15-6:37**;
+Frostweaver 4:17-4:47 -> 4:30-9:21. The weak heroes lose sooner: the three gates are now about 2100 apart, so one
+hero cannot hold them, and they break early. Not tuned yet: crises (step 5) change the pressure anyway; Petr's
+playtest decides first.
+
 **Petr checks** (once the branch is merged or on a local `npm run dev`):
 1. The castle is a big ring; inside there is room to move, no rocks or trees:
    `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=4`.
