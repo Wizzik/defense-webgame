@@ -4,10 +4,11 @@ Updated 2026-12-03 (crisis step 1: pace and Lab on branch `claude/busy-faraday-o
 
 ## Direction (Petr, 2026-12-03)
 
-Crisis rebuild: read `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 is built (below), waits
-for Petr's playtest; step 2 not started. It replaces the open points of the order below.
+**Start from `docs/NEXT.md`** (the current step and next actions). Crisis rebuild: roadmap
+`docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
+step 2 (heroes) is next. It replaces the open points of the order below.
 
-## Crisis step 1: pace and Lab (branch `claude/busy-faraday-oowdti`, DONE, waits for Petr's playtest, 2026-12-03)
+## Crisis step 1: pace and Lab (PR #65, merged to `main` at Petr's word 2026-12-04, waits for his playtest)
 
 Plan `docs/superpowers/plans/2026-12-03-crisis-step-1-pace-lab.md`, Tasks 1-3, one commit each.
 - **Pace** (`data/pace.ts`, `rules.pace`): walking x0.75 (heroes, enemies, pets), spell cooldowns x1.25, enemy attack
@@ -23,8 +24,8 @@ Plan `docs/superpowers/plans/2026-12-03-crisis-step-1-pace-lab.md`, Tasks 1-3, o
 - Not done: enemy count retune (spec: after this playtest); the generated `rules.json` pace row was added by hand
   (cloud session): rerun `data:build` locally and check that nothing changes.
 
-**Petr checks** (these links work only on a local build, `npm run dev`, until the branch is merged; on the live site
-after the merge):
+**Petr checks** (live after the merge: replace `http://localhost:5173/` by `https://wizzik.github.io/defense-webgame/`,
+for example `https://wizzik.github.io/defense-webgame/?debug=1&seed=7&pace=0.65`):
 1. Lab: `http://localhost:5173/?debug=1` -> menu Lab -> Measure with Stonehorn against 10 Shieldbearers; then level
    20, Keep as A, add a spell, Measure: the "vs A" column. Change the count without measuring: the result greys out.
    Pick Dread Regent: "All enemies down" shows "> 60 s".

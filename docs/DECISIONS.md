@@ -8,6 +8,15 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Session start and handoff through docs/NEXT.md (2026-12-04; Petr: "AI nemusí znát 100 000 tokenů starých diskuzí. Potřebuje znát aktuální stav projektu a případně si dohledat konkrétní mechaniku")
+
+- A new session reads `docs/NEXT.md` (at most about 60 lines: current step, branch, PR, what waits on Petr, next
+  actions, the few files to read) and only the files it names; STATUS, DECISIONS and ARCHITECTURE are searched.
+- `AGENTS.md` keeps the rules only (about 6 kB); command flags, URL parameters, `window.__game` and the asset pipeline
+  moved word for word to `docs/TOOLS.md`.
+- Skill `project-update` (`/project-update`) ends a block of work: decisions into DECISIONS, outcome into STATUS,
+  checks the names it writes against the code, rewrites `docs/NEXT.md`. A handoff prompt is "read docs/NEXT.md".
+
 ## Crisis Lab (2026-12-03, crisis rebuild step 1; spec section Lab, the details are Claude's)
 
 - `measureLab` (`sim/lab/measure.ts`) drives normal runs with `RunOptions.lab`: no packs, bosses, faction changes,
