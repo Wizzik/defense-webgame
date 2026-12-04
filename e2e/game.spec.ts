@@ -438,6 +438,17 @@ test("a new run has ten slots; a shared spell and a passive learned by debug sho
   expect(error).toContain("cannot hold");
 });
 
+test("the castle's ring wall: three barricades, the inside counter and the gates in the HUD", async ({ page }) => {
+  await page.goto("/?seed=1&lang=en");
+  await startRun(page);
+  await waitForScreen(page, "playing");
+  await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
+  expect(await page.evaluate(() => window.__game!.barricades.length)).toBe(3);
+  expect(await page.evaluate(() => window.__game!.barricades.every((hp) => hp > 0))).toBe(true);
+  await expect(page.locator("#hud-inside")).toHaveText(/^Inside the walls: \d+$/);
+  await expect(page.locator(".hud-gates")).toHaveText(/^Gates N \d+ % · E \d+ % · W \d+ %$/);
+});
+
 test("Space dashes", async ({ page }) => {
   await page.goto("/?seed=1&lang=en");
   await startRun(page); // the Start button hides; keyboard focus then falls back to the page, so Space reaches the game

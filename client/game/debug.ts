@@ -35,6 +35,9 @@ export interface GameSnapshot {
   kills: number;
   heroHp: number;
   castleHp: number;
+  /** Crisis step 3: the weighted count of enemies inside the ring wall and the hp of each gate's barricade. */
+  inside: number;
+  barricades: number[];
   enemies: number;
   /** How many different enemy types are alive. */
   enemyTypes: number;
@@ -194,7 +197,7 @@ export interface GearRowSnapshot {
 /** Creates the snapshot and publishes it as `window.__game`. */
 export function publishSnapshot(backend: Backend, gpu: GpuInfo): GameSnapshot {
   const snapshot: GameSnapshot = {
-    backend, gpu, frames: 0, screen: "menu", tick: 0, level: 0, kills: 0, heroHp: 0, castleHp: 0, enemies: 0, enemyTypes: 0,
+    backend, gpu, frames: 0, screen: "menu", tick: 0, level: 0, kills: 0, heroHp: 0, castleHp: 0, inside: 0, barricades: [], enemies: 0, enemyTypes: 0,
     hero: "", heroX: 0, heroY: 0, abilityLevels: [], abilityCooldowns: [], abilityIds: [], ultimateAuto: true, allies: 0,
     projectiles: 0, packArrows: 0, charging: 0, phase: 1, boss: null, slams: 0,
     render: { enemyMeshes: 0, heroModels: 0, shadows: false, slamRings: 0, bossZoneRings: 0, hazardRings: 0, particles: 0, pools: 0, vfx: emptyCounts() },
@@ -368,6 +371,8 @@ export function updateSnapshot(snapshot: GameSnapshot, run: Run | null, menuOpen
   snapshot.kills = run.stats.kills;
   snapshot.heroHp = run.hero.hp;
   snapshot.castleHp = run.castle.hp;
+  snapshot.inside = run.walls.inside;
+  snapshot.barricades = Array.from(run.walls.hp, Math.round);
   snapshot.enemies = run.enemies.aliveCount;
   snapshot.enemyTypes = countTypes(run);
   snapshot.hero = run.hero.def.id;

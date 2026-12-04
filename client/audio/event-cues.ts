@@ -54,6 +54,8 @@ export const HANDLED_EVENTS: Record<keyof typeof EventKind, "sound" | "skip"> = 
   // a dodge has no sound yet (random items, stage 4 may give it one)
   HeroDodge: "skip",
   BossZone: "sound", // one warning and one landing cue per step, however many circles a boss spell lays
+  BarricadeHit: "sound", // the castle's hit sound and the attacker's swing
+  BarricadeBroken: "sound", // the boss-arrival cue: a gate is open
   HazardWave: "sound", // only the chill of a hero; the storm's first bolt is heard in the same step, a weather has no sound of its own
 };
 
@@ -122,6 +124,7 @@ export function resolveEventCues(run: Run, data: AudioData, enemyIds: readonly s
         enemyAttack(i);
         break;
       case EventKind.CastleHit:
+      case EventKind.BarricadeHit:
         sound("castleHit", i);
         enemyAttack(i);
         break;
@@ -158,6 +161,7 @@ export function resolveEventCues(run: Run, data: AudioData, enemyIds: readonly s
         if (events.value[i] === 0) sound("enemy.charge", i);
         break;
       case EventKind.BossSpawn:
+      case EventKind.BarricadeBroken:
         sound("bossArrive", i, false);
         break;
       case EventKind.RushWarning:
