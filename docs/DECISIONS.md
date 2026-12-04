@@ -8,6 +8,13 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Build times: 5 s, x the players (2026-12-05; Petr: "stavění brán/oprava/stavění věží, aby trvalo třeba 5s pro singlaplayer a násobilo se pro coop dle počtu hráčů, nyní je to moc rychlé")
+- Every job takes **5 s** for one hero: a repair (its full time whatever it misses; was 4 s x the missing share, at
+  least 1 s), each tower (were 6 / 6 / 7 s), each upgrade (5 s as before).
+- In co-op every job's time x the players in the run (`rules.build.playerScale` **1**: 2 players 10 s, 3 players 15 s,
+  4 players 20 s); more heroes at the same site still build faster (team speed 1 / 1.6 / 2 / 2.3), workers from
+  refugees still halve a repair.
+
 ## Weaker enemies, weaker gates (2026-12-05; Petr: "sniž enemy základní hp a dmg ještě o 15% a hp bran sniž na 15000, pak mergni")
 - **Enemies:** every enemy's hp and damage x**0.85** on every difficulty, bosses and crisis units included
   (`rules.enemies.base { hp, damage }`, applied in `sim/difficulty.ts` `enemyHp` / `enemyDamageScale`; the

@@ -160,7 +160,8 @@ export function applyBuild(run: Run, p: number, input: Readonly<TickInput>): voi
     if (repair && b.job[g] === BuildJob.None && atSite(run, g, hero.x, hero.y)) {
       const price = repairPrice(run, g);
       if (price > 0 && player.gold >= price) {
-        const seconds = Math.max(1, run.data.rules.build.repair.seconds * missingShare(run, g) * workersTime(run));
+        // the full time whatever it misses (Petr 2026-12-05); workers from refugees make it faster
+        const seconds = run.data.rules.build.repair.seconds * workersTime(run);
         start(run, g, BuildJob.Repair, price, seconds, p);
       }
     }
@@ -184,7 +185,9 @@ function start(run: Run, s: number, job: number, price: number, seconds: number,
   run.players[p]!.gold -= price;
   b.job[s] = job;
   b.progress[s] = 0;
-  b.needTicks[s] = Math.round(seconds * TICKS_PER_SECOND);
+  // co-op: x the players in the run (rules.build.playerScale, Petr 2026-12-05)
+  const scale = 1 + (run.data.rules.build.playerScale ?? 0) * (run.players.length - 1);
+  b.needTicks[s] = Math.round(seconds * scale * TICKS_PER_SECOND);
   b.idleTicks[s] = 0;
   b.payer[s] = p;
   run.events.push(EventKind.BuildStart, s, price, siteX(run, s), siteY(run, s), job, p);

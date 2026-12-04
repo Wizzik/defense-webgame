@@ -8,6 +8,14 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Build times 5 s, x the players in co-op (2026-12-05)
+
+DECISIONS "Build times". Repair, towers and upgrades take 5 s solo, x the players in co-op (2 players 10 s); a
+repair always takes its full time. Digest `1a591736`.
+
+**Petr checks:** solo, repair a damaged gate (E) and build a tower: both take 5 s; with `&mate=stonehorn` (debug
+co-op) the same jobs take 10 s for one hero, about 6 s for both heroes at the site.
+
 ## Blender heroes, stages 5-6: every hero our own model (branch `claude/festive-rubin-hxymc7`, DONE, waits for Petr, 2026-12-05)
 
 - Petr, 2026-12-04: "namodeluj všechny postavičky, zhruba". All 24 heroes are now Blender models of our own; the
