@@ -1,4 +1,6 @@
-import { CrisisKind, EventKind, ritualSecondsLeft, type Run, saboteursLeft, TICKS_PER_SECOND } from "../../sim";
+import {
+  CrisisKind, EventKind, obeliskSecondsLeft, ritualSecondsLeft, type Run, saboteursLeft, stonesLit, TICKS_PER_SECOND,
+} from "../../sim";
 import type { Drop } from "../../meta";
 import type { Announcer } from "./announcer";
 import { el, setText } from "./dom";
@@ -10,7 +12,7 @@ const WIN_INDEX = 99;
 /** The message name of each CrisisKind's end (crisis.done.* / crisis.lost.*). */
 const DONE_NAMES: Record<number, string> = {
   [CrisisKind.Ram]: "ram", [CrisisKind.Caravan]: "caravan", [CrisisKind.Saboteurs]: "saboteurs",
-  [CrisisKind.Portal]: "portal", [CrisisKind.Ritual]: "ritual",
+  [CrisisKind.Portal]: "portal", [CrisisKind.Ritual]: "ritual", [CrisisKind.Obelisk]: "obelisk",
 };
 
 function share(hp: number, max: number): number {
@@ -75,6 +77,8 @@ export class CrisisHud {
               ? t(lang, "crisis.warn.portal", { gate: this.gateName(lang, ramGate) })
               : a === CrisisKind.Ritual
                 ? t(lang, "crisis.warn.ritual", { gate: this.gateName(lang, ramGate) })
+                : a === CrisisKind.Obelisk
+                  ? t(lang, "crisis.warn.obelisk")
                 : t(lang, "crisis.warn.caravan", { gate: this.gateName(lang, caravanGate) });
       announcer.push(text, ticks, "crisis");
       return true;
@@ -99,6 +103,10 @@ export class CrisisHud {
       announcer.queue(line.text, NEWS_TICKS);
       onLoot?.(line.tone);
       return false;
+    }
+    if (kind === EventKind.CrisisStep) {
+      announcer.push(t(lang, "crisis.step.obelisk", { n: events.u[i]!, all: events.v[i]! }), NEWS_TICKS, "crisis");
+      return true;
     }
     if (kind === EventKind.CrisisBlast) {
       const g = events.u[i]!;
@@ -141,6 +149,14 @@ export class CrisisHud {
         gate: this.gateName(lang, c.ritualGate), hp: share(e.hp[c.ritualSlot]!, e.maxHp[c.ritualSlot]!),
         seconds: Math.ceil(ritualSecondsLeft(run)),
       }));
+    }
+    if (c.obeliskActive === 1) {
+      text = join(text, t(lang, "crisis.status.obelisk", {
+        n: stonesLit(run), all: c.stoneCount, seconds: Math.ceil(obeliskSecondsLeft(run)),
+      }));
+    }
+    if (run.tick < c.blessUntil) {
+      text = join(text, t(lang, "crisis.status.blessing", { seconds: Math.ceil((c.blessUntil - run.tick) / TICKS_PER_SECOND) }));
     }
     setText(this.status, text);
     this.status.hidden = text === "";

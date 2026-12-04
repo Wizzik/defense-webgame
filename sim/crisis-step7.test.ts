@@ -3,6 +3,7 @@ import { damageEnemy } from "./combat";
 import { TICKS_PER_SECOND } from "./constants";
 import { CrisisKind } from "./crises";
 import { saboteursLeft } from "./crisis-saboteurs";
+import { blessingBarricade, blessingDamage } from "./crisis-obelisk";
 import { CrisisRole } from "./enemies";
 import { EventKind } from "./events";
 import { NO_INPUT } from "./input";
@@ -11,7 +12,7 @@ import { createRun, type Run } from "./run";
 import { gameData } from "./testing/game-data";
 import { silenceSpawns } from "./testing/silence";
 
-type Kind = "saboteurs" | "portal" | "ritual";
+type Kind = "saboteurs" | "portal" | "ritual" | "obelisk";
 
 /** World 1 with no packs, rushes or bosses and one scheduled crisis at 20 s; an immortal hero parked inside. */
 function crisisRun(kind: Kind, seed = 7): Run {
@@ -178,5 +179,46 @@ describe("the autopilot and the crises of step 7", () => {
     const d0 = len(c.portalX - run.hero.x, c.portalY - run.hero.y);
     for (let t = 0; t < 8 * TICKS_PER_SECOND; t++) run.step(botInput(run, input));
     expect(len(c.portalX - run.hero.x, c.portalY - run.hero.y)).toBeLessThan(d0 - 800);
+  });
+});
+
+describe("obelisk (crisis step 7b)", () => {
+  it("ignored: the stones go dark after limitSeconds, no penalty", () => {
+    const run = crisisRun("obelisk");
+    stepSeconds(run, 20.5);
+    const c = run.crises;
+    const rule = run.data.rules.crises!.obelisk!;
+    expect(c.obeliskActive).toBe(1);
+    expect(c.stoneCount).toBe(3);
+    const hp = Array.from(run.walls.hp);
+    const done = stepSeconds(run, rule.limitSeconds);
+    expect(done).toEqual([{ ok: 0, gold: 0 }]);
+    expect(Array.from(run.walls.hp)).toEqual(hp);
+    expect(run.enemies.aliveCount).toBe(0);
+  });
+
+  it("standing at each stone lights it and calls guards; all three bless the heroes and the gates", () => {
+    const run = crisisRun("obelisk");
+    stepSeconds(run, 20.5);
+    const c = run.crises;
+    const rule = run.data.rules.crises!.obelisk!;
+    const done: { ok: number; gold: number }[] = [];
+    for (let k = 0; k < 3; k++) {
+      for (let t = 0; t < (rule.seconds + 0.2) * TICKS_PER_SECOND; t++) {
+        run.hero.x = c.stoneX[k]!;
+        run.hero.y = c.stoneY[k]!;
+        run.step(NO_INPUT);
+        for (let j = 0; j < run.events.count; j++) {
+          if (run.events.kind[j] === EventKind.CrisisDone) done.push({ ok: run.events.value[j]!, gold: run.events.v[j]! });
+        }
+      }
+      if (k < 2) expect(c.stoneLit[k]).toBe(1);
+    }
+    expect(done).toEqual([{ ok: 1, gold: rule.gold }]);
+    expect(run.enemies.aliveCount).toBeGreaterThanOrEqual(2 * rule.guards);
+    expect(blessingDamage(run)).toBe(rule.damage);
+    expect(blessingBarricade(run)).toBe(rule.barricadeTaken);
+    stepSeconds(run, rule.blessSeconds + 1);
+    expect(blessingDamage(run)).toBe(1);
   });
 });

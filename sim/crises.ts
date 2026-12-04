@@ -2,6 +2,7 @@ import type { GameData } from "../data/schema";
 import { CrisisKind, gateDir, gateDirX as dirXOf, gateDirY as dirYOf, payAll } from "./crisis-common";
 import { startPortal, updatePortal } from "./crisis-portal";
 import { startRitual, updateRitual } from "./crisis-ritual";
+import { OBELISK_STONES, startObelisk, updateObelisk } from "./crisis-obelisk";
 import { followSaboteurs, SABOTEUR_SLOTS, startSaboteurs } from "./crisis-saboteurs";
 import { TICKS_PER_SECOND } from "./constants";
 import { enemyDamageScale, enemyHp } from "./difficulty";
@@ -14,7 +15,7 @@ import { packHalf, scatterMember, timeScale } from "./spawner";
 export { CrisisKind } from "./crisis-common";
 const KIND_IDS = {
   caravan: CrisisKind.Caravan, ram: CrisisKind.Ram, choice: CrisisKind.Choice,
-  saboteurs: CrisisKind.Saboteurs, portal: CrisisKind.Portal, ritual: CrisisKind.Ritual,
+  saboteurs: CrisisKind.Saboteurs, portal: CrisisKind.Portal, ritual: CrisisKind.Ritual, obelisk: CrisisKind.Obelisk,
 } as const;
 
 /** Gate indices of world 1 (map.castleWall.gates): north, east, west. A choice brings its two at east and west. */
@@ -93,7 +94,20 @@ export class CrisisState {
   ritualX = 0;
   ritualY = 0;
 
+  /** The obelisk (crisis step 7b): 1 while its stones wait; its start, the stones (place, fill 0..1, lit) and the
+   *  tick its blessing ends (-1 none). */
+  obeliskActive = 0;
+  obeliskStart = 0;
+  stoneCount = 0;
+  readonly stoneX = new Float64Array(OBELISK_STONES);
+  readonly stoneY = new Float64Array(OBELISK_STONES);
+  readonly stoneFill = new Float64Array(OBELISK_STONES);
+  readonly stoneLit = new Uint8Array(OBELISK_STONES);
+  blessUntil = -1;
+
   /** Outcomes of the run (sim:run reports them). */
+  obelisksDone = 0;
+  obelisksFailed = 0;
   saboteursStopped = 0;
   saboteursFailed = 0;
   portalsClosed = 0;
@@ -123,7 +137,7 @@ export class CrisisState {
 export function crisisBusy(run: Run): boolean {
   const c = run.crises;
   return c.pendingKind !== 0 || c.ramSlot >= 0 || c.caravanActive === 1 || c.sabActive === 1 || c.portalSlot >= 0 ||
-    c.ritualSlot >= 0;
+    c.ritualSlot >= 0 || c.obeliskActive === 1;
 }
 
 /**
@@ -160,10 +174,11 @@ export function updateCrises(run: Run): void {
     if (!c.warned) {
       drawGates(run, c.pendingKind);
       c.warned = true;
+      // an obelisk has no gate: its warning stands at the castle
       const g = c.warnedRamGate >= 0 ? c.warnedRamGate : c.warnedCaravanGate;
       run.events.push(
-        EventKind.CrisisWarning, c.pendingKind, (c.pendingTick - run.tick) / TICKS_PER_SECOND, run.walls.x[g]!,
-        run.walls.y[g]!, c.warnedRamGate, c.warnedCaravanGate,
+        EventKind.CrisisWarning, c.pendingKind, (c.pendingTick - run.tick) / TICKS_PER_SECOND,
+        g >= 0 ? run.walls.x[g]! : run.castle.x, g >= 0 ? run.walls.y[g]! : run.castle.y, c.warnedRamGate, c.warnedCaravanGate,
       );
     }
     if (run.tick >= c.pendingTick) {
@@ -185,6 +200,7 @@ function startCrisis(run: Run, kind: number, a: number, b: number): void {
   if (kind === CrisisKind.Saboteurs) startSaboteurs(run, a, b);
   else if (kind === CrisisKind.Portal) startPortal(run, a);
   else if (kind === CrisisKind.Ritual) startRitual(run, a);
+  else if (kind === CrisisKind.Obelisk) startObelisk(run);
   else {
     if (a >= 0 && c.ramSlot < 0) spawnRam(run, a);
     if (b >= 0 && c.caravanActive === 0) startCaravan(run, b);
@@ -197,6 +213,7 @@ function followCrises(run: Run): void {
   followSaboteurs(run);
   updatePortal(run);
   updateRitual(run);
+  updateObelisk(run);
 }
 
 /**
@@ -265,7 +282,7 @@ function drawGates(run: Run, kind: number): void {
   } else if (kind === CrisisKind.Saboteurs) {
     c.warnedRamGate = run.rng.int(gates);
     c.warnedCaravanGate = gates > 1 ? (c.warnedRamGate + 1 + run.rng.int(gates - 1)) % gates : c.warnedRamGate;
-  } else {
+  } else if (kind === CrisisKind.Caravan) {
     c.warnedCaravanGate = run.rng.int(gates);
   }
 }

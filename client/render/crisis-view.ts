@@ -2,7 +2,7 @@ import {
   BoxGeometry, CylinderGeometry, Group, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, RingGeometry,
 } from "three/webgpu";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import { EventKind, ritualSecondsLeft, type Run, SABOTEUR_SLOTS, TICKS_PER_SECOND } from "../../sim";
+import { EventKind, OBELISK_STONES, ritualSecondsLeft, type Run, SABOTEUR_SLOTS, TICKS_PER_SECOND } from "../../sim";
 import type { RunView } from "../game/session";
 import { placed, size } from "./castle";
 import { SCENE_SCALE } from "./coords";
@@ -29,6 +29,10 @@ const PORTAL_RADIUS = 160;
 /** Crisis step 7: a ring under an elite with an affix or a boss with a modifier, by Affix 1-7. */
 const AFFIX_COLORS = [0, 0x7fe0ff, 0xb0b8c8, 0xd0304a, 0xff9a2a, 0xff3a2a, 0x6fb4ff, 0xb36bff];
 const AFFIX_POOL = 24;
+/** Crisis step 7b: an obelisk's rune stone (a block, a ring, a fill ring growing to the full one). */
+const STONE_COLOR = 0x9fb8ff;
+const STONE_LIT_COLOR = 0xffe27a;
+const STONE_RING = 120;
 const RITUAL_RADIUS = 220;
 /** Ping colours by PingKind 1-6: Danger, Defend, Assist, On my way, Retreat, Repair. */
 const PING_COLORS = [0xff5a4f, 0x6fb4ff, 0xffd27a, 0x7fe08a, 0xc490ff, 0x9fe4ff];
@@ -65,6 +69,9 @@ export class CrisisView implements RunView {
   private readonly ritual = new Group();
   private readonly ritualTimer: Mesh;
   private ritualSeconds = 1;
+  private readonly stones: Group[] = [];
+  private readonly stoneFills: Mesh[] = [];
+  private readonly stoneMaterials: MeshBasicNodeMaterial[] = [];
   private readonly affixRings: Mesh[] = [];
   private readonly affixMaterials: MeshBasicNodeMaterial[] = [];
   private readonly pings: Group[] = [];
@@ -172,6 +179,29 @@ export class CrisisView implements RunView {
       this.portal.add(ring);
     }
     this.portal.visible = false;
+    const block = new BoxGeometry(40 * s, 110 * s, 40 * s);
+    this.geometries.push(block);
+    const rock = new MeshStandardNodeMaterial({ color: 0x5a6070, roughness: 0.9 });
+    this.materials.push(rock);
+    for (let k = 0; k < OBELISK_STONES; k++) {
+      const material = new MeshBasicNodeMaterial({ color: STONE_COLOR, transparent: true, opacity: 0.8, depthWrite: false });
+      this.stoneMaterials.push(material);
+      this.materials.push(material);
+      const group = new Group();
+      const body = new Mesh(block, rock);
+      body.position.y = 55 * s;
+      body.castShadow = true;
+      const ring = new Mesh(unit, material);
+      ring.scale.setScalar(STONE_RING * s);
+      ring.position.y = 0.06;
+      const fill = new Mesh(thick, material);
+      fill.position.y = 0.065;
+      this.stoneFills.push(fill);
+      group.add(body, ring, fill);
+      group.visible = false;
+      this.stones.push(group);
+      this.object.add(group);
+    }
     for (let k = 0; k < AFFIX_POOL; k++) {
       const material = new MeshBasicNodeMaterial({ color: AFFIX_COLORS[1], transparent: true, opacity: 0.75, depthWrite: false });
       this.affixMaterials.push(material);
@@ -273,6 +303,14 @@ export class CrisisView implements RunView {
       m.position.z = -y * s;
     }
     for (let k = mark; k < SABOTEUR_SLOTS; k++) this.saboteurs[k]!.visible = false;
+    for (let k = 0; k < OBELISK_STONES; k++) {
+      const shown = c.obeliskActive === 1 && k < c.stoneCount;
+      this.stones[k]!.visible = shown;
+      if (!shown) continue;
+      this.stones[k]!.position.set(c.stoneX[k]! * s, 0, -c.stoneY[k]! * s);
+      this.stoneMaterials[k]!.color.setHex(c.stoneLit[k] === 1 ? STONE_LIT_COLOR : STONE_COLOR);
+      this.stoneFills[k]!.scale.setScalar(Math.max(0.05, c.stoneFill[k]!) * STONE_RING * s);
+    }
     let ring = 0;
     for (let i = 0; i < e.capacity && ring < AFFIX_POOL; i++) {
       const a = e.affix[i]!;

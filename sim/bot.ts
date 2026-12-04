@@ -293,13 +293,17 @@ export function botInput(run: Run, out: TickInput): TickInput {
     const ry = enemies.y[ram] - run.walls.y[g]!;
     if (rx * rx + ry * ry <= RAM_ENGAGE * RAM_ENGAGE && (crises.caravanActive === 0 || run.current === 0)) priority = ram;
   }
-  // crisis step 7: the nearest saboteur within RAM_ENGAGE of its gate is a target like the ram
+  // crisis step 7: the nearest saboteur within RAM_ENGAGE of its gate is a target like the ram; in co-op the players
+  // split: an even player takes the first group's gate, an odd one the second's (the other gate when his is clear)
   if (crises.sabActive === 1) {
+    const mine = run.players.length > 1 ? (run.current % 2 === 0 ? crises.sabGateA : crises.sabGateB) : -1;
+    const own = mine >= 0 && saboteurAt(run, mine);
     let best = RAM_ENGAGE * RAM_ENGAGE;
     for (let k = 0; k < crises.sabCount; k++) {
       const i = crises.sabSlots[k]!;
       if (i < 0 || enemies.alive[i] === 0 || enemies.spawnTick[i] !== crises.sabSpawn[k]) continue;
       const g = enemies.crisisGate[i]!;
+      if (own && g !== mine) continue;
       const sx = enemies.x[i] - run.walls.x[g]!;
       const sy = enemies.y[i] - run.walls.y[g]!;
       if (sx * sx + sy * sy <= best) {
@@ -441,6 +445,18 @@ export function botInput(run: Run, out: TickInput): TickInput {
     const reach = def.baseAttack.kind === "melee" ? MELEE_STOP : def.baseAttack.range - RANGED_MARGIN;
     if (tx * tx + ty * ty > reach * reach) return walkTo(run, out, enemies.x[sortie], enemies.y[sortie]);
     priority = sortie;
+  }
+  // crisis step 7b: the nearest unlit rune stone of an obelisk, on the same terms as a sortie: walk there and stand
+  if (sortie < 0) {
+    const stone = obeliskStone(run, threat >= 0 && isInside(run, enemies.x[threat], enemies.y[threat]));
+    if (stone >= 0) {
+      const c = run.crises;
+      const tx = c.stoneX[stone]! - hero.x;
+      const ty = c.stoneY[stone]! - hero.y;
+      const stand = run.data.rules.crises!.obelisk!.range * ESCORT_STAND_SHARE;
+      if (tx * tx + ty * ty > stand * stand) return walkTo(run, out, c.stoneX[stone]!, c.stoneY[stone]!);
+      return out;
+    }
   }
 
   if (run.finalBossSlot < 0) {
@@ -690,4 +706,36 @@ function sortieTarget(run: Run, busyInside: boolean): number {
   if (count > 1) return run.current === count - 1 ? slot : -1;
   const hero = run.hero;
   return !busyInside && hero.hp >= hero.stats.maxHp * SORTIE_HERO_HP ? slot : -1;
+}
+
+/** Is a saboteur of gate `g` still on the field (crisis step 7)? */
+function saboteurAt(run: Run, g: number): boolean {
+  const c = run.crises;
+  const e = run.enemies;
+  for (let k = 0; k < c.sabCount; k++) {
+    const i = c.sabSlots[k]!;
+    if (i >= 0 && e.alive[i] === 1 && e.spawnTick[i] === c.sabSpawn[k] && e.crisisGate[i] === g) return true;
+  }
+  return false;
+}
+
+/** The nearest unlit rune stone of a waiting obelisk the bot goes out to (crisis step 7b), or -1. */
+function obeliskStone(run: Run, busyInside: boolean): number {
+  const c = run.crises;
+  if (c.obeliskActive === 0) return -1;
+  const count = run.players.length;
+  const hero = run.hero;
+  if (count > 1 ? run.current !== count - 1 : busyInside || hero.hp < hero.stats.maxHp * SORTIE_HERO_HP) return -1;
+  let best = -1;
+  let bestSq = Infinity;
+  for (let k = 0; k < c.stoneCount; k++) {
+    if (c.stoneLit[k] === 1) continue;
+    const dx = c.stoneX[k]! - hero.x;
+    const dy = c.stoneY[k]! - hero.y;
+    if (dx * dx + dy * dy < bestSq) {
+      bestSq = dx * dx + dy * dy;
+      best = k;
+    }
+  }
+  return best;
 }

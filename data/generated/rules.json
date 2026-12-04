@@ -141,6 +141,11 @@
         "kind": "ritual",
         "weight": 1,
         "fromSeconds": 480
+      },
+      {
+        "kind": "obelisk",
+        "weight": 1,
+        "fromSeconds": 360
       }
     ],
     "ram": {
@@ -193,6 +198,17 @@
       "risen": 10,
       "riseRadius": 600,
       "gold": 150
+    },
+    "obelisk": {
+      "distance": 1900,
+      "range": 120,
+      "seconds": 5,
+      "limitSeconds": 75,
+      "guards": 4,
+      "gold": 100,
+      "blessSeconds": 90,
+      "damage": 1.25,
+      "barricadeTaken": 0.5
     }
   },
   "director": {

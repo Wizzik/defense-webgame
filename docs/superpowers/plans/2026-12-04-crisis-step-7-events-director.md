@@ -86,3 +86,22 @@
 4. Ritual (sim, autopilot, client); digest.
 5. Elite affixes; digest. 6. Boss modifiers and difficulty rules; digest. 7. Pincer; digest.
 8. Autopilot caravan attempt; `sim:run --gear mid` before / after; DECISIONS, STATUS (Petr's checks), NEXT.
+
+## Step 7b: the obelisk (backlog 19) and the co-op saboteur split (Petr, 2026-12-04: "Pokračuj")
+
+### Obelisk (a chance, not a threat)
+- **Warning:** "An old obelisk wakes: light its three rune stones for a blessing". Three rune stones outside, one on
+  each gate's axis at **1900** from the castle.
+- **Activation:** a living hero within **120** of a stone fills it in **5 s** (more heroes do not speed it up); with
+  nobody there the fill stays. Each stone, once lit, calls a pack of **4** of the phase's heavies beside it.
+- **Done:** all three lit within **75 s**: **100 gold** to every player and an item, and the blessing for **90 s**:
+  the heroes deal **x1.25** damage and the barricades take **x0.5** damage. Not in time: the stones go dark, nothing
+  else (no penalty).
+- **Autopilot:** like the sortie (co-op the last player, solo nothing inside and over half hp): walks to the nearest
+  unlit stone and stands there.
+- Code: `sim/crisis-obelisk.ts`, a pool row (`fromSeconds` 360), `rules.crises.obelisk`, HUD lines, three rings with a
+  fill arc in `client/render/crisis-view.ts`.
+
+### Saboteurs in co-op
+- The autopilot splits: an even player takes the first group's gate, an odd one the second's (the other when his own
+  is clear).

@@ -25,6 +25,7 @@ export { Action, CrisisRole, EnemyStore, Role } from "./enemies";
 export { CrisisKind, CrisisState } from "./crises";
 export { SABOTEUR_SLOTS, saboteursLeft } from "./crisis-saboteurs";
 export { ritualSecondsLeft } from "./crisis-ritual";
+export { OBELISK_STONES, obeliskSecondsLeft, stonesLit } from "./crisis-obelisk";
 export { DirectorMode, DirectorState } from "./director";
 export { EventKind, EventLog } from "./events";
 export { PROJECTILE_CAPACITY, ProjectileStore, RETARGET_RANGE, updateProjectiles } from "./projectiles";

@@ -9,7 +9,7 @@ function slotCount(types: readonly SlotType[]): number {
 }
 
 /** The kinds of a crisis (sim/crises.ts CrisisKind). */
-const crisisKind = z.enum(["ram", "caravan", "choice", "saboteurs", "portal", "ritual"]);
+const crisisKind = z.enum(["ram", "caravan", "choice", "saboteurs", "portal", "ritual", "obelisk"]);
 
 export const PointSchema = z.object({ x: z.number(), y: z.number() }).strict();
 export type Point = z.infer<typeof PointSchema>;
@@ -172,6 +172,13 @@ export const RulesSchema = z.object({
     ritual: z.object({
       distance: positive, hpScale: positive, guards: z.number().int().min(0), seconds: positive,
       risen: z.number().int().min(0), riseRadius: positive, gold: nonNegative,
+    }).strict().optional(),
+    /** Crisis step 7b (sim/crisis-obelisk.ts): rune stones at `distance` on the gates' axes, each filled in `seconds`
+     *  by a hero within `range`, calling `guards` heavies when lit; all lit within `limitSeconds`: `gold` to every
+     *  player and for `blessSeconds` hero damage x `damage`, barricades take x `barricadeTaken`. */
+    obelisk: z.object({
+      distance: positive, range: positive, seconds: positive, limitSeconds: positive, guards: z.number().int().min(0),
+      gold: nonNegative, blessSeconds: positive, damage: positive, barricadeTaken: positive,
     }).strict().optional(),
   }).strict().optional(),
   /**

@@ -500,6 +500,7 @@ function crisisLine(run: Run): { crises?: string } {
   add("saboteurs", c.saboteursStopped, c.saboteursFailed, c.sabActive);
   add("portals", c.portalsClosed, c.portalsFailed, c.portalSlot >= 0 ? 1 : 0);
   add("rituals", c.ritualsStopped, c.ritualsFailed, c.ritualSlot >= 0 ? 1 : 0);
+  add("obelisks", c.obelisksDone, c.obelisksFailed, c.obeliskActive);
   return parts.length === 0 ? {} : { crises: parts.join(", ") };
 }
 

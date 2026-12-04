@@ -1,3 +1,4 @@
+import { blessingDamage } from "./crisis-obelisk";
 import { absorbShield } from "./boss-modifiers";
 import { affixDeath, affixTaken } from "./elite-affixes";
 import { METER_ATTACK, METER_ITEM } from "./damage-meter";
@@ -101,7 +102,7 @@ export function damageEnemy(
   if (e.alive[slot] === 0) return;
   // elite_slayer (gear) counts for the hero's own hits, not for the world's hazards (meter -1)
   // crisis step 7: an armored elite takes less, a shielded boss takes it on its shield first
-  const amount = absorbShield(run, slot, raw * berserkScale(run) * (meter >= 0 ? gearDamageScale(run, e.type[slot]!) : 1) * affixTaken(run, slot));
+  const amount = absorbShield(run, slot, raw * berserkScale(run) * (meter >= 0 ? gearDamageScale(run, e.type[slot]!) * blessingDamage(run) : 1) * affixTaken(run, slot));
   const before = e.hp[slot];
   e.hp[slot] = before - amount;
   e.lastHitTick[slot] = run.tick;

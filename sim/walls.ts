@@ -1,3 +1,4 @@
+import { blessingBarricade } from "./crisis-obelisk";
 import type { GameData } from "../data/schema";
 import { TICK_SECONDS } from "./constants";
 import { extraPlayers } from "./difficulty";
@@ -48,7 +49,8 @@ export function damageBarricade(run: Run, b: number, amount: number, attacker: n
   const walls = run.walls;
   if (walls.hp[b]! <= 0) return;
   for (let p = 0; p < run.players.length; p++) if (run.players[p]!.shieldTicks > 0) return;
-  const dealt = Math.min(walls.hp[b]!, amount);
+  // an obelisk's blessing (crisis step 7b) halves it
+  const dealt = Math.min(walls.hp[b]!, amount * blessingBarricade(run));
   walls.hp[b] = walls.hp[b]! - dealt;
   walls.lastHitTick[b] = run.tick;
   run.events.push(EventKind.BarricadeHit, attacker, dealt, walls.x[b]!, walls.y[b]!, b, 0);

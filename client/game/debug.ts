@@ -26,10 +26,10 @@ let shownOffer: ChestOffer | null = null;
 
 /** Read by the e2e tests; refreshed every frame. */
 /** Crisis names for `debug.crisis` (crisis steps 5 and 7). */
-type CrisisName = "caravan" | "ram" | "choice" | "saboteurs" | "portal" | "ritual";
+type CrisisName = "caravan" | "ram" | "choice" | "saboteurs" | "portal" | "ritual" | "obelisk";
 const CRISIS_KINDS: Record<CrisisName, number> = {
   caravan: CrisisKind.Caravan, ram: CrisisKind.Ram, choice: CrisisKind.Choice,
-  saboteurs: CrisisKind.Saboteurs, portal: CrisisKind.Portal, ritual: CrisisKind.Ritual,
+  saboteurs: CrisisKind.Saboteurs, portal: CrisisKind.Portal, ritual: CrisisKind.Ritual, obelisk: CrisisKind.Obelisk,
 };
 
 export interface GameSnapshot {
@@ -55,6 +55,8 @@ export interface GameSnapshot {
     ramGate: number; caravanGate: number; caravanHp: number; escorted: boolean; saved: number; killed: number;
     /** Crisis step 7: saboteurs left, the portal's and the ritual's gate (-1 none), crises done in all. */
     saboteurs: number; portalGate: number; ritualGate: number; done: number;
+    /** Crisis step 7b: the obelisk's stones (1 lit) while it waits, and whether its blessing runs. */
+    stones: number[]; blessed: boolean;
   };
   enemies: number;
   /** How many different enemy types are alive. */
@@ -221,7 +223,7 @@ export function publishSnapshot(backend: Backend, gpu: GpuInfo): GameSnapshot {
     director: { state: "build", stress: 0, dominance: 0 },
     crisis: {
       ramGate: -1, caravanGate: -1, caravanHp: 0, escorted: false, saved: 0, killed: 0, saboteurs: 0, portalGate: -1,
-      ritualGate: -1, done: 0,
+      ritualGate: -1, done: 0, stones: [], blessed: false,
     }, enemies: 0, enemyTypes: 0,
     hero: "", heroX: 0, heroY: 0, abilityLevels: [], abilityCooldowns: [], abilityIds: [], ultimateAuto: true, allies: 0,
     projectiles: 0, packArrows: 0, charging: 0, phase: 1, boss: null, slams: 0,
@@ -423,7 +425,9 @@ export function updateSnapshot(snapshot: GameSnapshot, run: Run | null, menuOpen
     ramGate: c.ramSlot >= 0 ? c.ramGate : -1, caravanGate: c.caravanActive === 1 ? c.caravanGate : -1,
     caravanHp: Math.round(c.caravanHp), escorted: c.caravanEscorted === 1, saved: c.caravansSaved, killed: c.ramsKilled,
     saboteurs: c.sabActive === 1 ? saboteursLeft(run) : 0, portalGate: c.portalGate, ritualGate: c.ritualGate,
-    done: c.ramsKilled + c.caravansSaved + c.saboteursStopped + c.portalsClosed + c.ritualsStopped,
+    stones: c.obeliskActive === 1 ? Array.from(c.stoneLit.subarray(0, c.stoneCount)) : [],
+    blessed: run.tick < c.blessUntil,
+    done: c.ramsKilled + c.caravansSaved + c.saboteursStopped + c.portalsClosed + c.ritualsStopped + c.obelisksDone,
   };
   snapshot.enemies = run.enemies.aliveCount;
   snapshot.enemyTypes = countTypes(run);

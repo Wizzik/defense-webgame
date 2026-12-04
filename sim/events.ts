@@ -99,6 +99,9 @@ export const EventKind = {
   /** A crisis unit blew up (crisis step 7, a saboteur at its target): a = CrisisKind, value = its slot, x/y = where,
    *  u = the barricade hit (-1 the castle). */
   CrisisBlast: 45,
+  /** A step of a crisis (crisis step 7b: an obelisk's rune stone lit): a = CrisisKind, value = the stone, x/y = where,
+   *  u = stones lit so far, v = stones in all. */
+  CrisisStep: 46,
 } as const;
 
 /** Fixed-capacity event buffer, cleared every step. Events that do not fit only bump `dropped`. */
