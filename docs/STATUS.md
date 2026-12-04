@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-04 (crisis step 4: building and towers on branch `claude/crisis-step-4-building`). Read this first when you resume work.
+Updated 2026-12-04 (crisis steps 2-4 merged to `main`; step 5 next). Read this first when you resume work.
 
 ## Direction (Petr, 2026-12-03)
 
@@ -8,7 +8,7 @@ Updated 2026-12-04 (crisis step 4: building and towers on branch `claude/crisis-
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
-## Crisis step 4: building and towers (branch `claude/crisis-step-4-building` from step 3, draft PR, DONE, waits for Petr's playtest, 2026-12-04)
+## Crisis step 4: building and towers (PR #68, merged to `main` at Petr's word 2026-12-04, waits for his playtest)
 
 Plan `docs/superpowers/plans/2026-12-04-crisis-step-4-building.md`; rules and numbers in `docs/DECISIONS.md`, Crisis
 step 4. Built: **E** repairs the gate you stand by (price by the missing hp, a broken one 250 gold, up to 4 s);
@@ -23,9 +23,9 @@ and shots. Protocol 9, digest `a2148d5d`, draft PR #68. Pings are moved to step 
 Frostweaver lost at 3:25-3:50 -> 4:17-4:47 (no gear upgrades early, its gates still fall). Gates open at the end:
 3 in almost every run -> 0-2.
 
-**Petr checks** (on the branch locally, `http://localhost:5173/`):
+**Petr checks** (`https://wizzik.github.io/defense-webgame/`, once the Pages deploy of `main` finishes):
 1. Stand at the gold ring beside the north gate, press X: the ring turns green, the arc fills, a Lightning Tower
-   rises in 6 s and shoots: `http://localhost:5173/?debug=1&hero=stonehorn&phase=5` (gold at once: browser console
+   rises in 6 s and shoots: `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=5` (gold at once: browser console
    `__game.debug.grantGold(2000)`).
 2. Leave the spot mid-build: the arc stops, after 10 s it shrinks; come back and it goes on without paying again.
 3. Let a gate break (`phase=8`), stand in it, press E: "Repair" fills and the fence comes back at full hp.
@@ -33,7 +33,7 @@ Frostweaver lost at 3:25-3:50 -> 4:17-4:47 (no gear upgrades early, its gates st
 5. Do the prices (250 a repair, 400-500 a tower) and times feel right? Is a Frost / Lightning / Ballista choice
    interesting, or is one clearly the best?
 
-## Crisis step 3: walls (branch `claude/crisis-step-3-walls` from step 2, draft PR #67, DONE, waits for Petr's playtest, 2026-12-04)
+## Crisis step 3: walls (PR #67, merged to `main` at Petr's word 2026-12-04, waits for his playtest)
 
 Plan `docs/superpowers/plans/2026-12-04-crisis-step-3-walls.md`; rules and numbers in `docs/DECISIONS.md`, Crisis
 step 3. Petr mid-step: no loss at 50 inside for now, the castle keeps hp (10 000). Built: the ring wall of world 1
@@ -48,17 +48,17 @@ screen (debug opens them), protocol 8, digest `ec6fdee1`. The determinism cases 
 8:44, 12:06, 12:46). Every gate is broken by then and the castle of 10 000 falls fast; inside peak 37-156. Repair of
 barricades (step 4) is the planned answer; the barricade hp is the knob until then.
 
-**Petr checks** (on the branch locally, `http://localhost:5173/`):
-1. The wall and the three fences in the gates, the HUD counter and the gates' %: `http://localhost:5173/?debug=1&hero=stonehorn&phase=3`.
+**Petr checks** (`https://wizzik.github.io/defense-webgame/`, once the Pages deploy of `main` finishes):
+1. The wall and the three fences in the gates, the HUD counter and the gates' %: `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=3`.
 2. Packs go to their gate and hit the fence; a broken gate is announced and the fence is gone:
-   `http://localhost:5173/?debug=1&hero=stonehorn&phase=8`.
+   `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=8`.
 3. Enemies inside go for you when you stand inside, for the castle when you are out:
-   `http://localhost:5173/?debug=1&hero=frostweaver&phase=10`.
+   `https://wizzik.github.io/defense-webgame/?debug=1&hero=frostweaver&phase=10`.
 4. Does fighting at the gates feel better than the old "everybody to the hero"? Is 20 000 per barricade and 10 000
    for the castle about right until repair comes?
 5. The world screen: worlds 2-5 show the lock with "Closed while its castle walls are built."
 
-## Crisis step 2: heroes (branch `claude/crisis-step-2-heroes`, PR #66, DONE in its reduced form, waits for Petr's playtest, 2026-12-04)
+## Crisis step 2: heroes (PR #66, reduced form, merged to `main` at Petr's word 2026-12-04, waits for his playtest)
 
 Plan `docs/superpowers/plans/2026-12-04-crisis-step-2-heroes.md`. Petr (2026-12-04): no core mechanics for now (the
 designs in plan section 1 are postponed), only a meter balance of the four pilots; then walls, building, towers,
@@ -68,14 +68,14 @@ Wisp Ward = Serpent Totem, summon target priority, Shuriken Lane for Mirrorblade
 Numbers in `docs/DECISIONS.md`, Crisis step 2, Task A. Digest `dbaf1713`. Generated json rows were written by the
 data-build rule in the cloud: rerun `data:build` and `audio:build` locally and check that nothing changes.
 
-**Petr checks** (on the PR's branch locally, `http://localhost:5173/`):
-1. Mistwarden's wisps bite like serpent totems: `http://localhost:5173/?debug=1&hero=mistwarden&phase=10`.
+**Petr checks** (`https://wizzik.github.io/defense-webgame/`, once the Pages deploy of `main` finishes):
+1. Mistwarden's wisps bite like serpent totems: `https://wizzik.github.io/defense-webgame/?debug=1&hero=mistwarden&phase=10`.
 2. Summons go for bosses and shooters first (wards, Nightglaive's sisters, Stormseer's wolves):
-   `http://localhost:5173/?debug=1&hero=serpent-shaman&phase=5` (Iron Marshal comes about 50 s in),
-   `http://localhost:5173/?debug=1&hero=nightglaive&phase=10`.
-3. Mirrorblade's Shuriken Lane (three blades in a fan, slot 3): `http://localhost:5173/?debug=1&hero=mirrorblade&phase=10`.
-4. Stonehorn's blow cleaves the crowd: `http://localhost:5173/?debug=1&hero=stonehorn&phase=6`.
-5. Gravecaller's skulls and stampede hit harder: `http://localhost:5173/?debug=1&hero=gravecaller&phase=10`.
+   `https://wizzik.github.io/defense-webgame/?debug=1&hero=serpent-shaman&phase=5` (Iron Marshal comes about 50 s in),
+   `https://wizzik.github.io/defense-webgame/?debug=1&hero=nightglaive&phase=10`.
+3. Mirrorblade's Shuriken Lane (three blades in a fan, slot 3): `https://wizzik.github.io/defense-webgame/?debug=1&hero=mirrorblade&phase=10`.
+4. Stonehorn's blow cleaves the crowd: `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=6`.
+5. Gravecaller's skulls and stampede hit harder: `https://wizzik.github.io/defense-webgame/?debug=1&hero=gravecaller&phase=10`.
 
 ## Crisis step 1: pace and Lab (PR #65, merged to `main` at Petr's word 2026-12-04, waits for his playtest)
 

@@ -1,9 +1,8 @@
 # Next
 
 Updated: 2026-12-04. The crisis rebuild (spec `docs/superpowers/specs/2026-12-03-crisis-rebuild-design.md`, roadmap
-`docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`): step 1 merged (PR #65); step 2 reduced, PR #66; step 3
-(walls) PR #67 based on #66; step 4 (building, towers) done on `claude/crisis-step-4-building`, draft PR #68 based on
-#67. None of #66-#68 merged; merge only at Petr's word; rebase each onto `main` as the one below it merges.
+`docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`): steps 1-4 are merged to `main` (PRs #65, #66 heroes,
+#67 walls, #68 building and towers; #66-#68 merged at Petr's word "sluč to", 2026-12-04) and live on GitHub Pages.
 
 ## Petr's order (2026-12-04)
 Walls (step 3, done), building and towers (step 4, done), crisis events (step 5, all of them in time), the event
@@ -13,10 +12,10 @@ Standing rule: no loss at 50 inside yet; the castle keeps 10 000 hp (DECISIONS, 
 ## Current step: 5, Crises and rewards (no plan yet)
 Roadmap row 5: ram, caravan, the choice between them; spell chests; items from events and wins; done when a run has
 one real choice. Also the pings (Danger, Defend, Assist, On my way, Retreat, Repair), moved here from step 4.
-Branch: `claude/crisis-step-5-crises` from `claude/crisis-step-4-building`; draft PR based on it.
+Branch: `claude/crisis-step-5-crises` from `main` (holds only this docs update so far); its draft PR goes to `main`.
 
 ## Waiting on Petr (nothing below blocks step 5)
-- Playtest of steps 1-4 (STATUS, sections Crisis step 1-4, with links); step 4 asks whether repair 250 and towers
+- Playtest of steps 1-4 (STATUS, sections Crisis step 1-4; now also on `https://wizzik.github.io/defense-webgame/`); step 4 asks whether repair 250 and towers
   400-500 gold feel right and whether one tower kind is clearly best.
 - The tag `classic-2026-11-30`: not pushed, needs his explicit word.
 
