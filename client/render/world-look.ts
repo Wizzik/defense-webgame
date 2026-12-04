@@ -58,7 +58,7 @@ export const PROP_SIZES: Record<string, { size: number; by: "height" | "extent" 
 };
 
 /** Env models every world loads: the castle set. */
-export const COMMON_ENV: readonly string[] = ["castle", "tower", "flag", "tower-b", "tower-catapult"];
+export const COMMON_ENV: readonly string[] = ["castle", "tower", "flag", "tower-b", "tower-catapult", "crate", "barrel", "sack", "lumber"];
 
 const SILVER: WorldLook = {
   ground: { a: GRASS_A, b: GRASS_B, c: GRASS_C, dirt: DIRT },

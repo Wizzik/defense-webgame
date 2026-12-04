@@ -76,6 +76,19 @@ permanent item; ignoring a ram costs a barricade. Pings let players say where th
 - Digest changes (new spawns and a new enemy type): `npm run sim:digest`, noted in the commit and the PR.
 - Balance: `sim:run --gear mid` before (step 4 numbers in STATUS) and after, a short table in STATUS.
 
+## As built (2026-12-04)
+
+- The ram is not a new enemy row: it is the phase faction's **elite** spawned with `CrisisRole.Ram` on its slot
+  (`EnemyStore.crisis`), hp x `hpScale` 6, speed x 0.6, its hits on its gate 1500 every 2.5 s; the look is its elite's
+  model with a log and a red ring (client/render/crisis-view.ts). No data-build rounding of a new type in the cloud.
+- Raiders and the ram's escorts are the faction's **heavies** (raiders: 2 packs of 5, 20 s apart, 25 degrees to each
+  side of the cart); a caravan stands at **2600** on its gate's axis and rolls at **40**/s (about 21 s of escort).
+- Items: the n-th completed crisis rolls like the n-th boss (its `rules.drops` table and power, its own rng,
+  `meta/drop.ts` `rollCrisisDrop`); a won run one more like the last boss.
+- Pings: hold **G** and press **1-6** (G alone: Danger) at the mouse; `TickInput.ping` with the aim, protocol 10.
+- Debug: `__game.debug.crisis("caravan" | "ram" | "choice")` makes the next crisis that kind, warned now;
+  `__game.crisis` shows its state.
+
 ## Order of commits
 
 1. Task 0: the ring (data, bot, tests), digest.

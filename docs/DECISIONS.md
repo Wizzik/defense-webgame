@@ -8,6 +8,25 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Crisis step 5: crises, rewards and pings (2026-12-04; spec "Krize", "Truhly a itemy"; Petr: "pokračuj krizemi"; numbers Claude's [tune])
+- **Schedule (`rules.crises`, world 1 only, not in the Lab):** caravan at **300 s**, ram at **440 s**, the choice at
+  **640 s**; each warned **15 s** ahead with its gate (news line, a pulsing ring at the gate). At most one ram and one
+  caravan at a time.
+- **Ram:** the phase faction's elite, hp **x6**, speed **x0.6**, with **4** heavies; it goes only for its gate's
+  barricade (**1500** a hit every **2.5 s**; a full gate breaks in about 33 s), then the castle; it ignores heroes.
+  Killed: **150 gold** to every player and an item.
+- **Caravan:** a cart of **4000 hp** at **2600** from the castle on its gate's axis; it rolls to the gate at **40**/s
+  only while a living hero is within **300**; within **250** of the gate it is saved: **300 gold** to every player and
+  an item. Raiders: **2** packs of **5** heavies, 20 s apart, 25 degrees to either side; a hero within the sieger aggro
+  range pulls them. Lost at 0 hp or after **120 s**; its raiders then become common siegers.
+- **Choice:** the ram and the caravan at the same tick, at the east and west gates (drawn which is which).
+- **Items:** one per completed crisis (the n-th like the n-th boss's drop: its table and power, its own rng) and one
+  per won run (like the last boss); kept at once like a boss drop.
+- **Pings:** Danger, Defend, Assist, On my way, Retreat, Repair: hold **G** and press **1-6** (G alone: Danger), at
+  the mouse; every window shows a coloured marker for 4 s and a news line "Player n: ...". Net protocol **10**.
+- **Autopilot:** goes for a ram within 900 of its gate; escorts a caravan above 30 % hp while nothing is inside and
+  its hero has 40 % hp; in a choice the first player keeps the ram, the others take the caravan.
+
 ## A big castle ring in place of the old wall (2026-12-04; Petr: "hradby udělej šiřší, nahraď ty původní...až tolik chceme mít uvnitř místa, celé by to mělo být spíše o tom, že uvnitř hradu se chceme pohybovat a ven chodit pro ty eventy pouze. Ty nahoře jsem myslel, že předěláme jako na ty hradby")
 - The castle's ring wall becomes much wider and **replaces the old wall** of world 1 (the straight wall at y = 1500
   with its two gates and slanted ends): one ring, no second wall. The heroes live and fight inside it; they go out

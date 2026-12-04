@@ -11,6 +11,8 @@ import { type ChestOffer, ChestStore, chooseChestCard, placeChest, updateChests 
 import { regenCastle } from "./castle";
 import { updateWalls, WallState } from "./walls";
 import { applyBuild, BuildState, updateBuild } from "./build";
+import { CrisisState, updateCaravan, updateCrises } from "./crises";
+import { applyPing } from "./pings";
 import { updateTowers } from "./towers";
 import { BossZoneState, updateBossSpells } from "./boss-spells";
 import { HazardState, updateHazard } from "./hazard";
@@ -123,6 +125,8 @@ export class Run {
   readonly walls: WallState;
   /** Repairs and towers at the ring wall's sites (sim/build.ts, sim/towers.ts, crisis step 4). */
   readonly build: BuildState;
+  /** Rams, caravans and the choice between them (sim/crises.ts, crisis step 5). */
+  readonly crises: CrisisState;
   readonly enemies: EnemyStore;
   readonly grid: SpatialHash;
   /** Thorns damage the enemies owe from melee hits on heroes, paid after updateEnemies (sim/thorns.ts). */
@@ -282,6 +286,7 @@ export class Run {
     };
     this.walls = new WallState(data, this.world, players.length);
     this.build = new BuildState(data, this.world);
+    this.crises = new CrisisState(data, this.world, this.lab);
     this.mapRng = new Rng((options.seed ^ 0x68e31da4) >>> 0);
     this.map = buildWorldMap(data, this.world, this.mapRng, !this.lab);
     this.heroFlows = this.players.map((_, p) => (p === 0 ? this.map.toHero : new FlowField()));
@@ -353,10 +358,12 @@ export class Run {
    *   savePrevious(this);         // Task 3 (crystals: Task 7)
    *   applyActions(this, input);  // phase 2a, Task 7 (R, T, dash)
    *   applyBuild(this, p, input); // crisis step 4: start a repair or a tower (pays once), in player order
+   *   applyPing(this, p, input);  // crisis step 5: a ping is only an event
    *   moveHero(this, input);      // Task 3
    *   tickSnares(this);           // enemy factions: web and roots count down after the move they held
    *   updateFaction(this);        // enemy factions: the faction of the phase, announced when it changes
    *   updateTimeline(this);       // phase 2b-3 (elite rushes and bosses by time)
+   *   updateCrises(this);         // crisis step 5: warnings, the ram and the caravan's start
    *   spawnEnemies(this);         // Task 4
    *   updateEnemies(this);        // Task 4
    *   updateBossSpells(this);     // Petr 2026-11-28: every boss casts rain, line and nova in turn
@@ -377,6 +384,7 @@ export class Run {
    *   updateHazard(this);         // difficulties plan 2: the storm's bolts and waves
    *   updateRevive(this);         // multiplayer step 6: a teammate standing by a fallen hero revives him (co-op only)
    *   updateBuild(this);          // crisis step 4: jobs advance by the heroes at their sites
+   *   updateCaravan(this);        // crisis step 5: raiders, the escort, saved or lost
    *   updateWalls(this);          // crisis step 3: barricades regenerate, the enemies inside are counted
    *   regenCastle(this);          // Task 4
    *   this.tick++;
@@ -434,6 +442,7 @@ export class Run {
     }
     this.current = 0;
     for (let p = 0; p < count; p++) applyBuild(this, p, inputOf(input, p));
+    for (let p = 0; p < count; p++) applyPing(this, p, inputOf(input, p));
     for (let p = 0; p < count; p++) {
       this.current = p;
       moveHero(this, inputOf(input, p));
@@ -446,6 +455,7 @@ export class Run {
     if (!this.lab) {
       updateFaction(this);
       updateTimeline(this);
+      updateCrises(this);
       spawnEnemies(this);
     }
     updateEnemies(this);
@@ -487,6 +497,7 @@ export class Run {
     if (!this.lab) updateHazard(this);
     updateRevive(this);
     updateBuild(this);
+    updateCaravan(this);
     updateWalls(this);
     regenCastle(this);
     this.tick++;

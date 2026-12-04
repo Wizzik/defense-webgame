@@ -18,6 +18,7 @@ import { enemyName } from "./boss-name";
 import { abilityIconSvg } from "./ability-icons";
 import { AbilityTooltipView, abilityTooltip } from "./ability-tooltip";
 import { Announcer } from "./announcer";
+import { CrisisHud } from "./crisis-hud";
 import { BossBar } from "./boss-bar";
 import { BuffBar, type HazardCells } from "./buff-bar";
 import { el, formatTime, setText } from "./dom";
@@ -132,6 +133,11 @@ export class Hud {
   /** What a boss that just fell dropped (boss id, its order in the run); main.ts sets it. */
   /** The drop of a fallen boss; `magicFind` is the hero's magic find at that moment. */
   dropFor: ((bossId: string, order: number, magicFind: number) => Drop) | null = null;
+  /** The item of the `index`-th crisis done in the run (crisis step 5); main.ts sets it. */
+  crisisDrop: ((index: number) => Drop) | null = null;
+  /** Whether the ping list shows (G held); main.ts sets it. */
+  pingMenu: () => boolean = () => false;
+  private readonly crisis: CrisisHud;
   /** Called with the rarity class ("rarity-legendary", "rarity-mythic") of a top-rarity drop or chest pick. */
   onLoot: ((tone: string) => void) | null = null;
 
@@ -153,6 +159,7 @@ export class Hud {
     this.buildPrompt = el("div", "hud-build", center);
     this.buildPrompt.id = "hud-build";
     this.buildPrompt.hidden = true;
+    this.crisis = new CrisisHud(center);
     const right = el("div", "hud-corner hud-right", this.root);
     this.castle = bar(right, "castle");
     this.inside = el("div", "hud-inside", right);
@@ -243,6 +250,7 @@ export class Hud {
     let faction = "";
     for (let i = 0; i < events.count; i++) {
       const kind = events.kind[i];
+      if (this.crisis.onEvent(run, i, lang, this.announcer, this.crisisDrop, this.onLoot)) continue;
       if (kind === EventKind.RushWarning) {
         this.announcer.push(t(lang, "announce.rush"), Math.round(events.value[i]! * TICKS_PER_SECOND));
       } else if (kind === EventKind.BossSpawn) {
@@ -381,6 +389,7 @@ export class Hud {
     }
 
     this.updateBuildPrompt(run, lang);
+    this.crisis.update(run, lang, this.pingMenu());
 
     const hazard = run.data.worlds[run.world - 1]!.hazard;
     const pending = hazardPending(run);

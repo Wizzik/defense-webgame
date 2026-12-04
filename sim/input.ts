@@ -5,6 +5,10 @@
  */
 export const InputAction = { Ultimate: 1, ToggleAuto: 2, Dash: 4, KeepWorn: 8, Blink: 16, Repair: 32 } as const;
 
+/** Pings (crisis step 5): a player marks a point for everyone; 0 = none. */
+export const PingKind = { None: 0, Danger: 1, Defend: 2, Assist: 3, OnMyWay: 4, Retreat: 5, Repair: 6 } as const;
+export const PING_KINDS = 6;
+
 /** The kinds of tower of crisis step 4 (sim/towers.ts); 0 = no tower. */
 export const TowerKind = { None: 0, Frost: 1, Lightning: 2, Ballista: 3 } as const;
 
@@ -35,6 +39,8 @@ export interface TickInput {
    */
   aimX?: number;
   aimY?: number;
+  /** A PingKind (1-6) at the aim point (aimX / aimY from the hero; missing: at the hero). Missing or 0: no ping. */
+  ping?: number;
 }
 
 export const NO_INPUT: Readonly<TickInput> = Object.freeze({ moveX: 0, moveY: 0, card: -1, actions: 0 });

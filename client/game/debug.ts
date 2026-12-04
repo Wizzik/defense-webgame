@@ -6,7 +6,7 @@ import { groundSpeedScale,
   type ChestOffer, chestPrice, debugDropHeart, debugGrantGold, debugGrantXp, debugSetAbilityLevel, debugSpawnEach, debugSpawnOrb,
   debugWear, killEnemy, recomputeGear, Rng, rollItem, wearRolled, learnAbility, OrbKind, debugHazard, hazardPending,
   type Run,
-  EMPTY_ITEM, itemStatAt, MAX_ROWS, ROLLED_ITEM, SLOT_IDS, type SlotId, slotTypeOf, TICKS_PER_SECOND,
+  EMPTY_ITEM, itemStatAt, MAX_ROWS, ROLLED_ITEM, SLOT_IDS, type SlotId, slotTypeOf, TICKS_PER_SECOND, CrisisKind,
 } from "../../sim";
 import { enemyName } from "../ui/boss-name";
 import { latestBoss, runPhase } from "./boss";
@@ -41,6 +41,8 @@ export interface GameSnapshot {
   /** Crisis step 4: per site (barricades, then tower spots) the running job (-1 none, 0 repair, 1-3 a tower) and its
    *  progress 0..1; per gate the built tower (0 none, 1 Frost, 2 Lightning, 3 Ballista). */
   build: { jobs: number[]; progress: number[]; towers: number[] };
+  /** Crisis step 5: the ram's gate (-1 none), the caravan (gate -1 none, hp, escorted) and the outcomes so far. */
+  crisis: { ramGate: number; caravanGate: number; caravanHp: number; escorted: boolean; saved: number; killed: number };
   enemies: number;
   /** How many different enemy types are alive. */
   enemyTypes: number;
@@ -144,6 +146,8 @@ export interface GameSnapshot {
   debug?: {
     grantXp(amount: number): void;
     grantGold(amount: number): void;
+    /** Crisis step 5: the next crisis of the schedule becomes `kind` and is warned now (it starts after the warning). */
+    crisis(kind: "caravan" | "ram" | "choice"): void;
     /** Puts an item into the collection at a permanent level. */
     grantItem(id: string, level: number): void;
     /** Empties the collection and the dolls. */
@@ -200,7 +204,8 @@ export interface GearRowSnapshot {
 /** Creates the snapshot and publishes it as `window.__game`. */
 export function publishSnapshot(backend: Backend, gpu: GpuInfo): GameSnapshot {
   const snapshot: GameSnapshot = {
-    backend, gpu, frames: 0, screen: "menu", tick: 0, level: 0, kills: 0, heroHp: 0, castleHp: 0, inside: 0, barricades: [], build: { jobs: [], progress: [], towers: [] }, enemies: 0, enemyTypes: 0,
+    backend, gpu, frames: 0, screen: "menu", tick: 0, level: 0, kills: 0, heroHp: 0, castleHp: 0, inside: 0, barricades: [], build: { jobs: [], progress: [], towers: [] },
+    crisis: { ramGate: -1, caravanGate: -1, caravanHp: 0, escorted: false, saved: 0, killed: 0 }, enemies: 0, enemyTypes: 0,
     hero: "", heroX: 0, heroY: 0, abilityLevels: [], abilityCooldowns: [], abilityIds: [], ultimateAuto: true, allies: 0,
     projectiles: 0, packArrows: 0, charging: 0, phase: 1, boss: null, slams: 0,
     render: { enemyMeshes: 0, heroModels: 0, shadows: false, slamRings: 0, bossZoneRings: 0, hazardRings: 0, particles: 0, pools: 0, vfx: emptyCounts() },
@@ -250,6 +255,15 @@ export function addDebugHooks(
     grantGold(amount: number): void {
       const run = getRun();
       if (run) debugGrantGold(run, amount);
+    },
+    crisis(kind: "caravan" | "ram" | "choice"): void {
+      const run = getRun();
+      const rule = run?.data.rules.crises;
+      if (!run || !rule || run.crises.next >= run.crises.ticks.length) return;
+      const c = run.crises;
+      c.ticks[c.next] = run.tick + 1 + Math.round(rule.warnSeconds * TICKS_PER_SECOND);
+      c.kinds[c.next] = kind === "caravan" ? CrisisKind.Caravan : kind === "ram" ? CrisisKind.Ram : CrisisKind.Choice;
+      c.warned = false;
     },
     setAbilityLevel(slot: number, level: number): void {
       const run = getRun();
@@ -380,6 +394,11 @@ export function updateSnapshot(snapshot: GameSnapshot, run: Run | null, menuOpen
     jobs: Array.from(run.build.job),
     progress: Array.from(run.build.progress, (p) => Math.round(p * 100) / 100),
     towers: Array.from(run.build.tower),
+  };
+  const c = run.crises;
+  snapshot.crisis = {
+    ramGate: c.ramSlot >= 0 ? c.ramGate : -1, caravanGate: c.caravanActive === 1 ? c.caravanGate : -1,
+    caravanHp: Math.round(c.caravanHp), escorted: c.caravanEscorted === 1, saved: c.caravansSaved, killed: c.ramsKilled,
   };
   snapshot.enemies = run.enemies.aliveCount;
   snapshot.enemyTypes = countTypes(run);

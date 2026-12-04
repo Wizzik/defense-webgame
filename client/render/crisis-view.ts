@@ -1,0 +1,224 @@
+import {
+  BoxGeometry, CylinderGeometry, Group, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, RingGeometry,
+} from "three/webgpu";
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { EventKind, type Run, TICKS_PER_SECOND } from "../../sim";
+import type { RunView } from "../game/session";
+import { placed, size } from "./castle";
+import { SCENE_SCALE } from "./coords";
+
+/** The caravan's load from the kit (assets/models/env). */
+export interface CaravanModels {
+  crate: GLTF;
+  barrel: GLTF;
+  sack: GLTF;
+  lumber: GLTF;
+}
+
+const WOOD_COLOR = 0x8a6a4a;
+const WHEEL_COLOR = 0x3d3328;
+const ESCORT_COLOR = 0x7fe08a;
+const ALONE_COLOR = 0xe8c860;
+const RAM_COLOR = 0xff5a4f;
+const WARN_COLOR = 0xffb14a;
+/** Ping colours by PingKind 1-6: Danger, Defend, Assist, On my way, Retreat, Repair. */
+const PING_COLORS = [0xff5a4f, 0x6fb4ff, 0xffd27a, 0x7fe08a, 0xc490ff, 0x9fe4ff];
+/** How long a ping's marker stays, seconds; markers in the pool. */
+const PING_SECONDS = 4;
+const PING_POOL = 8;
+/** The cart's size in sim units (its length runs along the way to the gate). */
+const CART_LENGTH = 150;
+const CART_WIDTH = 90;
+const WHEEL_RADIUS = 26;
+/** The ram's log, sim units. */
+const LOG_LENGTH = 150;
+const LOG_RADIUS = 16;
+
+/**
+ * The crises on the field (crisis step 5, sim/crises.ts): the caravan (a cart with the kit's crates, barrel, sack
+ * and lumber) with a ring at the escort range (gold alone, green escorted) and an hp arc; a log and a red ring on the
+ * ram; a pulsing ring at a warned gate; and every player's ping as a coloured ring and beam that fade. Built once a
+ * run; `update` does not allocate.
+ */
+export class CrisisView implements RunView {
+  readonly object = new Group();
+  private readonly cart = new Group();
+  private readonly escortRing: Mesh;
+  private readonly escortMaterial = new MeshBasicNodeMaterial({ color: ALONE_COLOR, transparent: true, opacity: 0.45, depthWrite: false });
+  private readonly hpRing: Mesh;
+  private readonly hpMaterial = new MeshBasicNodeMaterial({ color: ESCORT_COLOR, transparent: true, opacity: 0.85, depthWrite: false });
+  private readonly ram = new Group();
+  private readonly warn: Mesh;
+  private readonly warnMaterial = new MeshBasicNodeMaterial({ color: WARN_COLOR, transparent: true, opacity: 0.6, depthWrite: false });
+  private warnUntil = -1;
+  private readonly pings: Group[] = [];
+  private readonly pingMaterials: MeshBasicNodeMaterial[] = [];
+  private readonly pingStart = new Float64Array(PING_POOL).fill(-1e9);
+  private nextPing = 0;
+  private readonly geometries: { dispose(): void }[] = [];
+  private readonly materials: { dispose(): void }[] = [];
+  private builtFor: Run | null = null;
+  private hpShown = -1;
+  private escortRange = 1;
+  private now = 0;
+
+  constructor(models: CaravanModels) {
+    const wood = new MeshStandardNodeMaterial({ color: WOOD_COLOR, roughness: 0.85 });
+    const dark = new MeshStandardNodeMaterial({ color: WHEEL_COLOR, roughness: 0.9 });
+    this.materials.push(wood, dark, this.escortMaterial, this.hpMaterial, this.warnMaterial);
+    const s = SCENE_SCALE;
+    // the cart: a bed on four wheels, its length along local z
+    const bed = new BoxGeometry(CART_WIDTH * s, 14 * s, CART_LENGTH * s);
+    const wheel = new CylinderGeometry(WHEEL_RADIUS * s, WHEEL_RADIUS * s, 10 * s, 14).rotateZ(Math.PI / 2);
+    this.geometries.push(bed, wheel);
+    const bedMesh = new Mesh(bed, wood);
+    bedMesh.position.y = (WHEEL_RADIUS + 8) * s;
+    bedMesh.castShadow = true;
+    this.cart.add(bedMesh);
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const mesh = new Mesh(wheel, dark);
+        mesh.position.set(sx * (CART_WIDTH / 2 + 6) * s, WHEEL_RADIUS * s, sz * CART_LENGTH * 0.32 * s);
+        this.cart.add(mesh);
+      }
+    }
+    // the load: each model to a height, set on the bed
+    const top = (WHEEL_RADIUS + 15) * s;
+    const load: [GLTF, number, number, number][] = [
+      [models.crate, 50, -18, -35], [models.barrel, 45, 22, -30], [models.sack, 30, 22, 15], [models.lumber, 30, -15, 35],
+    ];
+    for (const [gltf, height, x, z] of load) {
+      const { object } = placed(gltf, (height * s) / size(gltf).y);
+      object.position.set(x * s, top, z * s);
+      this.cart.add(object);
+    }
+    const unit = new RingGeometry(0.94, 1, 64).rotateX(-Math.PI / 2);
+    const thick = new RingGeometry(0.8, 1, 48).rotateX(-Math.PI / 2);
+    this.geometries.push(unit, thick);
+    this.escortRing = new Mesh(unit, this.escortMaterial);
+    this.escortRing.position.y = 0.05;
+    this.hpRing = new Mesh(thick, this.hpMaterial);
+    this.hpRing.position.y = 0.06;
+    this.cart.visible = false;
+    this.escortRing.visible = false;
+    this.hpRing.visible = false;
+    // the ram's log and its ring
+    const log = new CylinderGeometry(LOG_RADIUS * s, LOG_RADIUS * 1.2 * s, LOG_LENGTH * s, 10).rotateX(Math.PI / 2);
+    this.geometries.push(log);
+    const logMesh = new Mesh(log, wood);
+    logMesh.position.y = 40 * s;
+    logMesh.castShadow = true;
+    const ramRingMaterial = new MeshBasicNodeMaterial({ color: RAM_COLOR, transparent: true, opacity: 0.7, depthWrite: false });
+    this.materials.push(ramRingMaterial);
+    const ramRing = new Mesh(thick, ramRingMaterial);
+    ramRing.scale.setScalar(70 * s);
+    ramRing.position.y = 0.05;
+    this.ram.add(logMesh, ramRing);
+    this.ram.visible = false;
+    this.warn = new Mesh(thick, this.warnMaterial);
+    this.warn.position.y = 0.07;
+    this.warn.visible = false;
+    // pings: a ring and a thin beam
+    const beam = new CylinderGeometry(4 * s, 4 * s, 260 * s, 6);
+    this.geometries.push(beam);
+    for (let k = 0; k < PING_POOL; k++) {
+      const material = new MeshBasicNodeMaterial({ color: PING_COLORS[0], transparent: true, opacity: 0.9, depthWrite: false });
+      this.pingMaterials.push(material);
+      this.materials.push(material);
+      const group = new Group();
+      const ring = new Mesh(thick, material);
+      ring.scale.setScalar(60 * s);
+      ring.position.y = 0.08;
+      const pole = new Mesh(beam, material);
+      pole.position.y = 130 * s;
+      group.add(ring, pole);
+      group.visible = false;
+      this.pings.push(group);
+      this.object.add(group);
+    }
+    this.object.add(this.cart, this.escortRing, this.hpRing, this.ram, this.warn);
+  }
+
+  onEvents(run: Run): void {
+    const { events } = run;
+    const now = run.tick / TICKS_PER_SECOND;
+    for (let i = 0; i < events.count; i++) {
+      const kind = events.kind[i];
+      if (kind === EventKind.CrisisWarning) {
+        this.warnUntil = now + events.value[i]!;
+        this.warn.position.x = events.x[i]! * SCENE_SCALE;
+        this.warn.position.z = -events.y[i]! * SCENE_SCALE;
+      } else if (kind === EventKind.CrisisStart) {
+        this.warnUntil = -1;
+      } else if (kind === EventKind.Ping) {
+        const k = this.nextPing;
+        this.nextPing = (k + 1) % PING_POOL;
+        this.pingStart[k] = now;
+        this.pingMaterials[k]!.color.setHex(PING_COLORS[(events.a[i]! - 1) % PING_COLORS.length]!);
+        this.pings[k]!.position.set(events.x[i]! * SCENE_SCALE, 0, -events.y[i]! * SCENE_SCALE);
+      }
+    }
+  }
+
+  update(run: Run, alpha: number, dt: number): void {
+    if (this.builtFor !== run) {
+      this.builtFor = run;
+      this.escortRange = run.data.rules.crises?.caravan.escortRange ?? 1;
+      this.warnUntil = -1;
+      this.pingStart.fill(-1e9);
+    }
+    this.now += dt;
+    const now = run.tick / TICKS_PER_SECOND;
+    const s = SCENE_SCALE;
+    const c = run.crises;
+    const active = c.caravanActive === 1;
+    this.cart.visible = active;
+    this.escortRing.visible = active;
+    this.hpRing.visible = active;
+    if (active) {
+      const x = c.caravanX * s;
+      const z = -c.caravanY * s;
+      this.cart.position.set(x, 0, z);
+      // face the gate
+      const gx = run.walls.x[c.caravanGate]! - c.caravanX;
+      const gy = run.walls.y[c.caravanGate]! - c.caravanY;
+      this.cart.rotation.y = Math.atan2(gx, gy);
+      this.escortRing.position.x = x;
+      this.escortRing.position.z = z;
+      this.escortRing.scale.setScalar(this.escortRange * s);
+      this.escortMaterial.color.setHex(c.caravanEscorted === 1 ? ESCORT_COLOR : ALONE_COLOR);
+      const share = Math.max(0, c.caravanHp / c.caravanMaxHp);
+      if (share !== this.hpShown) {
+        this.hpShown = share;
+        this.hpMaterial.color.setRGB(1 - share * 0.5, 0.3 + share * 0.6, 0.3);
+      }
+      this.hpRing.position.x = x;
+      this.hpRing.position.z = z;
+      this.hpRing.scale.setScalar((60 + 40 * share) * s);
+    }
+    const slot = c.ramSlot;
+    this.ram.visible = slot >= 0;
+    if (slot >= 0) {
+      const e = run.enemies;
+      const x = e.prevX[slot]! + (e.x[slot]! - e.prevX[slot]!) * alpha;
+      const y = e.prevY[slot]! + (e.y[slot]! - e.prevY[slot]!) * alpha;
+      this.ram.position.set(x * s, 0, -y * s);
+      this.ram.rotation.y = Math.atan2(e.facingX[slot]!, e.facingY[slot]!);
+    }
+    const warning = now < this.warnUntil;
+    this.warn.visible = warning;
+    if (warning) this.warn.scale.setScalar((200 + 40 * Math.sin(this.now * 6)) * s);
+    for (let k = 0; k < PING_POOL; k++) {
+      const age = now - this.pingStart[k]!;
+      const live = age >= 0 && age < PING_SECONDS;
+      this.pings[k]!.visible = live;
+      if (live) this.pingMaterials[k]!.opacity = 0.9 * (1 - age / PING_SECONDS);
+    }
+  }
+
+  dispose(): void {
+    this.object.clear();
+    for (const g of this.geometries) g.dispose();
+    for (const m of this.materials) m.dispose();
+  }
+}

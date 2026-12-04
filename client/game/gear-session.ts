@@ -1,6 +1,6 @@
 import type { GameData, Rarity, RoleTag, SlotType } from "../../data/schema";
 import {
-  applyDrop, canSalvage, type Drop, type DropCourse, emptySave, equip, grantNamed, parseSave, rollDrop, salvage,
+  applyDrop, canSalvage, type Drop, type DropCourse, emptySave, equip, grantNamed, parseSave, rollCrisisDrop, rollDrop, salvage,
   rolledAsItem, rolledRecord, type SaveData, takeBank, toLoadout, unequip,
 } from "../../meta";
 import { levelAtPower, type LoadoutEntry, Rng, rollItem, type SlotId } from "../../sim";
@@ -66,6 +66,14 @@ export class GearSession {
   /** A boss fell: its drop goes into the collection at once, so it is kept even when the run is lost. */
   onBossDeath(bossId: string, seed: number, order: number, magicFind: number, course: DropCourse = {}): Drop {
     const drop = rollDrop(this.data, this.save, bossId, seed, order, magicFind, course);
+    this.drops.push(drop);
+    this.commit(applyDrop(this.save, drop));
+    return drop;
+  }
+
+  /** A crisis was done (crisis step 5): its item goes into the collection at once, like a boss's drop. */
+  onCrisisDone(seed: number, index: number, magicFind: number, course: DropCourse = {}): Drop {
+    const drop = rollCrisisDrop(this.data, this.save, seed, index, magicFind, course);
     this.drops.push(drop);
     this.commit(applyDrop(this.save, drop));
     return drop;

@@ -203,6 +203,28 @@
   background: rgba(16, 22, 34, 0.7);
   font-weight: 600;
 }
+/* crisis step 5: the running crises and the ping list (hold G) */
+.hud-crisis {
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(60, 34, 12, 0.75);
+  color: #ffd27a;
+  font-weight: 600;
+}
+.hud-pings {
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(16, 22, 34, 0.8);
+  font-size: 13px;
+}
+.hud-announce[data-tone="crisis"] {
+  color: #ffd27a;
+}
+.hud-announce[data-tone="ping"] {
+  color: #9fe4ff;
+}
 .hud-gates {
   font-size: 12px;
   color: var(--muted);

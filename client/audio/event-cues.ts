@@ -59,6 +59,10 @@ export const HANDLED_EVENTS: Record<keyof typeof EventKind, "sound" | "skip"> = 
   BuildStart: "sound", // gold spent at a site: the chest's open cue
   BuildDone: "sound", // a repair or a tower finished: the chest pick cue
   TowerShot: "skip", // towers shoot every second or two; the hit numbers show them
+  CrisisWarning: "skip", // crisis step 5: the HUD and the news line show crises
+  CrisisStart: "skip",
+  CrisisDone: "skip",
+  Ping: "skip", // the ping view plays its own tone
   HazardWave: "sound", // only the chill of a hero; the storm's first bolt is heard in the same step, a weather has no sound of its own
 };
 

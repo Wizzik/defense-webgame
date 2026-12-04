@@ -8,6 +8,26 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; step 5 next). Read this f
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Crisis step 5: crises, rewards and pings (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-5-crises.md` ("As built"); rules and numbers in
+`docs/DECISIONS.md`, "Crisis step 5". Built: a caravan (300 s), a ram (440 s) and the choice of both (640 s) in world
+1, each warned 15 s ahead; the ram breaks its gate if ignored, killed it pays 150 gold to everyone and an item; the
+caravan rolls to its gate only while a hero stands by it, saved it pays 300 gold to everyone and an item; an item for a
+won run; pings on G + 1-6 (protocol 10); HUD line of the running crises; the autopilot fights the ram and escorts the
+caravan. Not yet: spell chests (step 5b), sounds of the crises.
+
+**Petr checks** (once the branch is merged or on a local `npm run dev`):
+1. A choice now: `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=4`, browser console
+   `__game.debug.crisis("choice")`: the news names the ram's gate and the caravan's, a ring pulses at the gate, after
+   15 s a log-carrying elite walks at one gate and a cart with crates stands outside the other.
+2. Stand by the cart: its ring turns green, the HUD says "escorted" and it rolls to the gate; at the gate +300 gold
+   and an item in the news. Leave it: it stops and the raiders hit it.
+3. Ignore the ram: it breaks its gate in about half a minute. Kill it: +150 gold and an item.
+4. Hold G: the ping list shows; press 2: a blue marker at the mouse and "Player 1: Defend here!" (in co-op the other
+   window sees it too).
+5. Is the choice real (can you do both alone)? Do 300 / 150 gold and an item feel worth the walk?
+
 ## Crisis step 5, task 0: the big castle ring and tower reach (branch `claude/crisis-step-5-crises`, draft PR #69)
 
 Plan `docs/superpowers/plans/2026-12-04-crisis-step-5-crises.md` (crises next); numbers in `docs/DECISIONS.md`, "A big

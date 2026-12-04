@@ -57,6 +57,30 @@ build:
     frost: { cost: 400, seconds: 6, range: 700, everySeconds: 1, damage: 30, slow: 0.4, slowSeconds: 2, slowRadius: 160 }
     lightning: { cost: 500, seconds: 6, range: 700, everySeconds: 1.2, damage: 60, jumps: 3, jumpRange: 220, jumpScale: 0.8 }
     ballista: { cost: 500, seconds: 7, range: 900, everySeconds: 2, damage: 350 }
+# crises (crisis step 5, sim/crises.ts; plan 2026-12-04-crisis-step-5-crises.md; numbers [tune]): only in a world
+# with a ring wall. Each is announced warnSeconds ahead with its gate; a choice brings a ram and a caravan at once at
+# the east and west gates. ram: the faction's elite, hp x hpScale, walking at speedScale, it goes only for its gate's
+# barricade (hit every everySeconds), escorts heavies with it; killed: gold to every player. caravan: a cart of hp at
+# distance from the castle on its gate's axis, it rolls to the gate at speed while a living hero is within
+# escortRange; within arriveRange of the gate it is saved (gold to every player); 0 hp or leaveSeconds: lost.
+# raiders: packs of size heavies, every everySeconds from the start, angle degrees to either side of the cart.
+crises:
+  warnSeconds: 15
+  schedule:
+    - { atSeconds: 300, kind: caravan }
+    - { atSeconds: 440, kind: ram }
+    - { atSeconds: 640, kind: choice }
+  ram: { hpScale: 6, speedScale: 0.6, hit: 1500, everySeconds: 2.5, escorts: 4, gold: 150 }
+  caravan:
+    hp: 4000
+    distance: 2600
+    speed: 40
+    escortRange: 300
+    arriveRange: 250
+    leaveSeconds: 120
+    gold: 300
+    radius: 70
+    raiders: { packs: 2, size: 5, everySeconds: 20, angle: 25 }
 hero: { collision: 32, baseRegen: 0.25, regenPerStr: 0.05, spellPowerPerInt: 0.005,   # spec 2026-11-19 4.2: was 0.01
         cooldownSpeedPerInt: 0.01,
         # Petr 2026-11-29: a shared spell (Sentry Ward and the others in slots 4-5) scales with this power in place of

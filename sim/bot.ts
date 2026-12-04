@@ -13,6 +13,7 @@ import type { TickInput } from "./input";
 import type { Run } from "./run";
 import { computeFlow, crossesFeature, crossesIsland, flowDir, flowX, flowY } from "./world-map/flow";
 import { cellOf } from "./world-map/grid";
+import { isInside } from "./walls";
 
 /** An enemy nearer to the castle than this is a threat: the bot goes for the threat nearest to the castle. */
 export const DEFEND_RADIUS = 1900;
@@ -30,6 +31,12 @@ const HOME_TOLERANCE = 100;
 export const DEFEND_RANGE = 1800;
 /** The bot keeps this far inside the castle's defence circle when it walks to a target beyond the circle. */
 const DEFEND_EDGE_MARGIN = 150;
+/** Crisis step 5: the bot goes for a ram within RAM_ENGAGE of its gate; it escorts a caravan above CARAVAN_HP of its hp
+ * while the hero has CARAVAN_HERO_HP of his, standing within ESCORT_STAND_SHARE of the escort range. */
+const RAM_ENGAGE = 900;
+const CARAVAN_HP = 0.3;
+const CARAVAN_HERO_HP = 0.4;
+const ESCORT_STAND_SHARE = 0.5;
 /** With no threat the bot fights the enemy nearest to the hero within this distance. */
 export const CHASE_DISTANCE = 400;
 /** Farther than this from its post the bot walks back, whatever the enemies do (a retreat must not end in the spawn ring). */
@@ -274,6 +281,17 @@ export function botInput(run: Run, out: TickInput): TickInput {
     }
   }
 
+  // crisis step 5: a ram near its gate is the first target (it breaks the gate); with a choice the first player keeps
+  // the wall (the ram) and the others go for the caravan
+  const crises = run.crises;
+  const ram = crises.ramSlot;
+  if (ram >= 0) {
+    const g = crises.ramGate;
+    const rx = enemies.x[ram] - run.walls.x[g]!;
+    const ry = enemies.y[ram] - run.walls.y[g]!;
+    if (rx * rx + ry * ry <= RAM_ENGAGE * RAM_ENGAGE && (crises.caravanActive === 0 || run.current === 0)) priority = ram;
+  }
+
   // a storm bolt waiting over the hero is dodged like a slam (spec 2026-11-21 difficulties 4.7)
   let boltX = 0;
   let boltY = 0;
@@ -382,6 +400,18 @@ export function botInput(run: Run, out: TickInput): TickInput {
       out.actions |= site < b.gates ? InputAction.Repair : towerBits(BOT_TOWERS[(site - b.gates) % BOT_TOWERS.length]!);
     }
     return out;
+  }
+
+  // crisis step 5: escort a caravan worth saving while nothing is inside the wall (not the first player while a ram
+  // comes in a choice)
+  if (
+    crises.caravanActive === 1 && crises.caravanHp >= crises.caravanMaxHp * CARAVAN_HP && hero.hp >= hero.stats.maxHp * CARAVAN_HERO_HP
+    && (threat < 0 || !isInside(run, enemies.x[threat], enemies.y[threat])) && (ram < 0 || run.current !== 0)
+  ) {
+    const tx = crises.caravanX - hero.x;
+    const ty = crises.caravanY - hero.y;
+    const stand = run.data.rules.crises!.caravan.escortRange * ESCORT_STAND_SHARE;
+    if (tx * tx + ty * ty > stand * stand) return walkTo(run, out, crises.caravanX, crises.caravanY);
   }
 
   if (run.finalBossSlot < 0) {

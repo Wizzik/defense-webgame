@@ -449,6 +449,34 @@ test("the castle's ring wall: three barricades, the inside counter and the gates
   await expect(page.locator(".hud-gates")).toHaveText(/^Gates N \d+ % · E \d+ % · W \d+ %$/);
 });
 
+test("a crisis: a choice is announced, the ram and the caravan come, an escort shows in the HUD, G 2 pings", async ({ page }) => {
+  await page.goto("/?seed=1&lang=en&debug=1&hero=stonehorn&phase=4");
+  await startRun(page);
+  await waitForScreen(page, "playing");
+  await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
+  await page.evaluate(() => window.__game!.debug!.crisis("choice"));
+  await expect(page.locator("#announce")).toContainText("choose!", { timeout: 30_000 });
+  // the crisis comes after its warning (15 s of game time); level-up cards pause the run on the way
+  const deadline = Date.now() + 120_000;
+  while (Date.now() < deadline) {
+    const { crisis, screen } = await page.evaluate(() => ({ crisis: window.__game!.crisis, screen: window.__game!.screen }));
+    if (crisis.caravanGate >= 0 && crisis.ramGate >= 0) break;
+    if (screen === "levelUp") await pickCard(page);
+    await page.waitForTimeout(200);
+  }
+  const crisis = await page.evaluate(() => window.__game!.crisis);
+  expect([crisis.ramGate, crisis.caravanGate].sort()).toEqual([1, 2]);
+  await expect(page.locator("#hud-crisis")).toContainText("Ram at the");
+  // stand by the caravan: it is escorted
+  await page.evaluate((x) => window.__game!.debug!.teleport(x, 0), crisis.caravanGate === 1 ? 2550 : -2550);
+  await expect(page.locator("#hud-crisis")).toContainText("escorted", { timeout: 30_000 });
+  await page.keyboard.down("KeyG");
+  await expect(page.locator("#hud-pings")).toBeVisible();
+  await page.keyboard.press("Digit2");
+  await page.keyboard.up("KeyG");
+  await expect(page.locator("#announce")).toContainText("Player 1: Defend here!", { timeout: 10_000 });
+});
+
 test("building at the gates: X builds a Lightning Tower at the north spot, the HUD shows the prompt and progress", async ({ page }) => {
   await page.goto("/?seed=1&lang=en&debug=1");
   await startRun(page);

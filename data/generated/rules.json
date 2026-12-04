@@ -109,6 +109,47 @@
       }
     }
   },
+  "crises": {
+    "warnSeconds": 15,
+    "schedule": [
+      {
+        "atSeconds": 300,
+        "kind": "caravan"
+      },
+      {
+        "atSeconds": 440,
+        "kind": "ram"
+      },
+      {
+        "atSeconds": 640,
+        "kind": "choice"
+      }
+    ],
+    "ram": {
+      "hpScale": 6,
+      "speedScale": 0.6,
+      "hit": 1500,
+      "everySeconds": 2.5,
+      "escorts": 4,
+      "gold": 150
+    },
+    "caravan": {
+      "hp": 4000,
+      "distance": 2600,
+      "speed": 40,
+      "escortRange": 300,
+      "arriveRange": 250,
+      "leaveSeconds": 120,
+      "gold": 300,
+      "radius": 70,
+      "raiders": {
+        "packs": 2,
+        "size": 5,
+        "everySeconds": 20,
+        "angle": 25
+      }
+    }
+  },
   "hero": {
     "collision": 32,
     "baseRegen": 0.25,

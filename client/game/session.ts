@@ -83,6 +83,11 @@ export class Session {
   /** Called when a run starts. */
   onStart: () => void = () => {};
 
+  /** True while the local player holds G (the HUD shows the ping list, crisis step 5). */
+  get pingMenu(): boolean {
+    return this.keyboard.pingMenu;
+  }
+
   /** A paused session shows its run but does not step it (the menu backdrop). A co-op run never pauses. */
   get paused(): boolean {
     return this.pausedFlag && !this.coop;

@@ -1,0 +1,289 @@
+import type { GameData } from "../data/schema";
+import { TICKS_PER_SECOND } from "./constants";
+import { enemyDamageScale, enemyHp } from "./difficulty";
+import { CrisisRole, Role } from "./enemies";
+import { EventKind } from "./events";
+import type { Run } from "./run";
+import { packHalf, scatterMember, timeScale } from "./spawner";
+
+/** The kinds of a crisis (`rules.crises.schedule`); a choice is a ram and a caravan at once. */
+export const CrisisKind = { None: 0, Caravan: 1, Ram: 2, Choice: 3 } as const;
+const KIND_IDS = { caravan: CrisisKind.Caravan, ram: CrisisKind.Ram, choice: CrisisKind.Choice } as const;
+
+/** Gate indices of world 1 (map.castleWall.gates): north, east, west. A choice brings its two at east and west. */
+const EAST = 1;
+const WEST = 2;
+
+/**
+ * The crises of a run (crisis step 5, rules.crises): a schedule of rams, caravans and choices, each announced
+ * `warnSeconds` ahead with its gate. Only in a world with a ring wall and outside the Lab. One ram and one caravan at
+ * most at a time. Typed fields, so a step does not allocate.
+ */
+export class CrisisState {
+  /** The schedule: the tick each crisis starts and its CrisisKind. */
+  readonly ticks: Int32Array;
+  readonly kinds: Uint8Array;
+  /** The next crisis of the schedule (ticks.length when none is left). */
+  next = 0;
+  /** The gates of the next crisis, drawn at its warning: the ram's (or -1) and the caravan's (or -1). */
+  warnedRamGate = -1;
+  warnedCaravanGate = -1;
+  warned = false;
+
+  /** The ram on the field: its slot (-1 none), the step it spawned (a slot is reused after death) and its gate. */
+  ramSlot = -1;
+  ramSpawnTick = -1;
+  ramGate = -1;
+
+  /** The caravan: 1 while it stands or rolls outside. */
+  caravanActive = 0;
+  caravanGate = -1;
+  caravanX = 0;
+  caravanY = 0;
+  caravanHp = 0;
+  caravanMaxHp = 0;
+  caravanStartTick = 0;
+  /** Raider packs sent so far. */
+  caravanPacks = 0;
+  /** 1 while a living hero escorts it (the client shows it). */
+  caravanEscorted = 0;
+
+  /** Outcomes of the run (sim:run reports them). */
+  ramsKilled = 0;
+  ramsLost = 0;
+  caravansSaved = 0;
+  caravansLost = 0;
+
+  constructor(data: GameData, world: number, lab: boolean) {
+    const rule = data.rules.crises;
+    const walled = data.worlds[world - 1]!.map.castleWall !== undefined;
+    const schedule = rule && walled && !lab ? rule.schedule : [];
+    this.ticks = Int32Array.from(schedule, (c) => Math.round(c.atSeconds * TICKS_PER_SECOND));
+    this.kinds = Uint8Array.from(schedule, (c) => KIND_IDS[c.kind]);
+  }
+}
+
+/**
+ * Warns of and starts the scheduled crises (called after updateTimeline). The gates are drawn from the run's rng at
+ * the warning (or at the start when the run began after it): a ram or a caravan at any gate; a choice brings the ram
+ * to east or west and the caravan to the other. Then follows the ram (paid once when killed).
+ */
+export function updateCrises(run: Run): void {
+  const c = run.crises;
+  const rule = run.data.rules.crises;
+  if (!rule) return;
+  if (c.next < c.ticks.length) {
+    const start = c.ticks[c.next]!;
+    const kind = c.kinds[c.next]!;
+    const warnAt = start - Math.round(rule.warnSeconds * TICKS_PER_SECOND);
+    if (!c.warned && run.tick >= warnAt) {
+      drawGates(run, kind);
+      c.warned = true;
+      const g = c.warnedRamGate >= 0 ? c.warnedRamGate : c.warnedCaravanGate;
+      run.events.push(
+        EventKind.CrisisWarning, kind, (start - run.tick) / TICKS_PER_SECOND, run.walls.x[g]!, run.walls.y[g]!,
+        c.warnedRamGate, c.warnedCaravanGate,
+      );
+    }
+    if (run.tick >= start) {
+      if (c.warnedRamGate >= 0 && c.ramSlot < 0) spawnRam(run, c.warnedRamGate);
+      if (c.warnedCaravanGate >= 0 && c.caravanActive === 0) startCaravan(run, c.warnedCaravanGate);
+      c.next++;
+      c.warned = false;
+      c.warnedRamGate = -1;
+      c.warnedCaravanGate = -1;
+    }
+  }
+  followRam(run);
+}
+
+function drawGates(run: Run, kind: number): void {
+  const c = run.crises;
+  const gates = run.walls.count;
+  if (kind === CrisisKind.Choice) {
+    const ramEast = run.rng.next() < 0.5;
+    c.warnedRamGate = ramEast ? EAST : WEST;
+    c.warnedCaravanGate = ramEast ? WEST : EAST;
+  } else if (kind === CrisisKind.Ram) {
+    c.warnedRamGate = run.rng.int(gates);
+  } else {
+    c.warnedCaravanGate = run.rng.int(gates);
+  }
+}
+
+/** A unit vector from the castle to gate `g`, in dirX / dirY. */
+let dirX = 0;
+let dirY = 0;
+function gateDir(run: Run, g: number): void {
+  const dx = run.walls.x[g]! - run.castle.x;
+  const dy = run.walls.y[g]! - run.castle.y;
+  const d = Math.sqrt(dx * dx + dy * dy);
+  dirX = dx / d;
+  dirY = dy / d;
+}
+
+/** The ram: the phase's elite, much tougher and slower, at the spawn ring on its gate's axis, with heavy escorts. */
+function spawnRam(run: Run, gate: number): void {
+  const c = run.crises;
+  const { rules } = run.data;
+  const ram = rules.crises!.ram;
+  const store = run.enemies;
+  if (store.aliveCount >= store.capacity) return;
+  gateDir(run, gate);
+  const x = run.castle.x + dirX * rules.arena.spawn.radius;
+  const y = run.castle.y + dirY * rules.arena.spawn.radius;
+  const faction = run.phaseFaction[run.phaseIndex]!;
+  const type = run.eliteTypes[faction]!;
+  const scale = timeScale(rules, run.tick);
+  const slot = store.spawn(type, Role.Sieger, x, y, enemyHp(run, type, scale) * ram.hpScale, enemyDamageScale(run, scale), run.tick);
+  if (slot < 0) return;
+  store.crisis[slot] = CrisisRole.Ram;
+  run.stats.spawned++;
+  c.ramSlot = slot;
+  c.ramSpawnTick = run.tick;
+  c.ramGate = gate;
+  const half = packHalf(rules, ram.escorts);
+  for (let k = 0; k < ram.escorts && store.aliveCount < store.capacity; k++) {
+    scatterMember(run, run.heavyTypes[faction]!, Role.Sieger, x, y, half, scale);
+  }
+  run.events.push(EventKind.CrisisStart, CrisisKind.Ram, slot, x, y, gate, 0);
+}
+
+/** Ends the ram when its slot is free or reused: killed (hp 0) pays every player once; else it is gone unpaid. */
+function followRam(run: Run): void {
+  const c = run.crises;
+  const slot = c.ramSlot;
+  if (slot < 0) return;
+  const e = run.enemies;
+  if (e.alive[slot] === 1 && e.spawnTick[slot] === c.ramSpawnTick) return;
+  const killed = e.hp[slot]! <= 0;
+  const x = e.x[slot]!;
+  const y = e.y[slot]!;
+  const gold = killed ? run.data.rules.crises!.ram.gold : 0;
+  if (killed) {
+    c.ramsKilled++;
+    payAll(run, gold);
+  } else {
+    c.ramsLost++;
+  }
+  c.ramSlot = -1;
+  c.ramSpawnTick = -1;
+  run.events.push(EventKind.CrisisDone, CrisisKind.Ram, killed ? 1 : 0, x, y, c.ramGate, gold);
+  c.ramGate = -1;
+}
+
+function payAll(run: Run, gold: number): void {
+  for (let p = 0; p < run.players.length; p++) run.players[p]!.gold += gold;
+  run.stats.goldGained += gold * run.players.length;
+}
+
+/** The caravan stands on its gate's axis at `distance` from the castle, under attack from its first raider pack. */
+function startCaravan(run: Run, gate: number): void {
+  const c = run.crises;
+  const rule = run.data.rules.crises!.caravan;
+  gateDir(run, gate);
+  c.caravanActive = 1;
+  c.caravanGate = gate;
+  c.caravanX = run.castle.x + dirX * rule.distance;
+  c.caravanY = run.castle.y + dirY * rule.distance;
+  c.caravanMaxHp = rule.hp;
+  c.caravanHp = rule.hp;
+  c.caravanStartTick = run.tick;
+  c.caravanPacks = 0;
+  c.caravanEscorted = 0;
+  run.events.push(EventKind.CrisisStart, CrisisKind.Caravan, 0, c.caravanX, c.caravanY, gate, 0);
+}
+
+/** Raiders hit the caravan (no armor, nothing while a player's shield runs); at 0 hp it is lost. */
+export function damageCaravan(run: Run, amount: number): void {
+  const c = run.crises;
+  if (c.caravanActive === 0) return;
+  for (let p = 0; p < run.players.length; p++) if (run.players[p]!.shieldTicks > 0) return;
+  c.caravanHp = Math.max(0, c.caravanHp - amount);
+}
+
+/**
+ * Called after updateBuild: sends the raider packs, rolls the caravan towards its gate while a living hero is within
+ * `escortRange`, and ends it saved at the gate (gold to every player) or lost at 0 hp or after `leaveSeconds`. When it
+ * ends, its raiders become common siegers.
+ */
+export function updateCaravan(run: Run): void {
+  const c = run.crises;
+  if (c.caravanActive === 0) return;
+  const rule = run.data.rules.crises!.caravan;
+  const { raiders } = rule;
+  const age = run.tick - c.caravanStartTick;
+  if (c.caravanPacks < raiders.packs && age >= Math.round(c.caravanPacks * raiders.everySeconds * TICKS_PER_SECOND)) {
+    sendRaiders(run, c.caravanPacks % 2 === 0 ? 1 : -1);
+    c.caravanPacks++;
+  }
+  let escorted = 0;
+  for (let p = 0; p < run.players.length; p++) {
+    const hero = run.players[p]!.hero;
+    const dx = hero.x - c.caravanX;
+    const dy = hero.y - c.caravanY;
+    if (hero.hp > 0 && dx * dx + dy * dy <= rule.escortRange * rule.escortRange) escorted = 1;
+  }
+  c.caravanEscorted = escorted;
+  const gx = run.walls.x[c.caravanGate]!;
+  const gy = run.walls.y[c.caravanGate]!;
+  let dx = gx - c.caravanX;
+  let dy = gy - c.caravanY;
+  let d = Math.sqrt(dx * dx + dy * dy);
+  if (escorted === 1 && c.caravanHp > 0 && d > rule.arriveRange) {
+    const step = Math.min(d - rule.arriveRange, rule.speed / TICKS_PER_SECOND);
+    c.caravanX += (dx / d) * step;
+    c.caravanY += (dy / d) * step;
+    dx = gx - c.caravanX;
+    dy = gy - c.caravanY;
+    d = Math.sqrt(dx * dx + dy * dy);
+  }
+  if (c.caravanHp > 0 && d <= rule.arriveRange + 1e-6) endCaravan(run, true);
+  else if (c.caravanHp <= 0 || age >= Math.round(rule.leaveSeconds * TICKS_PER_SECOND)) endCaravan(run, false);
+}
+
+/** A raider pack of the phase's heavies at the cart's distance, `angle` degrees to one side of its gate's axis. */
+function sendRaiders(run: Run, side: number): void {
+  const c = run.crises;
+  const { rules } = run.data;
+  const { raiders, distance } = rules.crises!.caravan;
+  gateDir(run, c.caravanGate);
+  // rotate the gate's direction by +-angle: cos and sin from a unit vector, no trig (sim rule)
+  const a = (raiders.angle * Math.PI) / 180;
+  const cos = 1 - (a * a) / 2 + (a * a * a * a) / 24 - (a * a * a * a * a * a) / 720;
+  const sin = side * (a - (a * a * a) / 6 + (a * a * a * a * a) / 120 - (a * a * a * a * a * a * a) / 5040);
+  const rx = dirX * cos - dirY * sin;
+  const ry = dirX * sin + dirY * cos;
+  const cx = run.castle.x + rx * distance;
+  const cy = run.castle.y + ry * distance;
+  const faction = run.phaseFaction[run.phaseIndex]!;
+  const type = run.heavyTypes[faction]!;
+  const half = packHalf(rules, raiders.size);
+  const scale = timeScale(rules, run.tick);
+  const store = run.enemies;
+  let spawned = 0;
+  for (let k = 0; k < raiders.size && store.aliveCount < store.capacity; k++) {
+    const slot = scatterMember(run, type, Role.Sieger, cx, cy, half, scale);
+    if (slot >= 0) {
+      store.crisis[slot] = CrisisRole.Raider;
+      spawned++;
+    }
+  }
+  if (spawned > 0) run.events.push(EventKind.PackSpawn, Role.Sieger, spawned, cx, cy, 0, 0);
+}
+
+function endCaravan(run: Run, saved: boolean): void {
+  const c = run.crises;
+  const gold = saved ? run.data.rules.crises!.caravan.gold : 0;
+  if (saved) {
+    c.caravansSaved++;
+    payAll(run, gold);
+  } else {
+    c.caravansLost++;
+  }
+  c.caravanActive = 0;
+  c.caravanEscorted = 0;
+  const e = run.enemies;
+  for (let i = 0; i < e.capacity; i++) if (e.crisis[i] === CrisisRole.Raider) e.crisis[i] = CrisisRole.None;
+  run.events.push(EventKind.CrisisDone, CrisisKind.Caravan, saved ? 1 : 0, c.caravanX, c.caravanY, c.caravanGate, gold);
+}

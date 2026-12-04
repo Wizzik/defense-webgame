@@ -110,6 +110,32 @@ export const RulesSchema = z.object({
       }).strict(),
     }).strict(),
   }).strict(),
+  /**
+   * Crises (crisis step 5, sim/crises.ts; plan 2026-12-04-crisis-step-5-crises.md), only in a world with a ring wall.
+   * `schedule`: when each comes (a choice brings a ram and a caravan at once on opposite gates), announced
+   * `warnSeconds` ahead. ram: the faction's elite with `hpScale` x its hp walking at `speedScale` to one gate, a hit on
+   * its barricade of `hit` every `everySeconds`, with `escorts` heavies; killed it pays `gold` to every player.
+   * caravan: a cart of `hp` at `distance` from the castle on its gate's axis; it rolls to the gate at `speed` while a
+   * living hero is within `escortRange`; saved within `arriveRange` of the gate's centre it pays `gold` to every
+   * player; lost at 0 hp or after `leaveSeconds`. Raiders: `raiders.packs` packs of `raiders.size` heavies, every
+   * `raiders.everySeconds` from the start, at `raiders.angle` degrees to either side of the cart on its circle.
+   * Missing: no crises.
+   */
+  crises: z.object({
+    warnSeconds: positive,
+    schedule: z.array(z.object({ atSeconds: positive, kind: z.enum(["ram", "caravan", "choice"]) }).strict()),
+    ram: z.object({
+      hpScale: positive, speedScale: positive, hit: positive, everySeconds: positive,
+      escorts: z.number().int().min(0), gold: nonNegative,
+    }).strict(),
+    caravan: z.object({
+      hp: positive, distance: positive, speed: positive, escortRange: positive, arriveRange: positive,
+      leaveSeconds: positive, gold: nonNegative, radius: positive,
+      raiders: z.object({
+        packs: z.number().int().min(0), size: z.number().int().min(1), everySeconds: positive, angle: positive,
+      }).strict(),
+    }).strict(),
+  }).strict().optional(),
   hero: z.object({
     collision: positive,
     baseRegen: nonNegative,

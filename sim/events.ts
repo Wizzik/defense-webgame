@@ -85,6 +85,16 @@ export const EventKind = {
   BuildDone: 39,
   /** A tower shot (sim/towers.ts): a = its gate, value = its TowerKind, x/y = where the shot left, u/v = where it hit. */
   TowerShot: 40,
+  /** A crisis is coming (sim/crises.ts): a = its CrisisKind, value = seconds to go, x/y = its (first) gate, u = the
+   *  ram's gate (-1 none), v = the caravan's gate (-1 none). */
+  CrisisWarning: 41,
+  /** A crisis began: a = CrisisKind.Ram or Caravan, value = the ram's slot, x/y = where, u = its gate. */
+  CrisisStart: 42,
+  /** A crisis ended: a = CrisisKind.Ram or Caravan, value = 1 done (ram killed, caravan saved) or 0 failed,
+   *  x/y = where, u = its gate, v = the gold each player got. */
+  CrisisDone: 43,
+  /** A player's ping (sim/pings.ts): a = its PingKind, value = the player, x/y = the marked point. */
+  Ping: 44,
 } as const;
 
 /** Fixed-capacity event buffer, cleared every step. Events that do not fit only bump `dropped`. */

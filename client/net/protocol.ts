@@ -1,6 +1,6 @@
 // Messages between two peers (spec 2026-11-20 multiplayer spike, 5.4). Only inputs, hashes and pings travel;
 // the game state never does. Every received message passes `decodeMessage`, which never throws.
-import { InputAction, type TickInput } from "../../sim";
+import { InputAction, PING_KINDS, type TickInput } from "../../sim";
 
 /**
  * 2: the game's co-op lobby (`join` and `start`, multiplayer migration step 7); 3: up to 4 players (`room`, `left`,
@@ -8,7 +8,7 @@ import { InputAction, type TickInput } from "../../sim";
  * 8: crisis step 3, the castle's ring wall and barricades (the same messages, other game rules); 9: crisis step 4,
  * the action bits Repair (32) and a tower kind (64-128), so `a` goes up to 255.
  */
-export const PROTOCOL_VERSION = 9;
+export const PROTOCOL_VERSION = 10;
 /** The longest blink aim an input may carry (world units from the hero). */
 const MAX_AIM = 4000;
 
@@ -39,7 +39,7 @@ export type NetMessage =
   /** Host to the other guests: guest `p` left the run. */
   | { t: "left"; p: number }
   /** An input or a hash of player `p` for step `k` (the host sets `p` from the link a guest sent it on). */
-  | { t: "in"; k: number; p: number; mx: number; my: number; c: number; a: number; ax?: number; ay?: number }
+  | { t: "in"; k: number; p: number; mx: number; my: number; c: number; a: number; ax?: number; ay?: number; pg?: number }
   | { t: "hash"; k: number; p: number; h: number }
   | { t: "ping"; n: number; at: number }
   | { t: "pong"; n: number; at: number }
@@ -144,12 +144,15 @@ export function decodeMessage(raw: unknown): NetMessage | null {
     case "in":
       if (!intIn(m.k, 0, MAX_STEP) || !intIn(m.p, 0, MAX_PLAYERS - 1) || !intIn(m.mx, -1, 1) || !intIn(m.my, -1, 1)) return null;
       if (!intIn(m.c, -1, 2) || !intIn(m.a, 0, 255)) return null;
-      // the blink's aim (whole world units from the hero), sent only with the Blink bit
+      // a ping (protocol 10): its kind, 1-6
+      if (m.pg !== undefined && !intIn(m.pg, 1, PING_KINDS)) return null;
+      const pg = m.pg === undefined ? {} : { pg: m.pg as number };
+      // the aim (whole world units from the hero) of a blink or a ping
       if (m.ax !== undefined || m.ay !== undefined) {
         if (!intIn(m.ax, -MAX_AIM, MAX_AIM) || !intIn(m.ay, -MAX_AIM, MAX_AIM)) return null;
-        return { t: "in", k: m.k, p: m.p, mx: m.mx, my: m.my, c: m.c, a: m.a, ax: m.ax, ay: m.ay };
+        return { t: "in", k: m.k, p: m.p, mx: m.mx, my: m.my, c: m.c, a: m.a, ax: m.ax, ay: m.ay, ...pg };
       }
-      return { t: "in", k: m.k, p: m.p, mx: m.mx, my: m.my, c: m.c, a: m.a };
+      return { t: "in", k: m.k, p: m.p, mx: m.mx, my: m.my, c: m.c, a: m.a, ...pg };
     case "hash":
       if (!intIn(m.k, 0, MAX_STEP) || !intIn(m.p, 0, MAX_PLAYERS - 1) || !intIn(m.h, 0, UINT32_MAX)) return null;
       return { t: "hash", k: m.k, p: m.p, h: m.h };
@@ -167,10 +170,15 @@ export function decodeMessage(raw: unknown): NetMessage | null {
 }
 
 export function inputMessage(k: number, p: number, input: TickInput): InputNetMessage {
-  const aimed = (input.actions & InputAction.Blink) !== 0 && input.aimX !== undefined && input.aimY !== undefined;
-  return aimed
-    ? { t: "in", k, p, mx: input.moveX, my: input.moveY, c: input.card, a: input.actions, ax: input.aimX, ay: input.aimY }
-    : { t: "in", k, p, mx: input.moveX, my: input.moveY, c: input.card, a: input.actions };
+  const ping = input.ping ?? 0;
+  const aimed = ((input.actions & InputAction.Blink) !== 0 || ping > 0) && input.aimX !== undefined && input.aimY !== undefined;
+  const base: InputNetMessage = { t: "in", k, p, mx: input.moveX, my: input.moveY, c: input.card, a: input.actions };
+  if (aimed) {
+    base.ax = input.aimX;
+    base.ay = input.aimY;
+  }
+  if (ping > 0) base.pg = ping;
+  return base;
 }
 
 export function toInput(m: InputNetMessage, out: TickInput): TickInput {
@@ -180,5 +188,6 @@ export function toInput(m: InputNetMessage, out: TickInput): TickInput {
   out.actions = m.a;
   out.aimX = m.ax;
   out.aimY = m.ay;
+  out.ping = m.pg;
   return out;
 }
