@@ -34,15 +34,14 @@ const NEEDS_COLOR = 0xe8c860;
 const WORK_COLOR = 0x7fe08a;
 /** The progress arc is drawn as this many segments. */
 const SEGMENTS = 24;
-/** Tower colours per kind (Frost, Lightning, Ballista): their crowns and range rings. */
+/** Tower colours per kind (Frost, Lightning, Ballista): their crowns. */
 const FROST_COLOR = 0x9fe4ff;
 const LIGHTNING_COLOR = 0xb9a4ff;
-const BALLISTA_COLOR = 0x8a6a4a;
 
 /**
  * The building sites of the ring wall (crisis step 4, sim/build.ts): a flat ring at each site (grey idle, gold when it
  * needs work, green while a job runs) with the job's progress as an arc, and the tower of each spot (a kit tower per
- * kind with a glowing crown, fading when the local hero comes near), growing while it is built, and a faint ring at a built tower's range. Procedural, no model. `update` does not allocate.
+ * kind with a glowing crown, fading when the local hero comes near), growing while it is built; no range rings (Petr 2026-12-05: they confused). Procedural, no model. `update` does not allocate.
  */
 export class BuildView implements RunView {
   readonly object = new Group();
@@ -54,9 +53,6 @@ export class BuildView implements RunView {
   /** Per gate: the materials of its tower models (own copies, so each tower fades alone) and its opacity now. */
   private readonly towerMaterials: Material[][] = [];
   private readonly opacity: number[] = [];
-  /** Per gate: the range ring of each kind, shown around a built tower. */
-  private readonly ranges: Mesh[][] = [];
-  private readonly rangeMaterials: MeshBasicNodeMaterial[] = [];
   private readonly arcMaterial = new MeshBasicNodeMaterial({ color: WORK_COLOR, transparent: true, opacity: 0.9 });
   private readonly frost = new MeshStandardNodeMaterial({ color: FROST_COLOR, emissive: FROST_COLOR, emissiveIntensity: 0.35, roughness: 0.3 });
   private readonly lightning = new MeshStandardNodeMaterial({ color: LIGHTNING_COLOR, emissive: LIGHTNING_COLOR, emissiveIntensity: 0.45, roughness: 0.3 });
@@ -102,12 +98,10 @@ export class BuildView implements RunView {
       const models = this.towers[g]!;
       const kind = b.tower[g] !== TowerKind.None ? b.tower[g]! : job !== BuildJob.None ? job : 0;
       const grow = b.tower[g] !== TowerKind.None ? 1 : 0.25 + 0.75 * b.progress[s]!;
-      const ranges = this.ranges[g]!;
       for (let k = 0; k < 3; k++) {
         const model = models[k]!;
         model.visible = kind === k + 1;
         if (model.visible) model.scale.setScalar(grow);
-        ranges[k]!.visible = b.tower[g] === k + 1;
       }
     }
   }
@@ -126,19 +120,7 @@ export class BuildView implements RunView {
     for (const list of this.towerMaterials) for (const m of list) m.dispose();
     this.towerMaterials.length = 0;
     this.opacity.length = 0;
-    this.ranges.length = 0;
-    for (const m of this.rangeMaterials) m.dispose();
-    this.rangeMaterials.length = 0;
     const b = run.build;
-    const { towers } = run.data.rules.build;
-    const kinds = [
-      { range: towers.frost.range, color: FROST_COLOR },
-      { range: towers.lightning.range, color: LIGHTNING_COLOR },
-      { range: towers.ballista.range, color: BALLISTA_COLOR },
-    ];
-    for (const kind of kinds) {
-      this.rangeMaterials.push(new MeshBasicNodeMaterial({ color: kind.color, transparent: true, opacity: 0.28, depthWrite: false }));
-    }
     for (let s = 0; s < b.sites; s++) {
       const r = siteReach(run, s) * SCENE_SCALE;
       const x = siteX(run, s) * SCENE_SCALE;
@@ -208,19 +190,6 @@ export class BuildView implements RunView {
         this.object.add(model);
       }
       this.towers.push(models);
-      // a faint ring at the edge of each kind's reach, so a player sees what a built tower covers
-      const ranges: Mesh[] = [];
-      for (let k = 0; k < kinds.length; k++) {
-        const r = kinds[k]!.range * SCENE_SCALE;
-        const geometry = new RingGeometry(r - 0.1, r, 72).rotateX(-Math.PI / 2);
-        this.geometries.push(geometry);
-        const ring = new Mesh(geometry, this.rangeMaterials[k]!);
-        ring.position.set(b.spotX[g]! * SCENE_SCALE, 0.04, -b.spotY[g]! * SCENE_SCALE);
-        ring.visible = false;
-        this.object.add(ring);
-        ranges.push(ring);
-      }
-      this.ranges.push(ranges);
     }
   }
 
@@ -253,7 +222,6 @@ export class BuildView implements RunView {
     this.object.clear();
     for (const g of this.geometries) g.dispose();
     for (const m of this.ringMaterials) m.dispose();
-    for (const m of this.rangeMaterials) m.dispose();
     for (const list of this.towerMaterials) for (const m of list) m.dispose();
     this.arcMaterial.dispose();
     this.frost.dispose();

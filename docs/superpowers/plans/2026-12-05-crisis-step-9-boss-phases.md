@@ -46,3 +46,20 @@ or broke the castle.
 - `?debug=1&phase=7` (first miniboss): at half hp the news, the faster casts, the ring of circles around the boss.
 - Die on purpose to a boss and to common enemies: the end screen names the killer and the way.
 - Elites carry gold-edged bars; common enemies none.
+
+## Added by Petr, 2026-12-05 (same branch)
+"věže se upgradovaly pouze 1/2 času stavby a nebylo to pomocí xyv ale 1 2 3, hlavně ty upgrady musí být signifikantní
+... + možnost upgrade barikád, jen pomocí nějakého upgrade buttonu a plného času jako stavění ... 25% hp up a možnost
+5x ... Oddělej visuál range věžek, mate to, potom zvětši upozornění na eventy!"
+7. **Keys 1 / 2 / 3** build Frost / Lightning / Ballista at an empty spot and pick Power / Speed / Special at a built
+   tower (were Z / X / V). At a barricade **1** upgrades it. (Digits pick cards only while an offer is open; a co-op
+   hero in his choice time ignores input anyway.)
+8. **Tower upgrades** take half a tower's build time (`upgrades.seconds` 5 -> **2.5**) and are significant [tune]:
+   Power **+100 %** damage a level (was +40 %), Speed **+60 %** shots a level (was +30 %), Special: Frost **+2**
+   projectiles a level (was +1), Lightning **+3** jumps (was +2), Ballista splash **220 / 75 %**, **+60 / +10 %** a
+   further level (was 160 / 50 %, +40 / +10 %). Prices stay (250-950), 5 upgrades a tower.
+9. **Barricade upgrade** (`build.barricadeUpgrades`): key 1 at a standing barricade, the full build time (**5 s**),
+   **+25 %** of its base max hp a level (the hp gained is added at once), up to **5** levels (x2.25), prices
+   **300 / 400 / 550 / 750 / 1000** [tune]. A repair fills to the upgraded max; regen and the saboteur's blast read the
+   base. Per-gate max hp `barricadeMaxHp(run, g)`.
+10. No tower range rings; a crisis's news is a big banner (26 px, gold edge).
