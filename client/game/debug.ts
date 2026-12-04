@@ -42,6 +42,8 @@ export interface GameSnapshot {
    *  progress 0..1; per gate the built tower (0 none, 1 Frost, 2 Lightning, 3 Ballista). */
   build: { jobs: number[]; progress: number[]; towers: number[] };
   /** Crisis step 5: the ram's gate (-1 none), the caravan (gate -1 none, hp, escorted) and the outcomes so far. */
+  /** Crisis step 6: the director's mode ("build", "peak", "relax"), stress and dominance (0..1, two decimals). */
+  director: { state: string; stress: number; dominance: number };
   crisis: { ramGate: number; caravanGate: number; caravanHp: number; escorted: boolean; saved: number; killed: number };
   enemies: number;
   /** How many different enemy types are alive. */
@@ -205,6 +207,7 @@ export interface GearRowSnapshot {
 export function publishSnapshot(backend: Backend, gpu: GpuInfo): GameSnapshot {
   const snapshot: GameSnapshot = {
     backend, gpu, frames: 0, screen: "menu", tick: 0, level: 0, kills: 0, heroHp: 0, castleHp: 0, inside: 0, barricades: [], build: { jobs: [], progress: [], towers: [] },
+    director: { state: "build", stress: 0, dominance: 0 },
     crisis: { ramGate: -1, caravanGate: -1, caravanHp: 0, escorted: false, saved: 0, killed: 0 }, enemies: 0, enemyTypes: 0,
     hero: "", heroX: 0, heroY: 0, abilityLevels: [], abilityCooldowns: [], abilityIds: [], ultimateAuto: true, allies: 0,
     projectiles: 0, packArrows: 0, charging: 0, phase: 1, boss: null, slams: 0,
@@ -394,6 +397,11 @@ export function updateSnapshot(snapshot: GameSnapshot, run: Run | null, menuOpen
     jobs: Array.from(run.build.job),
     progress: Array.from(run.build.progress, (p) => Math.round(p * 100) / 100),
     towers: Array.from(run.build.tower),
+  };
+  const d = run.director;
+  snapshot.director = {
+    state: ["build", "peak", "relax"][d.mode] ?? "build",
+    stress: Math.round(d.stress * 100) / 100, dominance: Math.round(d.dominance * 100) / 100,
   };
   const c = run.crises;
   snapshot.crisis = {

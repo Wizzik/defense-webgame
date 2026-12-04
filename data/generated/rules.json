@@ -150,6 +150,30 @@
       }
     }
   },
+  "director": {
+    "smoothing": 0.2,
+    "castleWeight": 1.5,
+    "insideFull": 50,
+    "downStress": 0.2,
+    "downSeconds": 3,
+    "peakDominance": 0.7,
+    "peakAfterSeconds": 15,
+    "peakEverySeconds": 120,
+    "peakSeconds": {
+      "min": 20,
+      "max": 35
+    },
+    "relaxSeconds": {
+      "min": 15,
+      "max": 25
+    },
+    "relaxStress": 0.75,
+    "peakPackScale": 1.3,
+    "peakEliteChance": 0.15,
+    "relaxIntervalScale": 1.8,
+    "crisisStress": 0.6,
+    "crisisMaxWaitSeconds": 60
+  },
   "hero": {
     "collision": 32,
     "baseRegen": 0.25,

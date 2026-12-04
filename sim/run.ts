@@ -12,6 +12,7 @@ import { regenCastle } from "./castle";
 import { updateWalls, WallState } from "./walls";
 import { applyBuild, BuildState, updateBuild } from "./build";
 import { CrisisState, updateCaravan, updateCrises } from "./crises";
+import { DirectorState, updateDirector } from "./director";
 import { applyPing } from "./pings";
 import { updateTowers } from "./towers";
 import { BossZoneState, updateBossSpells } from "./boss-spells";
@@ -127,6 +128,8 @@ export class Run {
   readonly build: BuildState;
   /** Rams, caravans and the choice between them (sim/crises.ts, crisis step 5). */
   readonly crises: CrisisState;
+  /** The intensity director: build, peak, relax (sim/director.ts, crisis step 6). */
+  readonly director = new DirectorState();
   readonly enemies: EnemyStore;
   readonly grid: SpatialHash;
   /** Thorns damage the enemies owe from melee hits on heroes, paid after updateEnemies (sim/thorns.ts). */
@@ -385,6 +388,7 @@ export class Run {
    *   updateRevive(this);         // multiplayer step 6: a teammate standing by a fallen hero revives him (co-op only)
    *   updateBuild(this);          // crisis step 4: jobs advance by the heroes at their sites
    *   updateCaravan(this);        // crisis step 5: raiders, the escort, saved or lost
+   *   updateDirector(this);       // crisis step 6: build, peak, relax (once a second)
    *   updateWalls(this);          // crisis step 3: barricades regenerate, the enemies inside are counted
    *   regenCastle(this);          // Task 4
    *   this.tick++;
@@ -499,6 +503,7 @@ export class Run {
     updateBuild(this);
     updateCaravan(this);
     updateWalls(this);
+    updateDirector(this);
     regenCastle(this);
     this.tick++;
     checkEnd(this);

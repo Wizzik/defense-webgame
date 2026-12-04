@@ -881,7 +881,8 @@ test("a boss that falls drops an item into the collection and the end screen lis
   await page.evaluate(() => window.__game!.debug!.killBoss());
   await waitForScreen(page, "won");
   await expect(page.locator("#end .end-drops-title")).toHaveText("Kořist z tohoto běhu");
-  await expect(page.locator("#end .end-drop")).toHaveCount(1);
+  // the final boss's drop and the item of a won run (crisis step 5, spec "Truhly a itemy")
+  await expect(page.locator("#end .end-drop")).toHaveCount(2);
 });
 
 test("the collection is stored in the browser and read again after a reload", async ({ page }) => {

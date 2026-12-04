@@ -1,3 +1,4 @@
+import { directorEliteChance, directorIntervalScale, directorPackScale } from "./director";
 import { TICKS_PER_SECOND } from "./constants";
 import { Role } from "./enemies";
 import { EventKind } from "./events";
@@ -35,7 +36,10 @@ export function spawnEnemies(run: Run): void {
   const store = run.enemies;
   const { rng } = run;
   const { arena } = rules;
-  run.nextPackTick = run.tick + Math.max(1, Math.round(phase.pack.everySeconds * TICKS_PER_SECOND));
+  // the director (crisis step 6): sparser packs in a relax, bigger ones and an extra elite chance in a peak
+  run.nextPackTick = run.tick + Math.max(1, Math.round(phase.pack.everySeconds * directorIntervalScale(run) * TICKS_PER_SECOND));
+  const packScale = directorPackScale(run);
+  const eliteChance = directorEliteChance(run);
   const elites = run.elitePhase !== phaseIndex ? phase.elites : 0;
   const elite = run.eliteTypes[run.phaseFaction[phaseIndex]!]!;
   run.elitePhase = phaseIndex;
@@ -49,12 +53,12 @@ export function spawnEnemies(run: Run): void {
     const directions = Math.min(phase.packs, 3);
     rotatedDirection(baseX, baseY, p % directions, directions);
     const rolled = phase.pack.min + Math.floor(rng.next() * (phase.pack.max - phase.pack.min + 1));
-    const sized = Math.max(1, Math.round(rolled * run.mods.packSize));
+    const sized = Math.max(1, Math.round(rolled * run.mods.packSize * packScale));
     const size = finale ? Math.max(1, Math.round(sized * rules.run.finale.packScale)) : sized;
     const role = rng.next() < phase.hunterShare ? Role.Hunter : Role.Sieger;
     const cx = arena.castle.x + dirX * arena.spawn.radius;
     const cy = arena.castle.y + dirY * arena.spawn.radius;
-    const packElites = p === 0 ? elites : 0;
+    const packElites = p === 0 ? elites : eliteChance > 0 && rng.next() < eliteChance ? 1 : 0;
     const n = size + packElites;
     const half = packHalf(rules, n);
     let spawned = 0;

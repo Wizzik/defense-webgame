@@ -81,6 +81,28 @@ crises:
     gold: 300
     radius: 70
     raiders: { packs: 2, size: 5, everySeconds: 20, angle: 25 }
+# director (crisis step 6, sim/director.ts; plan 2026-12-04-crisis-step-6-director.md; numbers of the batch 4 plan,
+# insideFull and crisisMaxWaitSeconds Claude's [tune]): build -> peak -> relax, once a second. stress = max(1 - the
+# lowest living hero's hp share, (1 - castle share) x castleWeight, alive / maxAlive, inside / insideFull) + downStress
+# for downSeconds after a hero falls, smoothed; dominance = kills / spawns of the last 20 s x (1 - stress). Peak
+# after peakAfterSeconds over peakDominance or peakEverySeconds after the last; relax at once over relaxStress.
+director:
+  smoothing: 0.2
+  castleWeight: 1.5
+  insideFull: 50
+  downStress: 0.2
+  downSeconds: 3
+  peakDominance: 0.7
+  peakAfterSeconds: 15
+  peakEverySeconds: 120
+  peakSeconds: { min: 20, max: 35 }
+  relaxSeconds: { min: 15, max: 25 }
+  relaxStress: 0.75
+  peakPackScale: 1.3
+  peakEliteChance: 0.15
+  relaxIntervalScale: 1.8
+  crisisStress: 0.6
+  crisisMaxWaitSeconds: 60
 hero: { collision: 32, baseRegen: 0.25, regenPerStr: 0.05, spellPowerPerInt: 0.005,   # spec 2026-11-19 4.2: was 0.01
         cooldownSpeedPerInt: 0.01,
         # Petr 2026-11-29: a shared spell (Sentry Ward and the others in slots 4-5) scales with this power in place of

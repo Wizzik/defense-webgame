@@ -12,6 +12,7 @@ import { spawnAt } from "../spawner";
 import { gameData } from "../testing/game-data";
 import { silenceSpawns } from "../testing/silence";
 import { isFree } from "./geometry";
+import { PASS_MARGIN } from "./grid";
 import { IslandKind, placeIsland } from "./map";
 
 /** World 1 with its wall and paths but no islands; no packs. */
@@ -189,7 +190,9 @@ describe("free places", () => {
         const e = run.enemies;
         for (let i = 0; i < e.capacity; i++) {
           if (e.alive[i] === 0 || e.chargeState[i] !== 0 || e.slamState[i] !== 0) continue;
-          const r = data.enemies[e.type[i]!]!.collision;
+          // an enemy is pushed out of the map with at most PASS_MARGIN (sim/enemy-ai.ts): a bigger one (a captain, 48)
+          // may stand that much closer to a wall
+          const r = Math.min(data.enemies[e.type[i]!]!.collision, PASS_MARGIN);
           expect(isFree(run.map, e.x[i]!, e.y[i]!, r - 2), `${hero.id} enemy ${i} step ${s}`).toBe(true);
         }
       }

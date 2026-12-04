@@ -245,9 +245,10 @@ describe("sustain in the summaries", () => {
   });
 
   it("a played run reports hearts and orbs", () => {
-    const s = playBot(gameData(), 1, 300);
-    expect(s.sustain.hearts).toBeGreaterThan(0);
-    expect(s.sustain.orbsBoots + s.sustain.orbsBerserk + s.sustain.orbsHeal).toBeGreaterThan(0);
+    // seeds 1-3 together: one 300 s run may well pick no orb (the director's pace moves the bot)
+    const runs = [1, 2, 3].map((seed) => playBot(gameData(), seed, 300));
+    expect(runs.reduce((n, s) => n + s.sustain.hearts, 0)).toBeGreaterThan(0);
+    expect(runs.reduce((n, s) => n + s.sustain.orbsBoots + s.sustain.orbsBerserk + s.sustain.orbsHeal, 0)).toBeGreaterThan(0);
   });
 });
 

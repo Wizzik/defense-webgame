@@ -234,4 +234,14 @@ describe("crises (crisis step 5)", () => {
     for (let t = 0; t < 2 * TICKS_PER_SECOND; t++) ramRun.step(botInput(ramRun, input));
     expect(dist(ramRun.enemies.x[slot]! - ramRun.hero.x, ramRun.enemies.y[slot]! - ramRun.hero.y)).toBeLessThan(r0);
   });
+
+  it("a run that starts after a crisis's warning skips it", () => {
+    const late = createRun(gameData(), { seed: 3, startPhase: 10 });
+    const warn = late.data.rules.crises!.warnSeconds * TICKS_PER_SECOND;
+    for (let k = 0; k < late.crises.next; k++) expect(late.crises.ticks[k]! - warn).toBeLessThan(late.tick);
+    expect(late.crises.next).toBeGreaterThan(0);
+    const finale = createRun(gameData(), { seed: 3, startPhase: 21 });
+    expect(finale.crises.next).toBe(finale.crises.ticks.length);
+  });
 });
+

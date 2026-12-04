@@ -141,6 +141,34 @@ export const RulesSchema = z.object({
       }).strict(),
     }).strict(),
   }).strict().optional(),
+  /**
+   * The intensity director (crisis step 6, sim/director.ts): build -> peak -> relax. Stress (0..1, smoothed by
+   * `smoothing`): the worst of 1 - the lowest living hero's hp share, (1 - castle hp share) x `castleWeight`, enemies
+   * alive / maxAlive, enemies inside / `insideFull`, + `downStress` for `downSeconds` after a hero falls. Dominance:
+   * kills / spawns of the last 20 s x (1 - stress). A peak after `peakAfterSeconds` of dominance over `peakDominance`
+   * or `peakEverySeconds` after the last; it lasts `peakSeconds`, then a relax of `relaxSeconds` (at once when stress
+   * passes `relaxStress`). Peak: packs x `peakPackScale`, one more elite in each pack but the first with
+   * `peakEliteChance`. Relax: pack interval x `relaxIntervalScale`, rushes wait. A crisis is warned only out of a
+   * relax and with stress up to `crisisStress`, waiting at most `crisisMaxWaitSeconds`. Missing: no director.
+   */
+  director: z.object({
+    smoothing: z.number().gt(0).max(1),
+    castleWeight: positive,
+    insideFull: nonNegative,
+    downStress: nonNegative,
+    downSeconds: nonNegative,
+    peakDominance: z.number().min(0).max(1),
+    peakAfterSeconds: positive,
+    peakEverySeconds: positive,
+    peakSeconds: z.object({ min: z.number().int().positive(), max: z.number().int().positive() }).strict(),
+    relaxSeconds: z.object({ min: z.number().int().positive(), max: z.number().int().positive() }).strict(),
+    relaxStress: z.number().min(0).max(1),
+    peakPackScale: positive,
+    peakEliteChance: z.number().min(0).max(1),
+    relaxIntervalScale: positive,
+    crisisStress: z.number().min(0).max(1),
+    crisisMaxWaitSeconds: nonNegative,
+  }).strict().optional(),
   hero: z.object({
     collision: positive,
     baseRegen: nonNegative,

@@ -2,6 +2,7 @@ import type { GameData } from "../data/schema";
 import { TICKS_PER_SECOND } from "./constants";
 import { enemyDamageScale, enemyHp } from "./difficulty";
 import { CrisisRole, Role } from "./enemies";
+import { directorHoldsCrisis } from "./director";
 import { EventKind } from "./events";
 import type { Run } from "./run";
 import { packHalf, scatterMember, timeScale } from "./spawner";
@@ -29,6 +30,8 @@ export class CrisisState {
   warnedRamGate = -1;
   warnedCaravanGate = -1;
   warned = false;
+  /** Steps the director has held back the next crisis's warning (crisis step 6). */
+  held = 0;
 
   /** The ram on the field: its slot (-1 none), the step it spawned (a slot is reused after death) and its gate. */
   ramSlot = -1;
@@ -76,6 +79,15 @@ export function updateCrises(run: Run): void {
     const start = c.ticks[c.next]!;
     const kind = c.kinds[c.next]!;
     const warnAt = start - Math.round(rule.warnSeconds * TICKS_PER_SECOND);
+    // the director (crisis step 6) holds a warning back in a relax or under stress, at most crisisMaxWaitSeconds
+    const hold = run.data.rules.director?.crisisMaxWaitSeconds ?? 0;
+    if (!c.warned && run.tick >= warnAt && directorHoldsCrisis(run) && c.held < Math.round(hold * TICKS_PER_SECOND)) {
+      // the start moves with the held warning
+      c.ticks[c.next] = start + 1;
+      c.held++;
+      followRam(run);
+      return;
+    }
     if (!c.warned && run.tick >= warnAt) {
       drawGates(run, kind);
       c.warned = true;
@@ -89,6 +101,7 @@ export function updateCrises(run: Run): void {
       if (c.warnedRamGate >= 0 && c.ramSlot < 0) spawnRam(run, c.warnedRamGate);
       if (c.warnedCaravanGate >= 0 && c.caravanActive === 0) startCaravan(run, c.warnedCaravanGate);
       c.next++;
+      c.held = 0;
       c.warned = false;
       c.warnedRamGate = -1;
       c.warnedCaravanGate = -1;

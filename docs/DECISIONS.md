@@ -8,6 +8,18 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Crisis step 6: the intensity director, core (2026-12-04; batch 4 plan stage 6; Petr: "Pokračuj s vývojem")
+- Plan `docs/superpowers/plans/2026-12-04-crisis-step-6-director.md`; `rules.director`, `sim/director.ts`. Once a
+  second: **stress** = max(1 - the lowest living hero's hp share, (1 - castle share) x 1.5, alive / maxAlive, enemies
+  inside / **50**) + 0.2 for 3 s after a hero falls, smoothed x 0.2; **dominance** = kills / spawns of the last 20 s
+  x (1 - stress).
+- **Build -> peak** after 15 s of dominance over 0.7, or 120 s after the last peak; a peak lasts 20-35 s, then a
+  **relax** of 15-25 s; a relax at once when stress passes 0.75. Not in the Lab; the finale stays in build.
+- **Peak:** packs x **1.3**, each pack but the first one more elite with **15 %**. **Relax:** pack interval x **1.8**,
+  a due rush waits. A crisis is warned only out of a relax and with stress up to **0.6**, waiting at most **60 s**
+  (insideFull 50 and the 60 s are Claude's [tune]; the rest from the batch 4 plan).
+- Not yet: elite affixes, boss modifiers, combined co-op attacks, the relax merchant, difficulty rules of the director.
+
 ## Chests: only rings, trinkets and the neck; no spell chests (2026-12-04; Petr: "Spelly z truhel nebudeme dělat, ale omezíme truhly na získávání a vylepšování pouze rings, trinkets, neck")
 - Replaces the spec's spell chests (step 5b is dropped). A chest still costs gold and offers `slotsPerOffer` (3) cards
   by the old rules (rarity, New / Choice / Level, named or rolled), but only for the slots of `rules.chests.slotTypes`:
