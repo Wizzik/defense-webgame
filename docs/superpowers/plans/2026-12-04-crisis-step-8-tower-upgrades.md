@@ -27,3 +27,10 @@
 
 ## Tasks
 1. Spots and ranges (yaml + json, tests). 2. Upgrades in the sim (tests, digest). 3. Autopilot. 4. Client. 5. Docs.
+
+## Step 8b (Petr, 2026-12-04: "Udělej ty brány 3x širší", "Věže by měli mít až 5 vylepšení")
+- Gates 900 wide; the barricade becomes a palisade (a capsule along the gate's chord, half-thickness 60); repair
+  along its length; the client draws a stadium ring and a progress bar along it.
+- Tower spots 33 degrees off the gates; ranges 1000 / 1000 / 1200 (the old test checks rings and reach).
+- Upgrades become levels (any mix, up to 5 a tower; 250 / 350 / 500 / 700 / 950): power +40 %, speed +30 %, special
+  (Frost +1 projectile, Lightning +2 jumps, Ballista splash growing) a level.

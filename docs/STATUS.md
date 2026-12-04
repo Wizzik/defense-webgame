@@ -8,6 +8,21 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Crisis step 8b: gates 3x wider with a palisade; towers up to 5 upgrades (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+DECISIONS "Crisis step 8b". Built: gates 900 wide; the barricade is a palisade across the whole gate (repair from
+anywhere along it, a stadium ring and a progress bar along it); tower spots 33 degrees off the gates, ranges 1000 /
+1000 / 1200; upgrades are levels, any mix up to 5 a tower (power +40 %, speed +30 %, special a level; 250 / 350 / 500
+/ 700 / 950 gold). Digest `6cb86acf`.
+
+**Autopilot (`--gear mid`, seeds 1-3):** Mistwarden 2 of 3, Serpent Shaman 3 of 3, Frostweaver 0 of 3 (now lasts
+8:36-12:39, was about 5:00), Stonehorn 0 of 3 (4:40-13:27).
+
+**Petr checks** ([https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn](https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn), console `__game.debug.grantGold(5000)`): walk to the north gate: a wide gate, a palisade
+of stakes across it, the grey repair stadium around it, the gold tower ring right of it, apart. Enemies crowd along
+the whole palisade. Build a tower and buy upgrades: the prompt reads "... upgrade 1 of 5 for 250 gold: Z Power ·
+X Speed · V ...", a bought one shows its level ("V +2 chain jumps 1"); five in all, any mix.
+
 ## Crisis step 8: tower spots apart from the gates, tower upgrades (branch `claude/crisis-step-5-crises`, draft PR #69)
 
 Plan `docs/superpowers/plans/2026-12-04-crisis-step-8-tower-upgrades.md`; DECISIONS "Crisis step 8". Built: the tower

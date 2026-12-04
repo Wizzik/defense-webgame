@@ -8,6 +8,22 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Crisis step 8b: gates 3x wider with a palisade; towers up to 5 upgrades (2026-12-04; Petr: "Udělej ty brány 3x širší", "Věže by měli mít až 5 vylepšení"; numbers Claude's [tune])
+- **Gates 900 wide** (were 300): world 1's ring has 27 segments (arcs of about 9 degrees between the gates' ends at
+  17.5 degrees off each axis).
+- **The barricade is a palisade** across the whole gate: a capsule along the gate's chord (from wall end to wall end,
+  centre the chord's middle, 1431 from the castle) of half-thickness **60** (`rules.walls.barricade.radius`, was a
+  circle of 180). Enemies push against it, attack its nearest point, aggro within 300 of it; a hero repairs it within
+  **120** of it anywhere along its length (`sim/walls.ts` `barricadeDistance`).
+- **Tower spots** (681, 1048), (1048, -681), (-1048, -681): radius 1250, **33 degrees** off the gate's axis, 447 from
+  the palisade's end (the two rings need 360). **Ranges** Frost and Lightning **1000**, Ballista **1200**: 250 beyond the
+  gate's middle.
+- **Upgrades are levels** (replaces "each option once, at most 2"): Z **Power** +**40 %** damage a level; X **Speed**
+  +**30 %** shots a level (time between shots / (1 + 0.3 x level)); V **Special** a level: Frost **+1 projectile**,
+  Lightning **+2 chain jumps**, Ballista **splash** 160 / 50 % at level 1, **+40 / +10 %** a further level. Any mix, up
+  to **5** levels a tower in all; **250 / 350 / 500 / 700 / 950** gold; 5 s jobs as before. Autopilot: special,
+  power, special, power, speed.
+
 ## Crisis step 8: tower spots apart from the gates, tower upgrades (2026-12-04; Petr: "Kruhy na stavění tower se nesmí spojovat s repair kruhem ... ověř, že range bude dostatečný, klidně ho zvyš. Můžeme věže vylepšovat? Nějak custom, třeba +1 projektil, chain útok, zvýšení dmg, plošný dmg ... za goldy?"; numbers Claude's [tune])
 - Plan `docs/superpowers/plans/2026-12-04-crisis-step-8-tower-upgrades.md`.
 - **Spots:** world 1 `towerSpots` (468, 1159), (1159, -468), (-1159, -468): radius 1250, **22 degrees** off each gate's
