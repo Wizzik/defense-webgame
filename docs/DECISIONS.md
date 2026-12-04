@@ -8,6 +8,14 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Two-phase bosses, cause of death, tower keys 1/2/3, barricade upgrades (2026-12-05; crisis roadmap step 6, plan `docs/superpowers/plans/2026-12-05-crisis-step-9-boss-phases.md`; Petr: "pojďme na další část plánu", then "věže se upgradovaly pouze 1/2 času stavby a nebylo to pomocí xyv ale 1 2 3, hlavně ty upgrady musí být signifikantní ... + možnost upgrade barikád ... 25% hp up a možnost 5x ... Oddělej visuál range věžek, mate to, potom zvětši upozornění na eventy!"; numbers Claude's [tune] where Petr gave none)
+- **Boss phase 2** (spec: one change at 50 %, it wins over batch 4's 66 / 33 % and per-boss data): at `rules.bossSpells.phase2.hpShare` **0.5** every boss (minibosses and final) casts the **Ring** at once (**12** circles of radius **120** on a ring of **380** around itself, warning **1.3 s**), then rain, line, nova and ring in turn every `everySeconds` x **0.75**, and walks x **1.15**. Once per boss; modifiers and the final enrage stack. `EnemyStore.bossPhase`, `EventKind.BossPhase`.
+- **Cause of death** (`sim/death-cause.ts`): the enemy type and `HitWay` of every hit on a hero and on the castle; what struck a hero when his hp reached 0. A boss circle keeps its caster's type. Not in `stateHash`. End screen: "Slain by X (boss/elite): way" or "Last blow to the castle: X"; co-op shows the viewer's hero.
+- **Tower keys 1 / 2 / 3** (were Z / X / V) build Frost / Lightning / Ballista and pick Power / Speed / Special; a co-op player in his choice time does not build with them.
+- **Tower upgrades**: **2.5 s** (half a tower's 5 s); power **+100 %** damage a level (was 40), speed **+60 %** shots (was 30), Frost **+2** projectiles (was 1), Lightning **+3** jumps (was 2), Ballista splash **220 / 75 %**, **+60 / +10 %** a further level. Prices and the 5 levels stay.
+- **Barricade upgrade** (`rules.build.barricadeUpgrades`): key **1** at a standing barricade, **5 s** (a full build job, x players in co-op), **+25 %** of the base max hp a level (gained at once), **5** levels, **300 / 400 / 550 / 750 / 1000** gold. `barricadeMaxHp(run, g)`; a repair fills to it; regen to it; a saboteur's blast reads the base.
+- No tower range rings; a crisis's news is a big banner (26 px, gold edge).
+
 ## The ping wheel (2026-12-05; Petr: "pingy při držení G vytvořili nabídku (kolečko s možnostmi) a já jen přejel myší které chci pingnout, žádné g+1 atd")
 - Hold **G**: a wheel of the six pings opens at the pointer (Danger at the top, then clockwise Defend, Assist, On my
   way, Retreat, Repair); the pointer's direction from the centre picks one (60-degree sectors, nothing within

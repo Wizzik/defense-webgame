@@ -8,6 +8,20 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Two-phase bosses, cause of death, tower keys 1/2/3, barricade upgrades (branch `claude/crisis-step-9-boss`, draft PR #74, 2026-12-05)
+- Done: boss phase 2 at half hp (Ring spell, faster casts, x1.15 walk, news, shake, boss-bar mark); the end screen names
+  the killer; tower keys 1/2/3, upgrades 2.5 s and much stronger; barricade upgrades (key 1, 5 s, +25 % hp, 5x); no
+  tower range rings; big crisis banners. Digest `7d83d14c`. `npm run check` and the e2e building/boss/end tests pass.
+- Not done: elite health bars (plan rule 6), the autopilot does not fortify barricades, no balance run of the stronger
+  towers (`sim:run` before / after).
+- Petr checks:
+  - Boss: https://wizzik.github.io/defense-webgame/?debug=1&phase=6 (the first miniboss comes at its start, 4:10: at half hp the news, the ring,
+    faster casts).
+  - Die on purpose (to a boss, to common enemies, let the castle fall): the end screen's orange line names the cause.
+  - Towers and barricades: https://wizzik.github.io/defense-webgame/?debug=1&phase=4 (gold: `window.__game.debug.grantGold(5000)` in the console): 1/2/3 at a spot, then
+    1/2/3 at the built tower (2.5 s each); 1 at a gate upgrades it (the gate bar's % falls as the max grows).
+  - Crisis news is a big banner; no range rings around towers.
+
 ## Solo companion; gates' hp bars (branch `claude/crisis-step-5-crises`, draft PR)
 
 Plan `docs/superpowers/plans/2026-12-05-solo-companion.md`; DECISIONS "Solo companion". Built: an AI companion of

@@ -43,7 +43,7 @@ or broke the castle.
    final boss fight length, losses), docs, `project-update`.
 
 ## What Petr checks
-- `?debug=1&phase=7` (first miniboss): at half hp the news, the faster casts, the ring of circles around the boss.
+- `?debug=1&phase=6` (first miniboss): at half hp the news, the faster casts, the ring of circles around the boss.
 - Die on purpose to a boss and to common enemies: the end screen names the killer and the way.
 - Elites carry gold-edged bars; common enemies none.
 
