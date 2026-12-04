@@ -8,6 +8,31 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Crisis step 3: the castle's ring wall and its barricades (2026-12-04; spec "Hrad a hradby", "Nepřátelé"; Petr: "Ta prohra při 50 - to nedělej zatím, nech tam hrad s 10 000 hp"; the numbers are Claude's)
+- **Castle:** keeps its hp, 58 000 -> **10 000** (Petr), regen 1 %/min, co-op +25 % per extra player as before. The
+  run is lost when it falls, as before. The spec's loss at 50 inside, its 5 s countdown and the warnings at 25/40
+  wait for Petr's word; the castle's item effects (castle_ward, gold_heals_castle, shield) stay on the castle.
+- **Ring wall (world 1, `map.castleWall` in design/worlds.yaml):** radius 700 (axis), thickness 90, 21 segments
+  (arcs of 13-14°), gates N (0, 700), E (700, 0), W (-700, 0), each **300** wide (so the 100-unit flow grid keeps a
+  free cell in the gap). The old wall at y = 1500 stays. Paths lead to the three gates (the south path is gone).
+  Islands keep 1000 from the castle (`clear.castle`).
+- **Barricades (`rules.walls.barricade`, sim/walls.ts):** a circle of radius 180 in each gate, hp **20 000** each
+  (6 000 broke in about a minute), x (1 + `coop.perPlayer.barricadeHp` 0.25 x extra players), regen 1 %/min while
+  it stands, no damage while a shield runs. A broken one stays open (repair is step 4). Heroes walk through
+  barricades; enemies never pass a standing one (a charge or a leap neither).
+- **Enemies:** `enemies.heroDefendRange` is gone (a hero near the castle no longer draws every enemy). Outside, an
+  enemy whose target is inside the wall (the castle, or its hero standing inside) attacks the live barricade nearest
+  to it within **300** of its edge (`aggroRange`), melee and ranged alike. Inside, an enemy goes for its hero only
+  when he stands inside too, else for the castle. Hunters (`hunterShare`) and aggro stay as before.
+- **Inside count:** enemies whose centre is within 700 - 45 of the castle, common 1, faction elite 3, boss 10;
+  shown in the HUD ("Inside the walls: N", amber from 25, red from 40) with the gates' hp; no rule reads it yet.
+- **Autopilot:** a bot-only defence circle `DEFEND_RANGE` 1000 replaces heroDefendRange; the threat score is the
+  distance to the castle + 0.5 x the distance to the hero (no running between two gates); an enemy beyond the wall
+  is not "near" (no kiting from it).
+- **Worlds 2-5:** closed in the world screen while they have no ring wall ("Closed while its castle walls are
+  built."); saved progress stays; `?world=2` with debug still starts them (no barricades there).
+- Net protocol 8.
+
 ## Crisis step 2 reduced; walls, building, towers, crises and the director next (Petr, 2026-12-04)
 
 - Petr: "Hrdiny zatím moc nepředělávej, jen jim vybalancuj spelly s attackem tak jako máme u ostatních hrdinů. Pojďme

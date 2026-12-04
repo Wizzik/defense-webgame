@@ -4,7 +4,12 @@
 > roadmap row 3 of `2026-12-03-crisis-rebuild-roadmap.md`. Branch `claude/crisis-step-3-walls` from
 > `claude/crisis-step-2-heroes` (PR #66, not merged); rebase onto `main` once #66 merges.
 
-**Goal:** the castle has no hp. A ring wall of radius 700 with three gates (N, E, W) stands around it, one barricade
+**Petr, 2026-12-04 (mid-step):** "Ta prohra při 50 - to nedělej zatím, nech tam hrad s 10 000 hp". So the castle keeps
+its hp (58 000 -> 10 000), the run is lost when it falls as before, and the inside count is only shown in the HUD
+(no countdown, no loss). The rows of the table below about the loss at 50, the warnings and moving the castle's
+item effects to the barricades are postponed until he decides.
+
+**Goal (spec):** the castle has no hp. A ring wall of radius 700 with three gates (N, E, W) stands around it, one barricade
 in each gate. Enemies go to the nearest gate and break its barricade; every enemy inside the wall counts (common 1,
 elite 3, boss 10); at 50 a 5 s countdown starts and the run is lost when it runs out. Done when a run is lost by 50
 inside and the autopilot defends. Worlds 2-5 are locked (no wall for them yet); saved progress stays.
@@ -14,12 +19,12 @@ inside and the autopilot defends. Worlds 2-5 are locked (no wall for them yet); 
 | rule | value |
 |---|---|
 | ring wall | radius 700 (segment axis), thickness 90, gates N (0, 700), E (700, 0), W (-700, 0), each 300 wide [tune: 300 so the 100-cell flow grid keeps a free cell in the gap] |
-| barricade | a circle of radius 180 in each gate, hp 6000 [tune], x (1 + 0.25 per extra player, the castle's old co-op step), regenerates 1 % of max hp a minute while it stands (the castle's old regen) |
+| barricade | a circle of radius 180 in each gate, hp 20000 [tune], x (1 + 0.25 per extra player, the castle's old co-op step), regenerates 1 % of max hp a minute while it stands (the castle's old regen) |
 | broken barricade | stays open in step 3; repair for gold comes in step 4 |
 | heroes | walk through barricades (they are ours); the wall stops everybody |
 | enemies outside | siegers walk the static flow field to the castle (it leads to the nearest open gate by path length); an enemy whose target lies inside the wall and who stands within 300 [tune] of the live barricade nearest to it attacks the barricade (melee and ranged alike, its reach to the circle's edge) |
 | hunters | go for heroes as today (`hunterShare`); a hero inside makes them break a barricade too |
-| enemies inside | go for the nearest hero standing inside; with none inside they walk to the castle and stand there (no damage) |
+| enemies inside | go for the nearest hero standing inside; with none inside they go for the castle and hit it (Petr: castle 10 000 hp) |
 | `heroDefendRange` | removed; siegers still turn to a hero within `siegerAggroRange` (250) and leave him beyond `leashRange` |
 | inside | an enemy whose centre is within 700 - 45 of the castle; weights common 1, faction elite 3, boss 10; recounted every step, so a killed or pushed-out enemy stops counting |
 | loss | inside >= 50: a countdown of 5 s; below 50 it stops and starts again from 5 s next time; at 0 the run is lost (`result: "castle"`, end text "The walls were overrun") |

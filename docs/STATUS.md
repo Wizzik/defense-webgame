@@ -1,12 +1,37 @@
 # Status
 
-Updated 2026-12-04 (crisis step 2: Task A on branch `claude/crisis-step-2-heroes`). Read this first when you resume work.
+Updated 2026-12-04 (crisis step 3: walls on branch `claude/crisis-step-3-walls`). Read this first when you resume work.
 
 ## Direction (Petr, 2026-12-03)
 
 **Start from `docs/NEXT.md`** (the current step and next actions). Crisis rebuild: roadmap
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
-step 2 (heroes) is under way (below). It replaces the open points of the order below.
+step 2 (heroes) done in a reduced form; step 3 (walls) is built (below). It replaces the open points of the order below.
+
+## Crisis step 3: walls (branch `claude/crisis-step-3-walls` from step 2, draft PR, DONE, waits for Petr's playtest, 2026-12-04)
+
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-3-walls.md`; rules and numbers in `docs/DECISIONS.md`, Crisis
+step 3. Petr mid-step: no loss at 50 inside for now, the castle keeps hp (10 000). Built: the ring wall of world 1
+(radius 700, gates N / E / W 300 wide), a barricade in each gate (20 000 hp, heroes walk through), enemies break the
+barricade of their gate and then go for the castle (or a hero inside), `heroDefendRange` dropped, the HUD shows
+"Inside the walls: N" (amber 25, red 40) and the gates' hp, news when a gate opens, worlds 2-5 closed in the world
+screen (debug opens them), protocol 8, digest `ec6fdee1`. The determinism cases of worlds 2-5 keep a castle of
+1 000 000 hp (no ring wall there: every sieger walks at the castle).
+
+**Autopilot (seeds 1-3, before -> after):** no gear: everybody lost before too (longest 1:00-3:51 -> 1:47-3:28).
+`--gear mid`: Serpent Shaman 3 of 3 won -> 1 of 3 (lost at 13:12, 13:00); Mistwarden 3 of 3 -> 0 of 3 (lost at
+8:44, 12:06, 12:46). Every gate is broken by then and the castle of 10 000 falls fast; inside peak 37-156. Repair of
+barricades (step 4) is the planned answer; the barricade hp is the knob until then.
+
+**Petr checks** (on the branch locally, `http://localhost:5173/`):
+1. The wall and the three fences in the gates, the HUD counter and the gates' %: `http://localhost:5173/?debug=1&hero=stonehorn&phase=3`.
+2. Packs go to their gate and hit the fence; a broken gate is announced and the fence is gone:
+   `http://localhost:5173/?debug=1&hero=stonehorn&phase=8`.
+3. Enemies inside go for you when you stand inside, for the castle when you are out:
+   `http://localhost:5173/?debug=1&hero=frostweaver&phase=10`.
+4. Does fighting at the gates feel better than the old "everybody to the hero"? Is 20 000 per barricade and 10 000
+   for the castle about right until repair comes?
+5. The world screen: worlds 2-5 show the lock with "Closed while its castle walls are built."
 
 ## Crisis step 2: heroes (branch `claude/crisis-step-2-heroes`, PR #66, DONE in its reduced form, waits for Petr's playtest, 2026-12-04)
 
