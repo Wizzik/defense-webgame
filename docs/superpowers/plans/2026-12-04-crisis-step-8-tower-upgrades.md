@@ -34,3 +34,7 @@
 - Tower spots 33 degrees off the gates; ranges 1000 / 1000 / 1200 (the old test checks rings and reach).
 - Upgrades become levels (any mix, up to 5 a tower; 250 / 350 / 500 / 700 / 950): power +40 %, speed +30 %, special
   (Frost +1 projectile, Lightning +2 jumps, Ballista splash growing) a level.
+
+## Step 8c (Petr, 2026-12-04: towers on the diagonals between the gates, 3-4 towers covering 360 degrees)
+- 3 gates; four spots on the diagonals at radius 1190; ranges 1300 / 1300 / 1450 cover 250 outside the wall all
+  round. Spots decoupled from gates (`BuildState.spots`).

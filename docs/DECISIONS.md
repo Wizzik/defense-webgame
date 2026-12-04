@@ -8,6 +8,15 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Crisis step 8c: four tower spots on the diagonals (2026-12-04; Petr: "Nemůžeš věžky dát do úhlopříčky mezi dvě brány, aby pak jejich range byl dostatečný při 3/4 věžích na 360°, nevím kolik máme bran"; numbers Claude's [tune])
+- World 1 has **3 gates** (N, E, W). Three spots on the diagonals would leave a 135-degree gap in the south, so
+  **four** spots on the diagonals NE, NW, SW, SE at radius **1190**: (841, 841), (-841, 841), (-841, -841),
+  (841, -841). Tower spots are no longer one per gate (`BuildState.spots`; sites = gates + spots; the schema's
+  "one per gate" rule is gone).
+- **Ranges** Frost and Lightning **1300**, Ballista **1450**: the four towers reach every point 250 outside the wall
+  all round (`sim/build.test.ts` walks the circle a degree at a time); each covers its two neighbouring gates.
+- Replaces the step 8 / 8b spots beside each gate and their ranges (850-1200).
+
 ## Crisis step 8b: gates 3x wider with a palisade; towers up to 5 upgrades (2026-12-04; Petr: "Udělej ty brány 3x širší", "Věže by měli mít až 5 vylepšení"; numbers Claude's [tune])
 - **Gates 900 wide** (were 300): world 1's ring has 27 segments (arcs of about 9 degrees between the gates' ends at
   17.5 degrees off each axis).

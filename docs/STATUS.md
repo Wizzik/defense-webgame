@@ -8,6 +8,19 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Crisis step 8c: four tower spots on the diagonals (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+DECISIONS "Crisis step 8c". World 1 has 3 gates (N, E, W); the towers now stand on the four diagonals (NE, NW, SW,
+SE) at radius 1190, ranges 1300 / 1300 / 1450, so four towers cover 250 outside the wall all round. Digest `534a24e4`.
+
+**Autopilot (`--gear mid`, seeds 1-3, 8b -> 8c):** Mistwarden 2 -> **1** of 3, Serpent Shaman 3 -> **2** of 3,
+Frostweaver 0 (lasts 9-11 min), Stonehorn 0 (4:40-8:41). The autopilot builds four towers now and walks farther to
+them; not tuned, Petr plays first.
+
+**Petr checks** ([https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn](https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn), console `__game.debug.grantGold(5000)`): four gold tower rings inside the wall, each
+between two gates (the south ones between east / west and the closed south); build one and see its faint range ring
+reach well past both neighbouring gates.
+
 ## Crisis step 8b: gates 3x wider with a palisade; towers up to 5 upgrades (branch `claude/crisis-step-5-crises`, draft PR #69)
 
 DECISIONS "Crisis step 8b". Built: gates 900 wide; the barricade is a palisade across the whole gate (repair from

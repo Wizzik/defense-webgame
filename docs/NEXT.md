@@ -1,20 +1,21 @@
 # Next
 
 Updated: 2026-12-05. Crisis rebuild (spec `docs/superpowers/specs/2026-12-03-crisis-rebuild-design.md`, roadmap
-`docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`): steps 1-4 merged to `main`; steps 5-8b are built
+`docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`): steps 1-4 merged to `main`; steps 5-8c are built
 and pushed on one branch, waiting on Petr's playtest.
 
-## Current step: 7 (7b, 7c) and 8 (8b) done (9 kinds of crisis; wide gates with palisades; towers up to 5 upgrades)
+## Current step: 7 (7b, 7c) and 8 (8b, 8c) done (9 kinds of crisis; wide gates with palisades; 4 diagonal towers, 5 upgrades)
 Plan `docs/superpowers/plans/2026-12-04-crisis-step-7-events-director.md`, tasks 1-7 and step 7b (obelisk, co-op
 saboteur split) and step 7c (refugees, nest, thieves) done, task 8 (autopilot caravan) tried and reverted. Petr: no
 relax merchant (DECISIONS "Crisis step 7c"). Step 8 (plan `docs/superpowers/plans/2026-12-04-crisis-step-8-tower-upgrades.md`):
 tower spots apart from the gates, longer ranges, tower upgrades; step 8b: gates 900 wide with a palisade across,
-upgrades as levels (Z Power, X Speed, V Special), up to 5 a tower. Branch `claude/crisis-step-5-crises`, draft PR #69 to `main` (title "crisis steps 5-7"; not
+upgrades as levels (Z Power, X Speed, V Special), up to 5 a tower; step 8c: four tower spots on the diagonals
+between the gates (3 gates: N, E, W), ranges 1300 / 1300 / 1450. Branch `claude/crisis-step-5-crises`, draft PR #69 to `main` (title "crisis steps 5-7"; not
 merged; merge only at Petr's word "sluč to"). Standing rules: no loss at 50 inside for now, the castle keeps 10 000 hp;
 do not push the tag `classic-2026-11-30`; talk to Petr in Czech; a plan first for each rule change.
 
 ## Waiting on Petr (nothing below blocks the next actions)
-- Playtest of steps 5-8b (STATUS, sections "Crisis step 8b", "8", "7c", "7b", "7", "6", "5"; check links there);
+- Playtest of steps 5-8c (STATUS, sections "Crisis step 8c", "8b", "8", "7c", "7b", "7", "6", "5"; check links there);
   ask whether the upgrade prices (250-950) and the palisade's hp (20 000 for a 3x wider gate) feel right.
   Questions to him: crises too often / too rare? the ritual's 10 risen inside too hard?
 
@@ -36,8 +37,8 @@ do not push the tag `classic-2026-11-30`; talk to Petr in Czech; a plan first fo
 - Search, do not read: `docs/DECISIONS.md` ("Crisis step 7"), `docs/STATUS.md`, `ARCHITECTURE.md`.
 
 ## Known problems
-- Autopilot `--gear mid`, seeds 1-3 (step 8b): Mistwarden 2/3, Serpent Shaman 3/3, Frostweaver 0/3 (8-13 min),
-  Stonehorn 0/3 (5-13 min); caravans and saboteurs almost never saved, thieves 0 of 2; not tuned, Petr plays first.
+- Autopilot `--gear mid`, seeds 1-3 (step 8c): Mistwarden 1/3, Serpent Shaman 2/3, Frostweaver 0/3 (9-11 min),
+  Stonehorn 0/3 (5-9 min); caravans and saboteurs almost never saved, thieves 0 of 2; not tuned, Petr plays first.
 - The digest matrix ends before the step 7 crises come: their determinism is covered by `sim/crisis-step7.test.ts`.
 - Slow tests: `npm test` about 6 min; `sim/bot.test.ts` alone takes minutes. Never `git stash` around a background run.
 - Generated json written in the cloud (`rules.json` in steps 5-7, `worlds.json` in step 5): Petr reruns `data:build`.
