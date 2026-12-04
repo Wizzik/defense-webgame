@@ -10,6 +10,8 @@ import type { CardOffer } from "./cards";
 import { type ChestOffer, ChestStore, chooseChestCard, placeChest, updateChests } from "./chests";
 import { regenCastle } from "./castle";
 import { updateWalls, WallState } from "./walls";
+import { applyBuild, BuildState, updateBuild } from "./build";
+import { updateTowers } from "./towers";
 import { BossZoneState, updateBossSpells } from "./boss-spells";
 import { HazardState, updateHazard } from "./hazard";
 import { ALLY_CAPACITY, AllyStore, updateAllies } from "./allies";
@@ -119,6 +121,8 @@ export class Run {
   readonly castle: CastleState;
   /** The castle's ring wall: its barricades and the count of enemies inside (sim/walls.ts, crisis step 3). */
   readonly walls: WallState;
+  /** Repairs and towers at the ring wall's sites (sim/build.ts, sim/towers.ts, crisis step 4). */
+  readonly build: BuildState;
   readonly enemies: EnemyStore;
   readonly grid: SpatialHash;
   /** Thorns damage the enemies owe from melee hits on heroes, paid after updateEnemies (sim/thorns.ts). */
@@ -277,6 +281,7 @@ export class Run {
       hp: castleHp, maxHp: castleHp, lastHitTick: -1,
     };
     this.walls = new WallState(data, this.world, players.length);
+    this.build = new BuildState(data, this.world);
     this.mapRng = new Rng((options.seed ^ 0x68e31da4) >>> 0);
     this.map = buildWorldMap(data, this.world, this.mapRng, !this.lab);
     this.heroFlows = this.players.map((_, p) => (p === 0 ? this.map.toHero : new FlowField()));
@@ -347,6 +352,7 @@ export class Run {
    *   if (state === "levelUp") { chooseCard(this, input.card); return; }   // Task 7; time stands still
    *   savePrevious(this);         // Task 3 (crystals: Task 7)
    *   applyActions(this, input);  // phase 2a, Task 7 (R, T, dash)
+   *   applyBuild(this, p, input); // crisis step 4: start a repair or a tower (pays once), in player order
    *   moveHero(this, input);      // Task 3
    *   tickSnares(this);           // enemy factions: web and roots count down after the move they held
    *   updateFaction(this);        // enemy factions: the faction of the phase, announced when it changes
@@ -362,6 +368,7 @@ export class Run {
    *   updateGearEffects(this);    // gear plan, Task 7 (shield, haste and aura of worn items)
    *   updateProjectiles(this);    // phase 2a, Task 4
    *   updateAllies(this);         // phase 2a, Task 6
+   *   updateTowers(this);         // crisis step 4: the built towers shoot
    *   updatePickups(this, crystals, 0);   // Task 7
    *   updatePickups(this, coins, 1);      // gear plan, Task 3
    *   updatePickups(this, hearts, 2);     // sustain plan, Task 3 (a fallen hero is not healed)
@@ -369,6 +376,7 @@ export class Run {
    *   updateBuffs(this);          // sustain plan, Task 2: orb timers, heal over time, lifesteal budget and its event
    *   updateHazard(this);         // difficulties plan 2: the storm's bolts and waves
    *   updateRevive(this);         // multiplayer step 6: a teammate standing by a fallen hero revives him (co-op only)
+   *   updateBuild(this);          // crisis step 4: jobs advance by the heroes at their sites
    *   updateWalls(this);          // crisis step 3: barricades regenerate, the enemies inside are counted
    *   regenCastle(this);          // Task 4
    *   this.tick++;
@@ -424,6 +432,8 @@ export class Run {
       this.current = p;
       applyActions(this, inputOf(input, p));
     }
+    this.current = 0;
+    for (let p = 0; p < count; p++) applyBuild(this, p, inputOf(input, p));
     for (let p = 0; p < count; p++) {
       this.current = p;
       moveHero(this, inputOf(input, p));
@@ -462,6 +472,7 @@ export class Run {
     this.current = 0;
     updateProjectiles(this);
     updateAllies(this);
+    updateTowers(this);
     if (!this.lab) {
       updatePickups(this, this.crystals, 0);
       updatePickups(this, this.coins, 1);
@@ -475,6 +486,7 @@ export class Run {
     this.current = 0;
     if (!this.lab) updateHazard(this);
     updateRevive(this);
+    updateBuild(this);
     updateWalls(this);
     regenCastle(this);
     this.tick++;

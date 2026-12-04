@@ -78,6 +78,13 @@ export const EventKind = {
   BarricadeHit: 36,
   /** A barricade broke: a = its index (gate), x/y = where. */
   BarricadeBroken: 37,
+  /** A build job started at a site of the ring wall (sim/build.ts): a = the site, value = gold paid, x/y = the site,
+   *  u = the job (0 repair, 1-3 a TowerKind), v = the player who paid. */
+  BuildStart: 38,
+  /** A build job finished: a = the site, value = the job (0 repair, 1-3 a TowerKind), x/y = the site. */
+  BuildDone: 39,
+  /** A tower shot (sim/towers.ts): a = its gate, value = its TowerKind, x/y = where the shot left, u/v = where it hit. */
+  TowerShot: 40,
 } as const;
 
 /** Fixed-capacity event buffer, cleared every step. Events that do not fit only bump `dropped`. */

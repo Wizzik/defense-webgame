@@ -1,5 +1,24 @@
-/** Bits of `TickInput.actions`. KeepWorn: with a chest Choice card in `card`, keep the worn item instead of taking the new one. */
-export const InputAction = { Ultimate: 1, ToggleAuto: 2, Dash: 4, KeepWorn: 8, Blink: 16 } as const;
+/**
+ * Bits of `TickInput.actions`. KeepWorn: with a chest Choice card in `card`, keep the worn item instead of taking the new
+ * one. Repair: repair the barricade the hero stands by (sim/build.ts). Bits 64 and 128 hold a tower kind to build at
+ * the tower spot the hero stands at (`towerBits`, `inputTower`).
+ */
+export const InputAction = { Ultimate: 1, ToggleAuto: 2, Dash: 4, KeepWorn: 8, Blink: 16, Repair: 32 } as const;
+
+/** The kinds of tower of crisis step 4 (sim/towers.ts); 0 = no tower. */
+export const TowerKind = { None: 0, Frost: 1, Lightning: 2, Ballista: 3 } as const;
+
+const TOWER_SHIFT = 6;
+
+/** The action bits that ask for a tower of `kind` (1-3). */
+export function towerBits(kind: number): number {
+  return (kind & 3) << TOWER_SHIFT;
+}
+
+/** The tower kind an input's action bits ask for, 0 for none. */
+export function inputTower(actions: number): number {
+  return (actions >> TOWER_SHIFT) & 3;
+}
 
 /**
  * One step of player input. `move*` is -1, 0 or 1; `card` is -1 for nothing, else 0..2;
