@@ -14,15 +14,15 @@ function wallOnly() {
 describe("pushOut", () => {
   it("moves a circle that reaches into a thick segment straight out to segHalf + r", () => {
     const map = wallOnly();
-    // The ring's first segment north of the east gate runs from (1492, 150) to (1445, 402), half thickness 45: a
+    // The ring's first segment north of the east gate runs from (1431, 450) to (1341, 673), half thickness 45: a
     // circle on its axis's normal goes out along the normal to 45 + 32 from the axis.
-    const sx = 1445 - 1492;
-    const sy = 402 - 150;
+    const sx = 1341 - 1431;
+    const sy = 673 - 450;
     const l = Math.sqrt(sx * sx + sy * sy);
     const nx = sy / l; // the outward normal (away from the castle)
     const ny = -sx / l;
-    const mx = (1492 + 1445) / 2;
-    const my = (150 + 402) / 2;
+    const mx = (1431 + 1341) / 2;
+    const my = (450 + 673) / 2;
     pushOut(map, mx - nx * 20, my - ny * 20, 32);
     expect(pushX).toBeCloseTo(mx - nx * (45 + 32), 9);
     expect(pushY).toBeCloseTo(my - ny * (45 + 32), 9);

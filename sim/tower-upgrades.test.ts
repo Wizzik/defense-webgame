@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BuildJob, hasUpgrade, TowerUpgrade, upgradeCount, upgradePrice } from "./build";
+import { BuildJob, TowerUpgrade, upgradeCount, upgradeLevel, upgradePrice } from "./build";
 import { TICKS_PER_SECOND } from "./constants";
 import { Role } from "./enemies";
 import { EventKind } from "./events";
@@ -41,29 +41,30 @@ function shots(run: Run, g: number): number {
 }
 
 describe("tower upgrades (crisis step 8)", () => {
-  it("the tower keys at a built tower start a paid upgrade job; at most `max`, each option once, prices rise", () => {
+  it("the tower keys at a built tower buy upgrade levels, any mix, up to `max` in all; prices rise", () => {
     const run = quietRun();
     const rule = run.data.rules.build.upgrades;
     run.build.tower[0] = TowerKind.Frost;
-    run.players[0]!.gold = 5000;
+    run.players[0]!.gold = 10000;
     expect(upgradePrice(run, 0)).toBe(rule.cost[0]);
     upgrade(run, 0, TowerUpgrade.Power, 0.1);
     expect(run.build.job[run.build.gates]).toBe(BuildJob.Upgrade + TowerUpgrade.Power);
-    expect(run.players[0]!.gold).toBe(5000 - rule.cost[0]!);
+    expect(run.players[0]!.gold).toBe(10000 - rule.cost[0]!);
     upgrade(run, 0, TowerUpgrade.Power, rule.seconds + 0.5);
-    expect(hasUpgrade(run, 0, TowerUpgrade.Power)).toBe(true);
-    // the same option again does nothing
-    const gold = run.players[0]!.gold;
-    upgrade(run, 0, TowerUpgrade.Power, 0.2);
-    expect(run.players[0]!.gold).toBe(gold);
-    expect(upgradePrice(run, 0)).toBe(rule.cost[1]);
-    upgrade(run, 0, TowerUpgrade.Special, rule.seconds + 0.5);
-    expect(upgradeCount(run, 0)).toBe(2);
+    expect(upgradeLevel(run, 0, TowerUpgrade.Power)).toBe(1);
+    // the same option again: level 2
+    upgrade(run, 0, TowerUpgrade.Power, rule.seconds + 0.6);
+    expect(upgradeLevel(run, 0, TowerUpgrade.Power)).toBe(2);
+    for (let n = 2; n < rule.max; n++) {
+      expect(upgradePrice(run, 0)).toBe(rule.cost[n]);
+      upgrade(run, 0, TowerUpgrade.Special, rule.seconds + 0.6);
+    }
+    expect(upgradeCount(run, 0)).toBe(rule.max);
     expect(upgradePrice(run, 0)).toBe(0);
     const left = run.players[0]!.gold;
     upgrade(run, 0, TowerUpgrade.Speed, 0.2);
     expect(run.players[0]!.gold).toBe(left);
-    expect(hasUpgrade(run, 0, TowerUpgrade.Speed)).toBe(false);
+    expect(upgradeLevel(run, 0, TowerUpgrade.Speed)).toBe(0);
   });
 
   it("no upgrade on an empty spot (the keys build a tower there)", () => {
@@ -86,15 +87,16 @@ describe("tower upgrades (crisis step 8)", () => {
     run.step(NO_INPUT);
     expect(shots(run, 0)).toBe(1);
     const plain = 1e6 - run.enemies.hp[n1]!;
-    b.towerUps[0] = (1 << TowerUpgrade.Special) | (1 << TowerUpgrade.Power);
+    b.towerUps[0 * 3 + TowerUpgrade.Special - 1] = 1;
+    b.towerUps[0 * 3 + TowerUpgrade.Power - 1] = 1;
     b.towerCooldown[0] = 0;
     run.enemies.hp[n1] = 1e6;
     run.step(NO_INPUT);
     expect(shots(run, 0)).toBe(2);
-    expect(1e6 - run.enemies.hp[n1]!).toBeCloseTo(plain * run.data.rules.build.upgrades.power, 3);
+    expect(1e6 - run.enemies.hp[n1]!).toBeCloseTo(plain * (1 + run.data.rules.build.upgrades.power), 3);
 
     b.tower[1] = TowerKind.Ballista;
-    b.towerUps[1] = 1 << TowerUpgrade.Special;
+    b.towerUps[1 * 3 + TowerUpgrade.Special - 1] = 1;
     const big = run.enemies.spawn(type, Role.Sieger, b.spotX[1]! + 100, b.spotY[1]!, 5e6, 0, 0);
     const near = run.enemies.spawn(type, Role.Sieger, b.spotX[1]! + 180, b.spotY[1]!, 1e6, 0, 0);
     run.step(NO_INPUT);
@@ -121,7 +123,7 @@ describe("tower upgrades (crisis step 8)", () => {
       return n;
     };
     const slow = count();
-    b.towerUps[0] = 1 << TowerUpgrade.Speed;
+    b.towerUps[0 * 3 + TowerUpgrade.Speed - 1] = 2;
     expect(count()).toBeGreaterThan(slow * 1.3);
   });
 });

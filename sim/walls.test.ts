@@ -38,8 +38,13 @@ describe("the castle's ring wall (crisis step 3)", () => {
     const run = quietRun();
     const { walls } = run;
     expect(walls.count).toBe(3);
-    expect([...walls.x]).toEqual([0, 1500, -1500]);
-    expect([...walls.y]).toEqual([1500, 0, 0]);
+    // each palisade spans its gate (900 wide, crisis step 8b): its centre is the chord's middle
+    const chord = Math.sqrt(1500 * 1500 - 450 * 450);
+    expect([...walls.x].map(Math.round)).toEqual([0, Math.round(chord), -Math.round(chord)]);
+    expect([...walls.y].map(Math.round)).toEqual([Math.round(chord), 0, 0]);
+    expect(walls.halfLength).toBe(450);
+    expect(Math.round(walls.ax[0]!)).toBe(-450);
+    expect(Math.round(walls.bx[0]!)).toBe(450);
     expect(walls.maxHp).toBe(run.data.rules.walls.barricade.hp);
     expect([...walls.hp]).toEqual([walls.maxHp, walls.maxHp, walls.maxHp]);
     const duo = quietRun(2);

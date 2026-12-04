@@ -6,11 +6,11 @@ import { SCENE_SCALE } from "./coords";
 /** Blue-grey wood with pale iron bands: the game's palette, nothing orange. */
 const WOOD_COLOR = 0x6f7a90;
 const IRON_COLOR = 0xc8ccd8;
-/** Stakes across a gate, and their height in scene units at full hp (a broken barricade is gone). */
-const STAKES = 7;
+/** A stake every this many sim units across a gate, and their height in scene units at full hp (a broken barricade is gone). */
+const STAKE_GAP = 48;
 const STAKE_HEIGHT = 2.2;
-/** The fence is this share of the barricade's diameter wide (it closes the gate). */
-const WIDTH_SHARE = 0.95;
+/** The fence is this share of the palisade's length wide (it closes the gate). */
+const WIDTH_SHARE = 0.98;
 
 /**
  * The barricades of the castle's ring wall (crisis step 3, sim/walls.ts): a fence of stakes with two cross beams
@@ -43,16 +43,19 @@ export class BarricadeView implements RunView {
     this.object.clear();
     this.fences.length = 0;
     const { walls, castle } = run;
-    const width = walls.radius * 2 * WIDTH_SHARE * SCENE_SCALE;
+    // the palisade spans the whole gate (crisis step 8b: gates 900 wide)
+    const length = walls.halfLength * 2 * WIDTH_SHARE;
+    const width = length * SCENE_SCALE;
+    const stakes = Math.max(3, Math.round(length / STAKE_GAP));
     const stake = this.stake;
     this.beam?.dispose();
     const beam = new BoxGeometry(width, 0.22, 0.18);
     this.beam = beam;
     for (let b = 0; b < walls.count; b++) {
       const fence = new Group();
-      for (let k = 0; k < STAKES; k++) {
+      for (let k = 0; k < stakes; k++) {
         const mesh = new Mesh(stake, this.wood);
-        mesh.position.set(-width / 2 + (width * (k + 0.5)) / STAKES, STAKE_HEIGHT / 2, 0);
+        mesh.position.set(-width / 2 + (width * (k + 0.5)) / stakes, STAKE_HEIGHT / 2, 0);
         mesh.castShadow = true;
         fence.add(mesh);
       }

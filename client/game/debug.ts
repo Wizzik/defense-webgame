@@ -48,8 +48,8 @@ export interface GameSnapshot {
   barricades: number[];
   /** Crisis step 4: per site (barricades, then tower spots) the running job (-1 none, 0 repair, 1-3 a tower) and its
    *  progress 0..1; per gate the built tower (0 none, 1 Frost, 2 Lightning, 3 Ballista). */
-  /** `upgrades`: per gate the tower's upgrades, bit (1 << option) for 1 power, 2 speed, 3 special (crisis step 8). */
-  build: { jobs: number[]; progress: number[]; towers: number[]; upgrades: number[] };
+  /** `upgrades`: per gate the levels of the tower's upgrades [power, speed, special] (crisis step 8). */
+  build: { jobs: number[]; progress: number[]; towers: number[]; upgrades: number[][] };
   /** Crisis step 5: the ram's gate (-1 none), the caravan (gate -1 none, hp, escorted) and the outcomes so far. */
   /** Crisis step 6: the director's mode ("build", "peak", "relax"), stress and dominance (0..1, two decimals). */
   director: { state: string; stress: number; dominance: number };
@@ -419,7 +419,7 @@ export function updateSnapshot(snapshot: GameSnapshot, run: Run | null, menuOpen
     jobs: Array.from(run.build.job),
     progress: Array.from(run.build.progress, (p) => Math.round(p * 100) / 100),
     towers: Array.from(run.build.tower),
-    upgrades: Array.from(run.build.towerUps),
+    upgrades: Array.from({ length: run.build.gates }, (_, g) => Array.from(run.build.towerUps.subarray(g * 3, g * 3 + 3))),
   };
   const d = run.director;
   snapshot.director = {

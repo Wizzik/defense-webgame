@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BuildJob, repairPrice, siteReach } from "./build";
+import { barricadeDistance } from "./walls";
 import { TICKS_PER_SECOND } from "./constants";
 import { Role } from "./enemies";
 import { EventKind } from "./events";
@@ -55,15 +56,15 @@ describe("building at the ring wall (crisis step 4)", () => {
     const run = quietRun();
     expect(run.build.gates).toBe(3);
     expect(run.build.sites).toBe(6);
-    expect([...run.build.spotX]).toEqual([468, 1159, -1159]);
-    expect([...run.build.spotY]).toEqual([1159, -468, -468]);
+    expect([...run.build.spotX]).toEqual([681, 1048, -1048]);
+    expect([...run.build.spotY]).toEqual([1048, -681, -681]);
   });
 
   it("a hero at a spot pays once and builds a tower in its time; it then stays", () => {
     const run = quietRun();
     const rule = run.data.rules.build.towers.lightning;
     run.gold = 2000;
-    stand(run, 0, 468, 1159);
+    stand(run, 0, 681, 1048);
     run.step(press(towerBits(TowerKind.Lightning)));
     expect(run.gold).toBe(2000 - rule.cost);
     expect(run.build.job[SPOT_N]).toBe(TowerKind.Lightning);
@@ -90,7 +91,7 @@ describe("building at the ring wall (crisis step 4)", () => {
   it("without the gold, or away from the spot, nothing starts", () => {
     const run = quietRun();
     run.gold = 10;
-    stand(run, 0, 468, 1159);
+    stand(run, 0, 681, 1048);
     run.step(press(towerBits(TowerKind.Frost)));
     expect(run.build.job[SPOT_N]).toBe(BuildJob.None);
     run.gold = 5000;
@@ -102,7 +103,7 @@ describe("building at the ring wall (crisis step 4)", () => {
   it("two players pressing in the same step: only the first pays", () => {
     const run = quietRun(2);
     for (const player of run.players) player.gold = 1000;
-    stand(run, 0, 468, 1159);
+    stand(run, 0, 681, 1048);
     stand(run, 1, 240, 1300);
     run.step([press(towerBits(TowerKind.Frost)), press(towerBits(TowerKind.Ballista))]);
     expect(run.players[0]!.gold).toBe(1000 - run.data.rules.build.towers.frost.cost);
@@ -116,8 +117,8 @@ describe("building at the ring wall (crisis step 4)", () => {
     const duo = quietRun(2);
     for (const run of [solo, duo]) {
       for (const player of run.players) player.gold = 1000;
-      stand(run, 0, 468, 1159);
-      if (run.players.length > 1) stand(run, 1, 468, 1149);
+      stand(run, 0, 681, 1048);
+      if (run.players.length > 1) stand(run, 1, 681, 1038);
       run.step(run.players.map((_, p) => press(p === 0 ? towerBits(TowerKind.Frost) : 0)));
       for (let t = 0; t < 30; t++) run.step(idle(run.players.length));
     }
@@ -134,7 +135,7 @@ describe("building at the ring wall (crisis step 4)", () => {
     const run = quietRun();
     const rule = run.data.rules.build;
     run.gold = 1000;
-    stand(run, 0, 468, 1159);
+    stand(run, 0, 681, 1048);
     run.step(press(towerBits(TowerKind.Frost)));
     for (let t = 0; t < 60; t++) run.step(NO_INPUT);
     const reached = run.build.progress[SPOT_N]!;
@@ -199,7 +200,7 @@ describe("building at the ring wall (crisis step 4)", () => {
     stand(run, 0, 0, -400);
     run.build.tower[0] = TowerKind.Lightning;
     const type = run.data.enemies.findIndex((e) => e.id === "shieldbearer");
-    const slots = [0, 1, 2, 3, 4].map((k) => run.enemies.spawn(type, Role.Sieger, 468 - k * 150, 1300, 1e6, 0, 0));
+    const slots = [0, 1, 2, 3, 4].map((k) => run.enemies.spawn(type, Role.Sieger, 681 - k * 150, 1200, 1e6, 0, 0));
     run.step(NO_INPUT);
     const rule = run.data.rules.build.towers.lightning;
     expect(count(run, EventKind.TowerShot)).toBe(rule.jumps + 1);
@@ -217,7 +218,7 @@ describe("building at the ring wall (crisis step 4)", () => {
     const shortest = Math.min(towers.frost.range, towers.lightning.range, towers.ballista.range);
     for (let g = 0; g < b.gates; g++) {
       for (let h = 0; h < b.gates; h++) {
-        const gap = len(b.spotX[g]! - run.walls.x[h]!, b.spotY[g]! - run.walls.y[h]!);
+        const gap = barricadeDistance(run, h, b.spotX[g]!, b.spotY[g]!);
         expect(gap).toBeGreaterThan(siteReach(run, h) + siteReach(run, b.gates + g));
       }
       // the point 250 outside the gate, on its axis

@@ -1,5 +1,6 @@
 import {
-  ConeGeometry, Group, type Material, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, RingGeometry, SphereGeometry,
+  ConeGeometry, Group, type Material, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, PlaneGeometry, RingGeometry, Shape,
+  ShapeGeometry, SphereGeometry,
 } from "three/webgpu";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { BuildJob, repairPrice, type Run, siteReach, siteX, siteY, TowerKind, upgradePrice } from "../../sim";
@@ -142,15 +143,43 @@ export class BuildView implements RunView {
       const r = siteReach(run, s) * SCENE_SCALE;
       const x = siteX(run, s) * SCENE_SCALE;
       const z = -siteY(run, s) * SCENE_SCALE;
-      const ringGeometry = new RingGeometry(r - 0.12, r, 48).rotateX(-Math.PI / 2);
+      // a barricade's site runs along its palisade across the gate (crisis step 8b): a stadium; a tower spot's a ring
+      const barricade = s < b.gates;
+      const ringGeometry = barricade
+        ? stadium(run.walls.halfLength * SCENE_SCALE, r, 0.12)
+        : new RingGeometry(r - 0.12, r, 48).rotateX(-Math.PI / 2);
       this.geometries.push(ringGeometry);
       const material = new MeshBasicNodeMaterial({ color: IDLE_COLOR, transparent: true, opacity: 0.55 });
       this.ringMaterials.push(material);
       const ring = new Mesh(ringGeometry, material);
       ring.position.set(x, 0.05, z);
+      // along the palisade: the scene's x axis turned to the sim direction from end a to end b
+      const turn = barricade ? Math.atan2(run.walls.by[s]! - run.walls.ay[s]!, run.walls.bx[s]! - run.walls.ax[s]!) : 0;
+      ring.rotation.y = turn;
       this.object.add(ring);
       this.rings.push(ring);
       const arcs: Mesh[] = [];
+      if (barricade) {
+        // the progress as a bar of SEGMENTS pieces along the palisade's inner side, from end a to end b
+        const length = run.walls.halfLength * 2 * SCENE_SCALE;
+        const piece = new PlaneGeometry((length / SEGMENTS) * 0.85, 0.3).rotateX(-Math.PI / 2);
+        this.geometries.push(piece);
+        const cos = Math.cos(turn);
+        const sin = Math.sin(turn);
+        for (let k = 0; k < SEGMENTS; k++) {
+          const along = -length / 2 + (length * (k + 0.5)) / SEGMENTS;
+          const side = r + 0.25;
+          const arc = new Mesh(piece, this.arcMaterial);
+          // local (along, 0, side) turned by `turn` about y
+          arc.position.set(x + along * cos + side * sin, 0.06, z - along * sin + side * cos);
+          arc.rotation.y = turn;
+          arc.visible = false;
+          this.object.add(arc);
+          arcs.push(arc);
+        }
+        this.arcs.push(arcs);
+        continue;
+      }
       const step = (Math.PI * 2) / SEGMENTS;
       for (let k = 0; k < SEGMENTS; k++) {
         // clockwise from the top (north), as a clock
@@ -230,4 +259,23 @@ export class BuildView implements RunView {
     this.frost.dispose();
     this.lightning.dispose();
   }
+}
+
+/**
+ * A flat stadium outline (crisis step 8b): two straight sides `half` long either side of the centre along x and two
+ * half circles of `radius`, `thickness` wide, lying on the floor.
+ */
+function stadium(half: number, radius: number, thickness: number): ShapeGeometry {
+  const outline = (r: number): Shape => {
+    const shape = new Shape();
+    shape.moveTo(-half, -r);
+    shape.lineTo(half, -r);
+    shape.absarc(half, 0, r, -Math.PI / 2, Math.PI / 2, false);
+    shape.lineTo(-half, r);
+    shape.absarc(-half, 0, r, Math.PI / 2, (Math.PI * 3) / 2, false);
+    return shape;
+  };
+  const shape = outline(radius);
+  shape.holes.push(outline(radius - thickness));
+  return new ShapeGeometry(shape, 24).rotateX(-Math.PI / 2);
 }

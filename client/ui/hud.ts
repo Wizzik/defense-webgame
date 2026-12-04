@@ -9,7 +9,7 @@ import {
   maxDashCharges,
   BuildJob,
   repairPrice,
-  hasUpgrade,
+  upgradeLevel,
   upgradeCount,
   upgradePrice,
   siteReach,
@@ -330,8 +330,10 @@ export class Hud {
         const taken: string[] = [];
         for (let o = 1; o <= 3; o++) {
           const name = upgradeName(lang, b.tower[g]!, o);
-          if (hasUpgrade(run, g, o)) taken.push(name);
-          else options.push(`${keys[o]} ${name}`);
+          const level = upgradeLevel(run, g, o);
+          const shown = level > 0 ? `${name} ${level}` : name;
+          if (level > 0) taken.push(shown);
+          options.push(`${keys[o]} ${shown}`);
         }
         const max = run.data.rules.build.upgrades.max;
         text = price > 0

@@ -45,7 +45,7 @@ export { heroStats, maxDashCharges, moveHero } from "./hero";
 export { NO_INPUT } from "./input";
 export { InputAction, inputTower, PING_KINDS, PingKind, TowerKind, towerBits } from "./input";
 export {
-  BuildJob, BuildState, hasUpgrade, repairPrice, siteReach, siteX, siteY, towerPrice, TowerUpgrade, upgradeCount, upgradePrice,
+  BuildJob, BuildState, upgradeLevel, repairPrice, siteReach, siteX, siteY, towerPrice, TowerUpgrade, upgradeCount, upgradePrice,
 } from "./build";
 export { CHOICE_SECONDS, CHOICE_TICKS } from "./coop-choice";
 export { reviveShare, updateRevive } from "./revive";

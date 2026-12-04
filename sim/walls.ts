@@ -16,7 +16,14 @@ export class WallState {
   readonly y: Float64Array;
   readonly hp: Float64Array;
   readonly maxHp: number;
+  /** Half the palisade's thickness (rules.walls.barricade.radius). */
   readonly radius: number;
+  /** The palisade's two ends (crisis step 8b: it spans the whole gate) and half its length. */
+  readonly ax: Float64Array;
+  readonly ay: Float64Array;
+  readonly bx: Float64Array;
+  readonly by: Float64Array;
+  readonly halfLength: number;
   /** Step of the last hit per barricade, -1 = never. */
   readonly lastHitTick: Int32Array;
   readonly count: number;
@@ -33,8 +40,32 @@ export class WallState {
     const ring = map.castleWall;
     const gates = ring?.gates ?? [];
     this.count = gates.length;
-    this.x = Float64Array.from(gates, (g) => g[0]);
-    this.y = Float64Array.from(gates, (g) => g[1]);
+    // the palisade spans the gate's chord: its centre is the chord's middle, its ends the gate's two wall ends
+    const half = ring === undefined ? 0 : Math.min(ring.gateWidth / 2, ring.radius);
+    const cx = rules.arena.castle.x;
+    const cy = rules.arena.castle.y;
+    this.x = new Float64Array(this.count);
+    this.y = new Float64Array(this.count);
+    this.ax = new Float64Array(this.count);
+    this.ay = new Float64Array(this.count);
+    this.bx = new Float64Array(this.count);
+    this.by = new Float64Array(this.count);
+    this.halfLength = half;
+    for (let b = 0; b < this.count; b++) {
+      const dx = gates[b]![0] - cx;
+      const dy = gates[b]![1] - cy;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      const ux = dx / d;
+      const uy = dy / d;
+      const chord = Math.sqrt(d * d - half * half);
+      this.x[b] = cx + ux * chord;
+      this.y[b] = cy + uy * chord;
+      // along the ring: the direction from the castle turned a quarter
+      this.ax[b] = this.x[b]! - uy * half;
+      this.ay[b] = this.y[b]! + ux * half;
+      this.bx[b] = this.x[b]! + uy * half;
+      this.by[b] = this.y[b]! - ux * half;
+    }
     const { barricade } = rules.walls;
     this.maxHp = barricade.hp * (1 + rules.coop.perPlayer.barricadeHp * extraPlayers(rules, players));
     this.hp = new Float64Array(this.count).fill(this.maxHp);
@@ -70,9 +101,7 @@ export function nearestBarricade(run: Run, x: number, y: number, range: number):
   let bestEdge = range;
   for (let b = 0; b < walls.count; b++) {
     if (walls.hp[b]! <= 0) continue;
-    const dx = walls.x[b]! - x;
-    const dy = walls.y[b]! - y;
-    const edge = Math.sqrt(dx * dx + dy * dy) - walls.radius;
+    const edge = barricadeDistance(run, b, x, y) - walls.radius;
     if (edge <= bestEdge) {
       bestEdge = edge;
       best = b;
@@ -80,6 +109,27 @@ export function nearestBarricade(run: Run, x: number, y: number, range: number):
   }
   barricadeEdge = bestEdge;
   return best;
+}
+
+/** The point of barricade `b`'s axis nearest to (x, y), left by barricadeDistance. */
+export let closestX = 0;
+export let closestY = 0;
+
+/** Distance from (x, y) to barricade `b`'s axis (the segment across its gate); leaves the nearest point in closestX/Y. */
+export function barricadeDistance(run: Run, b: number, x: number, y: number): number {
+  const w = run.walls;
+  const ax = w.ax[b]!;
+  const ay = w.ay[b]!;
+  const ex = w.bx[b]! - ax;
+  const ey = w.by[b]! - ay;
+  const len2 = ex * ex + ey * ey;
+  let t = len2 > 0 ? ((x - ax) * ex + (y - ay) * ey) / len2 : 0;
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  closestX = ax + ex * t;
+  closestY = ay + ey * t;
+  const dx = x - closestX;
+  const dy = y - closestY;
+  return Math.sqrt(dx * dx + dy * dy);
 }
 
 /** Second result of nearestBarricade. */

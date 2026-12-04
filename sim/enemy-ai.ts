@@ -24,7 +24,7 @@ import { PASS_MARGIN } from "./world-map/grid";
 import { groundSpeedScale, pushOut as pushOutOfMap, pushX as mapPushX, pushY as mapPushY } from "./world-map/geometry";
 import type { Run } from "./run";
 import { enemyTarget } from "./targets";
-import { damageBarricade, isInside, nearestBarricade } from "./walls";
+import { barricadeDistance, closestX, closestY, damageBarricade, isInside, nearestBarricade } from "./walls";
 
 const MAX_NEIGHBOURS = 64;
 const neighbours = new Int32Array(MAX_NEIGHBOURS);
@@ -176,8 +176,10 @@ export function updateEnemies(run: Run): void {
           ty = hero.y;
           targetRadius = hero.stats.collision;
         } else if (barricade >= 0) {
-          tx = run.walls.x[barricade]!;
-          ty = run.walls.y[barricade]!;
+          // the nearest point of the palisade across the gate
+          barricadeDistance(run, barricade, x, y);
+          tx = closestX;
+          ty = closestY;
           targetRadius = run.walls.radius;
         } else if (caravan) {
           tx = run.crises.caravanX;
@@ -305,7 +307,8 @@ export function updateEnemies(run: Run): void {
     const walls = run.walls;
     for (let b = 0; b < walls.count; b++) {
       if (walls.hp[b]! <= 0) continue;
-      nx = pushOut(nx, ny, walls.x[b]!, walls.y[b]!, walls.radius + def.collision);
+      barricadeDistance(run, b, nx, ny);
+      nx = pushOut(nx, ny, closestX, closestY, walls.radius + def.collision);
       ny = pushOutY;
     }
     // Out of the wall and the islands; a charge or a leap flies over them and is pushed out after it lands. The radius

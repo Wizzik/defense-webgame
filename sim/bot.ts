@@ -10,7 +10,7 @@ import { Charge } from "./enemy-charge";
 import { wornRarity } from "./gear";
 import { Slam, windupRadius } from "./enemy-slam";
 import { InputAction, TowerKind, towerBits } from "./input";
-import { BuildJob, hasUpgrade, repairPrice, siteReach, siteX, siteY, towerPrice, TowerUpgrade, upgradePrice } from "./build";
+import { BuildJob, upgradeLevel, repairPrice, siteReach, siteX, siteY, towerPrice, TowerUpgrade, upgradePrice } from "./build";
 import type { TickInput } from "./input";
 import type { Run } from "./run";
 import { computeFlow, crossesFeature, crossesIsland, flowDir, flowX, flowY } from "./world-map/flow";
@@ -780,10 +780,13 @@ function obeliskStone(run: Run, busyInside: boolean): number {
   return best;
 }
 
-/** The autopilot's next upgrade of gate `g`'s tower (crisis step 8): special first, then power; 0 when none is left. */
+/** The autopilot's next upgrade of gate `g`'s tower (crisis step 8): special, power, special, power, speed; 0 when none is left. */
 function botUpgrade(run: Run, g: number): number {
   if (upgradePrice(run, g) <= 0) return 0;
-  if (!hasUpgrade(run, g, TowerUpgrade.Special)) return TowerUpgrade.Special;
-  if (!hasUpgrade(run, g, TowerUpgrade.Power)) return TowerUpgrade.Power;
-  return hasUpgrade(run, g, TowerUpgrade.Speed) ? 0 : TowerUpgrade.Speed;
+  // special, power, special, power, speed
+  const special = upgradeLevel(run, g, TowerUpgrade.Special);
+  const power = upgradeLevel(run, g, TowerUpgrade.Power);
+  if (special <= power && special < 2) return TowerUpgrade.Special;
+  if (power < 2) return TowerUpgrade.Power;
+  return TowerUpgrade.Speed;
 }

@@ -84,7 +84,7 @@ export function stateHash(run: Run): number {
   }
   for (let g = 0; g < build.gates; g++) {
     mixInt(build.tower[g]!);
-    mixInt(build.towerUps[g]!);
+    for (let k = 0; k < 3; k++) mixInt(build.towerUps[g * 3 + k]!);
   }
   mixInt(run.nextPackTick);
   mixInt(run.elitePhase);

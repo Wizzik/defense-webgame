@@ -51,7 +51,7 @@
   "walls": {
     "barricade": {
       "hp": 20000,
-      "radius": 180,
+      "radius": 60,
       "regenPercentPerMinute": 1,
       "aggroRange": 300
     },
@@ -80,26 +80,31 @@
       "minMissing": 0.1
     },
     "upgrades": {
-      "max": 2,
+      "max": 5,
       "cost": [
-        300,
-        450
+        250,
+        350,
+        500,
+        700,
+        950
       ],
       "seconds": 5,
-      "power": 1.6,
-      "speed": 0.65,
-      "frostTargets": 2,
-      "lightningJumps": 3,
+      "power": 0.4,
+      "speed": 0.3,
+      "frostTargets": 1,
+      "lightningJumps": 2,
       "splash": {
         "radius": 160,
-        "share": 0.5
+        "share": 0.5,
+        "radiusPerLevel": 40,
+        "sharePerLevel": 0.1
       }
     },
     "towers": {
       "frost": {
         "cost": 400,
         "seconds": 6,
-        "range": 850,
+        "range": 1000,
         "everySeconds": 1,
         "damage": 30,
         "slow": 0.4,
@@ -109,7 +114,7 @@
       "lightning": {
         "cost": 500,
         "seconds": 6,
-        "range": 850,
+        "range": 1000,
         "everySeconds": 1.2,
         "damage": 60,
         "jumps": 3,
@@ -119,7 +124,7 @@
       "ballista": {
         "cost": 500,
         "seconds": 7,
-        "range": 1050,
+        "range": 1200,
         "everySeconds": 2,
         "damage": 350
       }

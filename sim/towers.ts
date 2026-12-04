@@ -2,7 +2,7 @@ import { armorReduction, damageEnemy } from "./combat";
 import { TICKS_PER_SECOND } from "./constants";
 import { applySlow } from "./enemies";
 import { EventKind } from "./events";
-import { hasUpgrade, TowerUpgrade } from "./build";
+import { TowerUpgrade, upgradeLevel } from "./build";
 import { TowerKind } from "./input";
 import type { Run } from "./run";
 
@@ -31,12 +31,13 @@ export function updateTowers(run: Run): void {
     const y = b.spotY[g]!;
     let fired = false;
     // crisis step 8: power, speed and the kind's special
-    const power = hasUpgrade(run, g, TowerUpgrade.Power) ? ups.power : 1;
-    const pace = hasUpgrade(run, g, TowerUpgrade.Speed) ? ups.speed : 1;
-    const special = hasUpgrade(run, g, TowerUpgrade.Special);
+    // each level: damage + power, shots + speed faster, the special stronger (Petr: up to 5 upgrades a tower)
+    const power = 1 + ups.power * upgradeLevel(run, g, TowerUpgrade.Power);
+    const pace = 1 / (1 + ups.speed * upgradeLevel(run, g, TowerUpgrade.Speed));
+    const special = upgradeLevel(run, g, TowerUpgrade.Special);
     if (kind === TowerKind.Frost) {
       const rule = towers.frost;
-      const targets = special ? ups.frostTargets : 1;
+      const targets = 1 + ups.frostTargets * special;
       let hits = 0;
       for (let k = 0; k < targets && k < MAX_CHAIN; k++) {
         const target = nearestEnemy(run, x, y, rule.range, hits);
@@ -55,7 +56,7 @@ export function updateTowers(run: Run): void {
       if (fired) b.towerCooldown[g] = Math.round(rule.everySeconds * pace * TICKS_PER_SECOND) - 1;
     } else if (kind === TowerKind.Lightning) {
       const rule = towers.lightning;
-      const count = lightningChain(run, x, y, rule.range, rule.jumps + (special ? ups.lightningJumps : 0), rule.jumpRange);
+      const count = lightningChain(run, x, y, rule.range, rule.jumps + ups.lightningJumps * special, rule.jumpRange);
       let fromX = x;
       let fromY = y;
       let damage = rule.damage * level * power;
@@ -79,7 +80,11 @@ export function updateTowers(run: Run): void {
         run.events.push(EventKind.TowerShot, g, kind, x, y, tx, ty);
         const damage = rule.damage * level * power;
         // the special: a splash round the target, ignoring armor like the bolt
-        if (special) splash(run, target, tx, ty, ups.splash.radius, damage * ups.splash.share);
+        if (special > 0) {
+          const radius = ups.splash.radius + ups.splash.radiusPerLevel * (special - 1);
+          const share = Math.min(1, ups.splash.share + ups.splash.sharePerLevel * (special - 1));
+          splash(run, target, tx, ty, radius, damage * share);
+        }
         hit(run, target, damage, false);
         b.towerCooldown[g] = Math.round(rule.everySeconds * pace * TICKS_PER_SECOND) - 1;
       }

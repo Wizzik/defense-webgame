@@ -31,13 +31,14 @@ arena:   # the castle stands in the middle; packs come from random directions on
 # hp (58 000 -> 10 000) and the run is lost when it falls, as before; the inside count is only shown.
 castle: { hp: 10000, radius: 180, regenPercentPerMinute: 1 }
 # walls (crisis step 3, sim/walls.ts): the ring wall of a world is `map.castleWall` in design/worlds.yaml. barricade:
-# one in each gate, a circle of `radius` that enemies break (heroes walk through it); hp x (1 + coop.perPlayer.barricadeHp
+# one in each gate, a palisade across the whole gate (Petr 2026-12-04: gates 3x wider, 900): a capsule along the
+# gate's chord of half-thickness `radius` that enemies break (heroes walk through it); hp x (1 + coop.perPlayer.barricadeHp
 # x extra players); it regenerates regenPercentPerMinute of its max hp while it stands; a broken one stays open (repair
 # comes in step 4); an enemy outside whose target is inside the wall attacks the live barricade nearest to it within
 # aggroRange. inside: every enemy within the wall counts by weights (common, faction elite, boss), shown in the HUD
 # (the loss at 50 of the spec waits for Petr's word).
 walls:
-  barricade: { hp: 20000, radius: 180, regenPercentPerMinute: 1, aggroRange: 300 }
+  barricade: { hp: 20000, radius: 60, regenPercentPerMinute: 1, aggroRange: 300 }
   inside: { weights: { common: 1, elite: 3, boss: 10 } }
 # build (crisis step 4, sim/build.ts and sim/towers.ts; plan 2026-12-04-crisis-step-4-building.md): a living hero
 # within reachMargin of a site's edge (a barricade's radius, a tower spot's spotRadius) works there; teamSpeed by the
@@ -53,13 +54,14 @@ build:
   decayAfterSeconds: 10
   decayPerSecond: 0.05
   repair: { cost: 250, seconds: 4, minMissing: 0.1 }
-  # crisis step 8 [tune]: at a built tower Z power, X speed, V special (Frost +1 projectile, Lightning +3 jumps, Ballista
-  # splash); at most 2 a tower, 300 then 450 gold, 5 s like a build job
-  upgrades: { max: 2, cost: [300, 450], seconds: 5, power: 1.6, speed: 0.65, frostTargets: 2, lightningJumps: 3, splash: { radius: 160, share: 0.5 } }
+  # crisis step 8 [tune]: at a built tower Z power (+40 % damage a level), X speed (+30 % shots a level), V special a
+  # level (Frost +1 projectile, Lightning +2 jumps, Ballista splash 160 / 50 %, +40 / +10 % a further level); up to 5
+  # levels a tower in all (Petr), 250 / 350 / 500 / 700 / 950 gold, 5 s like a build job
+  upgrades: { max: 5, cost: [250, 350, 500, 700, 950], seconds: 5, power: 0.4, speed: 0.3, frostTargets: 1, lightningJumps: 2, splash: { radius: 160, share: 0.5, radiusPerLevel: 40, sharePerLevel: 0.1 } }
   towers:
-    frost: { cost: 400, seconds: 6, range: 850, everySeconds: 1, damage: 30, slow: 0.4, slowSeconds: 2, slowRadius: 160 }
-    lightning: { cost: 500, seconds: 6, range: 850, everySeconds: 1.2, damage: 60, jumps: 3, jumpRange: 220, jumpScale: 0.8 }
-    ballista: { cost: 500, seconds: 7, range: 1050, everySeconds: 2, damage: 350 }
+    frost: { cost: 400, seconds: 6, range: 1000, everySeconds: 1, damage: 30, slow: 0.4, slowSeconds: 2, slowRadius: 160 }
+    lightning: { cost: 500, seconds: 6, range: 1000, everySeconds: 1.2, damage: 60, jumps: 3, jumpRange: 220, jumpScale: 0.8 }
+    ballista: { cost: 500, seconds: 7, range: 1200, everySeconds: 2, damage: 350 }
 # crises (crisis step 5, sim/crises.ts; plan 2026-12-04-crisis-step-5-crises.md; numbers [tune]): only in a world
 # with a ring wall. Each is announced warnSeconds ahead with its gate; a choice brings a ram and a caravan at once at
 # the east and west gates. ram: the faction's elite, hp x hpScale, walking at speedScale, it goes only for its gate's

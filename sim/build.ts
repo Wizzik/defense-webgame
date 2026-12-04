@@ -1,3 +1,4 @@
+import { barricadeDistance } from "./walls";
 import { workersCost, workersTime } from "./crisis-refugees";
 import type { GameData } from "../data/schema";
 import { TICKS_PER_SECOND } from "./constants";
@@ -41,7 +42,7 @@ export class BuildState {
   readonly workers: Uint8Array;
   /** Per gate: the tower built at its spot (TowerKind, 0 none). */
   readonly tower: Uint8Array;
-  /** Per gate: the tower's upgrades, bit (1 << TowerUpgrade) each. */
+  /** Per gate and TowerUpgrade: the level of that upgrade (index g x 3 + option - 1; Petr: up to 5 in all). */
   readonly towerUps: Uint8Array;
   /** Per gate: steps until its tower shoots again. */
   readonly towerCooldown: Int32Array;
@@ -63,7 +64,7 @@ export class BuildState {
     this.workers = new Uint8Array(this.sites);
     this.tower = new Uint8Array(this.gates);
     this.towerCooldown = new Int32Array(this.gates);
-    this.towerUps = new Uint8Array(this.gates);
+    this.towerUps = new Uint8Array(this.gates * 3);
   }
 }
 
@@ -85,6 +86,8 @@ export function siteReach(run: Run, s: number): number {
 }
 
 function atSite(run: Run, s: number, x: number, y: number): boolean {
+  // a barricade's site runs along the palisade across its gate (crisis step 8b)
+  if (s < run.build.gates) return barricadeDistance(run, s, x, y) <= siteReach(run, s);
   const dx = x - siteX(run, s);
   const dy = y - siteY(run, s);
   const r = siteReach(run, s);
@@ -116,15 +119,15 @@ export function towerRule(run: Run, kind: number): { cost: number; seconds: numb
   return kind === TowerKind.Frost ? towers.frost : kind === TowerKind.Lightning ? towers.lightning : towers.ballista;
 }
 
-/** Does gate `g`'s tower have upgrade `option` (TowerUpgrade)? */
-export function hasUpgrade(run: Run, g: number, option: number): boolean {
-  return (run.build.towerUps[g]! & (1 << option)) !== 0;
+/** The level of upgrade `option` (TowerUpgrade) of gate `g`'s tower. */
+export function upgradeLevel(run: Run, g: number, option: number): number {
+  return run.build.towerUps[g * 3 + option - 1]!;
 }
 
-/** Upgrades gate `g`'s tower has. */
+/** Upgrades gate `g`'s tower has in all. */
 export function upgradeCount(run: Run, g: number): number {
-  const ups = run.build.towerUps[g]!;
-  return ((ups >> 1) & 1) + ((ups >> 2) & 1) + ((ups >> 3) & 1);
+  const u = run.build.towerUps;
+  return u[g * 3]! + u[g * 3 + 1]! + u[g * 3 + 2]!;
 }
 
 /** The price of the next upgrade of gate `g`'s tower, 0 when it has no tower or no upgrade is left. */
@@ -161,8 +164,7 @@ export function applyBuild(run: Run, p: number, input: Readonly<TickInput>): voi
     if (kind !== 0 && b.tower[g] === 0 && b.job[s] === BuildJob.None && atSite(run, s, hero.x, hero.y)) {
       const rule = towerRule(run, kind);
       if (player.gold >= rule.cost) start(run, s, kind, rule.cost, rule.seconds, p);
-    } else if (kind !== 0 && b.tower[g] !== 0 && b.job[s] === BuildJob.None && !hasUpgrade(run, g, kind) &&
-      atSite(run, s, hero.x, hero.y)) {
+    } else if (kind !== 0 && b.tower[g] !== 0 && b.job[s] === BuildJob.None && atSite(run, s, hero.x, hero.y)) {
       const price = upgradePrice(run, g);
       if (price > 0 && player.gold >= price) {
         start(run, s, BuildJob.Upgrade + kind, price, run.data.rules.build.upgrades.seconds, p);
@@ -211,7 +213,8 @@ export function updateBuild(run: Run): void {
       run.walls.hp[s] = run.walls.maxHp;
       b.repairsDone++;
     } else if (job >= BuildJob.Upgrade) {
-      b.towerUps[s - b.gates] = b.towerUps[s - b.gates]! | (1 << (job - BuildJob.Upgrade));
+      const k = (s - b.gates) * 3 + job - BuildJob.Upgrade - 1;
+      b.towerUps[k] = b.towerUps[k]! + 1;
     } else {
       b.tower[s - b.gates] = job;
       b.towerCooldown[s - b.gates] = 0;

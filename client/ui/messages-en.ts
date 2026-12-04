@@ -47,7 +47,7 @@ export const messagesEn = {
   "hud.upgrade.1": "Power",
   "hud.upgrade.2": "Speed",
   "hud.upgrade.special.1": "+1 projectile",
-  "hud.upgrade.special.2": "+3 chain jumps",
+  "hud.upgrade.special.2": "+2 chain jumps",
   "hud.upgrade.special.3": "Splash",
   "hud.gateBroken": "open",
   "hud.barricadeAttacked": "A barricade is under attack!",
