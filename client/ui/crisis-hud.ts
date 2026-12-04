@@ -1,5 +1,6 @@
 import {
-  CrisisKind, EventKind, obeliskSecondsLeft, ritualSecondsLeft, type Run, saboteursLeft, stonesLit, TICKS_PER_SECOND,
+  CrisisKind, EventKind, obeliskSecondsLeft, refugeesSaved, refugeesWalking, ritualSecondsLeft, type Run, saboteursLeft,
+  stonesLit, thievesLeft, TICKS_PER_SECOND,
 } from "../../sim";
 import type { Drop } from "../../meta";
 import type { Announcer } from "./announcer";
@@ -13,6 +14,7 @@ const WIN_INDEX = 99;
 const DONE_NAMES: Record<number, string> = {
   [CrisisKind.Ram]: "ram", [CrisisKind.Caravan]: "caravan", [CrisisKind.Saboteurs]: "saboteurs",
   [CrisisKind.Portal]: "portal", [CrisisKind.Ritual]: "ritual", [CrisisKind.Obelisk]: "obelisk",
+  [CrisisKind.Refugees]: "refugees", [CrisisKind.Nest]: "nest", [CrisisKind.Thieves]: "thieves",
 };
 
 function share(hp: number, max: number): number {
@@ -79,6 +81,12 @@ export class CrisisHud {
                 ? t(lang, "crisis.warn.ritual", { gate: this.gateName(lang, ramGate) })
                 : a === CrisisKind.Obelisk
                   ? t(lang, "crisis.warn.obelisk")
+                  : a === CrisisKind.Refugees
+                    ? t(lang, "crisis.warn.refugees", { gate: this.gateName(lang, ramGate) })
+                    : a === CrisisKind.Nest
+                      ? t(lang, "crisis.warn.nest", { gate: this.gateName(lang, ramGate) })
+                      : a === CrisisKind.Thieves
+                        ? t(lang, "crisis.warn.thieves", { gate: this.gateName(lang, ramGate) })
                 : t(lang, "crisis.warn.caravan", { gate: this.gateName(lang, caravanGate) });
       announcer.push(text, ticks, "crisis");
       return true;
@@ -103,6 +111,19 @@ export class CrisisHud {
       announcer.queue(line.text, NEWS_TICKS);
       onLoot?.(line.tone);
       return false;
+    }
+    if (kind === EventKind.CrisisStart && events.a[i] === CrisisKind.Thieves) {
+      announcer.push(t(lang, "crisis.start.thieves", { gate: this.gateName(lang, events.u[i]!) }), NEWS_TICKS, "crisis");
+      return true;
+    }
+    if (kind === EventKind.CrisisStep && events.a[i] === CrisisKind.Thieves) {
+      const gold = Math.round(events.v[i]! / Math.max(1, run.players.length));
+      announcer.push(t(lang, "crisis.step.thieves", { gold }), NEWS_TICKS, "crisis");
+      return true;
+    }
+    if (kind === EventKind.CrisisBlast && events.a[i] === CrisisKind.Thieves) {
+      announcer.push(t(lang, "crisis.escaped.thieves"), NEWS_TICKS, "");
+      return true;
     }
     if (kind === EventKind.CrisisStep) {
       announcer.push(t(lang, "crisis.step.obelisk", { n: events.u[i]!, all: events.v[i]! }), NEWS_TICKS, "crisis");
@@ -155,6 +176,17 @@ export class CrisisHud {
         n: stonesLit(run), all: c.stoneCount, seconds: Math.ceil(obeliskSecondsLeft(run)),
       }));
     }
+    if (c.refActive === 1) {
+      text = join(text, t(lang, "crisis.status.refugees", {
+        gate: this.gateName(lang, c.refGate), walking: refugeesWalking(run), saved: refugeesSaved(run),
+      }));
+    }
+    if (c.nestSlot >= 0 && e.alive[c.nestSlot] === 1) {
+      text = join(text, t(lang, "crisis.status.nest", {
+        gate: this.gateName(lang, c.nestGate), hp: share(e.hp[c.nestSlot]!, e.maxHp[c.nestSlot]!), broods: c.nestBroods,
+      }));
+    }
+    if (c.thieves.active === 1) text = join(text, t(lang, "crisis.status.thieves", { n: thievesLeft(run) }));
     if (run.tick < c.blessUntil) {
       text = join(text, t(lang, "crisis.status.blessing", { seconds: Math.ceil((c.blessUntil - run.tick) / TICKS_PER_SECOND) }));
     }

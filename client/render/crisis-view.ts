@@ -2,7 +2,10 @@ import {
   BoxGeometry, CylinderGeometry, Group, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, RingGeometry,
 } from "three/webgpu";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import { EventKind, OBELISK_STONES, ritualSecondsLeft, type Run, SABOTEUR_SLOTS, TICKS_PER_SECOND } from "../../sim";
+import {
+  EventKind, OBELISK_STONES, REFUGEE_SLOTS, RefugeeState, ritualSecondsLeft, type Run, SABOTEUR_SLOTS, THIEF_SLOTS,
+  TICKS_PER_SECOND,
+} from "../../sim";
 import type { RunView } from "../game/session";
 import { placed, size } from "./castle";
 import { SCENE_SCALE } from "./coords";
@@ -33,6 +36,11 @@ const AFFIX_POOL = 24;
 const STONE_COLOR = 0x9fb8ff;
 const STONE_LIT_COLOR = 0xffe27a;
 const STONE_RING = 120;
+/** Crisis step 7c: refugees (a small figure and a ring), the nest's ring, a mark under each thief. */
+const REFUGEE_COLOR = 0xf2efe6;
+const NEST_COLOR = 0x8a5a2a;
+const THIEF_COLOR = 0xffd23a;
+const NEST_RADIUS = 180;
 const RITUAL_RADIUS = 220;
 /** Ping colours by PingKind 1-6: Danger, Defend, Assist, On my way, Retreat, Repair. */
 const PING_COLORS = [0xff5a4f, 0x6fb4ff, 0xffd27a, 0x7fe08a, 0xc490ff, 0x9fe4ff];
@@ -72,6 +80,9 @@ export class CrisisView implements RunView {
   private readonly stones: Group[] = [];
   private readonly stoneFills: Mesh[] = [];
   private readonly stoneMaterials: MeshBasicNodeMaterial[] = [];
+  private readonly refugees: Group[] = [];
+  private readonly nest: Mesh;
+  private readonly thieves: Mesh[] = [];
   private readonly affixRings: Mesh[] = [];
   private readonly affixMaterials: MeshBasicNodeMaterial[] = [];
   private readonly pings: Group[] = [];
@@ -202,6 +213,39 @@ export class CrisisView implements RunView {
       this.stones.push(group);
       this.object.add(group);
     }
+    const villager = new CylinderGeometry(14 * s, 18 * s, 60 * s, 8);
+    this.geometries.push(villager);
+    const cloth = new MeshStandardNodeMaterial({ color: REFUGEE_COLOR, roughness: 0.9 });
+    const refugeeRing = new MeshBasicNodeMaterial({ color: REFUGEE_COLOR, transparent: true, opacity: 0.7, depthWrite: false });
+    const nestMaterial = new MeshBasicNodeMaterial({ color: NEST_COLOR, transparent: true, opacity: 0.8, depthWrite: false });
+    const thiefMaterial = new MeshBasicNodeMaterial({ color: THIEF_COLOR, transparent: true, opacity: 0.85, depthWrite: false });
+    this.materials.push(cloth, refugeeRing, nestMaterial, thiefMaterial);
+    for (let k = 0; k < REFUGEE_SLOTS; k++) {
+      const group = new Group();
+      const body = new Mesh(villager, cloth);
+      body.position.y = 30 * s;
+      body.castShadow = true;
+      const ring = new Mesh(thick, refugeeRing);
+      ring.scale.setScalar(32 * s);
+      ring.position.y = 0.06;
+      group.add(body, ring);
+      group.visible = false;
+      this.refugees.push(group);
+      this.object.add(group);
+    }
+    this.nest = new Mesh(thick, nestMaterial);
+    this.nest.scale.setScalar(NEST_RADIUS * s);
+    this.nest.position.y = 0.06;
+    this.nest.visible = false;
+    this.object.add(this.nest);
+    for (let k = 0; k < THIEF_SLOTS; k++) {
+      const mark = new Mesh(thick, thiefMaterial);
+      mark.scale.setScalar(45 * s);
+      mark.position.y = 0.06;
+      mark.visible = false;
+      this.thieves.push(mark);
+      this.object.add(mark);
+    }
     for (let k = 0; k < AFFIX_POOL; k++) {
       const material = new MeshBasicNodeMaterial({ color: AFFIX_COLORS[1], transparent: true, opacity: 0.75, depthWrite: false });
       this.affixMaterials.push(material);
@@ -311,6 +355,24 @@ export class CrisisView implements RunView {
       this.stoneMaterials[k]!.color.setHex(c.stoneLit[k] === 1 ? STONE_LIT_COLOR : STONE_COLOR);
       this.stoneFills[k]!.scale.setScalar(Math.max(0.05, c.stoneFill[k]!) * STONE_RING * s);
     }
+    for (let k = 0; k < REFUGEE_SLOTS; k++) {
+      const shown = c.refActive === 1 && k < c.refCount && c.refState[k] === RefugeeState.Walking;
+      this.refugees[k]!.visible = shown;
+      if (shown) this.refugees[k]!.position.set(c.refX[k]! * s, 0, -c.refY[k]! * s);
+    }
+    this.nest.visible = c.nestSlot >= 0;
+    if (c.nestSlot >= 0) this.nest.position.set(c.nestX * s, 0.06, -c.nestY * s);
+    const t = c.thieves;
+    let thief = 0;
+    for (let k = 0; k < t.count && t.active === 1; k++) {
+      const i = t.slots[k]!;
+      if (i < 0 || e.alive[i] === 0 || e.spawnTick[i] !== t.spawn[k]) continue;
+      const m = this.thieves[thief++]!;
+      m.visible = true;
+      m.position.x = (e.prevX[i]! + (e.x[i]! - e.prevX[i]!) * alpha) * s;
+      m.position.z = -(e.prevY[i]! + (e.y[i]! - e.prevY[i]!) * alpha) * s;
+    }
+    for (let k = thief; k < THIEF_SLOTS; k++) this.thieves[k]!.visible = false;
     let ring = 0;
     for (let i = 0; i < e.capacity && ring < AFFIX_POOL; i++) {
       const a = e.affix[i]!;

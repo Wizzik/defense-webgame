@@ -1,3 +1,4 @@
+import { workersCost, workersTime } from "./crisis-refugees";
 import type { GameData } from "../data/schema";
 import { TICKS_PER_SECOND } from "./constants";
 import { EventKind } from "./events";
@@ -92,7 +93,8 @@ export function repairPrice(run: Run, g: number): number {
   const { repair } = run.data.rules.build;
   const missing = missingShare(run, g);
   if (missing < repair.minMissing) return 0;
-  return Math.ceil(repair.cost * missing);
+  // workers saved from refugees (crisis step 7c) make repairs cheaper
+  return Math.ceil(repair.cost * missing * workersCost(run));
 }
 
 /** The price of a tower of `kind` (1-3). */
@@ -122,7 +124,7 @@ export function applyBuild(run: Run, p: number, input: Readonly<TickInput>): voi
     if (repair && b.job[g] === BuildJob.None && atSite(run, g, hero.x, hero.y)) {
       const price = repairPrice(run, g);
       if (price > 0 && player.gold >= price) {
-        const seconds = Math.max(1, run.data.rules.build.repair.seconds * missingShare(run, g));
+        const seconds = Math.max(1, run.data.rules.build.repair.seconds * missingShare(run, g) * workersTime(run));
         start(run, g, BuildJob.Repair, price, seconds, p);
       }
     }

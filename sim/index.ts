@@ -26,6 +26,8 @@ export { CrisisKind, CrisisState } from "./crises";
 export { SABOTEUR_SLOTS, saboteursLeft } from "./crisis-saboteurs";
 export { ritualSecondsLeft } from "./crisis-ritual";
 export { OBELISK_STONES, obeliskSecondsLeft, stonesLit } from "./crisis-obelisk";
+export { REFUGEE_SLOTS, RefugeeState, refugeesSaved, refugeesWalking } from "./crisis-refugees";
+export { THIEF_SLOTS, thievesLeft } from "./crisis-thieves";
 export { DirectorMode, DirectorState } from "./director";
 export { EventKind, EventLog } from "./events";
 export { PROJECTILE_CAPACITY, ProjectileStore, RETARGET_RANGE, updateProjectiles } from "./projectiles";

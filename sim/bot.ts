@@ -1,3 +1,5 @@
+import { CrisisRole } from "./enemies";
+import { nearestRefugee } from "./crisis-refugees";
 import { RARITIES, stormOf } from "../data/schema";
 import { poolAt } from "./fire-pools";
 import { sharedSlotRange, ULTIMATE_SLOT } from "./abilities/slots";
@@ -435,7 +437,8 @@ export function botInput(run: Run, out: TickInput): TickInput {
     if (tx * tx + ty * ty > stand * stand) return walkTo(run, out, crises.caravanX, crises.caravanY);
   }
 
-  // crisis step 7: a sortie to the portal's keeper or the ritualist (outside the wall): in co-op the last player, solo
+  // crisis steps 7 and 7c: a sortie (outside the wall) to the ritualist, a thief, a refugees' pursuer, the portal's keeper
+  // or the nest's mother: in co-op the last player, solo
   // when nothing is inside and the hero has SORTIE_HERO_HP of his hp; within reach it is the target
   const sortie = sortieTarget(run, threat >= 0 && isInside(run, enemies.x[threat], enemies.y[threat]));
   if (sortie >= 0) {
@@ -697,15 +700,48 @@ function axis(share: number): number {
   return share > AXIS_SHARE ? 1 : share < -AXIS_SHARE ? -1 : 0;
 }
 
-/** The portal's keeper or the ritualist the bot goes out for (crisis step 7), or -1. */
+/**
+ * The enemy the bot goes out for (crisis steps 7 and 7c), or -1: the ritualist, the nearest thief, the pursuer nearest
+ * to a walking refugee, the portal's keeper, the nest's mother (in that order).
+ */
 function sortieTarget(run: Run, busyInside: boolean): number {
   const c = run.crises;
-  const slot = c.ritualSlot >= 0 ? c.ritualSlot : c.portalSlot;
-  if (slot < 0 || run.enemies.alive[slot] === 0) return -1;
   const count = run.players.length;
-  if (count > 1) return run.current === count - 1 ? slot : -1;
   const hero = run.hero;
-  return !busyInside && hero.hp >= hero.stats.maxHp * SORTIE_HERO_HP ? slot : -1;
+  if (count > 1 ? run.current !== count - 1 : busyInside || hero.hp < hero.stats.maxHp * SORTIE_HERO_HP) return -1;
+  const e = run.enemies;
+  if (c.ritualSlot >= 0 && e.alive[c.ritualSlot] === 1) return c.ritualSlot;
+  if (c.thieves.active === 1) {
+    const thief = nearestOfRole(run, CrisisRole.Thief, hero.x, hero.y);
+    if (thief >= 0) return thief;
+  }
+  if (c.refActive === 1) {
+    const k = nearestRefugee(run, hero.x, hero.y);
+    if (k >= 0) {
+      const pursuer = nearestOfRole(run, CrisisRole.Pursuer, c.refX[k]!, c.refY[k]!);
+      if (pursuer >= 0) return pursuer;
+    }
+  }
+  if (c.portalSlot >= 0 && e.alive[c.portalSlot] === 1) return c.portalSlot;
+  if (c.nestSlot >= 0 && e.alive[c.nestSlot] === 1) return c.nestSlot;
+  return -1;
+}
+
+/** The living enemy of crisis role `role` nearest to (x, y), or -1. */
+function nearestOfRole(run: Run, role: number, x: number, y: number): number {
+  const e = run.enemies;
+  let best = -1;
+  let bestSq = Infinity;
+  for (let i = 0; i < e.capacity; i++) {
+    if (e.alive[i] === 0 || e.crisis[i] !== role) continue;
+    const dx = e.x[i]! - x;
+    const dy = e.y[i]! - y;
+    if (dx * dx + dy * dy < bestSq) {
+      bestSq = dx * dx + dy * dy;
+      best = i;
+    }
+  }
+  return best;
 }
 
 /** Is a saboteur of gate `g` still on the field (crisis step 7)? */

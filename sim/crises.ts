@@ -3,6 +3,9 @@ import { CrisisKind, gateDir, gateDirX as dirXOf, gateDirY as dirYOf, payAll } f
 import { startPortal, updatePortal } from "./crisis-portal";
 import { startRitual, updateRitual } from "./crisis-ritual";
 import { OBELISK_STONES, startObelisk, updateObelisk } from "./crisis-obelisk";
+import { REFUGEE_SLOTS, startRefugees, updateRefugees } from "./crisis-refugees";
+import { nestBusy, startNest, updateNest } from "./crisis-nest";
+import { startThieves, ThiefState, updateThieves } from "./crisis-thieves";
 import { followSaboteurs, SABOTEUR_SLOTS, startSaboteurs } from "./crisis-saboteurs";
 import { TICKS_PER_SECOND } from "./constants";
 import { enemyDamageScale, enemyHp } from "./difficulty";
@@ -16,6 +19,7 @@ export { CrisisKind } from "./crisis-common";
 const KIND_IDS = {
   caravan: CrisisKind.Caravan, ram: CrisisKind.Ram, choice: CrisisKind.Choice,
   saboteurs: CrisisKind.Saboteurs, portal: CrisisKind.Portal, ritual: CrisisKind.Ritual, obelisk: CrisisKind.Obelisk,
+  refugees: CrisisKind.Refugees, nest: CrisisKind.Nest, thieves: CrisisKind.Thieves,
 } as const;
 
 /** Gate indices of world 1 (map.castleWall.gates): north, east, west. A choice brings its two at east and west. */
@@ -105,7 +109,34 @@ export class CrisisState {
   readonly stoneLit = new Uint8Array(OBELISK_STONES);
   blessUntil = -1;
 
+  /** Refugees (crisis step 7c): 1 while any walks; their gate, places, hp and RefugeeState; 1 once workers came. */
+  refActive = 0;
+  refGate = -1;
+  refCount = 0;
+  readonly refX = new Float64Array(REFUGEE_SLOTS);
+  readonly refY = new Float64Array(REFUGEE_SLOTS);
+  readonly refHp = new Float64Array(REFUGEE_SLOTS);
+  readonly refState = new Uint8Array(REFUGEE_SLOTS);
+  workers = 0;
+
+  /** The nest (crisis step 7c): its mother's slot (-1 none), spawn tick, gate, place, broods and next brood's tick. */
+  nestSlot = -1;
+  nestSpawn = -1;
+  nestGate = -1;
+  nestX = 0;
+  nestY = 0;
+  nestBroods = 0;
+  nestNext = 0;
+
+  /** Thieves (crisis step 7c). */
+  readonly thieves = new ThiefState();
+
   /** Outcomes of the run (sim:run reports them). */
+  refugeesDone = 0;
+  refugeesFailed = 0;
+  nestsDone = 0;
+  thievesDone = 0;
+  thievesFailed = 0;
   obelisksDone = 0;
   obelisksFailed = 0;
   saboteursStopped = 0;
@@ -137,7 +168,7 @@ export class CrisisState {
 export function crisisBusy(run: Run): boolean {
   const c = run.crises;
   return c.pendingKind !== 0 || c.ramSlot >= 0 || c.caravanActive === 1 || c.sabActive === 1 || c.portalSlot >= 0 ||
-    c.ritualSlot >= 0 || c.obeliskActive === 1;
+    c.ritualSlot >= 0 || c.obeliskActive === 1 || c.refActive === 1 || nestBusy(run) || c.thieves.active === 1;
 }
 
 /**
@@ -201,6 +232,9 @@ function startCrisis(run: Run, kind: number, a: number, b: number): void {
   else if (kind === CrisisKind.Portal) startPortal(run, a);
   else if (kind === CrisisKind.Ritual) startRitual(run, a);
   else if (kind === CrisisKind.Obelisk) startObelisk(run);
+  else if (kind === CrisisKind.Refugees) startRefugees(run, a);
+  else if (kind === CrisisKind.Nest) startNest(run, a);
+  else if (kind === CrisisKind.Thieves) startThieves(run, a);
   else {
     if (a >= 0 && c.ramSlot < 0) spawnRam(run, a);
     if (b >= 0 && c.caravanActive === 0) startCaravan(run, b);
@@ -214,6 +248,9 @@ function followCrises(run: Run): void {
   updatePortal(run);
   updateRitual(run);
   updateObelisk(run);
+  updateRefugees(run);
+  updateNest(run);
+  updateThieves(run);
 }
 
 /**
@@ -254,20 +291,27 @@ function pickKind(run: Run): number {
   }
   let total = 0;
   for (let k = 0; k < c.poolKinds.length; k++) {
-    if (now >= c.poolFrom[k]! && c.poolKinds[k] !== c.lastKind) total += c.poolWeights[k]!;
+    if (allowed(run, k)) total += c.poolWeights[k]!;
   }
   if (total <= 0) return CrisisKind.None;
   let roll = run.rng.next() * total;
   for (let k = 0; k < c.poolKinds.length; k++) {
-    if (now < c.poolFrom[k]! || c.poolKinds[k] === c.lastKind) continue;
+    if (!allowed(run, k)) continue;
     roll -= c.poolWeights[k]!;
     if (roll < 0) return c.poolKinds[k]!;
   }
   // rounding: the last allowed kind
   for (let k = c.poolKinds.length - 1; k >= 0; k--) {
-    if (now >= c.poolFrom[k]! && c.poolKinds[k] !== c.lastKind) return c.poolKinds[k]!;
+    if (allowed(run, k)) return c.poolKinds[k]!;
   }
   return CrisisKind.None;
+}
+
+/** May pool row `k` come now: its time came, not the last kind again, not a second nest while one stands? */
+function allowed(run: Run, k: number): boolean {
+  const c = run.crises;
+  const kind = c.poolKinds[k]!;
+  return run.tick >= c.poolFrom[k]! && kind !== c.lastKind && !(kind === CrisisKind.Nest && c.nestSlot >= 0);
 }
 
 function drawGates(run: Run, kind: number): void {
@@ -277,7 +321,10 @@ function drawGates(run: Run, kind: number): void {
     const ramEast = run.rng.next() < 0.5;
     c.warnedRamGate = ramEast ? EAST : WEST;
     c.warnedCaravanGate = ramEast ? WEST : EAST;
-  } else if (kind === CrisisKind.Ram || kind === CrisisKind.Portal || kind === CrisisKind.Ritual) {
+  } else if (
+    kind === CrisisKind.Ram || kind === CrisisKind.Portal || kind === CrisisKind.Ritual || kind === CrisisKind.Refugees ||
+    kind === CrisisKind.Nest || kind === CrisisKind.Thieves
+  ) {
     c.warnedRamGate = run.rng.int(gates);
   } else if (kind === CrisisKind.Saboteurs) {
     c.warnedRamGate = run.rng.int(gates);

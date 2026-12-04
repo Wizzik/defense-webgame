@@ -6,7 +6,7 @@ import { groundSpeedScale,
   type ChestOffer, chestPrice, debugDropHeart, debugGrantGold, debugGrantXp, debugSetAbilityLevel, debugSpawnEach, debugSpawnOrb,
   debugWear, killEnemy, recomputeGear, Rng, rollItem, wearRolled, learnAbility, OrbKind, debugHazard, hazardPending,
   type Run,
-  EMPTY_ITEM, itemStatAt, MAX_ROWS, ROLLED_ITEM, SLOT_IDS, type SlotId, slotTypeOf, TICKS_PER_SECOND, CrisisKind, saboteursLeft,
+  EMPTY_ITEM, itemStatAt, MAX_ROWS, ROLLED_ITEM, SLOT_IDS, type SlotId, slotTypeOf, TICKS_PER_SECOND, CrisisKind, saboteursLeft, thievesLeft,
 } from "../../sim";
 import { enemyName } from "../ui/boss-name";
 import { latestBoss, runPhase } from "./boss";
@@ -26,10 +26,11 @@ let shownOffer: ChestOffer | null = null;
 
 /** Read by the e2e tests; refreshed every frame. */
 /** Crisis names for `debug.crisis` (crisis steps 5 and 7). */
-type CrisisName = "caravan" | "ram" | "choice" | "saboteurs" | "portal" | "ritual" | "obelisk";
+type CrisisName = "caravan" | "ram" | "choice" | "saboteurs" | "portal" | "ritual" | "obelisk" | "refugees" | "nest" | "thieves";
 const CRISIS_KINDS: Record<CrisisName, number> = {
   caravan: CrisisKind.Caravan, ram: CrisisKind.Ram, choice: CrisisKind.Choice,
   saboteurs: CrisisKind.Saboteurs, portal: CrisisKind.Portal, ritual: CrisisKind.Ritual, obelisk: CrisisKind.Obelisk,
+  refugees: CrisisKind.Refugees, nest: CrisisKind.Nest, thieves: CrisisKind.Thieves,
 };
 
 export interface GameSnapshot {
@@ -57,6 +58,8 @@ export interface GameSnapshot {
     saboteurs: number; portalGate: number; ritualGate: number; done: number;
     /** Crisis step 7b: the obelisk's stones (1 lit) while it waits, and whether its blessing runs. */
     stones: number[]; blessed: boolean;
+    /** Crisis step 7c: the refugees' and the nest's gate (-1 none), thieves still running. */
+    refugeeGate: number; nestGate: number; thieves: number;
   };
   enemies: number;
   /** How many different enemy types are alive. */
@@ -224,6 +227,7 @@ export function publishSnapshot(backend: Backend, gpu: GpuInfo): GameSnapshot {
     crisis: {
       ramGate: -1, caravanGate: -1, caravanHp: 0, escorted: false, saved: 0, killed: 0, saboteurs: 0, portalGate: -1,
       ritualGate: -1, done: 0, stones: [], blessed: false,
+      refugeeGate: -1, nestGate: -1, thieves: 0,
     }, enemies: 0, enemyTypes: 0,
     hero: "", heroX: 0, heroY: 0, abilityLevels: [], abilityCooldowns: [], abilityIds: [], ultimateAuto: true, allies: 0,
     projectiles: 0, packArrows: 0, charging: 0, phase: 1, boss: null, slams: 0,
@@ -427,7 +431,9 @@ export function updateSnapshot(snapshot: GameSnapshot, run: Run | null, menuOpen
     saboteurs: c.sabActive === 1 ? saboteursLeft(run) : 0, portalGate: c.portalGate, ritualGate: c.ritualGate,
     stones: c.obeliskActive === 1 ? Array.from(c.stoneLit.subarray(0, c.stoneCount)) : [],
     blessed: run.tick < c.blessUntil,
-    done: c.ramsKilled + c.caravansSaved + c.saboteursStopped + c.portalsClosed + c.ritualsStopped + c.obelisksDone,
+    refugeeGate: c.refActive === 1 ? c.refGate : -1, nestGate: c.nestGate, thieves: c.thieves.active === 1 ? thievesLeft(run) : 0,
+    done: c.ramsKilled + c.caravansSaved + c.saboteursStopped + c.portalsClosed + c.ritualsStopped + c.obelisksDone +
+      c.refugeesDone + c.nestsDone + c.thievesDone,
   };
   snapshot.enemies = run.enemies.aliveCount;
   snapshot.enemyTypes = countTypes(run);

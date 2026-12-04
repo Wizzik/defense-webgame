@@ -9,7 +9,7 @@ function slotCount(types: readonly SlotType[]): number {
 }
 
 /** The kinds of a crisis (sim/crises.ts CrisisKind). */
-const crisisKind = z.enum(["ram", "caravan", "choice", "saboteurs", "portal", "ritual", "obelisk"]);
+const crisisKind = z.enum(["ram", "caravan", "choice", "saboteurs", "portal", "ritual", "obelisk", "refugees", "nest", "thieves"]);
 
 export const PointSchema = z.object({ x: z.number(), y: z.number() }).strict();
 export type Point = z.infer<typeof PointSchema>;
@@ -179,6 +179,30 @@ export const RulesSchema = z.object({
     obelisk: z.object({
       distance: positive, range: positive, seconds: positive, limitSeconds: positive, guards: z.number().int().min(0),
       gold: nonNegative, blessSeconds: positive, damage: positive, barricadeTaken: positive,
+    }).strict().optional(),
+    /** Crisis step 7c (sim/crisis-refugees.ts): `count` refugees at `distance` walk at `speed` to the gate, safe within
+     *  `arriveRange`, each of `hp`; `pursuers.packs` x `pursuers.size` heavies `pursuers.behind` farther out chase them;
+     *  `gold` per saved one to every player; `minSaved` saved: done, and repairs cost x `workers.cost`, take x
+     *  `workers.time` for the rest of the run. */
+    refugees: z.object({
+      count: z.number().int().min(1).max(8), distance: positive, speed: positive, hp: positive, arriveRange: positive,
+      gold: nonNegative, minSaved: z.number().int().min(1),
+      pursuers: z.object({ packs: z.number().int().min(0), size: z.number().int().min(1), behind: nonNegative }).strict(),
+      workers: z.object({ cost: positive, time: positive }).strict(),
+    }).strict().optional(),
+    /** sim/crisis-nest.ts: a standing mother at `distance` with `hpScale`, `guards`; `brood` hunters after
+     *  `firstSeconds`, each brood `fasterSeconds` sooner down to `fastestSeconds`; holds other crises back
+     *  `busySeconds`; killed: `gold` to every player. */
+    nest: z.object({
+      distance: positive, hpScale: positive, guards: z.number().int().min(0), brood: z.number().int().min(1),
+      firstSeconds: positive, fasterSeconds: nonNegative, fastestSeconds: positive, busySeconds: nonNegative,
+      gold: nonNegative,
+    }).strict().optional(),
+    /** sim/crisis-thieves.ts: steal `share` of every player's gold (at most `most`); `count` carriers (hp x `hpScale`,
+     *  walking x `speedScale`) run from `from` to `escape` on a gate's axis; each caught gives its part back x `bonus`. */
+    thieves: z.object({
+      count: z.number().int().min(1).max(8), share: z.number().min(0).max(1), most: nonNegative, from: positive,
+      escape: positive, hpScale: positive, speedScale: positive, bonus: nonNegative,
     }).strict().optional(),
   }).strict().optional(),
   /**

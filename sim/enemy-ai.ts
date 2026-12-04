@@ -3,6 +3,11 @@ import { TICK_SECONDS, TICKS_PER_SECOND } from "./constants";
 import { Action, CrisisRole, Role } from "./enemies";
 import { damageCaravan } from "./crises";
 import { saboteurBlast } from "./crisis-saboteurs";
+import { damageRefugee, nearestRefugee } from "./crisis-refugees";
+import { thiefEscape } from "./crisis-thieves";
+
+/** A refugee's size for the pursuers' reach (crisis step 7c). */
+const REFUGEE_RADIUS = 25;
 import { affixHeal, affixWalk } from "./elite-affixes";
 import { attackDelayTicks, bloodlustDamageScale, bloodlustSpeedScale, updateBloodlust } from "./enemy-bloodlust";
 import { slowHero } from "./hero-snares";
@@ -70,6 +75,7 @@ export function updateEnemies(run: Run): void {
     const crisis = e.crisis[i];
     if (crisis === CrisisRole.Ram) walk *= rules.crises!.ram.speedScale;
     else if (crisis === CrisisRole.Saboteur) walk *= rules.crises!.saboteurs!.speedScale;
+    else if (crisis === CrisisRole.Thief) walk *= rules.crises!.thieves!.speedScale;
     else if (crisis === CrisisRole.Keeper || crisis === CrisisRole.Ritualist) walk = 0;
     walk *= groundSpeedScale(run.map, x, y) * weatherScale * affixWalk(run, i);
     if (e.slowTicks[i] > 0) {
@@ -119,6 +125,8 @@ export function updateEnemies(run: Run): void {
       // Crises (crisis step 5, sim/crises.ts): the ram goes only for its gate's barricade (the castle once it is
       // broken); a raider goes for the caravan unless a hero pulled it (aggro).
       let caravan = false;
+      let refugee = -1;
+      let thief = false;
       if (crisis === CrisisRole.Ram) {
         targetsHero = false;
         cancelCharge(run, i);
@@ -133,6 +141,16 @@ export function updateEnemies(run: Run): void {
       } else if (crisis === CrisisRole.Raider && run.crises.caravanActive === 1 && !targetsHero) {
         caravan = true;
         barricade = -1;
+      } else if (crisis === CrisisRole.Pursuer && !targetsHero) {
+        // crisis step 7c: a pursuer goes for the nearest walking refugee (a hero pulls it as usual)
+        refugee = nearestRefugee(run, x, y);
+        if (refugee >= 0) barricade = -1;
+      } else if (crisis === CrisisRole.Thief) {
+        // a thief runs off with the gold and ignores the heroes
+        targetsHero = false;
+        cancelCharge(run, i);
+        barricade = -1;
+        thief = true;
       }
       // a strike from afar and a slam come before a charge and never start in the middle of one
       const free = e.chargeState[i] === Charge.None;
@@ -165,6 +183,14 @@ export function updateEnemies(run: Run): void {
           tx = run.crises.caravanX;
           ty = run.crises.caravanY;
           targetRadius = rules.crises!.caravan.radius;
+        } else if (refugee >= 0) {
+          tx = run.crises.refX[refugee]!;
+          ty = run.crises.refY[refugee]!;
+          targetRadius = REFUGEE_RADIUS;
+        } else if (thief) {
+          tx = run.crises.thieves.goalX;
+          ty = run.crises.thieves.goalY;
+          targetRadius = 0;
         } else {
           targetRadius = castle.radius;
         }
@@ -185,6 +211,18 @@ export function updateEnemies(run: Run): void {
             raw *= auraDamageScale(run, i) * bloodlustDamageScale(run, i);
             if (crisis === CrisisRole.Saboteur) {
               saboteurBlast(run, i, barricade);
+              continue;
+            }
+            if (thief) {
+              thiefEscape(run, i);
+              continue;
+            }
+            if (refugee >= 0 && !targetsHero) {
+              damageRefugee(run, refugee, raw);
+              e.attackCooldown[i] = attackDelayTicks(run, i);
+              e.lastAttackTick[i] = run.tick;
+              e.facingX[i] = ux;
+              e.facingY[i] = uy;
               continue;
             }
             if (targetsHero) {
