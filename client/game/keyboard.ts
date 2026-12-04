@@ -18,6 +18,12 @@ const TOWER_KEYS: Readonly<Record<string, number>> = {
   KeyV: towerBits(TowerKind.Ballista),
 };
 const TOWER_MASK = towerBits(3);
+/** Crisis step 5: hold G and press 1-6 for a ping (Danger, Defend, Assist, On my way, Retreat, Repair); G alone: Danger. */
+const PING_KEY = "KeyG";
+const PING_DIGITS: Readonly<Record<string, number>> = {
+  Digit1: 1, Digit2: 2, Digit3: 3, Digit4: 4, Digit5: 5, Digit6: 6,
+  Numpad1: 1, Numpad2: 2, Numpad3: 3, Numpad4: 4, Numpad5: 5, Numpad6: 6,
+};
 const MOVE_KEYS = new Set([...LEFT, ...RIGHT, ...UP, ...DOWN]);
 
 type KeyTarget = Pick<EventTarget, "addEventListener" | "removeEventListener">;
@@ -32,8 +38,8 @@ function targetsControl(event: Event): boolean {
 }
 
 /**
- * Held movement keys (WASD and arrows), the action keys R, T, Space, F and E (repair) and the tower keys Z, X and V,
- * by `event.code`, so any keyboard
+ * Held movement keys (WASD and arrows), the action keys R, T, Space, F and E (repair), the tower keys Z, X and V and
+ * the pings (hold G, then 1-6; G alone is Danger), by `event.code`, so any keyboard
  * layout works. An action key counts once per press; holding it does not repeat.
  */
 export class Keyboard {
@@ -41,8 +47,29 @@ export class Keyboard {
   private readonly held = new Set<string>();
   /** Action bits pressed since the last `read`. */
   private pending = 0;
+  /** The ping of the last press (a PingKind), sent with the next read; G held, and whether a digit was used. */
+  private pendingPing = 0;
+  private pingHeld = false;
+  private pingUsed = false;
+  /** True while G is held: the HUD shows the ping list. */
+  get pingMenu(): boolean {
+    return this.pingHeld;
+  }
   private readonly onKeyDown = (event: Event): void => {
     const { code, repeat } = event as KeyboardEvent;
+    if (code === PING_KEY || (this.pingHeld && PING_DIGITS[code] !== undefined)) {
+      if (targetsControl(event)) return;
+      event.preventDefault();
+      if (repeat) return;
+      if (code === PING_KEY) {
+        this.pingHeld = true;
+        this.pingUsed = false;
+      } else {
+        this.pendingPing = PING_DIGITS[code]!;
+        this.pingUsed = true;
+      }
+      return;
+    }
     const action = ACTION_KEYS[code];
     const tower = TOWER_KEYS[code];
     if (!MOVE_KEYS.has(code) && action === undefined && tower === undefined) return;
@@ -60,7 +87,12 @@ export class Keyboard {
     this.held.add(code);
   };
   private readonly onKeyUp = (event: Event): void => {
-    this.held.delete((event as KeyboardEvent).code);
+    const { code } = event as KeyboardEvent;
+    if (code === PING_KEY && this.pingHeld) {
+      if (!this.pingUsed) this.pendingPing = 1;
+      this.pingHeld = false;
+    }
+    this.held.delete(code);
   };
   /** The pointer in normalized device coordinates (the window is the canvas); the centre until it moves. */
   private ndcX = 0;
@@ -77,6 +109,8 @@ export class Keyboard {
   private readonly onBlur = (): void => {
     this.held.clear();
     this.pending = 0;
+    this.pendingPing = 0;
+    this.pingHeld = false;
   };
 
   constructor(target: KeyTarget) {
@@ -93,7 +127,11 @@ export class Keyboard {
     out.moveY = this.axis(UP) - this.axis(DOWN);
     out.actions = this.pending;
     this.pending = 0;
-    const aim = (out.actions & InputAction.Blink) !== 0 && this.aimAt ? this.aimAt(this.ndcX, this.ndcY) : null;
+    // a ping waits while a blink is sent (both use the aim)
+    const blink = (out.actions & InputAction.Blink) !== 0;
+    out.ping = blink ? 0 : this.pendingPing;
+    if (!blink) this.pendingPing = 0;
+    const aim = (blink || out.ping > 0) && this.aimAt ? this.aimAt(this.ndcX, this.ndcY) : null;
     out.aimX = aim ? Math.round(aim.x) : undefined;
     out.aimY = aim ? Math.round(aim.y) : undefined;
   }
@@ -105,6 +143,8 @@ export class Keyboard {
     this.target.removeEventListener("pointermove", this.onPointerMove);
     this.held.clear();
     this.pending = 0;
+    this.pendingPing = 0;
+    this.pingHeld = false;
   }
 
   private axis(codes: string[]): number {

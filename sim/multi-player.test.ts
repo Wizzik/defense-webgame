@@ -52,6 +52,8 @@ describe("a run with several players", () => {
 
   it("casts the second player's spells and gives his wards to him", () => {
     const run = twoPlayers(5, 6);
+    // outside the north gate of the big ring (crisis step 5): inside it no enemy reaches a hero in the first 30 s
+    for (const player of run.players) player.hero.y = player.hero.prevY = 1900;
     const shaman = run.players[1]!;
     let cast = false;
     let owned = 0;

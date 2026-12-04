@@ -570,8 +570,11 @@ describe("world maps", () => {
       for (const [gx, gy] of ring.gates) {
         expect(Math.abs(Math.hypot(gx - cx, gy - cy) - ring.radius), w.id).toBeLessThan(2);
         const near = ends.map(([x, y]) => Math.hypot(x - gx, y - gy)).sort((a, b) => a - b);
-        expect(near[0]!, `${w.id} gate ${gx},${gy}`).toBeGreaterThan(ring.gateWidth / 2 - 5);
-        expect(near[1]!, `${w.id} gate ${gx},${gy}`).toBeLessThan(ring.gateWidth / 2 + 5);
+        // the gate's two wall ends sit on the ring, gateWidth apart along the chord (crisis step 8b: 900 wide)
+        const half = ring.gateWidth / 2;
+        const end = Math.hypot(half, ring.radius - Math.sqrt(ring.radius * ring.radius - half * half));
+        expect(near[0]!, `${w.id} gate ${gx},${gy}`).toBeGreaterThan(end - 5);
+        expect(near[1]!, `${w.id} gate ${gx},${gy}`).toBeLessThan(end + 5);
       }
     }
   });
@@ -593,7 +596,7 @@ describe("world maps", () => {
     }
   });
 
-  it("the gaps between neighbouring feature segments that share no end are gates 200-410 wide", () => {
+  it("the gaps between neighbouring feature segments that share no end are gates 200-410 wide (the ring wall's gateWidth)", () => {
     for (const w of worlds) {
       const segs = w.map.feature.segments;
       for (let i = 0; i + 1 < segs.length; i++) {
@@ -601,6 +604,12 @@ describe("world maps", () => {
         if (onCastleWall(w, a) !== onCastleWall(w, b)) continue;
         const gap = Math.hypot(b[0] - a[2], b[1] - a[3]);
         if (gap === 0) continue;
+        // a gate of the castle's ring wall is gateWidth wide (crisis step 8b, Petr: 3x wider); other gaps 200-410
+        const ring = w.map.castleWall;
+        if (ring !== undefined && onCastleWall(w, a)) {
+          expect(Math.abs(gap - ring.gateWidth), `${w.id} gate ${i}`).toBeLessThan(10);
+          continue;
+        }
         expect(gap, `${w.id} gate ${i}`).toBeGreaterThanOrEqual(200);
         expect(gap, `${w.id} gate ${i}`).toBeLessThanOrEqual(410);
       }

@@ -44,9 +44,9 @@ export const WorldMapSchema = z.object({
     radius: positive,
     gateWidth: positive,
     gates: z.array(Point).min(1),
-    /** One tower spot per gate, in the order of `gates` (crisis step 4, rules.build). */
+    /** The tower spots (crisis step 4, rules.build; step 8c: on the diagonals between the gates, any count). */
     towerSpots: z.array(Point).min(1),
-  }).strict().refine((w) => w.towerSpots.length === w.gates.length, { message: "one tower spot per gate" }).optional(),
+  }).strict().optional(),
   /** Zones kept free of islands. */
   clear: z.object({
     castle: positive,

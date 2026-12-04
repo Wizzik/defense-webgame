@@ -29,6 +29,10 @@ export interface RunSummary {
   /** Crisis step 4: towers standing at the end and repairs finished. */
   towers: number;
   repairs: number;
+  /** Crisis step 5: "rams killed/come, caravans saved/come" when any crisis came. */
+  crises?: string;
+  /** Crisis step 6: the director's share of time in build / peak / relax, "62/24/14". */
+  director?: string;
   heroHp: number;
   heroMaxHp: number;
   /** Lowest hero hp / max hp seen during the run, in whole percent. */
@@ -155,6 +159,8 @@ export function playBot(
     gatesOpen: run.walls.hp.filter((hp) => hp <= 0).length,
     towers: run.build.tower.filter((kind) => kind !== 0).length,
     repairs: run.build.repairsDone,
+    ...crisisLine(run),
+    ...directorLine(run),
     heroHp: Math.max(0, Math.round(run.hero.hp)),
     heroMaxHp: Math.round(run.hero.stats.maxHp),
     minHeroHpPercent: Math.max(0, Math.round(lowest * 100)),
@@ -208,6 +214,8 @@ export function formatSummary(s: RunSummary): string {
   return (
     `${s.hero} seed ${s.seed}: ${outcome} at ${m}:${sec}, kills ${s.kills}, spawned ${s.spawned}, level ${s.level}, ` +
     `castle ${s.castleHpPercent}%, inside peak ${s.insidePeak}, gates open ${s.gatesOpen}, towers ${s.towers}, repairs ${s.repairs}, hero ${s.heroHp}/${s.heroMaxHp}, hero low ${s.minHeroHpPercent}%, chests ${s.chests}, gold ${s.gold}` +
+    (s.crises ? `, crises: ${s.crises}` : "") +
+    (s.director ? `, director ${s.director}` : "") +
     (bosses ? `, bosses: ${bosses}` : "") +
     (s.enraged ? ", enraged" : "")
   );
@@ -478,4 +486,32 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) main();
 function weatherEffect(data: GameData, world: number): { effect?: "sand" | "snow" } {
   const h = data.worlds[world - 1]!.hazard;
   return h.kind === "weather" ? { effect: h.effect } : {};
+}
+
+/** Crisis steps 5 and 7: the crises' outcomes (done / came per kind), or nothing when none came. */
+function crisisLine(run: Run): { crises?: string } {
+  const c = run.crises;
+  const parts: string[] = [];
+  const add = (name: string, done: number, failed: number, running: number): void => {
+    if (done + failed + running > 0) parts.push(`${name} ${done}/${done + failed + running}`);
+  };
+  add("rams", c.ramsKilled, c.ramsLost, c.ramSlot >= 0 ? 1 : 0);
+  add("caravans", c.caravansSaved, c.caravansLost, c.caravanActive);
+  add("saboteurs", c.saboteursStopped, c.saboteursFailed, c.sabActive);
+  add("portals", c.portalsClosed, c.portalsFailed, c.portalSlot >= 0 ? 1 : 0);
+  add("rituals", c.ritualsStopped, c.ritualsFailed, c.ritualSlot >= 0 ? 1 : 0);
+  add("obelisks", c.obelisksDone, c.obelisksFailed, c.obeliskActive);
+  add("refugees", c.refugeesDone, c.refugeesFailed, c.refActive);
+  add("nests", c.nestsDone, 0, c.nestSlot >= 0 ? 1 : 0);
+  add("thieves", c.thievesDone, c.thievesFailed, c.thieves.active);
+  return parts.length === 0 ? {} : { crises: parts.join(", ") };
+}
+
+/** Crisis step 6: percent of the run's seconds in build / peak / relax, or nothing without a director. */
+function directorLine(run: Run): { director?: string } {
+  const s = run.director.seconds;
+  const total = s[0]! + s[1]! + s[2]!;
+  if (total === 0) return {};
+  const pct = (n: number): number => Math.round((n / total) * 100);
+  return { director: `${pct(s[0]!)}/${pct(s[1]!)}/${pct(s[2]!)}` };
 }

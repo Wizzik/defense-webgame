@@ -1,7 +1,15 @@
 import { z } from "zod";
 import { LocalizedText, Slug } from "./common";
 import { FactionId } from "./enemy";
-import { EffectSchema, RaritySchema } from "./item";
+import { EffectSchema, RaritySchema, SlotTypeSchema, type SlotType } from "./item";
+
+/** Gear slots of these item types (a ring and a trinket have two slots each). */
+function slotCount(types: readonly SlotType[]): number {
+  return new Set(types).size + (types.includes("ring") ? 1 : 0) + (types.includes("trinket") ? 1 : 0);
+}
+
+/** The kinds of a crisis (sim/crises.ts CrisisKind). */
+const crisisKind = z.enum(["ram", "caravan", "choice", "saboteurs", "portal", "ritual", "obelisk", "refugees", "nest", "thieves"]);
 
 export const PointSchema = z.object({ x: z.number(), y: z.number() }).strict();
 export type Point = z.infer<typeof PointSchema>;
@@ -30,6 +38,9 @@ const DifficultyLevelSchema = z.object({
     elites: z.number().int().min(0),
     heavies: z.number().int().min(0),
   }).strict().refine((r) => r.elites + r.heavies > 0, "needs at least one unit")),
+  /** Crisis step 7: the director's rules of this difficulty (sim/director.ts): elite affixes always (not only in a
+   *  dominant peak), peaks `peakScale` x longer, boss modifiers always (not only with high gear). Missing: none. */
+  director: z.object({ affixesAlways: z.boolean(), peakScale: positive, bossModifiers: z.boolean() }).strict().optional(),
 }).strict();
 
 export const RulesSchema = z.object({
@@ -96,6 +107,17 @@ export const RulesSchema = z.object({
     decayAfterSeconds: nonNegative,
     decayPerSecond: nonNegative,
     repair: z.object({ cost: positive, seconds: positive, minMissing: z.number().gt(0).max(1) }).strict(),
+    /** Crisis step 8: at a built tower the tower keys buy an upgrade level (1 power: damage + `power` a level; 2 speed:
+     *  shots + `speed` faster a level; 3 special a level: Frost + `frostTargets` targets, Lightning + `lightningJumps`
+     *  jumps, Ballista `splash` (radius / share at level 1, + `radiusPerLevel` / `sharePerLevel` a further level)), at
+     *  most `max` levels a tower in all (Petr: 5); the n-th costs `cost[n]` and takes `seconds` like a build job. */
+    upgrades: z.object({
+      max: z.number().int().min(0).max(9), cost: z.array(positive).min(1), seconds: positive, power: positive,
+      speed: positive, frostTargets: z.number().int().min(1).max(3), lightningJumps: z.number().int().min(0),
+      splash: z.object({
+        radius: positive, share: z.number().gt(0).max(1), radiusPerLevel: nonNegative, sharePerLevel: nonNegative,
+      }).strict(),
+    }).strict(),
     towers: z.object({
       frost: z.object({
         cost: positive, seconds: positive, range: positive, everySeconds: positive, damage: nonNegative,
@@ -110,6 +132,138 @@ export const RulesSchema = z.object({
       }).strict(),
     }).strict(),
   }).strict(),
+  /**
+   * Crises (crisis steps 5 and 7, sim/crises.ts; plans 2026-12-04-crisis-step-5-crises.md and -step-7-), only in a
+   * world with a ring wall. The director picks them (step 7): with nothing on its way or on the field, from
+   * `firstSeconds` to `lastSeconds` and `gapSeconds` after the last start, one comes in a peak or once `overdueSeconds`
+   * passed since the last start; the first pick after `choiceSeconds` is the choice (a ram and a caravan at once on
+   * opposite gates, once a run), else a kind of `pool` by `weight` from its `fromSeconds`, never the last kind again.
+   * `schedule` (tests, debug) replaces the pool by fixed times. Each is announced `warnSeconds` ahead. ram: the faction's elite with `hpScale` x its hp walking at `speedScale` to one gate, a hit on
+   * its barricade of `hit` every `everySeconds`, with `escorts` heavies; killed it pays `gold` to every player.
+   * caravan: a cart of `hp` at `distance` from the castle on its gate's axis; it rolls to the gate at `speed` while a
+   * living hero is within `escortRange`; saved within `arriveRange` of the gate's centre it pays `gold` to every
+   * player; lost at 0 hp or after `leaveSeconds`. Raiders: `raiders.packs` packs of `raiders.size` heavies, every
+   * `raiders.everySeconds` from the start, at `raiders.angle` degrees to either side of the cart on its circle.
+   * Missing: no crises.
+   */
+  crises: z.object({
+    warnSeconds: positive,
+    schedule: z.array(z.object({ atSeconds: positive, kind: crisisKind }).strict()).optional(),
+    firstSeconds: nonNegative,
+    gapSeconds: nonNegative,
+    overdueSeconds: positive,
+    lastSeconds: positive,
+    choiceSeconds: positive,
+    pool: z.array(z.object({ kind: crisisKind.exclude(["choice"]), weight: positive, fromSeconds: nonNegative }).strict()),
+    ram: z.object({
+      hpScale: positive, speedScale: positive, hit: positive, everySeconds: positive,
+      escorts: z.number().int().min(0), gold: nonNegative,
+    }).strict(),
+    caravan: z.object({
+      hp: positive, distance: positive, speed: positive, escortRange: positive, arriveRange: positive,
+      leaveSeconds: positive, gold: nonNegative, radius: positive,
+      raiders: z.object({
+        packs: z.number().int().min(0), size: z.number().int().min(1), everySeconds: positive, angle: positive,
+      }).strict(),
+    }).strict(),
+    /** Crisis step 7 (sim/crisis-saboteurs.ts): `group` per gate, hp and walking x `hpScale` / `speedScale`; a blast
+     *  takes `blast` of a barricade's max hp or `castleBlast` from the castle; none blew up: `gold` to every player. */
+    saboteurs: z.object({
+      group: z.number().int().min(1).max(6), hpScale: positive, speedScale: positive, blast: positive,
+      castleBlast: nonNegative, gold: nonNegative,
+    }).strict().optional(),
+    /** sim/crisis-portal.ts: the keeper at `distance` with `hpScale`, `guards`; a pack of `packBase` + `packGrowth` x
+     *  the packs before every `everySeconds`; it closes after `leaveSeconds`; killed: `gold` to every player. */
+    portal: z.object({
+      distance: positive, hpScale: positive, guards: z.number().int().min(0), everySeconds: positive,
+      packBase: z.number().int().min(1), packGrowth: z.number().int().min(0), leaveSeconds: positive, gold: nonNegative,
+    }).strict().optional(),
+    /** sim/crisis-ritual.ts: the ritualist at `distance` with `hpScale`, `guards` for `seconds`; then `risen` rise
+     *  `riseRadius` from the castle; killed in time: `gold` to every player. */
+    ritual: z.object({
+      distance: positive, hpScale: positive, guards: z.number().int().min(0), seconds: positive,
+      risen: z.number().int().min(0), riseRadius: positive, gold: nonNegative,
+    }).strict().optional(),
+    /** Crisis step 7b (sim/crisis-obelisk.ts): rune stones at `distance` on the gates' axes, each filled in `seconds`
+     *  by a hero within `range`, calling `guards` heavies when lit; all lit within `limitSeconds`: `gold` to every
+     *  player and for `blessSeconds` hero damage x `damage`, barricades take x `barricadeTaken`. */
+    obelisk: z.object({
+      distance: positive, range: positive, seconds: positive, limitSeconds: positive, guards: z.number().int().min(0),
+      gold: nonNegative, blessSeconds: positive, damage: positive, barricadeTaken: positive,
+    }).strict().optional(),
+    /** Crisis step 7c (sim/crisis-refugees.ts): `count` refugees at `distance` walk at `speed` to the gate, safe within
+     *  `arriveRange`, each of `hp`; `pursuers.packs` x `pursuers.size` heavies `pursuers.behind` farther out chase them;
+     *  `gold` per saved one to every player; `minSaved` saved: done, and repairs cost x `workers.cost`, take x
+     *  `workers.time` for the rest of the run. */
+    refugees: z.object({
+      count: z.number().int().min(1).max(8), distance: positive, speed: positive, hp: positive, arriveRange: positive,
+      gold: nonNegative, minSaved: z.number().int().min(1),
+      pursuers: z.object({ packs: z.number().int().min(0), size: z.number().int().min(1), behind: nonNegative }).strict(),
+      workers: z.object({ cost: positive, time: positive }).strict(),
+    }).strict().optional(),
+    /** sim/crisis-nest.ts: a standing mother at `distance` with `hpScale`, `guards`; `brood` hunters after
+     *  `firstSeconds`, each brood `fasterSeconds` sooner down to `fastestSeconds`; holds other crises back
+     *  `busySeconds`; killed: `gold` to every player. */
+    nest: z.object({
+      distance: positive, hpScale: positive, guards: z.number().int().min(0), brood: z.number().int().min(1),
+      firstSeconds: positive, fasterSeconds: nonNegative, fastestSeconds: positive, busySeconds: nonNegative,
+      gold: nonNegative,
+    }).strict().optional(),
+    /** sim/crisis-thieves.ts: steal `share` of every player's gold (at most `most`); `count` carriers (hp x `hpScale`,
+     *  walking x `speedScale`) run from `from` to `escape` on a gate's axis; each caught gives its part back x `bonus`. */
+    thieves: z.object({
+      count: z.number().int().min(1).max(8), share: z.number().min(0).max(1), most: nonNegative, from: positive,
+      escape: positive, hpScale: positive, speedScale: positive, bonus: nonNegative,
+    }).strict().optional(),
+  }).strict().optional(),
+  /**
+   * The intensity director (crisis step 6, sim/director.ts): build -> peak -> relax. Stress (0..1, smoothed by
+   * `smoothing`): the worst of 1 - the lowest living hero's hp share, (1 - castle hp share) x `castleWeight`, enemies
+   * alive / maxAlive, enemies inside / `insideFull`, + `downStress` for `downSeconds` after a hero falls. Dominance:
+   * kills / spawns of the last 20 s x (1 - stress). A peak after `peakAfterSeconds` of dominance over `peakDominance`
+   * or `peakEverySeconds` after the last; it lasts `peakSeconds`, then a relax of `relaxSeconds` (at once when stress
+   * passes `relaxStress`). Peak: packs x `peakPackScale`, one more elite in each pack but the first with
+   * `peakEliteChance`. Relax: pack interval x `relaxIntervalScale`, rushes wait. A crisis is warned only out of a
+   * relax and with stress up to `crisisStress`, waiting at most `crisisMaxWaitSeconds`. Missing: no director.
+   */
+  director: z.object({
+    smoothing: z.number().gt(0).max(1),
+    castleWeight: positive,
+    insideFull: nonNegative,
+    downStress: nonNegative,
+    downSeconds: nonNegative,
+    peakDominance: z.number().min(0).max(1),
+    peakAfterSeconds: positive,
+    peakEverySeconds: positive,
+    peakSeconds: z.object({ min: z.number().int().positive(), max: z.number().int().positive() }).strict(),
+    relaxSeconds: z.object({ min: z.number().int().positive(), max: z.number().int().positive() }).strict(),
+    relaxStress: z.number().min(0).max(1),
+    peakPackScale: positive,
+    peakEliteChance: z.number().min(0).max(1),
+    relaxIntervalScale: positive,
+    crisisStress: z.number().min(0).max(1),
+    crisisMaxWaitSeconds: nonNegative,
+    /** Crisis step 7 (sim/elite-affixes.ts): an elite spawned in a peak with dominance over `dominance` gets one affix:
+     *  swift (walking x `swift`), armored (damage taken x `armored`), vampiric (heals `vampiric` of its damage to a
+     *  hero), explosive (at death a danger circle of `explosive.radius` lands after `explosive.seconds` for
+     *  `explosive.damage` x its attack damage). */
+    affixes: z.object({
+      dominance: z.number().min(0).max(1), swift: positive, armored: positive, vampiric: nonNegative,
+      explosive: z.object({ radius: positive, seconds: positive, damage: positive }).strict(),
+    }).strict().optional(),
+    /** Crisis step 7 (sim/boss-modifiers.ts): with the team's gear score (worn share x permanent level / max, 0..1) over
+     *  `gear`, every boss gets one: enraged (damage x `enraged.damage`, walking x `enraged.speed`), shielded (a shield
+     *  of `shield.share` of its hp taken first, regrown `shield.regrowSeconds` after it broke), summoner (`summoner.count`
+     *  of the faction's foot beside it every `summoner.everySeconds`). */
+    bossModifiers: z.object({
+      gear: z.number().min(0).max(1),
+      enraged: z.object({ damage: positive, speed: positive }).strict(),
+      shield: z.object({ share: z.number().gt(0).max(1), regrowSeconds: positive }).strict(),
+      summoner: z.object({ count: z.number().int().min(1), everySeconds: positive }).strict(),
+    }).strict().optional(),
+    /** Crisis step 7: with this many players or more, a peak's packs come from two opposite sides (0 = never). */
+    pincerPlayers: z.number().int().min(0).optional(),
+  }).strict().optional(),
   hero: z.object({
     collision: positive,
     baseRegen: nonNegative,
@@ -148,6 +302,8 @@ export const RulesSchema = z.object({
     shieldBelow: z.number().min(0).max(1),
   }).strict(),
   enemies: z.object({
+    /** Every enemy's base hp and damage x this on every difficulty (Petr 2026-12-05: -15 %). Missing: x 1. */
+    base: z.object({ hp: positive, damage: positive }).strict().optional(),
     maxAlive: z.number().int().positive(),
     siegerAggroRange: positive,
     leashRange: positive,
@@ -283,7 +439,13 @@ export const RulesSchema = z.object({
     slotsPerOffer: z.number().int().min(1).max(16),
     /** Weights of the rarity each card of an offer rolls, before magic find. */
     rarityWeights: RarityWeightsSchema,
-  }).strict().refine((c) => c.minCastleDistance < c.maxCastleDistance, "minCastleDistance is not below maxCastleDistance"),
+    /**
+     * The item types a chest offers (Petr 2026-12-04: chests only get and raise rings, trinkets and the neck); every
+     * slot of these types can get a card. Missing: every type.
+     */
+    slotTypes: z.array(SlotTypeSchema).min(1).optional(),
+  }).strict().refine((c) => c.minCastleDistance < c.maxCastleDistance, "minCastleDistance is not below maxCastleDistance")
+    .refine((c) => c.slotTypes === undefined || slotCount(c.slotTypes) >= c.slotsPerOffer, "slotTypes have fewer slots than slotsPerOffer"),
   /**
    * Magic find: effective = MF x limit / (MF + limit); every rarity above the lowest of a weight table is
    * multiplied by (1 + effective x rarityFactor[rarity]) (sim/magic-find.ts).

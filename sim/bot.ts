@@ -1,3 +1,5 @@
+import { CrisisRole } from "./enemies";
+import { nearestRefugee } from "./crisis-refugees";
 import { RARITIES, stormOf } from "../data/schema";
 import { poolAt } from "./fire-pools";
 import { sharedSlotRange, ULTIMATE_SLOT } from "./abilities/slots";
@@ -8,14 +10,15 @@ import { Charge } from "./enemy-charge";
 import { wornRarity } from "./gear";
 import { Slam, windupRadius } from "./enemy-slam";
 import { InputAction, TowerKind, towerBits } from "./input";
-import { BuildJob, repairPrice, siteReach, siteX, siteY, towerPrice } from "./build";
+import { BuildJob, upgradeLevel, repairPrice, siteReach, siteX, siteY, towerPrice, TowerUpgrade, upgradePrice } from "./build";
 import type { TickInput } from "./input";
 import type { Run } from "./run";
 import { computeFlow, crossesFeature, crossesIsland, flowDir, flowX, flowY } from "./world-map/flow";
 import { cellOf } from "./world-map/grid";
+import { isInside } from "./walls";
 
 /** An enemy nearer to the castle than this is a threat: the bot goes for the threat nearest to the castle. */
-export const DEFEND_RADIUS = 1400;
+export const DEFEND_RADIUS = 1900;
 /** A threat's score is its distance to the castle plus this share of its distance to the hero (crisis step 3). */
 const THREAT_HERO_WEIGHT = 0.5;
 /** With no threat and nobody near, the bot stands at (castle.x, castle.y + HOME_OFFSET). */
@@ -25,11 +28,19 @@ const REVIVE_STAND_SHARE = 0.5;
 const HOME_TOLERANCE = 100;
 /**
  * The autopilot's defence circle around the castle (it was rules.enemies.heroDefendRange, dropped in crisis step 3):
- * just beyond the ring wall (700), so it fights at the gates and inside.
+ * just beyond the ring wall (radius 1500 since crisis step 5), so it fights at the gates and inside.
  */
-export const DEFEND_RANGE = 1000;
+export const DEFEND_RANGE = 1800;
 /** The bot keeps this far inside the castle's defence circle when it walks to a target beyond the circle. */
 const DEFEND_EDGE_MARGIN = 150;
+/** Crisis step 5: the bot goes for a ram within RAM_ENGAGE of its gate; it escorts a caravan above CARAVAN_HP of its hp
+ * while the hero has CARAVAN_HERO_HP of his, standing within ESCORT_STAND_SHARE of the escort range. */
+const RAM_ENGAGE = 900;
+const CARAVAN_HP = 0.3;
+const CARAVAN_HERO_HP = 0.4;
+/** Crisis step 7: solo, the bot goes out to a portal's keeper or a ritualist only above this share of its hp. */
+const SORTIE_HERO_HP = 0.5;
+const ESCORT_STAND_SHARE = 0.5;
 /** With no threat the bot fights the enemy nearest to the hero within this distance. */
 export const CHASE_DISTANCE = 400;
 /** Farther than this from its post the bot walks back, whatever the enemies do (a retreat must not end in the spawn ring). */
@@ -186,6 +197,8 @@ function buildSite(run: Run): number {
     if (b.job[s] !== BuildJob.None) rank = 0;
     else if (!tower && run.walls.hp[g]! < run.walls.maxHp * BUILD_REPAIR_BELOW && run.gold >= repairPrice(run, g)) rank = 1;
     else if (tower && b.tower[g] === TowerKind.None && run.gold >= towerPrice(run, BOT_TOWERS[g % BOT_TOWERS.length]!)) rank = 2;
+    // crisis step 8: an upgrade with gold to spare (the upgrade and the next chest)
+    else if (tower && b.tower[g] !== TowerKind.None && botUpgrade(run, g) > 0 && run.gold >= upgradePrice(run, g) + chestPrice(run)) rank = 3;
     else continue;
     const dx = siteX(run, s) - hero.x;
     const dy = siteY(run, s) - hero.y;
@@ -271,6 +284,36 @@ export function botInput(run: Run, out: TickInput): TickInput {
       const sx = hero.x - enemies.slamX[i];
       const sy = hero.y - enemies.slamY[i];
       if (sx * sx + sy * sy < reach * reach) slammer = i;
+    }
+  }
+
+  // crisis step 5: a ram near its gate is the first target (it breaks the gate); with a choice the first player keeps
+  // the wall (the ram) and the others go for the caravan
+  const crises = run.crises;
+  const ram = crises.ramSlot;
+  if (ram >= 0) {
+    const g = crises.ramGate;
+    const rx = enemies.x[ram] - run.walls.x[g]!;
+    const ry = enemies.y[ram] - run.walls.y[g]!;
+    if (rx * rx + ry * ry <= RAM_ENGAGE * RAM_ENGAGE && (crises.caravanActive === 0 || run.current === 0)) priority = ram;
+  }
+  // crisis step 7: the nearest saboteur within RAM_ENGAGE of its gate is a target like the ram; in co-op the players
+  // split: an even player takes the first group's gate, an odd one the second's (the other gate when his is clear)
+  if (crises.sabActive === 1) {
+    const mine = run.players.length > 1 ? (run.current % 2 === 0 ? crises.sabGateA : crises.sabGateB) : -1;
+    const own = mine >= 0 && saboteurAt(run, mine);
+    let best = RAM_ENGAGE * RAM_ENGAGE;
+    for (let k = 0; k < crises.sabCount; k++) {
+      const i = crises.sabSlots[k]!;
+      if (i < 0 || enemies.alive[i] === 0 || enemies.spawnTick[i] !== crises.sabSpawn[k]) continue;
+      const g = enemies.crisisGate[i]!;
+      if (own && g !== mine) continue;
+      const sx = enemies.x[i] - run.walls.x[g]!;
+      const sy = enemies.y[i] - run.walls.y[g]!;
+      if (sx * sx + sy * sy <= best) {
+        best = sx * sx + sy * sy;
+        priority = i;
+      }
     }
   }
 
@@ -379,9 +422,48 @@ export function botInput(run: Run, out: TickInput): TickInput {
     if (tx * tx + ty * ty > stand * stand) return walkTo(run, out, sx, sy);
     const b = run.build;
     if (b.job[site] === BuildJob.None) {
-      out.actions |= site < b.gates ? InputAction.Repair : towerBits(BOT_TOWERS[(site - b.gates) % BOT_TOWERS.length]!);
+      const g = site - b.gates;
+      out.actions |= site < b.gates ? InputAction.Repair
+        : towerBits(b.tower[g] !== TowerKind.None ? botUpgrade(run, g) : BOT_TOWERS[g % BOT_TOWERS.length]!);
     }
     return out;
+  }
+
+  // crisis step 5: escort a caravan worth saving while nothing is inside the wall (not the first player while a ram
+  // comes in a choice)
+  if (
+    crises.caravanActive === 1 && crises.caravanHp >= crises.caravanMaxHp * CARAVAN_HP && hero.hp >= hero.stats.maxHp * CARAVAN_HERO_HP
+    && (threat < 0 || !isInside(run, enemies.x[threat], enemies.y[threat])) && (ram < 0 || run.current !== 0)
+  ) {
+    const tx = crises.caravanX - hero.x;
+    const ty = crises.caravanY - hero.y;
+    const stand = run.data.rules.crises!.caravan.escortRange * ESCORT_STAND_SHARE;
+    if (tx * tx + ty * ty > stand * stand) return walkTo(run, out, crises.caravanX, crises.caravanY);
+  }
+
+  // crisis steps 7 and 7c: a sortie (outside the wall) to the ritualist, a thief, a refugees' pursuer, the portal's keeper
+  // or the nest's mother: in co-op the last player, solo
+  // when nothing is inside and the hero has SORTIE_HERO_HP of his hp; within reach it is the target
+  const sortie = sortieTarget(run, threat >= 0 && isInside(run, enemies.x[threat], enemies.y[threat]));
+  if (sortie >= 0) {
+    const tx = enemies.x[sortie] - hero.x;
+    const ty = enemies.y[sortie] - hero.y;
+    const def = run.data.heroes[run.heroIndex];
+    const reach = def.baseAttack.kind === "melee" ? MELEE_STOP : def.baseAttack.range - RANGED_MARGIN;
+    if (tx * tx + ty * ty > reach * reach) return walkTo(run, out, enemies.x[sortie], enemies.y[sortie]);
+    priority = sortie;
+  }
+  // crisis step 7b: the nearest unlit rune stone of an obelisk, on the same terms as a sortie: walk there and stand
+  if (sortie < 0) {
+    const stone = obeliskStone(run, threat >= 0 && isInside(run, enemies.x[threat], enemies.y[threat]));
+    if (stone >= 0) {
+      const c = run.crises;
+      const tx = c.stoneX[stone]! - hero.x;
+      const ty = c.stoneY[stone]! - hero.y;
+      const stand = run.data.rules.crises!.obelisk!.range * ESCORT_STAND_SHARE;
+      if (tx * tx + ty * ty > stand * stand) return walkTo(run, out, c.stoneX[stone]!, c.stoneY[stone]!);
+      return out;
+    }
   }
 
   if (run.finalBossSlot < 0) {
@@ -447,7 +529,7 @@ export function botInput(run: Run, out: TickInput): TickInput {
   const oy = hero.y - castle.y;
   const edge = DEFEND_RANGE - DEFEND_EDGE_MARGIN;
   const outside = Math.sqrt(ox * ox + oy * oy);
-  if (outside > edge + HOME_TOLERANCE) {
+  if (outside > edge + HOME_TOLERANCE && sortie < 0) {
     return walkTo(run, out, castle.x + (ox / outside) * edge, castle.y + (oy / outside) * edge);
   }
   const nearDist = Math.sqrt(nearSq);
@@ -484,7 +566,7 @@ export function botInput(run: Run, out: TickInput): TickInput {
         const ey = gy - castle.y;
         const edge = DEFEND_RANGE - DEFEND_EDGE_MARGIN;
         const far = Math.sqrt(ex * ex + ey * ey);
-        if (far > edge) {
+        if (far > edge && target !== sortie) {
           gx = castle.x + (ex / far) * edge;
           gy = castle.y + (ey / far) * edge;
         }
@@ -620,4 +702,91 @@ function walkTo(run: Run, out: TickInput, tx: number, ty: number): TickInput {
 /** -1, 0 or 1 for a component of a unit vector. */
 function axis(share: number): number {
   return share > AXIS_SHARE ? 1 : share < -AXIS_SHARE ? -1 : 0;
+}
+
+/**
+ * The enemy the bot goes out for (crisis steps 7 and 7c), or -1: the ritualist, the nearest thief, the pursuer nearest
+ * to a walking refugee, the portal's keeper, the nest's mother (in that order).
+ */
+function sortieTarget(run: Run, busyInside: boolean): number {
+  const c = run.crises;
+  const count = run.players.length;
+  const hero = run.hero;
+  if (count > 1 ? run.current !== count - 1 : busyInside || hero.hp < hero.stats.maxHp * SORTIE_HERO_HP) return -1;
+  const e = run.enemies;
+  if (c.ritualSlot >= 0 && e.alive[c.ritualSlot] === 1) return c.ritualSlot;
+  if (c.thieves.active === 1) {
+    const thief = nearestOfRole(run, CrisisRole.Thief, hero.x, hero.y);
+    if (thief >= 0) return thief;
+  }
+  if (c.refActive === 1) {
+    const k = nearestRefugee(run, hero.x, hero.y);
+    if (k >= 0) {
+      const pursuer = nearestOfRole(run, CrisisRole.Pursuer, c.refX[k]!, c.refY[k]!);
+      if (pursuer >= 0) return pursuer;
+    }
+  }
+  if (c.portalSlot >= 0 && e.alive[c.portalSlot] === 1) return c.portalSlot;
+  if (c.nestSlot >= 0 && e.alive[c.nestSlot] === 1) return c.nestSlot;
+  return -1;
+}
+
+/** The living enemy of crisis role `role` nearest to (x, y), or -1. */
+function nearestOfRole(run: Run, role: number, x: number, y: number): number {
+  const e = run.enemies;
+  let best = -1;
+  let bestSq = Infinity;
+  for (let i = 0; i < e.capacity; i++) {
+    if (e.alive[i] === 0 || e.crisis[i] !== role) continue;
+    const dx = e.x[i]! - x;
+    const dy = e.y[i]! - y;
+    if (dx * dx + dy * dy < bestSq) {
+      bestSq = dx * dx + dy * dy;
+      best = i;
+    }
+  }
+  return best;
+}
+
+/** Is a saboteur of gate `g` still on the field (crisis step 7)? */
+function saboteurAt(run: Run, g: number): boolean {
+  const c = run.crises;
+  const e = run.enemies;
+  for (let k = 0; k < c.sabCount; k++) {
+    const i = c.sabSlots[k]!;
+    if (i >= 0 && e.alive[i] === 1 && e.spawnTick[i] === c.sabSpawn[k] && e.crisisGate[i] === g) return true;
+  }
+  return false;
+}
+
+/** The nearest unlit rune stone of a waiting obelisk the bot goes out to (crisis step 7b), or -1. */
+function obeliskStone(run: Run, busyInside: boolean): number {
+  const c = run.crises;
+  if (c.obeliskActive === 0) return -1;
+  const count = run.players.length;
+  const hero = run.hero;
+  if (count > 1 ? run.current !== count - 1 : busyInside || hero.hp < hero.stats.maxHp * SORTIE_HERO_HP) return -1;
+  let best = -1;
+  let bestSq = Infinity;
+  for (let k = 0; k < c.stoneCount; k++) {
+    if (c.stoneLit[k] === 1) continue;
+    const dx = c.stoneX[k]! - hero.x;
+    const dy = c.stoneY[k]! - hero.y;
+    if (dx * dx + dy * dy < bestSq) {
+      bestSq = dx * dx + dy * dy;
+      best = k;
+    }
+  }
+  return best;
+}
+
+/** The autopilot's next upgrade of gate `g`'s tower (crisis step 8): special, power, special, power, speed; 0 when none is left. */
+function botUpgrade(run: Run, g: number): number {
+  if (upgradePrice(run, g) <= 0) return 0;
+  // special, power, special, power, speed
+  const special = upgradeLevel(run, g, TowerUpgrade.Special);
+  const power = upgradeLevel(run, g, TowerUpgrade.Power);
+  if (special <= power && special < 2) return TowerUpgrade.Special;
+  if (power < 2) return TowerUpgrade.Power;
+  return TowerUpgrade.Speed;
 }

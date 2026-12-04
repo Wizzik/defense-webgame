@@ -1,6 +1,14 @@
 import { armorReduction, damageCastle, damageHero, rollDamage } from "./combat";
 import { TICK_SECONDS, TICKS_PER_SECOND } from "./constants";
-import { Action, Role } from "./enemies";
+import { Action, CrisisRole, Role } from "./enemies";
+import { damageCaravan } from "./crises";
+import { saboteurBlast } from "./crisis-saboteurs";
+import { damageRefugee, nearestRefugee } from "./crisis-refugees";
+import { thiefEscape } from "./crisis-thieves";
+
+/** A refugee's size for the pursuers' reach (crisis step 7c). */
+const REFUGEE_RADIUS = 25;
+import { affixHeal, affixWalk } from "./elite-affixes";
 import { attackDelayTicks, bloodlustDamageScale, bloodlustSpeedScale, updateBloodlust } from "./enemy-bloodlust";
 import { slowHero } from "./hero-snares";
 import { updateRaise } from "./enemy-raise";
@@ -16,7 +24,7 @@ import { PASS_MARGIN } from "./world-map/grid";
 import { groundSpeedScale, pushOut as pushOutOfMap, pushX as mapPushX, pushY as mapPushY } from "./world-map/geometry";
 import type { Run } from "./run";
 import { enemyTarget } from "./targets";
-import { damageBarricade, isInside, nearestBarricade } from "./walls";
+import { barricadeDistance, closestX, closestY, damageBarricade, isInside, nearestBarricade } from "./walls";
 
 const MAX_NEIGHBOURS = 64;
 const neighbours = new Int32Array(MAX_NEIGHBOURS);
@@ -64,7 +72,12 @@ export function updateEnemies(run: Run): void {
     // Slow lowers walking speed only (not knockback) and runs down even while stunned.
     let walk = def.moveSpeed * auraSpeedScale(run, i) * bloodlustSpeedScale(run, i);
     if (run.enraged && i === run.finalBossSlot) walk *= rules.run.finale.enrage.moveSpeed;
-    walk *= groundSpeedScale(run.map, x, y) * weatherScale;
+    const crisis = e.crisis[i];
+    if (crisis === CrisisRole.Ram) walk *= rules.crises!.ram.speedScale;
+    else if (crisis === CrisisRole.Saboteur) walk *= rules.crises!.saboteurs!.speedScale;
+    else if (crisis === CrisisRole.Thief) walk *= rules.crises!.thieves!.speedScale;
+    else if (crisis === CrisisRole.Keeper || crisis === CrisisRole.Ritualist) walk = 0;
+    walk *= groundSpeedScale(run.map, x, y) * weatherScale * affixWalk(run, i);
     if (e.slowTicks[i] > 0) {
       walk *= 1 - e.slowFactor[i];
       e.slowTicks[i]--;
@@ -109,6 +122,36 @@ export function updateEnemies(run: Run): void {
           }
         }
       }
+      // Crises (crisis step 5, sim/crises.ts): the ram goes only for its gate's barricade (the castle once it is
+      // broken); a raider goes for the caravan unless a hero pulled it (aggro).
+      let caravan = false;
+      let refugee = -1;
+      let thief = false;
+      if (crisis === CrisisRole.Ram) {
+        targetsHero = false;
+        cancelCharge(run, i);
+        const gate = run.crises.ramGate;
+        barricade = gate >= 0 && run.walls.hp[gate]! > 0 ? gate : -1;
+      } else if (crisis === CrisisRole.Saboteur) {
+        // a saboteur (crisis step 7) ignores the heroes and goes for its gate's barricade, the castle once it is broken
+        targetsHero = false;
+        cancelCharge(run, i);
+        const gate = e.crisisGate[i]!;
+        barricade = gate >= 0 && run.walls.hp[gate]! > 0 ? gate : -1;
+      } else if (crisis === CrisisRole.Raider && run.crises.caravanActive === 1 && !targetsHero) {
+        caravan = true;
+        barricade = -1;
+      } else if (crisis === CrisisRole.Pursuer && !targetsHero) {
+        // crisis step 7c: a pursuer goes for the nearest walking refugee (a hero pulls it as usual)
+        refugee = nearestRefugee(run, x, y);
+        if (refugee >= 0) barricade = -1;
+      } else if (crisis === CrisisRole.Thief) {
+        // a thief runs off with the gold and ignores the heroes
+        targetsHero = false;
+        cancelCharge(run, i);
+        barricade = -1;
+        thief = true;
+      }
       // a strike from afar and a slam come before a charge and never start in the middle of one
       const free = e.chargeState[i] === Charge.None;
       const striking = free && updateStrike(run, i, targetsHero, heroDist);
@@ -133,9 +176,23 @@ export function updateEnemies(run: Run): void {
           ty = hero.y;
           targetRadius = hero.stats.collision;
         } else if (barricade >= 0) {
-          tx = run.walls.x[barricade]!;
-          ty = run.walls.y[barricade]!;
+          // the nearest point of the palisade across the gate
+          barricadeDistance(run, barricade, x, y);
+          tx = closestX;
+          ty = closestY;
           targetRadius = run.walls.radius;
+        } else if (caravan) {
+          tx = run.crises.caravanX;
+          ty = run.crises.caravanY;
+          targetRadius = rules.crises!.caravan.radius;
+        } else if (refugee >= 0) {
+          tx = run.crises.refX[refugee]!;
+          ty = run.crises.refY[refugee]!;
+          targetRadius = REFUGEE_RADIUS;
+        } else if (thief) {
+          tx = run.crises.thieves.goalX;
+          ty = run.crises.thieves.goalY;
+          targetRadius = 0;
         } else {
           targetRadius = castle.radius;
         }
@@ -154,18 +211,41 @@ export function updateEnemies(run: Run): void {
           if (e.attackCooldown[i] <= 0) {
             let raw = rollDamage(run.rng, def.attack.damageMin, def.attack.damageMax) * e.damageScale[i];
             raw *= auraDamageScale(run, i) * bloodlustDamageScale(run, i);
+            if (crisis === CrisisRole.Saboteur) {
+              saboteurBlast(run, i, barricade);
+              continue;
+            }
+            if (thief) {
+              thiefEscape(run, i);
+              continue;
+            }
+            if (refugee >= 0 && !targetsHero) {
+              damageRefugee(run, refugee, raw);
+              e.attackCooldown[i] = attackDelayTicks(run, i);
+              e.lastAttackTick[i] = run.tick;
+              e.facingX[i] = ux;
+              e.facingY[i] = uy;
+              continue;
+            }
             if (targetsHero) {
               const k = 1 - armorReduction(hero.stats.armor, constants.defenseArmor);
               damageHero(run, raw * k, i);
+              affixHeal(run, i, raw * k);
               if (def.web !== undefined && run.shieldTicks === 0) {
                 slowHero(run, def.web.slow, Math.round(def.web.seconds * TICKS_PER_SECOND));
               }
+            } else if (barricade >= 0 && crisis === CrisisRole.Ram) {
+              damageBarricade(run, barricade, rules.crises!.ram.hit, i);
             } else if (barricade >= 0) {
               damageBarricade(run, barricade, raw, i);
+            } else if (caravan) {
+              damageCaravan(run, raw);
             } else {
               damageCastle(run, raw, i);
             }
-            e.attackCooldown[i] = attackDelayTicks(run, i);
+            e.attackCooldown[i] = crisis === CrisisRole.Ram && barricade >= 0
+              ? Math.round(rules.crises!.ram.everySeconds * TICKS_PER_SECOND)
+              : attackDelayTicks(run, i);
             e.lastAttackTick[i] = run.tick;
           }
           e.facingX[i] = ux;
@@ -227,7 +307,8 @@ export function updateEnemies(run: Run): void {
     const walls = run.walls;
     for (let b = 0; b < walls.count; b++) {
       if (walls.hp[b]! <= 0) continue;
-      nx = pushOut(nx, ny, walls.x[b]!, walls.y[b]!, walls.radius + def.collision);
+      barricadeDistance(run, b, nx, ny);
+      nx = pushOut(nx, ny, closestX, closestY, walls.radius + def.collision);
       ny = pushOutY;
     }
     // Out of the wall and the islands; a charge or a leap flies over them and is pushed out after it lands. The radius

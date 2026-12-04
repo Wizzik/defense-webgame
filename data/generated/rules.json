@@ -50,8 +50,8 @@
   },
   "walls": {
     "barricade": {
-      "hp": 20000,
-      "radius": 180,
+      "hp": 15000,
+      "radius": 60,
       "regenPercentPerMinute": 1,
       "aggroRange": 300
     },
@@ -79,11 +79,32 @@
       "seconds": 4,
       "minMissing": 0.1
     },
+    "upgrades": {
+      "max": 5,
+      "cost": [
+        250,
+        350,
+        500,
+        700,
+        950
+      ],
+      "seconds": 5,
+      "power": 0.4,
+      "speed": 0.3,
+      "frostTargets": 1,
+      "lightningJumps": 2,
+      "splash": {
+        "radius": 160,
+        "share": 0.5,
+        "radiusPerLevel": 40,
+        "sharePerLevel": 0.1
+      }
+    },
     "towers": {
       "frost": {
         "cost": 400,
         "seconds": 6,
-        "range": 450,
+        "range": 1300,
         "everySeconds": 1,
         "damage": 30,
         "slow": 0.4,
@@ -93,7 +114,7 @@
       "lightning": {
         "cost": 500,
         "seconds": 6,
-        "range": 450,
+        "range": 1300,
         "everySeconds": 1.2,
         "damage": 60,
         "jumps": 3,
@@ -103,11 +124,218 @@
       "ballista": {
         "cost": 500,
         "seconds": 7,
-        "range": 600,
+        "range": 1450,
         "everySeconds": 2,
         "damage": 350
       }
     }
+  },
+  "crises": {
+    "warnSeconds": 15,
+    "firstSeconds": 240,
+    "gapSeconds": 100,
+    "overdueSeconds": 200,
+    "lastSeconds": 880,
+    "choiceSeconds": 560,
+    "pool": [
+      {
+        "kind": "caravan",
+        "weight": 1,
+        "fromSeconds": 240
+      },
+      {
+        "kind": "ram",
+        "weight": 1,
+        "fromSeconds": 240
+      },
+      {
+        "kind": "saboteurs",
+        "weight": 1,
+        "fromSeconds": 300
+      },
+      {
+        "kind": "portal",
+        "weight": 1,
+        "fromSeconds": 420
+      },
+      {
+        "kind": "ritual",
+        "weight": 1,
+        "fromSeconds": 480
+      },
+      {
+        "kind": "obelisk",
+        "weight": 1,
+        "fromSeconds": 360
+      },
+      {
+        "kind": "refugees",
+        "weight": 1,
+        "fromSeconds": 300
+      },
+      {
+        "kind": "thieves",
+        "weight": 1,
+        "fromSeconds": 360
+      },
+      {
+        "kind": "nest",
+        "weight": 1,
+        "fromSeconds": 540
+      }
+    ],
+    "ram": {
+      "hpScale": 6,
+      "speedScale": 0.6,
+      "hit": 1500,
+      "everySeconds": 2.5,
+      "escorts": 4,
+      "gold": 150
+    },
+    "caravan": {
+      "hp": 4000,
+      "distance": 2600,
+      "speed": 40,
+      "escortRange": 300,
+      "arriveRange": 250,
+      "leaveSeconds": 120,
+      "gold": 300,
+      "radius": 70,
+      "raiders": {
+        "packs": 2,
+        "size": 5,
+        "everySeconds": 20,
+        "angle": 25
+      }
+    },
+    "saboteurs": {
+      "group": 3,
+      "hpScale": 1.5,
+      "speedScale": 1.5,
+      "blast": 0.4,
+      "castleBlast": 300,
+      "gold": 120
+    },
+    "portal": {
+      "distance": 2000,
+      "hpScale": 5,
+      "guards": 3,
+      "everySeconds": 12,
+      "packBase": 3,
+      "packGrowth": 1,
+      "leaveSeconds": 120,
+      "gold": 200
+    },
+    "ritual": {
+      "distance": 1900,
+      "hpScale": 4,
+      "guards": 4,
+      "seconds": 45,
+      "risen": 10,
+      "riseRadius": 600,
+      "gold": 150
+    },
+    "refugees": {
+      "count": 5,
+      "distance": 2600,
+      "speed": 70,
+      "hp": 200,
+      "arriveRange": 200,
+      "gold": 40,
+      "minSaved": 3,
+      "pursuers": {
+        "packs": 2,
+        "size": 3,
+        "behind": 400
+      },
+      "workers": {
+        "cost": 0.5,
+        "time": 0.5
+      }
+    },
+    "nest": {
+      "distance": 2000,
+      "hpScale": 4,
+      "guards": 3,
+      "brood": 3,
+      "firstSeconds": 14,
+      "fasterSeconds": 1,
+      "fastestSeconds": 6,
+      "busySeconds": 60,
+      "gold": 150
+    },
+    "thieves": {
+      "count": 4,
+      "share": 0.25,
+      "most": 250,
+      "from": 1700,
+      "escape": 2900,
+      "hpScale": 3,
+      "speedScale": 0.35,
+      "bonus": 1.2
+    },
+    "obelisk": {
+      "distance": 1900,
+      "range": 120,
+      "seconds": 5,
+      "limitSeconds": 75,
+      "guards": 4,
+      "gold": 100,
+      "blessSeconds": 90,
+      "damage": 1.25,
+      "barricadeTaken": 0.5
+    }
+  },
+  "director": {
+    "smoothing": 0.2,
+    "castleWeight": 1.5,
+    "insideFull": 50,
+    "downStress": 0.2,
+    "downSeconds": 3,
+    "peakDominance": 0.7,
+    "peakAfterSeconds": 15,
+    "peakEverySeconds": 120,
+    "peakSeconds": {
+      "min": 20,
+      "max": 35
+    },
+    "relaxSeconds": {
+      "min": 15,
+      "max": 25
+    },
+    "relaxStress": 0.75,
+    "peakPackScale": 1.3,
+    "peakEliteChance": 0.15,
+    "relaxIntervalScale": 1.8,
+    "crisisStress": 0.6,
+    "crisisMaxWaitSeconds": 60,
+    "affixes": {
+      "dominance": 0.8,
+      "swift": 1.35,
+      "armored": 0.6,
+      "vampiric": 0.5,
+      "explosive": {
+        "radius": 180,
+        "seconds": 1.2,
+        "damage": 3
+      }
+    },
+    "bossModifiers": {
+      "gear": 0.6,
+      "enraged": {
+        "damage": 1.2,
+        "speed": 1.15
+      },
+      "shield": {
+        "share": 0.15,
+        "regrowSeconds": 20
+      },
+      "summoner": {
+        "count": 4,
+        "everySeconds": 15
+      }
+    },
+    "pincerPlayers": 2
   },
   "hero": {
     "collision": 32,
@@ -140,6 +368,10 @@
     "shieldBelow": 0.35
   },
   "enemies": {
+    "base": {
+      "hp": 0.85,
+      "damage": 0.85
+    },
     "maxAlive": 600,
     "siegerAggroRange": 250,
     "leashRange": 900,
@@ -689,7 +921,12 @@
       "epic": 37,
       "legendary": 6,
       "mythic": 2
-    }
+    },
+    "slotTypes": [
+      "neck",
+      "ring",
+      "trinket"
+    ]
   },
   "magicFind": {
     "limit": 1.5,
@@ -1005,6 +1242,11 @@
         "packSize": 2.4,
         "eliteHp": 1,
         "magicFind": 0.25,
+        "director": {
+          "affixesAlways": true,
+          "peakScale": 1.25,
+          "bossModifiers": false
+        },
         "extraRushes": [
           {
             "atSeconds": 90,
@@ -1039,6 +1281,11 @@
         "packSize": 2.8,
         "eliteHp": 1.2,
         "magicFind": 0.5,
+        "director": {
+          "affixesAlways": true,
+          "peakScale": 1.25,
+          "bossModifiers": true
+        },
         "extraRushes": [
           {
             "atSeconds": 90,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GameData, Rarity } from "../data/schema";
 import { gameData } from "../sim/testing/game-data";
-import { applyDrop, type Drop, rollDrop } from "./drop";
+import { applyDrop, type Drop, rollCrisisDrop, rollDrop } from "./drop";
 import { namedRecord } from "./item-record";
 import { emptySave, type SaveData } from "./save";
 
@@ -179,5 +179,23 @@ describe("boss drops", () => {
     expect(raised.items[2]!.level).toBe(2);
     expect(named.items[2]!.level).toBe(1);
     expect(applyDrop(raised, { kind: "none" })).toEqual(raised);
+  });
+});
+
+describe("crisis drops (crisis step 5)", () => {
+  it("the n-th crisis draws like the n-th boss, from its own rng, and is the same on a replay", () => {
+    const data = gameData();
+    const save = emptySave();
+    const first = rollCrisisDrop(data, save, 11, 0);
+    expect(first.kind).not.toBe("none");
+    expect(rollCrisisDrop(data, save, 11, 0)).toEqual(first);
+    const allowed = Object.keys(data.rules.drops[0]!.weights);
+    if (first.kind !== "none") expect(allowed).toContain(first.item.rarity);
+    // a late crisis (and a won run, index 99) uses the last boss's table
+    const late = rollCrisisDrop(data, save, 11, 99);
+    const last = Object.keys(data.rules.drops[data.rules.drops.length - 1]!.weights);
+    if (late.kind !== "none") expect(last).toContain(late.item.rarity);
+    const seen = new Set([0, 1, 2, 3, 4, 5].map((seed) => JSON.stringify(rollCrisisDrop(data, save, seed, 0))));
+    expect(seen.size).toBeGreaterThan(1);
   });
 });

@@ -1,4 +1,4 @@
-export { applyDrop, dropRank, rollDrop } from "./drop";
+export { applyDrop, dropRank, rollCrisisDrop, rollDrop } from "./drop";
 export type { Drop, DropCourse } from "./drop";
 export { equip, grantNamed, loadoutEntry, toLoadout, unequip } from "./equip";
 export { namedRecord, parseRecord, recordItem, recordSlotType, rolledOf, rolledRecord } from "./item-record";

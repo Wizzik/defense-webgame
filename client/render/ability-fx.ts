@@ -3,6 +3,7 @@ import { Group } from "three/webgpu";
 import { AllyKind, EventKind, type PlayerState, type Run, TICKS_PER_SECOND, TowerKind } from "../../sim";
 import type { RunView } from "../game/session";
 import { SCENE_SCALE } from "./coords";
+import { TOWER_TOP } from "./build-view";
 import { type Palette, palette } from "./elements";
 import { BoltFx } from "./fx/bolts";
 import { Bubbles } from "./fx/bubbles";
@@ -100,7 +101,14 @@ export class AbilityFx implements RunView {
           const pal = palette(kind === TowerKind.Frost ? "frost" : kind === TowerKind.Lightning ? "storm" : "earth");
           const tx = events.u[i]! * SCENE_SCALE;
           const tz = -events.v[i]! * SCENE_SCALE;
-          this.vfx.zap(now, x, z, tx, tz, kind === TowerKind.Lightning ? 0.8 : 0.35, pal, 1, 0.15);
+          // drawn wide, held a little and from the tower's top, over the wall (Petr 2026-12-04: the thin 0.15 s flash at
+          // chest height hid behind the wall), with a burst at the target; a Lightning jump runs between two enemies
+          const g = events.a[i]!;
+          const fromTower = events.x[i] === run.build.spotX[g] && events.y[i] === run.build.spotY[g];
+          const width = kind === TowerKind.Lightning ? 1.4 : kind === TowerKind.Frost ? 0.9 : 1.1;
+          if (fromTower) this.vfx.towerShot(now, x, TOWER_TOP, z, tx, tz, width, pal, 1, 0.3);
+          else this.vfx.zap(now, x, z, tx, tz, width, pal, 1, 0.3);
+          this.vfx.castFlash(now, tx, tz, (kind === TowerKind.Frost ? 160 : 70) * SCENE_SCALE, pal, 1);
           break;
         }
         case EventKind.Blink: {

@@ -1,3 +1,5 @@
+import { bossModifiersOn, rollBossModifier } from "./boss-modifiers";
+import { directorHoldsRush } from "./director";
 import type { DifficultyId, GameData } from "../data/schema";
 import { enemyDamageScale, enemyHp } from "./difficulty";
 import { TICKS_PER_SECOND } from "./constants";
@@ -71,6 +73,8 @@ export function updateTimeline(run: Run): void {
     }
   }
   while (run.nextEvent < timeline.length && run.tick >= timeline[run.nextEvent].tick) {
+    // a rush waits while the director relaxes (crisis step 6); a boss comes on time
+    if (timeline[run.nextEvent].boss < 0 && directorHoldsRush(run)) break;
     const event = timeline[run.nextEvent++];
     if (event.boss >= 0) {
       spawnBoss(run, event.boss, Role.Hunter);
@@ -152,6 +156,8 @@ export function spawnBoss(run: Run, type: number, role: number): number {
     record.spawnTick = run.tick;
     record.deathTick = -1;
   }
+  // crisis step 7: a modifier when the team's gear is high (or on Hell)
+  if (bossModifiersOn(run)) rollBossModifier(run, slot);
   run.events.push(EventKind.BossSpawn, slot, type, x, y, 0, 0);
   return slot;
 }

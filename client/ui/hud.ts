@@ -9,6 +9,9 @@ import {
   maxDashCharges,
   BuildJob,
   repairPrice,
+  upgradeLevel,
+  upgradeCount,
+  upgradePrice,
   siteReach,
   siteX,
   siteY,
@@ -18,6 +21,7 @@ import { enemyName } from "./boss-name";
 import { abilityIconSvg } from "./ability-icons";
 import { AbilityTooltipView, abilityTooltip } from "./ability-tooltip";
 import { Announcer } from "./announcer";
+import { CrisisHud } from "./crisis-hud";
 import { BossBar } from "./boss-bar";
 import { BuffBar, type HazardCells } from "./buff-bar";
 import { el, formatTime, setText } from "./dom";
@@ -132,6 +136,11 @@ export class Hud {
   /** What a boss that just fell dropped (boss id, its order in the run); main.ts sets it. */
   /** The drop of a fallen boss; `magicFind` is the hero's magic find at that moment. */
   dropFor: ((bossId: string, order: number, magicFind: number) => Drop) | null = null;
+  /** The item of the `index`-th crisis done in the run (crisis step 5); main.ts sets it. */
+  crisisDrop: ((index: number) => Drop) | null = null;
+  /** Whether the ping list shows (G held); main.ts sets it. */
+  pingMenu: () => boolean = () => false;
+  private readonly crisis: CrisisHud;
   /** Called with the rarity class ("rarity-legendary", "rarity-mythic") of a top-rarity drop or chest pick. */
   onLoot: ((tone: string) => void) | null = null;
 
@@ -153,6 +162,7 @@ export class Hud {
     this.buildPrompt = el("div", "hud-build", center);
     this.buildPrompt.id = "hud-build";
     this.buildPrompt.hidden = true;
+    this.crisis = new CrisisHud(center);
     const right = el("div", "hud-corner hud-right", this.root);
     this.castle = bar(right, "castle");
     this.inside = el("div", "hud-inside", right);
@@ -243,6 +253,7 @@ export class Hud {
     let faction = "";
     for (let i = 0; i < events.count; i++) {
       const kind = events.kind[i];
+      if (this.crisis.onEvent(run, i, lang, this.announcer, this.crisisDrop, this.onLoot)) continue;
       if (kind === EventKind.RushWarning) {
         this.announcer.push(t(lang, "announce.rush"), Math.round(events.value[i]! * TICKS_PER_SECOND));
       } else if (kind === EventKind.BossSpawn) {
@@ -300,7 +311,9 @@ export class Hud {
       const g = tower ? s - b.gates : s;
       const job = b.job[s]!;
       if (job !== BuildJob.None) {
-        const what = job === BuildJob.Repair ? t(lang, "hud.build.repairing") : t(lang, `hud.build.tower.${job}` as MessageKey);
+        const what = job === BuildJob.Repair ? t(lang, "hud.build.repairing")
+          : job >= BuildJob.Upgrade ? t(lang, "hud.build.upgrading", { what: upgradeName(lang, b.tower[g]!, job - BuildJob.Upgrade) })
+            : t(lang, `hud.build.tower.${job}` as MessageKey);
         text = t(lang, "hud.build.working", { what, n: Math.floor(b.progress[s]! * 100) });
       } else if (!tower) {
         const price = repairPrice(run, g);
@@ -309,7 +322,23 @@ export class Hud {
         const { towers } = run.data.rules.build;
         text = t(lang, "hud.build.towers", { f: towers.frost.cost, l: towers.lightning.cost, b: towers.ballista.cost });
       } else {
-        text = t(lang, `hud.build.tower.${b.tower[g]}` as MessageKey);
+        // crisis step 8: the upgrades left, or the ones taken
+        const tower = t(lang, `hud.build.tower.${b.tower[g]}` as MessageKey);
+        const price = upgradePrice(run, g);
+        const keys = ["", "Z", "X", "V"];
+        const options: string[] = [];
+        const taken: string[] = [];
+        for (let o = 1; o <= 3; o++) {
+          const name = upgradeName(lang, b.tower[g]!, o);
+          const level = upgradeLevel(run, g, o);
+          const shown = level > 0 ? `${name} ${level}` : name;
+          if (level > 0) taken.push(shown);
+          options.push(`${keys[o]} ${shown}`);
+        }
+        const max = run.data.rules.build.upgrades.max;
+        text = price > 0
+          ? t(lang, "hud.build.upgrades", { tower, n: upgradeCount(run, g) + 1, max, gold: price, options: options.join(" · ") })
+          : t(lang, "hud.build.upgraded", { tower, taken: taken.join(", ") });
       }
     }
     setText(this.buildPrompt, text);
@@ -381,6 +410,7 @@ export class Hud {
     }
 
     this.updateBuildPrompt(run, lang);
+    this.crisis.update(run, lang, this.pingMenu());
 
     const hazard = run.data.worlds[run.world - 1]!.hazard;
     const pending = hazardPending(run);
@@ -474,4 +504,9 @@ export class Hud {
     this.blink.fill.style.width = !open ? "0%" : hero.blinkCooldown <= 0 ? "100%"
       : fraction(blinkTotal - hero.blinkCooldown, blinkTotal);
   }
+}
+
+/** The name of upgrade `option` (1-3) of a tower of `kind` (crisis step 8): power, speed or the kind's special. */
+function upgradeName(lang: Lang, kind: number, option: number): string {
+  return option === 3 ? t(lang, `hud.upgrade.special.${kind}` as MessageKey) : t(lang, `hud.upgrade.${option}` as MessageKey);
 }

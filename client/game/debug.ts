@@ -6,7 +6,7 @@ import { groundSpeedScale,
   type ChestOffer, chestPrice, debugDropHeart, debugGrantGold, debugGrantXp, debugSetAbilityLevel, debugSpawnEach, debugSpawnOrb,
   debugWear, killEnemy, recomputeGear, Rng, rollItem, wearRolled, learnAbility, OrbKind, debugHazard, hazardPending,
   type Run,
-  EMPTY_ITEM, itemStatAt, MAX_ROWS, ROLLED_ITEM, SLOT_IDS, type SlotId, slotTypeOf, TICKS_PER_SECOND,
+  EMPTY_ITEM, itemStatAt, MAX_ROWS, ROLLED_ITEM, SLOT_IDS, type SlotId, slotTypeOf, TICKS_PER_SECOND, CrisisKind, saboteursLeft, thievesLeft,
 } from "../../sim";
 import { enemyName } from "../ui/boss-name";
 import { latestBoss, runPhase } from "./boss";
@@ -25,6 +25,14 @@ type OrbType = (typeof ORB_TYPES)[number];
 let shownOffer: ChestOffer | null = null;
 
 /** Read by the e2e tests; refreshed every frame. */
+/** Crisis names for `debug.crisis` (crisis steps 5 and 7). */
+type CrisisName = "caravan" | "ram" | "choice" | "saboteurs" | "portal" | "ritual" | "obelisk" | "refugees" | "nest" | "thieves";
+const CRISIS_KINDS: Record<CrisisName, number> = {
+  caravan: CrisisKind.Caravan, ram: CrisisKind.Ram, choice: CrisisKind.Choice,
+  saboteurs: CrisisKind.Saboteurs, portal: CrisisKind.Portal, ritual: CrisisKind.Ritual, obelisk: CrisisKind.Obelisk,
+  refugees: CrisisKind.Refugees, nest: CrisisKind.Nest, thieves: CrisisKind.Thieves,
+};
+
 export interface GameSnapshot {
   backend: Backend;
   gpu: GpuInfo;
@@ -40,7 +48,20 @@ export interface GameSnapshot {
   barricades: number[];
   /** Crisis step 4: per site (barricades, then tower spots) the running job (-1 none, 0 repair, 1-3 a tower) and its
    *  progress 0..1; per gate the built tower (0 none, 1 Frost, 2 Lightning, 3 Ballista). */
-  build: { jobs: number[]; progress: number[]; towers: number[] };
+  /** `upgrades`: per gate the levels of the tower's upgrades [power, speed, special] (crisis step 8). */
+  build: { jobs: number[]; progress: number[]; towers: number[]; upgrades: number[][] };
+  /** Crisis step 5: the ram's gate (-1 none), the caravan (gate -1 none, hp, escorted) and the outcomes so far. */
+  /** Crisis step 6: the director's mode ("build", "peak", "relax"), stress and dominance (0..1, two decimals). */
+  director: { state: string; stress: number; dominance: number };
+  crisis: {
+    ramGate: number; caravanGate: number; caravanHp: number; escorted: boolean; saved: number; killed: number;
+    /** Crisis step 7: saboteurs left, the portal's and the ritual's gate (-1 none), crises done in all. */
+    saboteurs: number; portalGate: number; ritualGate: number; done: number;
+    /** Crisis step 7b: the obelisk's stones (1 lit) while it waits, and whether its blessing runs. */
+    stones: number[]; blessed: boolean;
+    /** Crisis step 7c: the refugees' and the nest's gate (-1 none), thieves still running. */
+    refugeeGate: number; nestGate: number; thieves: number;
+  };
   enemies: number;
   /** How many different enemy types are alive. */
   enemyTypes: number;
@@ -144,6 +165,8 @@ export interface GameSnapshot {
   debug?: {
     grantXp(amount: number): void;
     grantGold(amount: number): void;
+    /** Crisis steps 5 and 7: a crisis of `kind` is warned now (it starts after the warning), whatever the director says. */
+    crisis(kind: CrisisName): void;
     /** Puts an item into the collection at a permanent level. */
     grantItem(id: string, level: number): void;
     /** Empties the collection and the dolls. */
@@ -164,6 +187,8 @@ export interface GameSnapshot {
     teleport(x: number, y: number): void;
     /** Kills every living boss; the fall of the final boss wins the run in the next step. */
     killBoss(): void;
+    /** Multiplies the hp and max hp of every living boss by `factor` (e2e: a boss that lives to its first slam). */
+    scaleBossHp(factor: number): void;
     /** Picks chest card `index` through the next step's input; for a Choice card `side` keeps or takes. */
     chooseChest(index: number, side: "keep" | "take"): void;
     /** Puts an item (by id) into a gear slot (by id) of the run as a chest item at level 1; throws on an unknown id. */
@@ -200,7 +225,13 @@ export interface GearRowSnapshot {
 /** Creates the snapshot and publishes it as `window.__game`. */
 export function publishSnapshot(backend: Backend, gpu: GpuInfo): GameSnapshot {
   const snapshot: GameSnapshot = {
-    backend, gpu, frames: 0, screen: "menu", tick: 0, level: 0, kills: 0, heroHp: 0, castleHp: 0, inside: 0, barricades: [], build: { jobs: [], progress: [], towers: [] }, enemies: 0, enemyTypes: 0,
+    backend, gpu, frames: 0, screen: "menu", tick: 0, level: 0, kills: 0, heroHp: 0, castleHp: 0, inside: 0, barricades: [], build: { jobs: [], progress: [], towers: [], upgrades: [] },
+    director: { state: "build", stress: 0, dominance: 0 },
+    crisis: {
+      ramGate: -1, caravanGate: -1, caravanHp: 0, escorted: false, saved: 0, killed: 0, saboteurs: 0, portalGate: -1,
+      ritualGate: -1, done: 0, stones: [], blessed: false,
+      refugeeGate: -1, nestGate: -1, thieves: 0,
+    }, enemies: 0, enemyTypes: 0,
     hero: "", heroX: 0, heroY: 0, abilityLevels: [], abilityCooldowns: [], abilityIds: [], ultimateAuto: true, allies: 0,
     projectiles: 0, packArrows: 0, charging: 0, phase: 1, boss: null, slams: 0,
     render: { enemyMeshes: 0, heroModels: 0, shadows: false, slamRings: 0, bossZoneRings: 0, hazardRings: 0, particles: 0, pools: 0, vfx: emptyCounts() },
@@ -251,6 +282,16 @@ export function addDebugHooks(
       const run = getRun();
       if (run) debugGrantGold(run, amount);
     },
+    crisis(kind: CrisisName): void {
+      const run = getRun();
+      const rule = run?.data.rules.crises;
+      if (!run || !rule || run.walls.count === 0 || run.lab) return;
+      const c = run.crises;
+      c.pendingKind = CRISIS_KINDS[kind];
+      c.pendingTick = run.tick + 1 + Math.round(rule.warnSeconds * TICKS_PER_SECOND);
+      c.warned = false;
+      c.held = Number.MAX_SAFE_INTEGER;
+    },
     setAbilityLevel(slot: number, level: number): void {
       const run = getRun();
       if (run) debugSetAbilityLevel(run, slot, level);
@@ -282,6 +323,17 @@ export function addDebugHooks(
       const limitY = arena.height / 2 - hero.stats.collision;
       hero.x = hero.prevX = Math.max(-limitX, Math.min(limitX, x));
       hero.y = hero.prevY = Math.max(-limitY, Math.min(limitY, y));
+    },
+    scaleBossHp(factor: number): void {
+      const run = getRun();
+      if (!run) return;
+      const { enemies } = run;
+      for (let i = 0; i < enemies.capacity; i++) {
+        if (enemies.alive[i] === 1 && run.isBoss[enemies.type[i]!] === 1) {
+          enemies.hp[i] = enemies.hp[i]! * factor;
+          enemies.maxHp[i] = enemies.maxHp[i]! * factor;
+        }
+      }
     },
     killBoss(): void {
       const run = getRun();
@@ -380,6 +432,23 @@ export function updateSnapshot(snapshot: GameSnapshot, run: Run | null, menuOpen
     jobs: Array.from(run.build.job),
     progress: Array.from(run.build.progress, (p) => Math.round(p * 100) / 100),
     towers: Array.from(run.build.tower),
+    upgrades: Array.from({ length: run.build.spots }, (_, g) => Array.from(run.build.towerUps.subarray(g * 3, g * 3 + 3))),
+  };
+  const d = run.director;
+  snapshot.director = {
+    state: ["build", "peak", "relax"][d.mode] ?? "build",
+    stress: Math.round(d.stress * 100) / 100, dominance: Math.round(d.dominance * 100) / 100,
+  };
+  const c = run.crises;
+  snapshot.crisis = {
+    ramGate: c.ramSlot >= 0 ? c.ramGate : -1, caravanGate: c.caravanActive === 1 ? c.caravanGate : -1,
+    caravanHp: Math.round(c.caravanHp), escorted: c.caravanEscorted === 1, saved: c.caravansSaved, killed: c.ramsKilled,
+    saboteurs: c.sabActive === 1 ? saboteursLeft(run) : 0, portalGate: c.portalGate, ritualGate: c.ritualGate,
+    stones: c.obeliskActive === 1 ? Array.from(c.stoneLit.subarray(0, c.stoneCount)) : [],
+    blessed: run.tick < c.blessUntil,
+    refugeeGate: c.refActive === 1 ? c.refGate : -1, nestGate: c.nestGate, thieves: c.thieves.active === 1 ? thievesLeft(run) : 0,
+    done: c.ramsKilled + c.caravansSaved + c.saboteursStopped + c.portalsClosed + c.ritualsStopped + c.obelisksDone +
+      c.refugeesDone + c.nestsDone + c.thievesDone,
   };
   snapshot.enemies = run.enemies.aliveCount;
   snapshot.enemyTypes = countTypes(run);

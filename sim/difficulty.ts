@@ -66,17 +66,19 @@ function levelScale(run: Run, perLevel: number): number {
   return 1 + perLevel * (run.players[0]!.hero.level - 1);
 }
 
-/** Hp of a new enemy of `type`: its base hp x time x hero level x the run's multipliers (elites and bosses x eliteHp). */
+/** Hp of a new enemy of `type`: its base hp x rules.enemies.base.hp x time x hero level x the run's multipliers (elites and bosses x eliteHp). */
 export function enemyHp(run: Run, type: number, timeScale: number): number {
   const mods = run.mods;
   const strong = run.isElite[type] === 1 || run.isBoss[type] === 1;
   const level = levelScale(run, run.data.rules.enemies.levelScaling.hp);
-  return run.data.enemies[type]!.hp * timeScale * level * mods.hp * (strong ? mods.eliteHp : 1);
+  const base = run.data.rules.enemies.base?.hp ?? 1;
+  return run.data.enemies[type]!.hp * base * timeScale * level * mods.hp * (strong ? mods.eliteHp : 1);
 }
 
-/** Damage multiplier of a new enemy: time x hero level x the run's multiplier. */
+/** Damage multiplier of a new enemy: base x time x hero level x the run's multiplier. */
 export function enemyDamageScale(run: Run, timeScale: number): number {
-  return timeScale * levelScale(run, run.data.rules.enemies.levelScaling.damage) * run.mods.damage;
+  const base = run.data.rules.enemies.base?.damage ?? 1;
+  return base * timeScale * levelScale(run, run.data.rules.enemies.levelScaling.damage) * run.mods.damage;
 }
 
 /** Magic find of chest rolls: gear plus the world's and difficulty's bonus. */

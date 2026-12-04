@@ -39,8 +39,8 @@ describe("flow fields", () => {
 
   it("crossesFeature sees the wall and the open gate", () => {
     const map = buildWorldMap(gameData(), 1, new Rng(1));
-    expect(crossesFeature(map, 0, 1200, 0, 1800, 31)).toBe(true);
-    expect(crossesFeature(map, -625, 1200, -625, 1800, 31)).toBe(false);
+    expect(crossesFeature(map, 0, -1200, 0, -1800, 31)).toBe(true);
+    expect(crossesFeature(map, 0, 1200, 0, 1800, 31)).toBe(false);
   });
 
   it("a sieger from any of 8 directions reaches the castle within 60 s (seeds 1-5)", () => {

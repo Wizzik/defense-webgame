@@ -8,6 +8,165 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Weaker enemies, weaker gates (2026-12-05; Petr: "sniž enemy základní hp a dmg ještě o 15% a hp bran sniž na 15000, pak mergni")
+- **Enemies:** every enemy's hp and damage x**0.85** on every difficulty, bosses and crisis units included
+  (`rules.enemies.base { hp, damage }`, applied in `sim/difficulty.ts` `enemyHp` / `enemyDamageScale`; the
+  difficulty table and `data/generated/enemies.json` stay as they were, so `data:build` needs no map change).
+- **Gates:** a palisade has **15 000** hp (was 20 000), x the co-op rule as before.
+
+## Crisis step 8c: four tower spots on the diagonals (2026-12-04; Petr: "Nemůžeš věžky dát do úhlopříčky mezi dvě brány, aby pak jejich range byl dostatečný při 3/4 věžích na 360°, nevím kolik máme bran"; numbers Claude's [tune])
+- World 1 has **3 gates** (N, E, W). Three spots on the diagonals would leave a 135-degree gap in the south, so
+  **four** spots on the diagonals NE, NW, SW, SE at radius **1190**: (841, 841), (-841, 841), (-841, -841),
+  (841, -841). Tower spots are no longer one per gate (`BuildState.spots`; sites = gates + spots; the schema's
+  "one per gate" rule is gone).
+- **Ranges** Frost and Lightning **1300**, Ballista **1450**: the four towers reach every point 250 outside the wall
+  all round (`sim/build.test.ts` walks the circle a degree at a time); each covers its two neighbouring gates.
+- Replaces the step 8 / 8b spots beside each gate and their ranges (850-1200).
+
+## Crisis step 8b: gates 3x wider with a palisade; towers up to 5 upgrades (2026-12-04; Petr: "Udělej ty brány 3x širší", "Věže by měli mít až 5 vylepšení"; numbers Claude's [tune])
+- **Gates 900 wide** (were 300): world 1's ring has 27 segments (arcs of about 9 degrees between the gates' ends at
+  17.5 degrees off each axis).
+- **The barricade is a palisade** across the whole gate: a capsule along the gate's chord (from wall end to wall end,
+  centre the chord's middle, 1431 from the castle) of half-thickness **60** (`rules.walls.barricade.radius`, was a
+  circle of 180). Enemies push against it, attack its nearest point, aggro within 300 of it; a hero repairs it within
+  **120** of it anywhere along its length (`sim/walls.ts` `barricadeDistance`).
+- **Tower spots** (681, 1048), (1048, -681), (-1048, -681): radius 1250, **33 degrees** off the gate's axis, 447 from
+  the palisade's end (the two rings need 360). **Ranges** Frost and Lightning **1000**, Ballista **1200**: 250 beyond the
+  gate's middle.
+- **Upgrades are levels** (replaces "each option once, at most 2"): Z **Power** +**40 %** damage a level; X **Speed**
+  +**30 %** shots a level (time between shots / (1 + 0.3 x level)); V **Special** a level: Frost **+1 projectile**,
+  Lightning **+2 chain jumps**, Ballista **splash** 160 / 50 % at level 1, **+40 / +10 %** a further level. Any mix, up
+  to **5** levels a tower in all; **250 / 350 / 500 / 700 / 950** gold; 5 s jobs as before. Autopilot: special,
+  power, special, power, speed.
+
+## Crisis step 8: tower spots apart from the gates, tower upgrades (2026-12-04; Petr: "Kruhy na stavění tower se nesmí spojovat s repair kruhem ... ověř, že range bude dostatečný, klidně ho zvyš. Můžeme věže vylepšovat? Nějak custom, třeba +1 projektil, chain útok, zvýšení dmg, plošný dmg ... za goldy?"; numbers Claude's [tune])
+- Plan `docs/superpowers/plans/2026-12-04-crisis-step-8-tower-upgrades.md`.
+- **Spots:** world 1 `towerSpots` (468, 1159), (1159, -468), (-1159, -468): radius 1250, **22 degrees** off each gate's
+  axis, **579** from the barricade (its ring 300 + the spot's 180 = 480 must not touch). **Ranges:** Frost and
+  Lightning **850** (were 700), Ballista **1050** (900): each reaches 250 beyond its gate. `sim/build.test.ts` checks
+  both on every spot.
+- **Upgrades:** at a built tower the tower keys buy one: **Z Power** damage x**1.6**; **X Speed** shots x**0.65** apart;
+  **V Special**: Frost **+1 projectile** (the 2 nearest), Lightning **+3 chain jumps**, Ballista **splash** (**50 %** of
+  the hit to every other enemy within **160** of its target, no armor). At most **2** a tower, each option once;
+  **300** gold for the first, **450** for the second; a **5 s** job like building (the starter pays once, team speed,
+  decay). No protocol change (the tower bits mean the option at a built tower). `rules.build.upgrades`.
+- **Autopilot:** upgrades with gold for the upgrade and the next chest: special first, then power.
+
+## Crisis step 7c: refugees, nest, thieves; no relax merchant (2026-12-04; Petr: "Obchodníka nedělej, pokračuj s vývojem dalších krizí"; numbers Claude's [tune])
+- **No relax merchant** (Petr): the batch 4 plan's merchant in the director's relax is dropped.
+- **Refugees** (backlog 14; pool from **300 s**): **5** villagers of **200** hp walk by themselves from **2600** on a
+  gate's axis to the gate at **70**/s, safe within **200** of it; **2** packs of **3** heavies **400** farther out go
+  for the nearest walking one (a hero pulls them as usual). When none walks: **40 gold** per saved one to every player;
+  **3+** saved is done: an item and **workers**: repairs cost x**0.5** and take x**0.5** for the rest of the run.
+- **Nest** (backlog 24; pool from **540 s**): a brood mother (the phase's elite, hp x**4**, stands still) at **2000**
+  with **3** heavies hatches **3** of the phase's foot as hunters after **14 s**, each brood **1 s** sooner, down to
+  **6 s**. No time limit; killed: **150 gold** and an item. It holds other crises back only its first **60 s**; never
+  two nests at once.
+- **Thieves** (backlog 18; pool from **360 s**): every player loses **25 %** of his gold (at most **250**); **4**
+  carriers (the phase's foot, hp x**3**, walking x**0.35**, ignore heroes) run from **1700** outside a gate to
+  **2900** and vanish there with their part. Each caught gives every player his part back x**1.2**; all caught: done
+  (an item).
+- **Autopilot:** sorties on the same terms as for the keeper (co-op the last player; solo nothing inside and at least
+  half hp) to the ritualist, then the nearest thief, the pursuer nearest a walking refugee, the keeper, the mother.
+
+## Crisis step 7b: the obelisk; saboteurs in co-op (2026-12-04; Petr: "Pokračuj"; numbers Claude's [tune])
+- **Obelisk** (backlog 19, a chance, not a threat; in the director's pool from **360 s**, weight 1): three rune
+  stones outside, one on each gate's axis at **1900**. A living hero within **120** of a stone fills it in **5 s**
+  (more heroes do not speed it; the fill stays when he leaves); a lit stone calls **4** of the phase's heavies
+  (hunters) beside it. All three within **75 s**: **100 gold** to every player, an item, and a **blessing** for
+  **90 s**: the heroes' hits x**1.25**, damage to barricades x**0.5**. Not in time: the stones go dark, no penalty.
+- **Autopilot:** walks to the nearest unlit stone on the sortie's terms (co-op the last player; solo nothing inside
+  and at least half hp). Saboteurs in co-op: an even player takes the first group's gate, an odd one the second's
+  (the other once his own is clear).
+
+## Crisis step 7: more crises, the director picks them, the rest of the director (2026-12-04; Petr: "hlavně další eventy a dodělat directora"; numbers Claude's [tune])
+- Plan `docs/superpowers/plans/2026-12-04-crisis-step-7-events-director.md`.
+- **The director picks the crises** (replaces the step 5 schedule 300 / 440 / 640 s): with nothing warned or on the
+  field, from **240 s** to **880 s** and at least **100 s** after the last start, a crisis comes in a peak or **200 s**
+  after the last start (held at most 60 s by a relax or stress over 0.6, as in step 6). Kind by weight (all **1**)
+  among those whose time came (caravan and ram 240 s, saboteurs 300 s, portal 420 s, ritual 480 s), never the same
+  twice in a row; the first pick after **560 s** is the choice (ram + caravan, east / west), once a run. A late start
+  (`?phase=`) counts from its start. `rules.crises.schedule` stays for tests and debug.
+- **Saboteurs:** two groups of **3** of the phase's common foot at two different gates (spawn radius), hp and walking
+  x**1.5**; they ignore heroes and go for their gate's barricade (the castle once it is broken); one that reaches it
+  blows up: **40 %** of the barricade's max hp (or **300** to the castle) and is gone without a kill. All gone and none
+  blew up: **120 gold** to every player and an item.
+- **Portal:** a keeper (the phase's elite, hp x**5**, stands still) at **2000** on a gate's axis with **3** heavies;
+  every **12 s** a pack of **3 + the packs before** of the phase's common foot. Keeper killed: **200 gold** and an item;
+  not killed in **120 s**: the portal closes, no reward.
+- **Ritual:** a ritualist (the phase's elite, hp x**4**, stands still) at **1900** with **4** heavies for **45 s**.
+  Killed in time: **150 gold** and an item; else it leaves and **10** risen (the phase's common foot) rise inside the
+  wall, **600** from the castle (8 directions, 120 farther per ring).
+- **Elite affixes:** an elite spawned in a peak with dominance over **0.8** (always on Insane and Hell) gets one:
+  swift (walking x**1.35**), armored (damage taken x**0.6**), vampiric (heals **50 %** of its damage to a hero),
+  explosive (at death a danger circle of **180** lands after **1.2 s** for **3x** its attack damage, through armor).
+- **Boss modifiers:** when the team's gear score (worn share x permanent level / 5, averaged over the players; read at
+  the first step) is over **0.6** (always on Hell), every boss gets one: enraged (damage x**1.2**, walking x**1.15**),
+  shielded (a shield of **15 %** of its hp taken first, regrown **20 s** after it broke), summoner (**4** of the
+  phase's foot beside it every **15 s**).
+- **Pincer:** with **2+** players a peak's packs come from two opposite sides (one pack is split in two halves).
+- **Difficulty:** Insane and Hell peaks last x**1.25**; Insane and Hell affixes always; Hell boss modifiers always.
+- **Autopilot:** a saboteur within 900 of its gate is a target like the ram; it goes out to a keeper or a ritualist
+  (co-op: the last player; solo: nothing inside and at least **50 %** hp).
+- **Not built:** the relax merchant (needs a shop screen; its own plan if Petr wants it).
+
+## Crisis step 6: the intensity director, core (2026-12-04; batch 4 plan stage 6; Petr: "Pokračuj s vývojem")
+- Plan `docs/superpowers/plans/2026-12-04-crisis-step-6-director.md`; `rules.director`, `sim/director.ts`. Once a
+  second: **stress** = max(1 - the lowest living hero's hp share, (1 - castle share) x 1.5, alive / maxAlive, enemies
+  inside / **50**) + 0.2 for 3 s after a hero falls, smoothed x 0.2; **dominance** = kills / spawns of the last 20 s
+  x (1 - stress).
+- **Build -> peak** after 15 s of dominance over 0.7, or 120 s after the last peak; a peak lasts 20-35 s, then a
+  **relax** of 15-25 s; a relax at once when stress passes 0.75. Not in the Lab; the finale stays in build.
+- **Peak:** packs x **1.3**, each pack but the first one more elite with **15 %**. **Relax:** pack interval x **1.8**,
+  a due rush waits. A crisis is warned only out of a relax and with stress up to **0.6**, waiting at most **60 s**
+  (insideFull 50 and the 60 s are Claude's [tune]; the rest from the batch 4 plan).
+- Not yet: elite affixes, boss modifiers, combined co-op attacks, the relax merchant, difficulty rules of the director.
+
+## Chests: only rings, trinkets and the neck; no spell chests (2026-12-04; Petr: "Spelly z truhel nebudeme dělat, ale omezíme truhly na získávání a vylepšování pouze rings, trinkets, neck")
+- Replaces the spec's spell chests (step 5b is dropped). A chest still costs gold and offers `slotsPerOffer` (3) cards
+  by the old rules (rarity, New / Choice / Level, named or rolled), but only for the slots of `rules.chests.slotTypes`:
+  **neck, ring, trinket** (5 slots: neck, ring1, ring2, trinket1, trinket2). The other 11 slots get items only from
+  bosses, crises, a won run and the permanent loadout.
+
+## Crisis step 5: crises, rewards and pings (2026-12-04; spec "Krize", "Truhly a itemy"; Petr: "pokračuj krizemi"; numbers Claude's [tune])
+- **Schedule (`rules.crises`, world 1 only, not in the Lab):** caravan at **300 s**, ram at **440 s**, the choice at
+  **640 s**; each warned **15 s** ahead with its gate (news line, a pulsing ring at the gate). At most one ram and one
+  caravan at a time.
+- **Ram:** the phase faction's elite, hp **x6**, speed **x0.6**, with **4** heavies; it goes only for its gate's
+  barricade (**1500** a hit every **2.5 s**; a full gate breaks in about 33 s), then the castle; it ignores heroes.
+  Killed: **150 gold** to every player and an item.
+- **Caravan:** a cart of **4000 hp** at **2600** from the castle on its gate's axis; it rolls to the gate at **40**/s
+  only while a living hero is within **300**; within **250** of the gate it is saved: **300 gold** to every player and
+  an item. Raiders: **2** packs of **5** heavies, 20 s apart, 25 degrees to either side; a hero within the sieger aggro
+  range pulls them. Lost at 0 hp or after **120 s**; its raiders then become common siegers.
+- **Choice:** the ram and the caravan at the same tick, at the east and west gates (drawn which is which).
+- **Items:** one per completed crisis (the n-th like the n-th boss's drop: its table and power, its own rng) and one
+  per won run (like the last boss); kept at once like a boss drop.
+- **Pings:** Danger, Defend, Assist, On my way, Retreat, Repair: hold **G** and press **1-6** (G alone: Danger), at
+  the mouse; every window shows a coloured marker for 4 s and a news line "Player n: ...". Net protocol **10**.
+- **Autopilot:** goes for a ram within 900 of its gate; escorts a caravan above 30 % hp while nothing is inside and
+  its hero has 40 % hp; in a choice the first player keeps the ram, the others take the caravan.
+
+## A big castle ring in place of the old wall (2026-12-04; Petr: "hradby udělej šiřší, nahraď ty původní...až tolik chceme mít uvnitř místa, celé by to mělo být spíše o tom, že uvnitř hradu se chceme pohybovat a ven chodit pro ty eventy pouze. Ty nahoře jsem myslel, že předěláme jako na ty hradby")
+- The castle's ring wall becomes much wider and **replaces the old wall** of world 1 (the straight wall at y = 1500
+  with its two gates and slanted ends): one ring, no second wall. The heroes live and fight inside it; they go out
+  only for events (crises, step 5).
+- The radius is Claude's to propose (about **1500**, the old wall's line; the spawn ring stays 2200-2600); gates N / E
+  / W with their barricades and tower spots move with it; paths, `clear.castle`, the inside radius and the autopilot's
+  `DEFEND_RANGE` follow. Built as task 0 of crisis step 5, numbers in its plan.
+- **Built (task 0):** radius **1500**, thickness 90, gates 300 wide at (0, 1500), (1500, 0), (-1500, 0), 33 segments
+  of about 10 degrees; tower spots (220, 1350), (1350, -220), (-1350, -220); the north path runs (0, 200) -> (0, 1800)
+  and forks to (-1100, 2800) and (1100, 2800); `clear.castle` 1500 (no islands inside); autopilot `DEFEND_RANGE`
+  1800, `DEFEND_RADIUS` 1900.
+- **Tower reach (Petr 2026-12-04: "towers sice postavíme ale na nic neútočí"):** the towers did shoot, but from beside
+  the gate a range of 450 barely reached the enemies at the barricade and the shot, a thin flash at chest height, hid
+  behind the wall. Ranges now Frost and Lightning **700**, Ballista **900** [tune]; the shot is drawn from the tower's
+  top, wider and for 0.3 s, with a burst at the target; a built tower shows a faint ring at its range.
+- **Tower look (Petr 2026-12-04: "sehnat nějaké vizualy věžek ... vyšší než hradba, ale zároveň nepřekáželo ve
+  výhledu"):** the kit's towers from the pinned CC0 KayKit Medieval Hexagon pack: Frost `tower` (tower A) with an
+  ice crystal on top, Lightning `tower-b` (tower B) with a glowing orb, Ballista `tower-catapult`; 300 units high
+  (the wall 120, gate posts 175); a tower fades to 30 % while the local hero is within 420 of it.
+
 ## Crisis step 4: building at the gates, repairs and towers (2026-12-04; spec "Barikády a věže"; Petr: "Pokračuj krokem 4, stavění a věže"; the numbers are Claude's [tune])
 - **Sites (sim/build.ts, `rules.build`):** per gate its barricade and one tower spot inside the wall beside it
   (`map.castleWall.towerSpots`, world 1: (220, 520), (520, -220), (-520, -220)). A hero is at a site within the site's

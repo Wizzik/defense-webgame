@@ -200,10 +200,14 @@ describe("bot run speed", () => {
     // the end of this immortal run (about 340 instead of 190); a step costs the same per enemy
     // 15 -> 25 s in crisis step 3: the packs crowd at the gates of the ring wall (231 alive on average instead of 145,
     // 401 at the end) and the run lasts 33 000 steps instead of 24 000; alone it takes about 13.5 s
-    // 25 -> 50 s in crisis step 4: the autopilot repairs the gates, so the run lasts 45 800 steps instead of 33 000 with
-    // 272 enemies alive on average instead of 231 (a step costs the same: 0.79 ms against 0.72 ms); alone about 36 s
-    expect(performance.now() - start).toBeLessThan(50000);
-  }, 90_000);
+    // 25 -> 75 s in crisis step 4: the autopilot repairs the gates, so the run lasts 45 800 steps instead of 33 000 with
+    // 272 enemies alive on average instead of 231 (a step costs the same: 0.79 ms against 0.72 ms); alone about 36 s,
+    // 45 s on CI, so the limit is 75 s
+    // 75 -> 130 s in crisis step 8b (gates 3x wider, a palisade across each): the packs spread along the palisades, so
+    // 354 enemies are alive on average instead of 238 and the run lasts 54 700 steps instead of 45 400; a step costs the
+    // same per enemy (0.92 ms against 0.62 ms for 1.49x the enemies); alone about 50 s, 85-99 s on CI
+    expect(performance.now() - start).toBeLessThan(130_000);
+  }, 150_000);
 });
 
 describe("chests in the summaries", () => {
@@ -244,9 +248,10 @@ describe("sustain in the summaries", () => {
   });
 
   it("a played run reports hearts and orbs", () => {
-    const s = playBot(gameData(), 1, 300);
-    expect(s.sustain.hearts).toBeGreaterThan(0);
-    expect(s.sustain.orbsBoots + s.sustain.orbsBerserk + s.sustain.orbsHeal).toBeGreaterThan(0);
+    // seeds 1-3 together: one 300 s run may well pick no orb (the director's pace moves the bot)
+    const runs = [1, 2, 3].map((seed) => playBot(gameData(), seed, 300));
+    expect(runs.reduce((n, s) => n + s.sustain.hearts, 0)).toBeGreaterThan(0);
+    expect(runs.reduce((n, s) => n + s.sustain.orbsBoots + s.sustain.orbsBerserk + s.sustain.orbsHeal, 0)).toBeGreaterThan(0);
   });
 });
 

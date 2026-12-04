@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { Scene, type WebGPURenderer } from "three/webgpu";
 import type { GameData } from "../data/schema";
-import { ALLY_CAPACITY, COIN_CAPACITY, CRYSTAL_CAPACITY, HEART_CAPACITY } from "../sim";
+import { ALLY_CAPACITY, COIN_CAPACITY, CRYSTAL_CAPACITY, HEART_CAPACITY, runMagicFind } from "../sim";
 import type { AudioData } from "../data/schema/audio";
 import { loadAudioData } from "./audio/data";
 import { AudioEngine } from "./audio/engine";
@@ -27,6 +27,7 @@ import { createRenderer, describeGpu, NoGpuError } from "./render/gpu";
 import { ChestView } from "./render/chest-view";
 import { BarricadeView } from "./render/barricade-view";
 import { BuildView } from "./render/build-view";
+import { CrisisView } from "./render/crisis-view";
 import { coinLook, crystalLook, CrystalView, heartLook } from "./render/crystal-view";
 import { DamageNumbers } from "./render/damage-numbers";
 import { OrbView } from "./render/orb-view";
@@ -193,11 +194,17 @@ async function start(): Promise<void> {
     if (!gltf) throw new Error(`env model ${id} is not loaded`);
     return gltf;
   };
-  const [enemyModels, castle, tower, flag] = await Promise.all([
+  const [enemyModels, castle, tower, flag, towerB, towerCatapult, crate, barrel, sack, lumber] = await Promise.all([
     Promise.all(data.enemies.map((enemy) => models.get(modelUrl("enemies", enemyModelId(enemy))))),
     env("castle"),
     env("tower"),
     env("flag"),
+    env("tower-b"),
+    env("tower-catapult"),
+    env("crate"),
+    env("barrel"),
+    env("sack"),
+    env("lumber"),
     loadWorld(course.world),
   ]);
 
@@ -240,7 +247,8 @@ async function start(): Promise<void> {
   const orbView = new OrbView();
   const chestView = new ChestView(document.getElementById("ui")!, followCamera.camera);
   const barricadeView = new BarricadeView();
-  const buildView = new BuildView();
+  const crisisView = new CrisisView({ crate, barrel, sack, lumber });
+  const buildView = new BuildView({ frost: tower, lightning: towerB, ballista: towerCatapult }, () => session.local);
   const effects = new Effects(data);
   const abilityFx = new AbilityFx(() => session.local);
   const enemyFx = new EnemyFx(data);
@@ -250,7 +258,7 @@ async function start(): Promise<void> {
   const particles = new Particles(data);
   const allyView = new AllyView(ALLY_CAPACITY);
   const blobShadows = new BlobShadows(data.rules.enemies.maxAlive + ALLY_CAPACITY);
-  scene.add(blobShadows.mesh, crowd.object, crystals.mesh, coins.mesh, hearts.mesh, orbView.object, chestView.object, barricadeView.object, buildView.object, effects.object, abilityFx.object, enemyFx.object, worldView.object, hazardFx.object, particles.object, ...allyView.objects);
+  scene.add(blobShadows.mesh, crowd.object, crystals.mesh, coins.mesh, hearts.mesh, orbView.object, chestView.object, barricadeView.object, crisisView.object, buildView.object, effects.object, abilityFx.object, enemyFx.object, worldView.object, hazardFx.object, particles.object, ...allyView.objects);
   const numbers = new DamageNumbers(document.getElementById("ui")!, followCamera.camera);
   const audioData = loadAudioData();
   const audio = new AudioEngine(audioData, import.meta.env.BASE_URL);
@@ -278,7 +286,7 @@ async function start(): Promise<void> {
   addEventListener("pointerdown", enableAudio, { once: true });
   addEventListener("keydown", enableAudio, { once: true });
   const packArrows = new PackArrows(document.getElementById("ui")!, followCamera.camera);
-  session.views.push(arenaView, weatherFx, particles, worldView, hazardFx, ...heroViews, allyView, blobShadows, crowd, crystals, coins, hearts, orbView, chestView, barricadeView, buildView, effects, abilityFx, enemyFx, numbers, packArrows, new SoundView(audio, audioData, sound.director, followCamera.camera, data.enemies.map((e) => e.id), () => sound.active));
+  session.views.push(arenaView, weatherFx, particles, worldView, hazardFx, ...heroViews, allyView, blobShadows, crowd, crystals, coins, hearts, orbView, chestView, barricadeView, crisisView, buildView, effects, abilityFx, enemyFx, numbers, packArrows, new SoundView(audio, audioData, sound.director, followCamera.camera, data.enemies.map((e) => e.id), () => sound.active));
 
   addEventListener("resize", () => {
     renderer.setSize(innerWidth, innerHeight);
@@ -651,6 +659,13 @@ function createUi(
     const course = run ? { world: run.world, difficulty: run.difficulty, primary: run.hero.def.primary } : {};
     return gear.onBossDeath(bossId, session.seed, order, magicFind, course);
   };
+  // crisis step 5: the item of a completed crisis, and the ping list while G is held
+  hud.crisisDrop = (index) => {
+    const run = session.run;
+    const course = run ? { world: run.world, difficulty: run.difficulty, primary: run.hero.def.primary } : {};
+    return gear.onCrisisDone(session.seed, index, run ? runMagicFind(run) : 0, course);
+  };
+  hud.pingMenu = () => session.pingMenu;
   // the HUD reads the events of every step for its news line
   session.views.push({ update: () => {}, onEvents: (run) => hud.onEvents(run, lang), dispose: () => {} });
   const pointer = new CastlePointer(root);

@@ -21,7 +21,14 @@ export type { DifficultyMods } from "./difficulty";
 export { COIN_CAPACITY, CRYSTAL_CAPACITY, CrystalStore, debugDropHeart, debugGrantGold, HEART_CAPACITY, updatePickups } from "./crystals";
 export { TICKS_PER_SECOND, TICK_SECONDS } from "./constants";
 export { ALLY_CAPACITY, AllyKind, AllyStore, updateAllies } from "./allies";
-export { Action, EnemyStore, Role } from "./enemies";
+export { Action, CrisisRole, EnemyStore, Role } from "./enemies";
+export { CrisisKind, CrisisState } from "./crises";
+export { SABOTEUR_SLOTS, saboteursLeft } from "./crisis-saboteurs";
+export { ritualSecondsLeft } from "./crisis-ritual";
+export { OBELISK_STONES, obeliskSecondsLeft, stonesLit } from "./crisis-obelisk";
+export { REFUGEE_SLOTS, RefugeeState, refugeesSaved, refugeesWalking } from "./crisis-refugees";
+export { THIEF_SLOTS, thievesLeft } from "./crisis-thieves";
+export { DirectorMode, DirectorState } from "./director";
 export { EventKind, EventLog } from "./events";
 export { PROJECTILE_CAPACITY, ProjectileStore, RETARGET_RANGE, updateProjectiles } from "./projectiles";
 export { stateHash } from "./hash";
@@ -36,8 +43,10 @@ export { debugGrantXp, gainXp, xpToNext } from "./level-up";
 export { drawRarity, effectiveMagicFind, magicFindWeights } from "./magic-find";
 export { heroStats, maxDashCharges, moveHero } from "./hero";
 export { NO_INPUT } from "./input";
-export { InputAction, inputTower, TowerKind, towerBits } from "./input";
-export { BuildJob, BuildState, repairPrice, siteReach, siteX, siteY, towerPrice } from "./build";
+export { InputAction, inputTower, PING_KINDS, PingKind, TowerKind, towerBits } from "./input";
+export {
+  BuildJob, BuildState, upgradeLevel, repairPrice, siteReach, siteX, siteY, towerPrice, TowerUpgrade, upgradeCount, upgradePrice,
+} from "./build";
 export { CHOICE_SECONDS, CHOICE_TICKS } from "./coop-choice";
 export { reviveShare, updateRevive } from "./revive";
 export { isChoosing, PlayerState } from "./player";

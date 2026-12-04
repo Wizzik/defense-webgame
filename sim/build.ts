@@ -1,11 +1,19 @@
+import { barricadeDistance } from "./walls";
+import { workersCost, workersTime } from "./crisis-refugees";
 import type { GameData } from "../data/schema";
 import { TICKS_PER_SECOND } from "./constants";
 import { EventKind } from "./events";
 import { InputAction, inputTower, type TickInput, TowerKind } from "./input";
 import type { Run } from "./run";
 
-/** The job of a site: none, a repair of its barricade, or a tower of a TowerKind (1-3). */
-export const BuildJob = { None: -1, Repair: 0 } as const;
+/**
+ * The job of a site: none, a repair of its barricade, a tower of a TowerKind (1-3), or an upgrade of the built tower
+ * (BuildJob.Upgrade + a TowerUpgrade, crisis step 8).
+ */
+export const BuildJob = { None: -1, Repair: 0, Upgrade: 10 } as const;
+
+/** A tower's upgrades (crisis step 8): the tower keys at a built tower pick one. */
+export const TowerUpgrade = { Power: 1, Speed: 2, Special: 3 } as const;
 
 /**
  * Building at the ring wall (crisis step 4, rules.build): every gate has two sites, its barricade (site g) and a
@@ -16,8 +24,11 @@ export const BuildJob = { None: -1, Repair: 0 } as const;
  */
 export class BuildState {
   readonly gates: number;
+  /** Tower spots (map.castleWall.towerSpots; crisis step 8c: on the diagonals between the gates, not one per gate). */
+  readonly spots: number;
+  /** Sites: the gates' barricades (0..gates-1), then the tower spots (gates..gates+spots-1). */
   readonly sites: number;
-  /** The tower spots, one per gate (map.castleWall.towerSpots). */
+  /** The tower spots. */
   readonly spotX: Float64Array;
   readonly spotY: Float64Array;
   /** Per site: the running job (BuildJob.None, BuildJob.Repair or a TowerKind). */
@@ -32,9 +43,11 @@ export class BuildState {
   readonly payer: Int8Array;
   /** Per site: living heroes there in the last step (the client shows it). */
   readonly workers: Uint8Array;
-  /** Per gate: the tower built at its spot (TowerKind, 0 none). */
+  /** Per spot: the tower built there (TowerKind, 0 none). */
   readonly tower: Uint8Array;
-  /** Per gate: steps until its tower shoots again. */
+  /** Per spot and TowerUpgrade: the level of that upgrade (index g x 3 + option - 1; Petr: up to 5 in all). */
+  readonly towerUps: Uint8Array;
+  /** Per spot: steps until its tower shoots again. */
   readonly towerCooldown: Int32Array;
   /** Repairs finished in the run (sim:run reports it). */
   repairsDone = 0;
@@ -43,7 +56,8 @@ export class BuildState {
     const ring = data.worlds[world - 1]!.map.castleWall;
     const spots = ring?.towerSpots ?? [];
     this.gates = ring?.gates.length ?? 0;
-    this.sites = this.gates * 2;
+    this.spots = spots.length;
+    this.sites = this.gates + this.spots;
     this.spotX = Float64Array.from(spots, (s) => s[0]);
     this.spotY = Float64Array.from(spots, (s) => s[1]);
     this.job = new Int8Array(this.sites).fill(BuildJob.None);
@@ -52,8 +66,9 @@ export class BuildState {
     this.idleTicks = new Int32Array(this.sites);
     this.payer = new Int8Array(this.sites).fill(-1);
     this.workers = new Uint8Array(this.sites);
-    this.tower = new Uint8Array(this.gates);
-    this.towerCooldown = new Int32Array(this.gates);
+    this.tower = new Uint8Array(this.spots);
+    this.towerCooldown = new Int32Array(this.spots);
+    this.towerUps = new Uint8Array(this.spots * 3);
   }
 }
 
@@ -75,6 +90,8 @@ export function siteReach(run: Run, s: number): number {
 }
 
 function atSite(run: Run, s: number, x: number, y: number): boolean {
+  // a barricade's site runs along the palisade across its gate (crisis step 8b)
+  if (s < run.build.gates) return barricadeDistance(run, s, x, y) <= siteReach(run, s);
   const dx = x - siteX(run, s);
   const dy = y - siteY(run, s);
   const r = siteReach(run, s);
@@ -92,7 +109,8 @@ export function repairPrice(run: Run, g: number): number {
   const { repair } = run.data.rules.build;
   const missing = missingShare(run, g);
   if (missing < repair.minMissing) return 0;
-  return Math.ceil(repair.cost * missing);
+  // workers saved from refugees (crisis step 7c) make repairs cheaper
+  return Math.ceil(repair.cost * missing * workersCost(run));
 }
 
 /** The price of a tower of `kind` (1-3). */
@@ -105,9 +123,29 @@ export function towerRule(run: Run, kind: number): { cost: number; seconds: numb
   return kind === TowerKind.Frost ? towers.frost : kind === TowerKind.Lightning ? towers.lightning : towers.ballista;
 }
 
+/** The level of upgrade `option` (TowerUpgrade) of gate `g`'s tower. */
+export function upgradeLevel(run: Run, g: number, option: number): number {
+  return run.build.towerUps[g * 3 + option - 1]!;
+}
+
+/** Upgrades gate `g`'s tower has in all. */
+export function upgradeCount(run: Run, g: number): number {
+  const u = run.build.towerUps;
+  return u[g * 3]! + u[g * 3 + 1]! + u[g * 3 + 2]!;
+}
+
+/** The price of the next upgrade of gate `g`'s tower, 0 when it has no tower or no upgrade is left. */
+export function upgradePrice(run: Run, g: number): number {
+  const rule = run.data.rules.build.upgrades;
+  const n = upgradeCount(run, g);
+  if (run.build.tower[g] === TowerKind.None || n >= rule.max) return 0;
+  return rule.cost[Math.min(n, rule.cost.length - 1)]!;
+}
+
 /**
  * Player `p`'s build input: the Repair bit starts a repair of a barricade he stands by, the tower bits a tower at an
- * empty spot he stands at. Nothing happens for a fallen hero, a site with a job, or without the gold.
+ * empty spot he stands at, or an upgrade of a built one (crisis step 8). Nothing happens for a fallen hero, a site
+ * with a job, or without the gold.
  */
 export function applyBuild(run: Run, p: number, input: Readonly<TickInput>): void {
   const b = run.build;
@@ -122,14 +160,21 @@ export function applyBuild(run: Run, p: number, input: Readonly<TickInput>): voi
     if (repair && b.job[g] === BuildJob.None && atSite(run, g, hero.x, hero.y)) {
       const price = repairPrice(run, g);
       if (price > 0 && player.gold >= price) {
-        const seconds = Math.max(1, run.data.rules.build.repair.seconds * missingShare(run, g));
+        const seconds = Math.max(1, run.data.rules.build.repair.seconds * missingShare(run, g) * workersTime(run));
         start(run, g, BuildJob.Repair, price, seconds, p);
       }
     }
+  }
+  for (let g = 0; g < b.spots; g++) {
     const s = b.gates + g;
     if (kind !== 0 && b.tower[g] === 0 && b.job[s] === BuildJob.None && atSite(run, s, hero.x, hero.y)) {
       const rule = towerRule(run, kind);
       if (player.gold >= rule.cost) start(run, s, kind, rule.cost, rule.seconds, p);
+    } else if (kind !== 0 && b.tower[g] !== 0 && b.job[s] === BuildJob.None && atSite(run, s, hero.x, hero.y)) {
+      const price = upgradePrice(run, g);
+      if (price > 0 && player.gold >= price) {
+        start(run, s, BuildJob.Upgrade + kind, price, run.data.rules.build.upgrades.seconds, p);
+      }
     }
   }
 }
@@ -173,6 +218,9 @@ export function updateBuild(run: Run): void {
     if (s < b.gates) {
       run.walls.hp[s] = run.walls.maxHp;
       b.repairsDone++;
+    } else if (job >= BuildJob.Upgrade) {
+      const k = (s - b.gates) * 3 + job - BuildJob.Upgrade - 1;
+      b.towerUps[k] = b.towerUps[k]! + 1;
     } else {
       b.tower[s - b.gates] = job;
       b.towerCooldown[s - b.gates] = 0;

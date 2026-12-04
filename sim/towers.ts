@@ -2,6 +2,7 @@ import { armorReduction, damageEnemy } from "./combat";
 import { TICKS_PER_SECOND } from "./constants";
 import { applySlow } from "./enemies";
 import { EventKind } from "./events";
+import { TowerUpgrade, upgradeLevel } from "./build";
 import { TowerKind } from "./input";
 import type { Run } from "./run";
 
@@ -17,9 +18,9 @@ const chain = new Int32Array(MAX_CHAIN);
  */
 export function updateTowers(run: Run): void {
   const b = run.build;
-  const { towers } = run.data.rules.build;
+  const { towers, upgrades: ups } = run.data.rules.build;
   const level = 1 + run.data.rules.enemies.levelScaling.hp * (run.players[0]!.hero.level - 1);
-  for (let g = 0; g < b.gates; g++) {
+  for (let g = 0; g < b.spots; g++) {
     const kind = b.tower[g]!;
     if (kind === TowerKind.None) continue;
     if (b.towerCooldown[g]! > 0) {
@@ -29,24 +30,36 @@ export function updateTowers(run: Run): void {
     const x = b.spotX[g]!;
     const y = b.spotY[g]!;
     let fired = false;
+    // crisis step 8: power, speed and the kind's special
+    // each level: damage + power, shots + speed faster, the special stronger (Petr: up to 5 upgrades a tower)
+    const power = 1 + ups.power * upgradeLevel(run, g, TowerUpgrade.Power);
+    const pace = 1 / (1 + ups.speed * upgradeLevel(run, g, TowerUpgrade.Speed));
+    const special = upgradeLevel(run, g, TowerUpgrade.Special);
     if (kind === TowerKind.Frost) {
       const rule = towers.frost;
-      const target = nearestEnemy(run, x, y, rule.range, 0);
-      if (target >= 0) {
-        fired = true;
+      const targets = 1 + ups.frostTargets * special;
+      let hits = 0;
+      for (let k = 0; k < targets && k < MAX_CHAIN; k++) {
+        const target = nearestEnemy(run, x, y, rule.range, hits);
+        if (target < 0) break;
+        chain[hits++] = target;
+      }
+      for (let k = 0; k < hits; k++) {
+        const target = chain[k]!;
         const tx = run.enemies.x[target]!;
         const ty = run.enemies.y[target]!;
         run.events.push(EventKind.TowerShot, g, kind, x, y, tx, ty);
         slowAround(run, tx, ty, rule.slowRadius, rule.slow, Math.round(rule.slowSeconds * TICKS_PER_SECOND));
-        hit(run, target, rule.damage * level, true);
+        hit(run, target, rule.damage * level * power, true);
       }
-      if (fired) b.towerCooldown[g] = Math.round(rule.everySeconds * TICKS_PER_SECOND) - 1;
+      fired = hits > 0;
+      if (fired) b.towerCooldown[g] = Math.round(rule.everySeconds * pace * TICKS_PER_SECOND) - 1;
     } else if (kind === TowerKind.Lightning) {
       const rule = towers.lightning;
-      const count = lightningChain(run, x, y, rule.range, rule.jumps, rule.jumpRange);
+      const count = lightningChain(run, x, y, rule.range, rule.jumps + ups.lightningJumps * special, rule.jumpRange);
       let fromX = x;
       let fromY = y;
-      let damage = rule.damage * level;
+      let damage = rule.damage * level * power;
       for (let k = 0; k < count; k++) {
         const slot = chain[k]!;
         const tx = run.enemies.x[slot]!;
@@ -57,14 +70,23 @@ export function updateTowers(run: Run): void {
         fromY = ty;
         damage *= rule.jumpScale;
       }
-      if (count > 0) b.towerCooldown[g] = Math.round(rule.everySeconds * TICKS_PER_SECOND) - 1;
+      if (count > 0) b.towerCooldown[g] = Math.round(rule.everySeconds * pace * TICKS_PER_SECOND) - 1;
     } else {
       const rule = towers.ballista;
       const target = strongestEnemy(run, x, y, rule.range);
       if (target >= 0) {
-        run.events.push(EventKind.TowerShot, g, kind, x, y, run.enemies.x[target]!, run.enemies.y[target]!);
-        hit(run, target, rule.damage * level, false);
-        b.towerCooldown[g] = Math.round(rule.everySeconds * TICKS_PER_SECOND) - 1;
+        const tx = run.enemies.x[target]!;
+        const ty = run.enemies.y[target]!;
+        run.events.push(EventKind.TowerShot, g, kind, x, y, tx, ty);
+        const damage = rule.damage * level * power;
+        // the special: a splash round the target, ignoring armor like the bolt
+        if (special > 0) {
+          const radius = ups.splash.radius + ups.splash.radiusPerLevel * (special - 1);
+          const share = Math.min(1, ups.splash.share + ups.splash.sharePerLevel * (special - 1));
+          splash(run, target, tx, ty, radius, damage * share);
+        }
+        hit(run, target, damage, false);
+        b.towerCooldown[g] = Math.round(rule.everySeconds * pace * TICKS_PER_SECOND) - 1;
       }
     }
   }
@@ -135,5 +157,17 @@ function slowAround(run: Run, x: number, y: number, radius: number, factor: numb
     const dx = e.x[i]! - x;
     const dy = e.y[i]! - y;
     if (dx * dx + dy * dy <= sq) applySlow(e, i, factor, ticks);
+  }
+}
+
+/** Hits every enemy but `skip` within `radius` of (x, y) for `amount` (no armor). */
+function splash(run: Run, skip: number, x: number, y: number, radius: number, amount: number): void {
+  const e = run.enemies;
+  const sq = radius * radius;
+  for (let i = 0; i < e.capacity; i++) {
+    if (e.alive[i] === 0 || i === skip) continue;
+    const dx = e.x[i]! - x;
+    const dy = e.y[i]! - y;
+    if (dx * dx + dy * dy <= sq) damageEnemy(run, i, amount, 2);
   }
 }

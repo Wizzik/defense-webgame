@@ -228,6 +228,14 @@ export class Vfx {
     this.sparks(now, bx, CHEST, bz, 3, 2.5, 1.5, 6, 0.1, 0.3, pal.primary, pal.secondary, k);
   }
 
+  /** A tower's shot from its top (`fromY`, above the ring wall) down to a target at chest height. */
+  towerShot(now: number, ax: number, fromY: number, az: number, bx: number, bz: number, width: number, pal: Palette, k: number, life: number): void {
+    this.bolt(now, life, ax, fromY, az, bx, CHEST, bz, width, pal.primary, pal.secondary, k);
+    this.ball(now, life, ax, fromY, az, width * 0.5, width, pal.primary, pal.secondary, k);
+    this.ball(now, life, bx, CHEST, bz, width * 0.6, width * 1.2, pal.primary, pal.secondary, k);
+    this.sparks(now, bx, CHEST, bz, 5, 2.5, 1.5, 6, 0.1, 0.3, pal.primary, pal.secondary, k);
+  }
+
   /** A melee swing: a crescent in front of (x, z) towards (dx, dz). */
   swing(now: number, x: number, z: number, dx: number, dz: number, reach: number, pal: Palette, k: number): void {
     this.arc(now, 0.22, x, z, dx, dz, reach * 2, pal.primary, pal.secondary, k);

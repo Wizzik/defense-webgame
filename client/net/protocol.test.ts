@@ -23,8 +23,16 @@ describe("decodeMessage", () => {
     { t: "gear", g: [] },
   ];
 
-  it("is version 9 (crisis step 4: build bits in the actions; old clients must not join)", () => {
-    expect(PROTOCOL_VERSION).toBe(9);
+  it("is version 10 (crisis step 5: pings in the input; old clients must not join)", () => {
+    expect(PROTOCOL_VERSION).toBe(10);
+  });
+
+  it("carries a ping with its aim and refuses an unknown kind", () => {
+    const m = inputMessage(4, 1, { moveX: 0, moveY: 0, card: -1, actions: 0, ping: 2, aimX: 120, aimY: -40 });
+    expect(m).toMatchObject({ pg: 2, ax: 120, ay: -40 });
+    const back = decodeMessage(JSON.parse(JSON.stringify(m)));
+    expect(back).toEqual(m);
+    expect(decodeMessage({ ...m, pg: 7 })).toBeNull();
   });
 
   it.each(valid.map((m) => [m.t, m] as const))("round-trips %s", (_t, m) => {

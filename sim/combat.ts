@@ -1,3 +1,6 @@
+import { blessingDamage } from "./crisis-obelisk";
+import { absorbShield } from "./boss-modifiers";
+import { affixDeath, affixTaken } from "./elite-affixes";
 import { METER_ATTACK, METER_ITEM } from "./damage-meter";
 import { berserkScale, lifestealOnHit } from "./buffs";
 import { TICKS_PER_SECOND } from "./constants";
@@ -98,7 +101,8 @@ export function damageEnemy(
   const e = run.enemies;
   if (e.alive[slot] === 0) return;
   // elite_slayer (gear) counts for the hero's own hits, not for the world's hazards (meter -1)
-  const amount = raw * berserkScale(run) * (meter >= 0 ? gearDamageScale(run, e.type[slot]!) : 1);
+  // crisis step 7: an armored elite takes less, a shielded boss takes it on its shield first
+  const amount = absorbShield(run, slot, raw * berserkScale(run) * (meter >= 0 ? gearDamageScale(run, e.type[slot]!) * blessingDamage(run) : 1) * affixTaken(run, slot));
   const before = e.hp[slot];
   e.hp[slot] = before - amount;
   e.lastHitTick[slot] = run.tick;
@@ -175,6 +179,7 @@ export function killEnemy(run: Run, slot: number): void {
     run.events.push(EventKind.Slam, slot, SlamEvent.Cancelled, e.slamX[slot], e.slamY[slot], windupRadius(run, slot), 0);
   }
   if (run.isBoss[e.type[slot]] === 1 || run.isElite[e.type[slot]] === 1) onGearEliteKill(run);
+  affixDeath(run, slot);
   onGearKill(run, x, y);
   if (run.isBoss[e.type[slot]] === 1) {
     run.events.push(EventKind.BossDeath, e.type[slot], run.bossesKilled++, x, y, 0, 0);

@@ -38,8 +38,13 @@ describe("the castle's ring wall (crisis step 3)", () => {
     const run = quietRun();
     const { walls } = run;
     expect(walls.count).toBe(3);
-    expect([...walls.x]).toEqual([0, 700, -700]);
-    expect([...walls.y]).toEqual([700, 0, 0]);
+    // each palisade spans its gate (900 wide, crisis step 8b): its centre is the chord's middle
+    const chord = Math.sqrt(1500 * 1500 - 450 * 450);
+    expect([...walls.x].map(Math.round)).toEqual([0, Math.round(chord), -Math.round(chord)]);
+    expect([...walls.y].map(Math.round)).toEqual([Math.round(chord), 0, 0]);
+    expect(walls.halfLength).toBe(450);
+    expect(Math.round(walls.ax[0]!)).toBe(-450);
+    expect(Math.round(walls.bx[0]!)).toBe(450);
     expect(walls.maxHp).toBe(run.data.rules.walls.barricade.hp);
     expect([...walls.hp]).toEqual([walls.maxHp, walls.maxHp, walls.maxHp]);
     const duo = quietRun(2);
@@ -50,7 +55,7 @@ describe("the castle's ring wall (crisis step 3)", () => {
   it("a sieger from the north breaks the north barricade, then walks in to the castle", () => {
     const run = quietRun();
     parkHeroes(run);
-    const s = place(run, "shieldbearer", Role.Sieger, 0, 1400);
+    const s = place(run, "shieldbearer", Role.Sieger, 0, 2100);
     let broken = -1;
     for (let t = 0; t < 30 * 600 && broken < 0; t++) {
       run.walls.hp[0] = Math.min(run.walls.hp[0]!, 300); // a weak barricade, so the test stays short
@@ -62,7 +67,7 @@ describe("the castle's ring wall (crisis step 3)", () => {
     expect(broken).toBe(0);
     expect(run.walls.hp[1]).toBe(run.walls.maxHp);
     const castleBefore = run.castle.hp;
-    for (let t = 0; t < 30 * 30; t++) run.step(NO_INPUT);
+    for (let t = 0; t < 30 * 60; t++) run.step(NO_INPUT);
     expect(isInside(run, run.enemies.x[s]!, run.enemies.y[s]!)).toBe(true);
     expect(run.castle.hp).toBeLessThan(castleBefore);
   });
@@ -70,7 +75,7 @@ describe("the castle's ring wall (crisis step 3)", () => {
   it("a hero walks through a standing barricade; an enemy cannot", () => {
     const run = quietRun();
     run.hero.x = 0;
-    run.hero.y = 1100;
+    run.hero.y = 1700;
     for (let t = 0; t < 30 * 3; t++) run.step({ ...NO_INPUT, moveY: -1 });
     expect(isInside(run, run.hero.x, run.hero.y)).toBe(true);
     expect(run.walls.hp[0]).toBe(run.walls.maxHp);

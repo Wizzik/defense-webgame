@@ -213,6 +213,8 @@ describe("allies determinism", () => {
   it("same seed gives the same allies", () => {
     function play(): { hash: number; peak: number } {
       const run = createRun(gameData(), { seed: 11, hero: "serpent-shaman", durationSeconds: 100000 });
+      // outside the north gate of the big ring (crisis step 5): inside it no enemy reaches a hero in the first 30 s
+      run.hero.y = run.hero.prevY = 1900;
       let peak = 0;
       for (let s = 0; s < 900; s++) {
         run.step({ moveX: s % 120 < 60 ? 1 : -1, moveY: 0, card: -1, actions: 0 });

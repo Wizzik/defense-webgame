@@ -52,7 +52,29 @@ export function rollDrop(
 ): Drop {
   const table = data.rules.drops.find((drop) => drop.boss === bossId);
   if (!table) return { kind: "none" };
-  const rng = new Rng((seed ^ Math.imul(order + 1, 0x9e3779b1)) >>> 0);
+  return rollFrom(data, save, table.weights, new Rng((seed ^ Math.imul(order + 1, 0x9e3779b1)) >>> 0), order, magicFind, course);
+}
+
+/**
+ * The permanent item of a completed crisis (crisis step 5, spec "Truhly a itemy": one per completed event): the
+ * `index`-th crisis done in the run (0 first) draws like the `index`-th boss (its table of `rules.drops` and its item
+ * power), from its own rng, so it never repeats a boss's drop.
+ */
+export function rollCrisisDrop(
+  data: GameData, save: SaveData, seed: number, index: number, magicFind = 0, course: DropCourse = {},
+): Drop {
+  const { drops } = data.rules;
+  if (drops.length === 0) return { kind: "none" };
+  const order = Math.min(index, drops.length - 1);
+  const rng = new Rng((seed ^ 0x2545f491 ^ Math.imul(index + 1, 0x9e3779b1)) >>> 0);
+  return rollFrom(data, save, drops[order]!.weights, rng, order, magicFind, course);
+}
+
+function rollFrom(
+  data: GameData, save: SaveData, weights: Parameters<typeof magicFindWeights>[0], rng: Rng, order: number,
+  magicFind: number, course: DropCourse,
+): Drop {
+  const table = { weights };
   const rarity = drawRarity(magicFindWeights(table.weights, magicFind, data.rules.magicFind), rng);
   const share = data.rules.loot.namedShare[rarity];
   if (share > 0 && rng.next() < share) {

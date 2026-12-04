@@ -14,13 +14,21 @@ function wallOnly() {
 describe("pushOut", () => {
   it("moves a circle that reaches into a thick segment straight out to segHalf + r", () => {
     const map = wallOnly();
-    // The middle wall segment runs along y = 1500 from x = -500 to 500, half thickness 45.
-    pushOut(map, 0, 1480, 32);
-    expect(pushX).toBeCloseTo(0, 9);
-    expect(pushY).toBeCloseTo(1500 - 45 - 32, 9);
-    pushOut(map, 100, 1530, 32);
-    expect(pushX).toBeCloseTo(100, 9);
-    expect(pushY).toBeCloseTo(1500 + 45 + 32, 9);
+    // The ring's first segment north of the east gate runs from (1431, 450) to (1341, 673), half thickness 45: a
+    // circle on its axis's normal goes out along the normal to 45 + 32 from the axis.
+    const sx = 1341 - 1431;
+    const sy = 673 - 450;
+    const l = Math.sqrt(sx * sx + sy * sy);
+    const nx = sy / l; // the outward normal (away from the castle)
+    const ny = -sx / l;
+    const mx = (1431 + 1341) / 2;
+    const my = (450 + 673) / 2;
+    pushOut(map, mx - nx * 20, my - ny * 20, 32);
+    expect(pushX).toBeCloseTo(mx - nx * (45 + 32), 9);
+    expect(pushY).toBeCloseTo(my - ny * (45 + 32), 9);
+    pushOut(map, mx + nx * 30, my + ny * 30, 32);
+    expect(pushX).toBeCloseTo(mx + nx * (45 + 32), 9);
+    expect(pushY).toBeCloseTo(my + ny * (45 + 32), 9);
   });
 
   it("moves a circle at an island's centre out along +x", () => {
@@ -37,7 +45,7 @@ describe("pushOut", () => {
     expect(pushX).toBe(0);
     expect(pushY).toBe(500);
     expect(isFree(map, 0, 500, 32)).toBe(true);
-    expect(isFree(map, 0, 1490, 32)).toBe(false);
+    expect(isFree(map, 0, -1490, 32)).toBe(false);
   });
 
   it("nearestFree finds a free place for a point inside an island", () => {

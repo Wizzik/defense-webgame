@@ -142,6 +142,14 @@ function addZone(run: Run, boss: number, cast: number, x: number, y: number, rad
   }
 }
 
+/**
+ * A danger circle of its own cast (crisis step 7: an explosive elite's death): lands after `ticks` for `damage`
+ * through armor on each hero inside. `source` is the enemy slot it came from (-1 nobody).
+ */
+export function addDangerZone(run: Run, source: number, x: number, y: number, radius: number, ticks: number, damage: number): void {
+  addZone(run, source, run.bossZones.casts++, x, y, radius, Math.max(1, ticks), damage);
+}
+
 function landZones(run: Run): void {
   const z = run.bossZones;
   const k = run.data.constants.defenseArmor;
@@ -152,7 +160,7 @@ function landZones(run: Run): void {
     const r2 = z.radius[s]! * z.radius[s]!;
     run.events.push(EventKind.BossZone, s, BossZoneEvent.Hit, cx, cy, z.radius[s]!, 0);
     // the boss that cast it may be gone (its slot may hold another enemy): the hit is then nobody's
-    const from = run.enemies.alive[z.source[s]!] === 1 ? z.source[s]! : -1;
+    const from = z.source[s]! >= 0 && run.enemies.alive[z.source[s]!] === 1 ? z.source[s]! : -1;
     const current = run.current;
     for (let p = 0; p < run.players.length; p++) {
       run.current = p;

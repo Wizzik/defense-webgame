@@ -449,14 +449,60 @@ test("the castle's ring wall: three barricades, the inside counter and the gates
   await expect(page.locator(".hud-gates")).toHaveText(/^Gates N \d+ % · E \d+ % · W \d+ %$/);
 });
 
-test("building at the gates: X builds a Lightning Tower at the north spot, the HUD shows the prompt and progress", async ({ page }) => {
+test("crisis step 7: a portal is announced, its keeper stands outside and the HUD shows it", async ({ page }) => {
+  await page.goto("/?seed=1&lang=en&debug=1&hero=stonehorn&phase=4");
+  await startRun(page);
+  await waitForScreen(page, "playing");
+  await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
+  await page.evaluate(() => window.__game!.debug!.crisis("portal"));
+  await expect(page.locator("#announce")).toContainText("A portal opens", { timeout: 30_000 });
+  const deadline = Date.now() + 120_000;
+  while (Date.now() < deadline) {
+    const { crisis, screen } = await page.evaluate(() => ({ crisis: window.__game!.crisis, screen: window.__game!.screen }));
+    if (crisis.portalGate >= 0) break;
+    if (screen === "levelUp") await pickCard(page);
+    await page.waitForTimeout(200);
+  }
+  expect(await page.evaluate(() => window.__game!.crisis.portalGate)).toBeGreaterThanOrEqual(0);
+  await expect(page.locator("#hud-crisis")).toContainText("Portal at the");
+});
+
+test("a crisis: a choice is announced, the ram and the caravan come, an escort shows in the HUD, G 2 pings", async ({ page }) => {
+  await page.goto("/?seed=1&lang=en&debug=1&hero=stonehorn&phase=4");
+  await startRun(page);
+  await waitForScreen(page, "playing");
+  await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
+  await page.evaluate(() => window.__game!.debug!.crisis("choice"));
+  await expect(page.locator("#announce")).toContainText("choose!", { timeout: 30_000 });
+  // the crisis comes after its warning (15 s of game time); level-up cards pause the run on the way
+  const deadline = Date.now() + 120_000;
+  while (Date.now() < deadline) {
+    const { crisis, screen } = await page.evaluate(() => ({ crisis: window.__game!.crisis, screen: window.__game!.screen }));
+    if (crisis.caravanGate >= 0 && crisis.ramGate >= 0) break;
+    if (screen === "levelUp") await pickCard(page);
+    await page.waitForTimeout(200);
+  }
+  const crisis = await page.evaluate(() => window.__game!.crisis);
+  expect([crisis.ramGate, crisis.caravanGate].sort()).toEqual([1, 2]);
+  await expect(page.locator("#hud-crisis")).toContainText("Ram at the");
+  // stand by the caravan: it is escorted
+  await page.evaluate((x) => window.__game!.debug!.teleport(x, 0), crisis.caravanGate === 1 ? 2550 : -2550);
+  await expect(page.locator("#hud-crisis")).toContainText("escorted", { timeout: 30_000 });
+  await page.keyboard.down("KeyG");
+  await expect(page.locator("#hud-pings")).toBeVisible();
+  await page.keyboard.press("Digit2");
+  await page.keyboard.up("KeyG");
+  await expect(page.locator("#announce")).toContainText("Player 1: Defend here!", { timeout: 10_000 });
+});
+
+test("building: X builds a Lightning Tower at the north-east spot, the HUD shows the prompt and progress, V upgrades it", async ({ page }) => {
   await page.goto("/?seed=1&lang=en&debug=1");
   await startRun(page);
   await waitForScreen(page, "playing");
   await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
   await page.evaluate(() => {
     window.__game!.debug!.grantGold(2000);
-    window.__game!.debug!.teleport(220, 520); // the north gate's tower spot
+    window.__game!.debug!.teleport(841, 841); // the north-east tower spot
   });
   await expect(page.locator("#hud-build")).toContainText("X Lightning");
   await page.keyboard.press("KeyX");
@@ -464,7 +510,13 @@ test("building at the gates: X builds a Lightning Tower at the north spot, the H
   await expect(page.locator("#hud-build")).toContainText("Lightning Tower:");
   // 6 s of building for one hero at the game's pace
   await page.waitForFunction(() => window.__game?.build.towers[0] === 2, undefined, { timeout: 30_000 });
-  await expect(page.locator("#hud-build")).toHaveText("Lightning Tower");
+  // crisis step 8: the built tower offers its upgrades; V buys the special (+3 chain jumps)
+  await expect(page.locator("#hud-build")).toContainText("Lightning Tower upgrade 1 of 5 for 250 gold");
+  await expect(page.locator("#hud-build")).toContainText("V +2 chain jumps");
+  await page.keyboard.press("KeyV");
+  await page.waitForFunction(() => window.__game?.build.upgrades[0]?.[2] === 1, undefined, { timeout: 30_000 });
+  await expect(page.locator("#hud-build")).toContainText("upgrade 2 of 5 for 350 gold");
+  await expect(page.locator("#hud-build")).toContainText("V +2 chain jumps 1");
 });
 
 test("Space dashes", async ({ page }) => {
@@ -620,6 +672,9 @@ test("a slam shows a ring and hides it after the hit", async ({ page }, testInfo
   await wearNamed(page, "mythic");
   await startRun(page);
   await page.waitForFunction(() => window.__game?.boss?.id === "iron-marshal", undefined, { timeout: 30_000, polling: 50 });
+  // since the enemies' -15 % (2026-12-05) the hero killed the boss before its first slam on the slow CI runner: twice
+  // its hp keeps it alive to the slam
+  await page.evaluate(() => window.__game!.debug!.scaleBossHp(2));
   // stay next to the boss until its slam is ready (7 s after it came) and it winds up
   const deadline = Date.now() + 60_000;
   let rings = 0;
@@ -853,7 +908,8 @@ test("a boss that falls drops an item into the collection and the end screen lis
   await page.evaluate(() => window.__game!.debug!.killBoss());
   await waitForScreen(page, "won");
   await expect(page.locator("#end .end-drops-title")).toHaveText("Kořist z tohoto běhu");
-  await expect(page.locator("#end .end-drop")).toHaveCount(1);
+  // the final boss's drop and the item of a won run (crisis step 5, spec "Truhly a itemy")
+  await expect(page.locator("#end .end-drop")).toHaveCount(2);
 });
 
 test("the collection is stored in the browser and read again after a reload", async ({ page }) => {

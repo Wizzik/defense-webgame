@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-04 (crisis step 4: building and towers on branch `claude/crisis-step-4-building`). Read this first when you resume work.
+Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Read this first when you resume work.
 
 ## Direction (Petr, 2026-12-03)
 
@@ -8,7 +8,201 @@ Updated 2026-12-04 (crisis step 4: building and towers on branch `claude/crisis-
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
-## Crisis step 4: building and towers (branch `claude/crisis-step-4-building` from step 3, draft PR, DONE, waits for Petr's playtest, 2026-12-04)
+## Weaker enemies, weaker gates; steps 5-8c merged (2026-12-05)
+
+Petr: enemies' base hp and damage -15 % (`rules.enemies.base` 0.85 / 0.85, every difficulty), palisades 15 000 hp.
+Digest `5d7ca3ca`. Not measured with `sim:run` (Petr asked to merge right away). PR #69 (crisis steps 5-8c) merged to
+`main` at Petr's word "mergni".
+
+**Petr checks:** a normal run feels a little easier than before (enemies die faster, hit softer); the gates break
+sooner (15 000 hp).
+
+## Crisis step 8c: four tower spots on the diagonals (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+DECISIONS "Crisis step 8c". World 1 has 3 gates (N, E, W); the towers now stand on the four diagonals (NE, NW, SW,
+SE) at radius 1190, ranges 1300 / 1300 / 1450, so four towers cover 250 outside the wall all round. Digest `534a24e4`.
+
+**Autopilot (`--gear mid`, seeds 1-3, 8b -> 8c):** Mistwarden 2 -> **1** of 3, Serpent Shaman 3 -> **2** of 3,
+Frostweaver 0 (lasts 9-11 min), Stonehorn 0 (4:40-8:41). The autopilot builds four towers now and walks farther to
+them; not tuned, Petr plays first.
+
+**Petr checks** ([https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn](https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn), console `__game.debug.grantGold(5000)`): four gold tower rings inside the wall, each
+between two gates (the south ones between east / west and the closed south); build one and see its faint range ring
+reach well past both neighbouring gates.
+
+## Crisis step 8b: gates 3x wider with a palisade; towers up to 5 upgrades (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+DECISIONS "Crisis step 8b". Built: gates 900 wide; the barricade is a palisade across the whole gate (repair from
+anywhere along it, a stadium ring and a progress bar along it); tower spots 33 degrees off the gates, ranges 1000 /
+1000 / 1200; upgrades are levels, any mix up to 5 a tower (power +40 %, speed +30 %, special a level; 250 / 350 / 500
+/ 700 / 950 gold). Digest `6cb86acf`.
+
+**Autopilot (`--gear mid`, seeds 1-3):** Mistwarden 2 of 3, Serpent Shaman 3 of 3, Frostweaver 0 of 3 (now lasts
+8:36-12:39, was about 5:00), Stonehorn 0 of 3 (4:40-13:27).
+
+**Petr checks** ([https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn](https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn), console `__game.debug.grantGold(5000)`): walk to the north gate: a wide gate, a palisade
+of stakes across it, the grey repair stadium around it, the gold tower ring right of it, apart. Enemies crowd along
+the whole palisade. Build a tower and buy upgrades: the prompt reads "... upgrade 1 of 5 for 250 gold: Z Power ·
+X Speed · V ...", a bought one shows its level ("V +2 chain jumps 1"); five in all, any mix.
+
+## Crisis step 8: tower spots apart from the gates, tower upgrades (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-8-tower-upgrades.md`; DECISIONS "Crisis step 8". Built: the tower
+spots moved 22 degrees off the gates (their rings no longer touch the repair rings), ranges 850 / 850 / 1050 (a test
+checks they reach 250 beyond the gate); upgrades at a built tower: Z Power, X Speed, V Special (Frost +1 projectile,
+Lightning +3 chain jumps, Ballista splash), at most 2 a tower, 300 then 450 gold. Digest `bde2a9fc`.
+
+**Autopilot (`--gear mid`, seeds 1-3):** Mistwarden **2 of 3** (was 1), Serpent Shaman 3 of 3, Frostweaver **0 of 3**
+(was 1; loses at 4:42-5:04 before it builds), Stonehorn 0 of 3.
+
+**Petr checks** ([https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn](https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn), console `__game.debug.grantGold(3000)`): walk to the north gate; the gold tower ring
+stands right of it, apart from the grey repair ring. Build a tower (Z / X / V), wait 6-7 s, then the prompt reads
+"... upgrade 1 of 2 for 300 gold: Z Power · X Speed · V ..."; press one, stay 5 s; the second costs 450; after two
+the prompt lists what the tower has. Watch a Ballista with Splash hit a crowd, a Frost tower with two bolts.
+
+## Crisis step 7c: refugees, nest, thieves (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-7-events-director.md`, section "Step 7c"; DECISIONS "Crisis step
+7c" (also: no relax merchant, Petr). Built: **refugees** (escort villagers in; 3+ saved bring workers: repairs half
+price and time), **nest** (a brood mother hatching ever faster hunters until killed), **thieves** (they steal a quarter
+of your gold and run to the map's edge; catch them for it back x1.2). The pool now holds 9 kinds (+ the choice).
+Digest unchanged (`aef46349`).
+
+**Autopilot (`--gear mid`, seeds 1-3):** Mistwarden 1 of 3, Serpent Shaman **3 of 3**, Frostweaver 1 of 3, Stonehorn
+0 of 3; refugees 2 of 3 done, nests 2 of 2 burnt, thieves 0 of 2 caught.
+
+**Petr checks** ([https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=10](https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=10), console):
+- `__game.debug.crisis("refugees")`: 15 s later white villagers walk to a gate with raiders behind them; at least 3
+  inside: "their workers make repairs cheaper" (the repair prompt shows half the price afterwards).
+- `__game.debug.crisis("nest")`: a brown ring outside a gate; 3 enemies hatch and come for you, sooner each time,
+  until you kill the mother.
+- `__game.debug.crisis("thieves")` after `__game.debug.grantGold(800)`: your gold drops by 200 at the start, 4 yellow
+  marks run outward from a gate; each one caught: "Thief caught: +60 gold back".
+- Questions: are thieves too easy to catch at phase 10, refugees too hard?
+
+## Crisis step 7b: the obelisk; saboteurs in co-op (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-7-events-director.md`, section "Step 7b"; DECISIONS "Crisis step 7b".
+Built: the obelisk (light three rune stones outside the gates within 75 s for gold, an item and a 90 s blessing:
+heroes x1.25 damage, gates take half; no penalty when ignored); the autopilot splits the two saboteur groups in
+co-op. Digest unchanged (`aef46349`).
+
+**Autopilot (`--gear mid`, seeds 1-3):** wins unchanged (Mistwarden 1, Serpent Shaman 2, Frostweaver 1, Stonehorn 0
+of 3); the one obelisk that came was not lit in time.
+
+**Petr checks:** [https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=10](https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=10), console
+`__game.debug.crisis("obelisk")`: after 15 s three grey stones with blue rings stand outside the gates; stand by one
+for 5 s (its inner ring grows, then turns gold, "Rune stone lit: 1 of 3", 4 enemies come); light all three within
+75 s: "The obelisk blesses you", the HUD counts the blessing's 90 s. Question: is the reward worth the walk?
+
+## Crisis step 7: more crises, the director picks them, the rest of the director (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-7-events-director.md`; rules in `docs/DECISIONS.md`, "Crisis step 7".
+Built: the director picks the crises (a peak, or 200 s after the last; 240-880 s; the choice once after 560 s);
+three new crises: **saboteurs** (two groups blow up their gates), **portal** (a standing keeper sends growing packs),
+**ritual** (45 s to kill the ritualist, else 10 dead rise inside the wall); **elite affixes** in a dominant peak (swift,
+armored, vampiric, explosive; coloured rings), **boss modifiers** with high gear (enraged, shielded, summoner),
+**pincer** packs in co-op peaks, Insane / Hell director rules. Digest `aef46349`. Not built: the relax merchant.
+
+**Autopilot (`--gear mid`, seeds 1-3, step 6 -> step 7):** Mistwarden 1 of 3 -> 1 of 3; Serpent Shaman 1 of 3 ->
+**2 of 3**; Frostweaver 1 of 3 -> 1 of 3; Stonehorn 0 of 3 -> 0 of 3 (lost at 5:54-11:17). Crises over the 12 runs:
+rams 16 of 19 killed, caravans 2 of 15 saved, saboteurs 0 of 7 stopped (one hero cannot hold two gates), portals 1 of
+3 closed, rituals 2 of 2 broken. Tried and reverted: escorting a caravan also while the director's stress is under 0.4
+(caravans 2 of 17 saved, the same; wins unchanged).
+
+**Petr checks** (each link starts at phase 10; open the browser console):
+- Portal: [https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=10](https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=10), then
+  `__game.debug.crisis("portal")`: after 15 s a keeper stands outside one gate in a purple ring and sends a pack every
+  12 s (one bigger each time); kill it: "+200 gold" and an item.
+- Ritual: same link, `__game.debug.crisis("ritual")`: a green circle with a shrinking timer ring; wait 45 s and 10
+  enemies appear inside the walls; or kill the ritualist in time.
+- Saboteurs: same link, `__game.debug.crisis("saboteurs")`: orange marks under 3 + 3 enemies running for two gates;
+  each that reaches its gate blows a chunk out of it ("A saboteur blew up at ... gate").
+- The director's picks: a normal run from the start; the first crisis comes at about 4:00-5:00, then roughly every
+  2-3 minutes, never the same kind twice in a row, the ram-or-caravan choice once after 9:20.
+- Elite affixes: [https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&difficulty=insane&phase=6](https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&difficulty=insane&phase=6):
+  elites with coloured rings (light blue swift, grey armored, red vampiric, orange explosive: step out of the circle
+  it leaves when it dies).
+- Boss modifiers: [https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&difficulty=hell&phase=5](https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&difficulty=hell&phase=5):
+  the boss has a wide ring (red enraged, blue shielded: its hp bar holds until the shield breaks, purple summoner:
+  calls 4 foot every 15 s).
+- Questions: are the crises too often or too rare? Is the ritual's punishment (10 inside) too hard or too soft?
+
+## Crisis step 6: the intensity director, core (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-6-director.md`; rules in `docs/DECISIONS.md`, "Crisis step 6".
+Built: build -> peak -> relax once a second from stress and dominance; bigger packs and extra elites in a peak,
+sparser packs and held rushes and crises in a relax. `__game.director` shows `{ state, stress, dominance }`;
+`sim:run` prints `director build/peak/relax` in percent. Also fixed: a late start (`?phase=`) no longer fires past
+crises all at once. Digest `2319891f`. Not yet: elite affixes, boss modifiers, co-op combined attacks, the merchant.
+
+**Autopilot (`--gear mid`, seeds 1-3, crises -> crises + director):** Mistwarden 2 of 3 won -> 1 of 3 (the losses at
+19:53 and 20:02); Serpent Shaman 1 of 3 -> 1 of 3; Stonehorn lost at 4:15-9:56 -> **10:57-19:17**; Frostweaver lost
+at 4:30-9:28 -> **1 of 3 won** (lost at 13:15 and 6:34). Time share: strong heroes about 65 / 17 / 18 % (build /
+peak / relax; the plan's target 55-65 / 20-30 / 15-20), weak heroes relax 30-65 %. The autopilot kills most rams but
+saves **no caravan** (it escorts only with nobody inside the wall).
+
+**Petr checks:** in a normal run, browser console `__game.director` now and then: after about 2 minutes a "peak"
+(more enemies), then a "relax" (a quiet break); when you are hurt badly it relaxes at once.
+
+## Chests: rings, trinkets and neck only (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+Petr 2026-12-04: no spell chests; chests only get and raise rings, trinkets and the neck (`rules.chests.slotTypes`,
+DECISIONS "Chests: only rings, trinkets and the neck"). The offer's other rules stay.
+
+**Petr checks:** open a few chests (`?debug=1&hero=stonehorn&phase=4`, `__game.debug.grantGold(2000)`, walk to a chest):
+every card is a ring, a trinket or a necklace.
+
+## Crisis step 5: crises, rewards and pings (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-5-crises.md` ("As built"); rules and numbers in
+`docs/DECISIONS.md`, "Crisis step 5". Built: a caravan (300 s), a ram (440 s) and the choice of both (640 s) in world
+1, each warned 15 s ahead; the ram breaks its gate if ignored, killed it pays 150 gold to everyone and an item; the
+caravan rolls to its gate only while a hero stands by it, saved it pays 300 gold to everyone and an item; an item for a
+won run; pings on G + 1-6 (protocol 10); HUD line of the running crises; the autopilot fights the ram and escorts the
+caravan. Not yet: spell chests (step 5b), sounds of the crises.
+
+**Autopilot (`--gear mid`, seeds 1-3, ring only -> with crises):** Mistwarden 3 of 3 won -> 2 of 3 (lost at 10:29);
+Serpent Shaman 1 of 3 -> 1 of 3; Stonehorn lost at 4:15-6:37 -> 4:15-9:56; Frostweaver 4:30-9:21 -> 4:30-9:28. The
+weak heroes save neither the caravan nor the ram (Stonehorn seed 3: `crises: rams 0/1, caravans 0/1`); `sim:run`
+now prints the crises' outcomes. Not tuned: Petr plays first.
+
+**Petr checks** (once the branch is merged or on a local `npm run dev`):
+1. A choice now: `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=4`, browser console
+   `__game.debug.crisis("choice")`: the news names the ram's gate and the caravan's, a ring pulses at the gate, after
+   15 s a log-carrying elite walks at one gate and a cart with crates stands outside the other.
+2. Stand by the cart: its ring turns green, the HUD says "escorted" and it rolls to the gate; at the gate +300 gold
+   and an item in the news. Leave it: it stops and the raiders hit it.
+3. Ignore the ram: it breaks its gate in about half a minute. Kill it: +150 gold and an item.
+4. Hold G: the ping list shows; press 2: a blue marker at the mouse and "Player 1: Defend here!" (in co-op the other
+   window sees it too).
+5. Is the choice real (can you do both alone)? Do 300 / 150 gold and an item feel worth the walk?
+
+## Crisis step 5, task 0: the big castle ring and tower reach (branch `claude/crisis-step-5-crises`, draft PR #69)
+
+Plan `docs/superpowers/plans/2026-12-04-crisis-step-5-crises.md` (crises next); numbers in `docs/DECISIONS.md`, "A big
+castle ring". Built: one ring wall of radius 1500 in place of the old straight wall and the small ring (gates N / E /
+W, 33 segments), tower spots beside the gates, no islands inside, the north path straight out of the north gate;
+autopilot defends to 1800. Petr's report mid-step ("towers ... na nic neútočí"): they shot, but barely reached past
+the gate and the shot hid behind the wall: ranges 700 / 700 / 900, the shot from the tower's top, wider, a range ring
+around a built tower. Then (Petr) real tower models from the KayKit kit, higher than the wall, that fade when
+your hero comes near. Digest `e0a3bf48`.
+
+**Autopilot (`--gear mid`, seeds 1-3, step 4 -> task 0):** Mistwarden 2 of 3 won -> **3 of 3**; Serpent Shaman 3 of
+3 -> 1 of 3 (the two losses late, at 20:15 castle and 20:46 hero); Stonehorn lost at 10:40-20:47 -> **4:15-6:37**;
+Frostweaver 4:17-4:47 -> 4:30-9:21. The weak heroes lose sooner: the three gates are now about 2100 apart, so one
+hero cannot hold them, and they break early. Not tuned yet: crises (step 5) change the pressure anyway; Petr's
+playtest decides first.
+
+**Petr checks** (once the branch is merged or on a local `npm run dev`):
+1. The castle is a big ring; inside there is room to move, no rocks or trees:
+   `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=4`.
+2. Build a Lightning Tower at the north gate (`__game.debug.grantGold(2000)`, stand on the gold ring, X): a faint
+   ring shows its reach well outside the gate, and its bolts come from the orb on top, over the wall.
+3. The tower is a real tower (Frost: tower with an ice crystal, Lightning: tower with an orb, Ballista: a
+   catapult tower), clearly higher than the wall; walk up to it and it turns see-through, walk away and it is solid.
+
+## Crisis step 4: building and towers (PR #68, merged to `main` at Petr's word 2026-12-04, waits for his playtest)
 
 Plan `docs/superpowers/plans/2026-12-04-crisis-step-4-building.md`; rules and numbers in `docs/DECISIONS.md`, Crisis
 step 4. Built: **E** repairs the gate you stand by (price by the missing hp, a broken one 250 gold, up to 4 s);
@@ -23,9 +217,9 @@ and shots. Protocol 9, digest `a2148d5d`, draft PR #68. Pings are moved to step 
 Frostweaver lost at 3:25-3:50 -> 4:17-4:47 (no gear upgrades early, its gates still fall). Gates open at the end:
 3 in almost every run -> 0-2.
 
-**Petr checks** (on the branch locally, `http://localhost:5173/`):
+**Petr checks** (`https://wizzik.github.io/defense-webgame/`, once the Pages deploy of `main` finishes):
 1. Stand at the gold ring beside the north gate, press X: the ring turns green, the arc fills, a Lightning Tower
-   rises in 6 s and shoots: `http://localhost:5173/?debug=1&hero=stonehorn&phase=5` (gold at once: browser console
+   rises in 6 s and shoots: `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=5` (gold at once: browser console
    `__game.debug.grantGold(2000)`).
 2. Leave the spot mid-build: the arc stops, after 10 s it shrinks; come back and it goes on without paying again.
 3. Let a gate break (`phase=8`), stand in it, press E: "Repair" fills and the fence comes back at full hp.
@@ -33,7 +227,7 @@ Frostweaver lost at 3:25-3:50 -> 4:17-4:47 (no gear upgrades early, its gates st
 5. Do the prices (250 a repair, 400-500 a tower) and times feel right? Is a Frost / Lightning / Ballista choice
    interesting, or is one clearly the best?
 
-## Crisis step 3: walls (branch `claude/crisis-step-3-walls` from step 2, draft PR #67, DONE, waits for Petr's playtest, 2026-12-04)
+## Crisis step 3: walls (PR #67, merged to `main` at Petr's word 2026-12-04, waits for his playtest)
 
 Plan `docs/superpowers/plans/2026-12-04-crisis-step-3-walls.md`; rules and numbers in `docs/DECISIONS.md`, Crisis
 step 3. Petr mid-step: no loss at 50 inside for now, the castle keeps hp (10 000). Built: the ring wall of world 1
@@ -48,17 +242,17 @@ screen (debug opens them), protocol 8, digest `ec6fdee1`. The determinism cases 
 8:44, 12:06, 12:46). Every gate is broken by then and the castle of 10 000 falls fast; inside peak 37-156. Repair of
 barricades (step 4) is the planned answer; the barricade hp is the knob until then.
 
-**Petr checks** (on the branch locally, `http://localhost:5173/`):
-1. The wall and the three fences in the gates, the HUD counter and the gates' %: `http://localhost:5173/?debug=1&hero=stonehorn&phase=3`.
+**Petr checks** (`https://wizzik.github.io/defense-webgame/`, once the Pages deploy of `main` finishes):
+1. The wall and the three fences in the gates, the HUD counter and the gates' %: `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=3`.
 2. Packs go to their gate and hit the fence; a broken gate is announced and the fence is gone:
-   `http://localhost:5173/?debug=1&hero=stonehorn&phase=8`.
+   `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=8`.
 3. Enemies inside go for you when you stand inside, for the castle when you are out:
-   `http://localhost:5173/?debug=1&hero=frostweaver&phase=10`.
+   `https://wizzik.github.io/defense-webgame/?debug=1&hero=frostweaver&phase=10`.
 4. Does fighting at the gates feel better than the old "everybody to the hero"? Is 20 000 per barricade and 10 000
    for the castle about right until repair comes?
 5. The world screen: worlds 2-5 show the lock with "Closed while its castle walls are built."
 
-## Crisis step 2: heroes (branch `claude/crisis-step-2-heroes`, PR #66, DONE in its reduced form, waits for Petr's playtest, 2026-12-04)
+## Crisis step 2: heroes (PR #66, reduced form, merged to `main` at Petr's word 2026-12-04, waits for his playtest)
 
 Plan `docs/superpowers/plans/2026-12-04-crisis-step-2-heroes.md`. Petr (2026-12-04): no core mechanics for now (the
 designs in plan section 1 are postponed), only a meter balance of the four pilots; then walls, building, towers,
@@ -68,14 +262,14 @@ Wisp Ward = Serpent Totem, summon target priority, Shuriken Lane for Mirrorblade
 Numbers in `docs/DECISIONS.md`, Crisis step 2, Task A. Digest `dbaf1713`. Generated json rows were written by the
 data-build rule in the cloud: rerun `data:build` and `audio:build` locally and check that nothing changes.
 
-**Petr checks** (on the PR's branch locally, `http://localhost:5173/`):
-1. Mistwarden's wisps bite like serpent totems: `http://localhost:5173/?debug=1&hero=mistwarden&phase=10`.
+**Petr checks** (`https://wizzik.github.io/defense-webgame/`, once the Pages deploy of `main` finishes):
+1. Mistwarden's wisps bite like serpent totems: `https://wizzik.github.io/defense-webgame/?debug=1&hero=mistwarden&phase=10`.
 2. Summons go for bosses and shooters first (wards, Nightglaive's sisters, Stormseer's wolves):
-   `http://localhost:5173/?debug=1&hero=serpent-shaman&phase=5` (Iron Marshal comes about 50 s in),
-   `http://localhost:5173/?debug=1&hero=nightglaive&phase=10`.
-3. Mirrorblade's Shuriken Lane (three blades in a fan, slot 3): `http://localhost:5173/?debug=1&hero=mirrorblade&phase=10`.
-4. Stonehorn's blow cleaves the crowd: `http://localhost:5173/?debug=1&hero=stonehorn&phase=6`.
-5. Gravecaller's skulls and stampede hit harder: `http://localhost:5173/?debug=1&hero=gravecaller&phase=10`.
+   `https://wizzik.github.io/defense-webgame/?debug=1&hero=serpent-shaman&phase=5` (Iron Marshal comes about 50 s in),
+   `https://wizzik.github.io/defense-webgame/?debug=1&hero=nightglaive&phase=10`.
+3. Mirrorblade's Shuriken Lane (three blades in a fan, slot 3): `https://wizzik.github.io/defense-webgame/?debug=1&hero=mirrorblade&phase=10`.
+4. Stonehorn's blow cleaves the crowd: `https://wizzik.github.io/defense-webgame/?debug=1&hero=stonehorn&phase=6`.
+5. Gravecaller's skulls and stampede hit harder: `https://wizzik.github.io/defense-webgame/?debug=1&hero=gravecaller&phase=10`.
 
 ## Crisis step 1: pace and Lab (PR #65, merged to `main` at Petr's word 2026-12-04, waits for his playtest)
 
