@@ -36,6 +36,8 @@ export class BuildState {
   readonly tower: Uint8Array;
   /** Per gate: steps until its tower shoots again. */
   readonly towerCooldown: Int32Array;
+  /** Repairs finished in the run (sim:run reports it). */
+  repairsDone = 0;
 
   constructor(data: GameData, world: number) {
     const ring = data.worlds[world - 1]!.map.castleWall;
@@ -170,6 +172,7 @@ export function updateBuild(run: Run): void {
     const job = b.job[s]!;
     if (s < b.gates) {
       run.walls.hp[s] = run.walls.maxHp;
+      b.repairsDone++;
     } else {
       b.tower[s - b.gates] = job;
       b.towerCooldown[s - b.gates] = 0;

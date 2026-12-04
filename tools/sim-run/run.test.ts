@@ -14,13 +14,13 @@ describe("formatSummary", () => {
     expect(
       formatSummary({
         hero: "stonehorn", seed: 1, meter: {}, result: "castle", seconds: 134, kills: 63, spawned: 320, level: 7,
-        castleHp: 0, castleMaxHp: 3000, castleHpPercent: 0, insidePeak: 0, gatesOpen: 0, heroHp: 812, heroMaxHp: 1555, minHeroHpPercent: 42,
+        castleHp: 0, castleMaxHp: 3000, castleHpPercent: 0, insidePeak: 0, gatesOpen: 0, towers: 0, repairs: 0, heroHp: 812, heroMaxHp: 1555, minHeroHpPercent: 42,
         bosses: [], enraged: false, phaseXp: [0], chests: 4, gold: 321, sharedSpells: [], passives: [], fullKitPhase: null, burst: [null, null, null, null], attack: [null, null, null, null],
         sustain: { hearts: 0, orbsBoots: 0, orbsBerserk: 0, orbsHeal: 0, healedLifesteal: 0, healedHearts: 0, healedOrb: 0 },
         factions: { rootedSeconds: 0, cloudDamage: 0, raised: 0 }, world: { islands: 0, waves: 0, bolts: 0, boltHits: 0 },
       }),
     ).toBe(
-      "stonehorn seed 1: lost (castle) at 2:14, kills 63, spawned 320, level 7, castle 0%, inside peak 0, gates open 0, hero 812/1555, hero low 42%, chests 4, gold 321",
+      "stonehorn seed 1: lost (castle) at 2:14, kills 63, spawned 320, level 7, castle 0%, inside peak 0, gates open 0, towers 0, repairs 0, hero 812/1555, hero low 42%, chests 4, gold 321",
     );
   });
 
@@ -28,18 +28,18 @@ describe("formatSummary", () => {
     expect(
       formatSummary({
         hero: "nightglaive", seed: 2, meter: {}, result: "won", seconds: 180, kills: 5, spawned: 9, level: 2,
-        castleHp: 1860, castleMaxHp: 3000, castleHpPercent: 62, insidePeak: 0, gatesOpen: 0, heroHp: 1, heroMaxHp: 2, minHeroHpPercent: 0,
+        castleHp: 1860, castleMaxHp: 3000, castleHpPercent: 62, insidePeak: 0, gatesOpen: 0, towers: 0, repairs: 0, heroHp: 1, heroMaxHp: 2, minHeroHpPercent: 0,
         bosses: [], enraged: false, phaseXp: [0], chests: 4, gold: 321, sharedSpells: [], passives: [], fullKitPhase: null, burst: [null, null, null, null], attack: [null, null, null, null],
         sustain: { hearts: 0, orbsBoots: 0, orbsBerserk: 0, orbsHeal: 0, healedLifesteal: 0, healedHearts: 0, healedOrb: 0 },
         factions: { rootedSeconds: 0, cloudDamage: 0, raised: 0 }, world: { islands: 0, waves: 0, bolts: 0, boltHits: 0 },
       }),
-    ).toBe("nightglaive seed 2: won at 3:00, kills 5, spawned 9, level 2, castle 62%, inside peak 0, gates open 0, hero 1/2, hero low 0%, chests 4, gold 321");
+    ).toBe("nightglaive seed 2: won at 3:00, kills 5, spawned 9, level 2, castle 62%, inside peak 0, gates open 0, towers 0, repairs 0, hero 1/2, hero low 0%, chests 4, gold 321");
   });
 });
 
 const summary = (over: Partial<RunSummary>): RunSummary => ({
   hero: "stonehorn", seed: 1, meter: {}, result: "won", seconds: 1040, kills: 1, spawned: 2, level: 3,
-  castleHp: 1, castleMaxHp: 2, castleHpPercent: 50, insidePeak: 0, gatesOpen: 0, heroHp: 1, heroMaxHp: 2, minHeroHpPercent: 10,
+  castleHp: 1, castleMaxHp: 2, castleHpPercent: 50, insidePeak: 0, gatesOpen: 0, towers: 0, repairs: 0, heroHp: 1, heroMaxHp: 2, minHeroHpPercent: 10,
   bosses: [], enraged: false, phaseXp: [0], chests: 0, gold: 0, sharedSpells: [], passives: [], fullKitPhase: null, burst: [null, null, null, null], attack: [null, null, null, null],
   sustain: { hearts: 0, orbsBoots: 0, orbsBerserk: 0, orbsHeal: 0, healedLifesteal: 0, healedHearts: 0, healedOrb: 0 },
         factions: { rootedSeconds: 0, cloudDamage: 0, raised: 0 }, world: { islands: 0, waves: 0, bolts: 0, boltHits: 0 }, ...over,
@@ -200,8 +200,10 @@ describe("bot run speed", () => {
     // the end of this immortal run (about 340 instead of 190); a step costs the same per enemy
     // 15 -> 25 s in crisis step 3: the packs crowd at the gates of the ring wall (231 alive on average instead of 145,
     // 401 at the end) and the run lasts 33 000 steps instead of 24 000; alone it takes about 13.5 s
-    expect(performance.now() - start).toBeLessThan(25000);
-  });
+    // 25 -> 50 s in crisis step 4: the autopilot repairs the gates, so the run lasts 45 800 steps instead of 33 000 with
+    // 272 enemies alive on average instead of 231 (a step costs the same: 0.79 ms against 0.72 ms); alone about 36 s
+    expect(performance.now() - start).toBeLessThan(50000);
+  }, 90_000);
 });
 
 describe("chests in the summaries", () => {

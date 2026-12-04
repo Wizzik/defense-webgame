@@ -7,7 +7,8 @@ import { ChestAction, type ChestCard, chestPrice } from "./chests";
 import { Charge } from "./enemy-charge";
 import { wornRarity } from "./gear";
 import { Slam, windupRadius } from "./enemy-slam";
-import { InputAction } from "./input";
+import { InputAction, TowerKind, towerBits } from "./input";
+import { BuildJob, repairPrice, siteReach, siteX, siteY, towerPrice } from "./build";
 import type { TickInput } from "./input";
 import type { Run } from "./run";
 import { computeFlow, crossesFeature, crossesIsland, flowDir, flowX, flowY } from "./world-map/flow";
@@ -160,6 +161,41 @@ export function botChestChoice(run: Run): number {
 /** The autopilot keeps the worn item of a Choice unless the rolled item has a higher rarity. */
 export function botChestKeep(run: Run, card: ChestCard): boolean {
   return card.action === ChestAction.Choice && !isUpgrade(run, card);
+}
+
+/** The autopilot repairs a barricade below this share of its hp. */
+const BUILD_REPAIR_BELOW = 0.5;
+/** It stands this share of a site's reach from the site's centre while it works there. */
+const BUILD_STAND_SHARE = 0.5;
+/** The tower it builds at the spot of each gate (N, E, W). */
+const BOT_TOWERS = [TowerKind.Lightning, TowerKind.Frost, TowerKind.Ballista];
+
+/**
+ * The site the autopilot works at, or -1: the nearest running job it can help, else the nearest barricade below
+ * BUILD_REPAIR_BELOW it can pay for, else the nearest free tower spot it can pay for.
+ */
+function buildSite(run: Run): number {
+  const b = run.build;
+  const { hero } = run;
+  let best = -1;
+  let bestScore = Infinity;
+  for (let s = 0; s < b.sites; s++) {
+    const tower = s >= b.gates;
+    const g = tower ? s - b.gates : s;
+    let rank: number;
+    if (b.job[s] !== BuildJob.None) rank = 0;
+    else if (!tower && run.walls.hp[g]! < run.walls.maxHp * BUILD_REPAIR_BELOW && run.gold >= repairPrice(run, g)) rank = 1;
+    else if (tower && b.tower[g] === TowerKind.None && run.gold >= towerPrice(run, BOT_TOWERS[g % BOT_TOWERS.length]!)) rank = 2;
+    else continue;
+    const dx = siteX(run, s) - hero.x;
+    const dy = siteY(run, s) - hero.y;
+    const score = rank * 1e8 + dx * dx + dy * dy;
+    if (score < bestScore) {
+      bestScore = score;
+      best = s;
+    }
+  }
+  return best;
 }
 
 /** The fixed autopilot rules. Writes the input into `out` and returns it; allocates nothing. */
@@ -330,6 +366,22 @@ export function botInput(run: Run, out: TickInput): TickInput {
       if (fallenSq <= stand * stand) return out;
       return walkTo(run, out, fx, fy);
     }
+  }
+
+  // crisis step 4: repair a barricade below half of its hp, else build the tower of a free spot it can pay for
+  const site = buildSite(run);
+  if (site >= 0) {
+    const sx = siteX(run, site);
+    const sy = siteY(run, site);
+    const stand = siteReach(run, site) * BUILD_STAND_SHARE;
+    const tx = sx - hero.x;
+    const ty = sy - hero.y;
+    if (tx * tx + ty * ty > stand * stand) return walkTo(run, out, sx, sy);
+    const b = run.build;
+    if (b.job[site] === BuildJob.None) {
+      out.actions |= site < b.gates ? InputAction.Repair : towerBits(BOT_TOWERS[(site - b.gates) % BOT_TOWERS.length]!);
+    }
+    return out;
   }
 
   if (run.finalBossSlot < 0) {
