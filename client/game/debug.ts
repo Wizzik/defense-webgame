@@ -187,6 +187,8 @@ export interface GameSnapshot {
     teleport(x: number, y: number): void;
     /** Kills every living boss; the fall of the final boss wins the run in the next step. */
     killBoss(): void;
+    /** Multiplies the hp and max hp of every living boss by `factor` (e2e: a boss that lives to its first slam). */
+    scaleBossHp(factor: number): void;
     /** Picks chest card `index` through the next step's input; for a Choice card `side` keeps or takes. */
     chooseChest(index: number, side: "keep" | "take"): void;
     /** Puts an item (by id) into a gear slot (by id) of the run as a chest item at level 1; throws on an unknown id. */
@@ -321,6 +323,17 @@ export function addDebugHooks(
       const limitY = arena.height / 2 - hero.stats.collision;
       hero.x = hero.prevX = Math.max(-limitX, Math.min(limitX, x));
       hero.y = hero.prevY = Math.max(-limitY, Math.min(limitY, y));
+    },
+    scaleBossHp(factor: number): void {
+      const run = getRun();
+      if (!run) return;
+      const { enemies } = run;
+      for (let i = 0; i < enemies.capacity; i++) {
+        if (enemies.alive[i] === 1 && run.isBoss[enemies.type[i]!] === 1) {
+          enemies.hp[i] = enemies.hp[i]! * factor;
+          enemies.maxHp[i] = enemies.maxHp[i]! * factor;
+        }
+      }
     },
     killBoss(): void {
       const run = getRun();

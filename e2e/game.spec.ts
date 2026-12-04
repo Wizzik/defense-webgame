@@ -672,6 +672,9 @@ test("a slam shows a ring and hides it after the hit", async ({ page }, testInfo
   await wearNamed(page, "mythic");
   await startRun(page);
   await page.waitForFunction(() => window.__game?.boss?.id === "iron-marshal", undefined, { timeout: 30_000, polling: 50 });
+  // since the enemies' -15 % (2026-12-05) the hero killed the boss before its first slam on the slow CI runner: twice
+  // its hp keeps it alive to the slam
+  await page.evaluate(() => window.__game!.debug!.scaleBossHp(2));
   // stay next to the boss until its slam is ready (7 s after it came) and it winds up
   const deadline = Date.now() + 60_000;
   let rings = 0;
