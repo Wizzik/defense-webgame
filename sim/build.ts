@@ -5,8 +5,14 @@ import { EventKind } from "./events";
 import { InputAction, inputTower, type TickInput, TowerKind } from "./input";
 import type { Run } from "./run";
 
-/** The job of a site: none, a repair of its barricade, or a tower of a TowerKind (1-3). */
-export const BuildJob = { None: -1, Repair: 0 } as const;
+/**
+ * The job of a site: none, a repair of its barricade, a tower of a TowerKind (1-3), or an upgrade of the built tower
+ * (BuildJob.Upgrade + a TowerUpgrade, crisis step 8).
+ */
+export const BuildJob = { None: -1, Repair: 0, Upgrade: 10 } as const;
+
+/** A tower's upgrades (crisis step 8): the tower keys at a built tower pick one. */
+export const TowerUpgrade = { Power: 1, Speed: 2, Special: 3 } as const;
 
 /**
  * Building at the ring wall (crisis step 4, rules.build): every gate has two sites, its barricade (site g) and a
@@ -35,6 +41,8 @@ export class BuildState {
   readonly workers: Uint8Array;
   /** Per gate: the tower built at its spot (TowerKind, 0 none). */
   readonly tower: Uint8Array;
+  /** Per gate: the tower's upgrades, bit (1 << TowerUpgrade) each. */
+  readonly towerUps: Uint8Array;
   /** Per gate: steps until its tower shoots again. */
   readonly towerCooldown: Int32Array;
   /** Repairs finished in the run (sim:run reports it). */
@@ -55,6 +63,7 @@ export class BuildState {
     this.workers = new Uint8Array(this.sites);
     this.tower = new Uint8Array(this.gates);
     this.towerCooldown = new Int32Array(this.gates);
+    this.towerUps = new Uint8Array(this.gates);
   }
 }
 
@@ -107,9 +116,29 @@ export function towerRule(run: Run, kind: number): { cost: number; seconds: numb
   return kind === TowerKind.Frost ? towers.frost : kind === TowerKind.Lightning ? towers.lightning : towers.ballista;
 }
 
+/** Does gate `g`'s tower have upgrade `option` (TowerUpgrade)? */
+export function hasUpgrade(run: Run, g: number, option: number): boolean {
+  return (run.build.towerUps[g]! & (1 << option)) !== 0;
+}
+
+/** Upgrades gate `g`'s tower has. */
+export function upgradeCount(run: Run, g: number): number {
+  const ups = run.build.towerUps[g]!;
+  return ((ups >> 1) & 1) + ((ups >> 2) & 1) + ((ups >> 3) & 1);
+}
+
+/** The price of the next upgrade of gate `g`'s tower, 0 when it has no tower or no upgrade is left. */
+export function upgradePrice(run: Run, g: number): number {
+  const rule = run.data.rules.build.upgrades;
+  const n = upgradeCount(run, g);
+  if (run.build.tower[g] === TowerKind.None || n >= rule.max) return 0;
+  return rule.cost[Math.min(n, rule.cost.length - 1)]!;
+}
+
 /**
  * Player `p`'s build input: the Repair bit starts a repair of a barricade he stands by, the tower bits a tower at an
- * empty spot he stands at. Nothing happens for a fallen hero, a site with a job, or without the gold.
+ * empty spot he stands at, or an upgrade of a built one (crisis step 8). Nothing happens for a fallen hero, a site
+ * with a job, or without the gold.
  */
 export function applyBuild(run: Run, p: number, input: Readonly<TickInput>): void {
   const b = run.build;
@@ -132,6 +161,12 @@ export function applyBuild(run: Run, p: number, input: Readonly<TickInput>): voi
     if (kind !== 0 && b.tower[g] === 0 && b.job[s] === BuildJob.None && atSite(run, s, hero.x, hero.y)) {
       const rule = towerRule(run, kind);
       if (player.gold >= rule.cost) start(run, s, kind, rule.cost, rule.seconds, p);
+    } else if (kind !== 0 && b.tower[g] !== 0 && b.job[s] === BuildJob.None && !hasUpgrade(run, g, kind) &&
+      atSite(run, s, hero.x, hero.y)) {
+      const price = upgradePrice(run, g);
+      if (price > 0 && player.gold >= price) {
+        start(run, s, BuildJob.Upgrade + kind, price, run.data.rules.build.upgrades.seconds, p);
+      }
     }
   }
 }
@@ -175,6 +210,8 @@ export function updateBuild(run: Run): void {
     if (s < b.gates) {
       run.walls.hp[s] = run.walls.maxHp;
       b.repairsDone++;
+    } else if (job >= BuildJob.Upgrade) {
+      b.towerUps[s - b.gates] = b.towerUps[s - b.gates]! | (1 << (job - BuildJob.Upgrade));
     } else {
       b.tower[s - b.gates] = job;
       b.towerCooldown[s - b.gates] = 0;

@@ -107,6 +107,14 @@ export const RulesSchema = z.object({
     decayAfterSeconds: nonNegative,
     decayPerSecond: nonNegative,
     repair: z.object({ cost: positive, seconds: positive, minMissing: z.number().gt(0).max(1) }).strict(),
+    /** Crisis step 8: at a built tower the tower keys pick an upgrade (1 power: damage x `power`; 2 speed: shots x
+     *  `speed` apart; 3 special: Frost `frostTargets` targets, Lightning + `lightningJumps` jumps, Ballista `splash`),
+     *  at most `max` a tower, each once; the n-th costs `cost[n]` and takes `seconds` like a build job. */
+    upgrades: z.object({
+      max: z.number().int().min(0).max(3), cost: z.array(positive).min(1), seconds: positive, power: positive,
+      speed: positive, frostTargets: z.number().int().min(1).max(8), lightningJumps: z.number().int().min(0),
+      splash: z.object({ radius: positive, share: z.number().gt(0).max(1) }).strict(),
+    }).strict(),
     towers: z.object({
       frost: z.object({
         cost: positive, seconds: positive, range: positive, everySeconds: positive, damage: nonNegative,

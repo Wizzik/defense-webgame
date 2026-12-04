@@ -10,7 +10,7 @@ import { Charge } from "./enemy-charge";
 import { wornRarity } from "./gear";
 import { Slam, windupRadius } from "./enemy-slam";
 import { InputAction, TowerKind, towerBits } from "./input";
-import { BuildJob, repairPrice, siteReach, siteX, siteY, towerPrice } from "./build";
+import { BuildJob, hasUpgrade, repairPrice, siteReach, siteX, siteY, towerPrice, TowerUpgrade, upgradePrice } from "./build";
 import type { TickInput } from "./input";
 import type { Run } from "./run";
 import { computeFlow, crossesFeature, crossesIsland, flowDir, flowX, flowY } from "./world-map/flow";
@@ -197,6 +197,8 @@ function buildSite(run: Run): number {
     if (b.job[s] !== BuildJob.None) rank = 0;
     else if (!tower && run.walls.hp[g]! < run.walls.maxHp * BUILD_REPAIR_BELOW && run.gold >= repairPrice(run, g)) rank = 1;
     else if (tower && b.tower[g] === TowerKind.None && run.gold >= towerPrice(run, BOT_TOWERS[g % BOT_TOWERS.length]!)) rank = 2;
+    // crisis step 8: an upgrade with gold to spare (the upgrade and the next chest)
+    else if (tower && b.tower[g] !== TowerKind.None && botUpgrade(run, g) > 0 && run.gold >= upgradePrice(run, g) + chestPrice(run)) rank = 3;
     else continue;
     const dx = siteX(run, s) - hero.x;
     const dy = siteY(run, s) - hero.y;
@@ -420,7 +422,9 @@ export function botInput(run: Run, out: TickInput): TickInput {
     if (tx * tx + ty * ty > stand * stand) return walkTo(run, out, sx, sy);
     const b = run.build;
     if (b.job[site] === BuildJob.None) {
-      out.actions |= site < b.gates ? InputAction.Repair : towerBits(BOT_TOWERS[(site - b.gates) % BOT_TOWERS.length]!);
+      const g = site - b.gates;
+      out.actions |= site < b.gates ? InputAction.Repair
+        : towerBits(b.tower[g] !== TowerKind.None ? botUpgrade(run, g) : BOT_TOWERS[g % BOT_TOWERS.length]!);
     }
     return out;
   }
@@ -774,4 +778,12 @@ function obeliskStone(run: Run, busyInside: boolean): number {
     }
   }
   return best;
+}
+
+/** The autopilot's next upgrade of gate `g`'s tower (crisis step 8): special first, then power; 0 when none is left. */
+function botUpgrade(run: Run, g: number): number {
+  if (upgradePrice(run, g) <= 0) return 0;
+  if (!hasUpgrade(run, g, TowerUpgrade.Special)) return TowerUpgrade.Special;
+  if (!hasUpgrade(run, g, TowerUpgrade.Power)) return TowerUpgrade.Power;
+  return hasUpgrade(run, g, TowerUpgrade.Speed) ? 0 : TowerUpgrade.Speed;
 }

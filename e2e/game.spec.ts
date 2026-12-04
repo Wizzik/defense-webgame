@@ -495,14 +495,14 @@ test("a crisis: a choice is announced, the ram and the caravan come, an escort s
   await expect(page.locator("#announce")).toContainText("Player 1: Defend here!", { timeout: 10_000 });
 });
 
-test("building at the gates: X builds a Lightning Tower at the north spot, the HUD shows the prompt and progress", async ({ page }) => {
+test("building at the gates: X builds a Lightning Tower at the north spot, the HUD shows the prompt and progress, V upgrades it", async ({ page }) => {
   await page.goto("/?seed=1&lang=en&debug=1");
   await startRun(page);
   await waitForScreen(page, "playing");
   await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
   await page.evaluate(() => {
     window.__game!.debug!.grantGold(2000);
-    window.__game!.debug!.teleport(220, 1350); // the north gate's tower spot
+    window.__game!.debug!.teleport(468, 1159); // the north gate's tower spot
   });
   await expect(page.locator("#hud-build")).toContainText("X Lightning");
   await page.keyboard.press("KeyX");
@@ -510,7 +510,12 @@ test("building at the gates: X builds a Lightning Tower at the north spot, the H
   await expect(page.locator("#hud-build")).toContainText("Lightning Tower:");
   // 6 s of building for one hero at the game's pace
   await page.waitForFunction(() => window.__game?.build.towers[0] === 2, undefined, { timeout: 30_000 });
-  await expect(page.locator("#hud-build")).toHaveText("Lightning Tower");
+  // crisis step 8: the built tower offers its upgrades; V buys the special (+3 chain jumps)
+  await expect(page.locator("#hud-build")).toContainText("Lightning Tower upgrade 1 of 2 for 300 gold");
+  await expect(page.locator("#hud-build")).toContainText("V +3 chain jumps");
+  await page.keyboard.press("KeyV");
+  await page.waitForFunction(() => window.__game?.build.upgrades[0] === 8, undefined, { timeout: 30_000 });
+  await expect(page.locator("#hud-build")).toContainText("upgrade 2 of 2 for 450 gold");
 });
 
 test("Space dashes", async ({ page }) => {

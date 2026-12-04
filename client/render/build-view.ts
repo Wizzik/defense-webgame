@@ -2,7 +2,7 @@ import {
   ConeGeometry, Group, type Material, Mesh, MeshBasicNodeMaterial, MeshStandardNodeMaterial, RingGeometry, SphereGeometry,
 } from "three/webgpu";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import { BuildJob, repairPrice, type Run, siteReach, siteX, siteY, TowerKind } from "../../sim";
+import { BuildJob, repairPrice, type Run, siteReach, siteX, siteY, TowerKind, upgradePrice } from "../../sim";
 import type { RunView } from "../game/session";
 import { placed, size } from "./castle";
 import { SCENE_SCALE } from "./coords";
@@ -89,11 +89,11 @@ export class BuildView implements RunView {
       const g = tower ? s - b.gates : s;
       let color = IDLE_COLOR;
       if (job !== BuildJob.None) color = WORK_COLOR;
-      else if (tower ? b.tower[g] === TowerKind.None : repairPrice(run, g) > 0) color = NEEDS_COLOR;
+      else if (tower ? b.tower[g] === TowerKind.None || upgradePrice(run, g) > 0 : repairPrice(run, g) > 0) color = NEEDS_COLOR;
       const material = this.ringMaterials[s]!;
       if (material.color.getHex() !== color) material.color.setHex(color);
-      // a built tower's ring fades out of the way
-      this.rings[s]!.visible = !(tower && b.tower[g] !== TowerKind.None);
+      // a built tower's ring fades out of the way once nothing is left to upgrade (crisis step 8)
+      this.rings[s]!.visible = !(tower && b.tower[g] !== TowerKind.None && upgradePrice(run, g) === 0 && job === BuildJob.None);
       const shown = job === BuildJob.None ? 0 : Math.floor(b.progress[s]! * SEGMENTS);
       const arcs = this.arcs[s]!;
       for (let k = 0; k < SEGMENTS; k++) arcs[k]!.visible = k < shown;

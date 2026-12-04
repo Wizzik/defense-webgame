@@ -9,6 +9,9 @@ import {
   maxDashCharges,
   BuildJob,
   repairPrice,
+  hasUpgrade,
+  upgradeCount,
+  upgradePrice,
   siteReach,
   siteX,
   siteY,
@@ -308,7 +311,9 @@ export class Hud {
       const g = tower ? s - b.gates : s;
       const job = b.job[s]!;
       if (job !== BuildJob.None) {
-        const what = job === BuildJob.Repair ? t(lang, "hud.build.repairing") : t(lang, `hud.build.tower.${job}` as MessageKey);
+        const what = job === BuildJob.Repair ? t(lang, "hud.build.repairing")
+          : job >= BuildJob.Upgrade ? t(lang, "hud.build.upgrading", { what: upgradeName(lang, b.tower[g]!, job - BuildJob.Upgrade) })
+            : t(lang, `hud.build.tower.${job}` as MessageKey);
         text = t(lang, "hud.build.working", { what, n: Math.floor(b.progress[s]! * 100) });
       } else if (!tower) {
         const price = repairPrice(run, g);
@@ -317,7 +322,21 @@ export class Hud {
         const { towers } = run.data.rules.build;
         text = t(lang, "hud.build.towers", { f: towers.frost.cost, l: towers.lightning.cost, b: towers.ballista.cost });
       } else {
-        text = t(lang, `hud.build.tower.${b.tower[g]}` as MessageKey);
+        // crisis step 8: the upgrades left, or the ones taken
+        const tower = t(lang, `hud.build.tower.${b.tower[g]}` as MessageKey);
+        const price = upgradePrice(run, g);
+        const keys = ["", "Z", "X", "V"];
+        const options: string[] = [];
+        const taken: string[] = [];
+        for (let o = 1; o <= 3; o++) {
+          const name = upgradeName(lang, b.tower[g]!, o);
+          if (hasUpgrade(run, g, o)) taken.push(name);
+          else options.push(`${keys[o]} ${name}`);
+        }
+        const max = run.data.rules.build.upgrades.max;
+        text = price > 0
+          ? t(lang, "hud.build.upgrades", { tower, n: upgradeCount(run, g) + 1, max, gold: price, options: options.join(" · ") })
+          : t(lang, "hud.build.upgraded", { tower, taken: taken.join(", ") });
       }
     }
     setText(this.buildPrompt, text);
@@ -483,4 +502,9 @@ export class Hud {
     this.blink.fill.style.width = !open ? "0%" : hero.blinkCooldown <= 0 ? "100%"
       : fraction(blinkTotal - hero.blinkCooldown, blinkTotal);
   }
+}
+
+/** The name of upgrade `option` (1-3) of a tower of `kind` (crisis step 8): power, speed or the kind's special. */
+function upgradeName(lang: Lang, kind: number, option: number): string {
+  return option === 3 ? t(lang, `hud.upgrade.special.${kind}` as MessageKey) : t(lang, `hud.upgrade.${option}` as MessageKey);
 }
