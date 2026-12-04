@@ -15,7 +15,10 @@ export class WallState {
   readonly x: Float64Array;
   readonly y: Float64Array;
   readonly hp: Float64Array;
+  /** The base max hp of a barricade; an upgraded one has more (`barricadeMaxHp`). */
   readonly maxHp: number;
+  /** Per barricade: its upgrade level (Petr 2026-12-05, rules.build.barricadeUpgrades). */
+  readonly level: Uint8Array;
   /** Half the palisade's thickness (rules.walls.barricade.radius). */
   readonly radius: number;
   /** The palisade's two ends (crisis step 8b: it spans the whole gate) and half its length. */
@@ -69,6 +72,7 @@ export class WallState {
     const { barricade } = rules.walls;
     this.maxHp = barricade.hp * (1 + rules.coop.perPlayer.barricadeHp * extraPlayers(rules, players));
     this.hp = new Float64Array(this.count).fill(this.maxHp);
+    this.level = new Uint8Array(this.count);
     this.radius = barricade.radius;
     this.lastHitTick = new Int32Array(this.count).fill(-1);
     this.insideRadius = ring === undefined ? 0 : ring.radius - map.feature.thickness / 2;
@@ -144,13 +148,20 @@ export function isInside(run: Run, x: number, y: number): boolean {
   return dx * dx + dy * dy < r * r;
 }
 
+/** Barricade `b`'s max hp: the base x (1 + hpShare x its upgrade level). */
+export function barricadeMaxHp(run: Run, b: number): number {
+  const rule = run.data.rules.build.barricadeUpgrades;
+  const walls = run.walls;
+  return rule === undefined ? walls.maxHp : walls.maxHp * (1 + rule.hpShare * walls.level[b]!);
+}
+
 /** Regenerates the standing barricades and recounts the enemies inside (weights: common, faction elite, boss). */
 export function updateWalls(run: Run): void {
   const walls = run.walls;
   const { barricade, inside } = run.data.rules.walls;
   const gain = (walls.maxHp * barricade.regenPercentPerMinute) / 100 / 60 * TICK_SECONDS;
   for (let b = 0; b < walls.count; b++) {
-    if (walls.hp[b]! > 0) walls.hp[b] = Math.min(walls.maxHp, walls.hp[b]! + gain);
+    if (walls.hp[b]! > 0) walls.hp[b] = Math.min(barricadeMaxHp(run, b), walls.hp[b]! + gain);
   }
   let count = 0;
   if (walls.insideRadius > 0) {

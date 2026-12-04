@@ -1,4 +1,4 @@
-import { barricadeDistance } from "./walls";
+import { barricadeDistance, barricadeMaxHp } from "./walls";
 import { workersCost, workersTime } from "./crisis-refugees";
 import type { GameData } from "../data/schema";
 import { TICKS_PER_SECOND } from "./constants";
@@ -7,10 +7,10 @@ import { InputAction, inputTower, type TickInput, TowerKind } from "./input";
 import type { Run } from "./run";
 
 /**
- * The job of a site: none, a repair of its barricade, a tower of a TowerKind (1-3), or an upgrade of the built tower
- * (BuildJob.Upgrade + a TowerUpgrade, crisis step 8).
+ * The job of a site: none, a repair of its barricade, a tower of a TowerKind (1-3), an upgrade of the built tower
+ * (BuildJob.Upgrade + a TowerUpgrade, crisis step 8), or an upgrade of the barricade (Fortify, Petr 2026-12-05).
  */
-export const BuildJob = { None: -1, Repair: 0, Upgrade: 10 } as const;
+export const BuildJob = { None: -1, Repair: 0, Upgrade: 10, Fortify: 20 } as const;
 
 /** A tower's upgrades (crisis step 8): the tower keys at a built tower pick one. */
 export const TowerUpgrade = { Power: 1, Speed: 2, Special: 3 } as const;
@@ -100,8 +100,19 @@ function atSite(run: Run, s: number, x: number, y: number): boolean {
 
 /** The share of barricade `g`'s max hp it misses. */
 function missingShare(run: Run, g: number): number {
-  const walls = run.walls;
-  return (walls.maxHp - walls.hp[g]!) / walls.maxHp;
+  const max = barricadeMaxHp(run, g);
+  return (max - run.walls.hp[g]!) / max;
+}
+
+/**
+ * The price of barricade `g`'s next upgrade (Petr 2026-12-05), 0 when it is broken, at its top level or the rules
+ * have none.
+ */
+export function fortifyPrice(run: Run, g: number): number {
+  const rule = run.data.rules.build.barricadeUpgrades;
+  const level = run.walls.level[g]!;
+  if (rule === undefined || level >= rule.max || run.walls.hp[g]! <= 0) return 0;
+  return rule.cost[Math.min(level, rule.cost.length - 1)]!;
 }
 
 /** The price of repairing barricade `g` now, 0 when it needs no repair (misses less than repair.minMissing). */
@@ -155,15 +166,21 @@ export function applyBuild(run: Run, p: number, input: Readonly<TickInput>): voi
   if (!repair && kind === 0) return;
   const player = run.players[p]!;
   const hero = player.hero;
-  if (hero.hp <= 0) return;
+  // a co-op player in his choice time picks a card with 1 / 2 / 3: those keys do not build then
+  if (hero.hp <= 0 || player.choosingTicks > 0) return;
   for (let g = 0; g < b.gates; g++) {
-    if (repair && b.job[g] === BuildJob.None && atSite(run, g, hero.x, hero.y)) {
+    if (b.job[g] !== BuildJob.None || !atSite(run, g, hero.x, hero.y)) continue;
+    if (repair) {
       const price = repairPrice(run, g);
       if (price > 0 && player.gold >= price) {
         // the full time whatever it misses (Petr 2026-12-05); workers from refugees make it faster
         const seconds = run.data.rules.build.repair.seconds * workersTime(run);
         start(run, g, BuildJob.Repair, price, seconds, p);
       }
+    } else if (kind === TowerKind.Frost) {
+      // key 1 at a barricade: its upgrade, the full time of a build job (Petr 2026-12-05)
+      const price = fortifyPrice(run, g);
+      if (price > 0 && player.gold >= price) start(run, g, BuildJob.Fortify, price, run.data.rules.build.barricadeUpgrades!.seconds, p);
     }
   }
   for (let g = 0; g < b.spots; g++) {
@@ -218,8 +235,13 @@ export function updateBuild(run: Run): void {
     }
     if (b.progress[s]! < 1) continue;
     const job = b.job[s]!;
-    if (s < b.gates) {
-      run.walls.hp[s] = run.walls.maxHp;
+    if (s < b.gates && job === BuildJob.Fortify) {
+      // the hp gained comes at once; a barricade broken meanwhile stays broken until a repair
+      const walls = run.walls;
+      walls.level[s] = walls.level[s]! + 1;
+      if (walls.hp[s]! > 0) walls.hp[s] = walls.hp[s]! + walls.maxHp * run.data.rules.build.barricadeUpgrades!.hpShare;
+    } else if (s < b.gates) {
+      run.walls.hp[s] = barricadeMaxHp(run, s);
       b.repairsDone++;
     } else if (job >= BuildJob.Upgrade) {
       const k = (s - b.gates) * 3 + job - BuildJob.Upgrade - 1;

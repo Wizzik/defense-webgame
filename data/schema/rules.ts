@@ -115,11 +115,18 @@ export const RulesSchema = z.object({
      *  most `max` levels a tower in all (Petr: 5); the n-th costs `cost[n]` and takes `seconds` like a build job. */
     upgrades: z.object({
       max: z.number().int().min(0).max(9), cost: z.array(positive).min(1), seconds: positive, power: positive,
-      speed: positive, frostTargets: z.number().int().min(1).max(3), lightningJumps: z.number().int().min(0),
+      speed: positive, frostTargets: z.number().int().min(1).max(4), lightningJumps: z.number().int().min(0),
       splash: z.object({
         radius: positive, share: z.number().gt(0).max(1), radiusPerLevel: nonNegative, sharePerLevel: nonNegative,
       }).strict(),
     }).strict(),
+    /**
+     * Petr 2026-12-05: a standing barricade upgrades with key 1, the full `seconds` like a build job, each level
+     * +hpShare of its base max hp (gained at once), up to `max` levels at `cost[level]`.
+     */
+    barricadeUpgrades: z.object({
+      max: z.number().int().min(0).max(9), cost: z.array(positive).min(1), seconds: positive, hpShare: positive,
+    }).strict().optional(),
     towers: z.object({
       frost: z.object({
         cost: positive, seconds: positive, range: positive, everySeconds: positive, damage: nonNegative,

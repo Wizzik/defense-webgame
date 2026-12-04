@@ -1,5 +1,5 @@
 import { CrisisRole } from "./enemies";
-import { barricadeDistance } from "./walls";
+import { barricadeDistance, barricadeMaxHp } from "./walls";
 import { nearestRefugee } from "./crisis-refugees";
 import { RARITIES, stormOf } from "../data/schema";
 import { poolAt } from "./fire-pools";
@@ -196,7 +196,7 @@ function buildSite(run: Run): number {
     const g = tower ? s - b.gates : s;
     let rank: number;
     if (b.job[s] !== BuildJob.None) rank = 0;
-    else if (!tower && run.walls.hp[g]! < run.walls.maxHp * BUILD_REPAIR_BELOW && run.gold >= repairPrice(run, g)) rank = 1;
+    else if (!tower && run.walls.hp[g]! < barricadeMaxHp(run, g) * BUILD_REPAIR_BELOW && run.gold >= repairPrice(run, g)) rank = 1;
     else if (tower && b.tower[g] === TowerKind.None && run.gold >= towerPrice(run, BOT_TOWERS[g % BOT_TOWERS.length]!)) rank = 2;
     // crisis step 8: an upgrade with gold to spare (the upgrade and the next chest)
     else if (tower && b.tower[g] !== TowerKind.None && botUpgrade(run, g) > 0 && run.gold >= upgradePrice(run, g) + chestPrice(run)) rank = 3;

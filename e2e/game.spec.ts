@@ -524,7 +524,7 @@ test("the solo companion: a ranged teammate for a melee hero, and a Defend ping 
   }, undefined, { timeout: 30_000 });
 });
 
-test("building: X builds a Lightning Tower at the north-east spot, the HUD shows the prompt and progress, V upgrades it", async ({ page }) => {
+test("building: 2 builds a Lightning Tower at the north-east spot, the HUD shows the prompt and progress, 3 upgrades it", async ({ page }) => {
   await page.goto("/?seed=1&lang=en&debug=1");
   await startRun(page);
   await waitForScreen(page, "playing");
@@ -533,19 +533,19 @@ test("building: X builds a Lightning Tower at the north-east spot, the HUD shows
     window.__game!.debug!.grantGold(2000);
     window.__game!.debug!.teleport(841, 841); // the north-east tower spot
   });
-  await expect(page.locator("#hud-build")).toContainText("X Lightning");
-  await page.keyboard.press("KeyX");
+  await expect(page.locator("#hud-build")).toContainText("2 Lightning");
+  await page.keyboard.press("Digit2");
   await page.waitForFunction(() => window.__game?.build.jobs[3] === 2, undefined, { timeout: 10_000 });
   await expect(page.locator("#hud-build")).toContainText("Lightning Tower:");
   // 6 s of building for one hero at the game's pace
   await page.waitForFunction(() => window.__game?.build.towers[0] === 2, undefined, { timeout: 30_000 });
-  // crisis step 8: the built tower offers its upgrades; V buys the special (+3 chain jumps)
+  // crisis step 8: the built tower offers its upgrades; 3 buys the special (+3 chain jumps)
   await expect(page.locator("#hud-build")).toContainText("Lightning Tower upgrade 1 of 5 for 250 gold");
-  await expect(page.locator("#hud-build")).toContainText("V +2 chain jumps");
-  await page.keyboard.press("KeyV");
+  await expect(page.locator("#hud-build")).toContainText("3 +3 chain jumps");
+  await page.keyboard.press("Digit3");
   await page.waitForFunction(() => window.__game?.build.upgrades[0]?.[2] === 1, undefined, { timeout: 30_000 });
   await expect(page.locator("#hud-build")).toContainText("upgrade 2 of 5 for 350 gold");
-  await expect(page.locator("#hud-build")).toContainText("V +2 chain jumps 1");
+  await expect(page.locator("#hud-build")).toContainText("3 +3 chain jumps 1");
 });
 
 test("Space dashes", async ({ page }) => {

@@ -89,17 +89,29 @@
         700,
         950
       ],
-      "seconds": 5,
-      "power": 0.4,
-      "speed": 0.3,
-      "frostTargets": 1,
-      "lightningJumps": 2,
+      "seconds": 2.5,
+      "power": 1,
+      "speed": 0.6,
+      "frostTargets": 2,
+      "lightningJumps": 3,
       "splash": {
-        "radius": 160,
-        "share": 0.5,
-        "radiusPerLevel": 40,
+        "radius": 220,
+        "share": 0.75,
+        "radiusPerLevel": 60,
         "sharePerLevel": 0.1
       }
+    },
+    "barricadeUpgrades": {
+      "max": 5,
+      "cost": [
+        300,
+        400,
+        550,
+        750,
+        1000
+      ],
+      "seconds": 5,
+      "hpShare": 0.25
     },
     "towers": {
       "frost": {

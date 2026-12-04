@@ -11,11 +11,17 @@ const ACTION_KEYS: Readonly<Record<string, number>> = {
   KeyF: InputAction.Blink,
   KeyE: InputAction.Repair,
 };
-/** Crisis step 4: build the tower of this key at the spot the hero stands at. */
+/**
+ * Crisis step 4: build the tower of this key at the spot the hero stands at, or pick an upgrade of a built one; 1 at a
+ * barricade upgrades it (Petr 2026-12-05: 1 / 2 / 3, were Z / X / V).
+ */
 const TOWER_KEYS: Readonly<Record<string, number>> = {
-  KeyZ: towerBits(TowerKind.Frost),
-  KeyX: towerBits(TowerKind.Lightning),
-  KeyV: towerBits(TowerKind.Ballista),
+  Digit1: towerBits(TowerKind.Frost),
+  Digit2: towerBits(TowerKind.Lightning),
+  Digit3: towerBits(TowerKind.Ballista),
+  Numpad1: towerBits(TowerKind.Frost),
+  Numpad2: towerBits(TowerKind.Lightning),
+  Numpad3: towerBits(TowerKind.Ballista),
 };
 const TOWER_MASK = towerBits(3);
 /**

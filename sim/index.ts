@@ -46,9 +46,10 @@ export { heroStats, maxDashCharges, moveHero } from "./hero";
 export { NO_INPUT } from "./input";
 export { InputAction, inputTower, PING_KINDS, PingKind, TowerKind, towerBits } from "./input";
 export {
-  BuildJob, BuildState, upgradeLevel, repairPrice, siteReach, siteX, siteY, towerPrice, TowerUpgrade, upgradeCount, upgradePrice,
+  BuildJob, BuildState, fortifyPrice, upgradeLevel, repairPrice, siteReach, siteX, siteY, towerPrice, TowerUpgrade, upgradeCount, upgradePrice,
 } from "./build";
 export { CHOICE_SECONDS, CHOICE_TICKS } from "./coop-choice";
+export { barricadeMaxHp } from "./walls";
 export { reviveShare, updateRevive } from "./revive";
 export { isChoosing, PlayerState } from "./player";
 export { enemyTarget, nearestPlayer, TARGET_SWITCH_MARGIN } from "./targets";

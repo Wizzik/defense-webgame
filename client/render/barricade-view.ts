@@ -1,5 +1,5 @@
 import { BoxGeometry, Group, Mesh, MeshStandardNodeMaterial } from "three/webgpu";
-import type { Run } from "../../sim";
+import { barricadeMaxHp, type Run } from "../../sim";
 import type { RunView } from "../game/session";
 import { SCENE_SCALE } from "./coords";
 
@@ -33,7 +33,7 @@ export class BarricadeView implements RunView {
       const fence = this.fences[b]!;
       const hp = walls.hp[b]!;
       fence.visible = hp > 0;
-      if (hp > 0) fence.scale.y = 0.4 + 0.6 * (hp / walls.maxHp);
+      if (hp > 0) fence.scale.y = 0.4 + 0.6 * Math.min(1, hp / barricadeMaxHp(run, b));
     }
   }
 
