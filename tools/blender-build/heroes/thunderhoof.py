@@ -23,5 +23,5 @@ def build():
     kit.fur_shoulders(b, "fur_dark")
     kit.arms(b, "fur", "fur_dark", "leather", thick=1.3, fist=1.2)
     kit.legs(b, "fur_dark", "hoof", thick=1.2, hoof=True)
-    kit.hammer(b, rig, -1, "stone", "leather", "stone_dark", length=0.9, size=1.25)
+    kit.hammer(b, rig, -1, "stone", "leather", "gold", length=0.9, size=1.25, glow="paint", tassel="paint")
     return kit.finish(b, rig, "Thunderhoof", PAL, "2H_Melee_Attack_Chop")

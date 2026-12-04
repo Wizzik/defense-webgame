@@ -24,5 +24,5 @@ def build():
     kit.arms(b, "robe", "skin")
     kit.wide_sleeves(b, "robe", "gold")
     kit.legs(b, "robe_dark", "ash")
-    kit.staff(b, rig, -1, "wood", "gold", "orb", glow="flame", length=1.15)
+    kit.staff(b, rig, -1, "wood", "gold", "orb", glow="flame", length=1.15, tassel="flame_tip")
     return kit.finish(b, rig, "Ashsinger", PAL, "Spellcast_Raise")

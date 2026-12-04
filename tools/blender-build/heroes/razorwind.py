@@ -22,6 +22,6 @@ def build():
     kit.pauldrons(b, "lacquer", "gold", 0.8)
     kit.arms(b, "cloth", "leather", "lacquer")
     kit.legs(b, "cloth", "leather", "lacquer")
-    kit.sword(b, rig, -1, "steel", "gold", "leather", length=0.75, width=0.13, curved=True)
-    kit.sword(b, rig, 1, "steel", "gold", "leather", length=0.75, width=0.13, curved=True)
+    kit.sword(b, rig, -1, "steel", "gold", "scarf", length=0.75, width=0.13, curved=True)
+    kit.sword(b, rig, 1, "steel", "gold", "scarf", length=0.75, width=0.13, curved=True)
     return kit.finish(b, rig, "Razorwind", PAL, "Dualwield_Melee_Attack_Slice")

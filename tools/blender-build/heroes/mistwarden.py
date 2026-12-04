@@ -23,6 +23,6 @@ def build():
     kit.arms(b, "robe", "skin")
     kit.wide_sleeves(b, "robe", "veil")
     kit.legs(b, "robe_dark", "robe_dark")
-    kit.staff(b, rig, -1, "wood", "silver", "lantern", glow="wisp", length=1.15)
-    kit.book(b, rig, 1, "robe_dark", "veil")
+    kit.staff(b, rig, -1, "wood", "silver", "lantern", glow="wisp", length=1.15, tassel="veil")
+    kit.book(b, rig, 1, "robe_dark", "veil", "silver", "wisp")
     return kit.finish(b, rig, "Mistwarden", PAL, "Spellcasting")

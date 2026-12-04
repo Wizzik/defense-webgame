@@ -23,6 +23,8 @@ step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, tow
   renders; `BLENDER` points to a small wrapper that runs `build.py` with `python3` (docs/TOOLS.md).
 - Checked: `tests/assets.test.ts`, the hero shots (`hero-<id>`), review renders of every clip (no tearing; robes
   follow the hips, the legs swing inside them).
+- Weapons redone the same day (Petr: prettier, more striking, at most 20 % bigger): `lib/weapons.py` (edged blades,
+  runes, gems, ribbons, sparks around staff tops); heroes now 1460-2314 triangles, 196-248 kB.
 - **Petr checks**: each hero at game distance, e.g.
   `https://wizzik.github.io/defense-webgame/?debug=1&hero=thunderhoof&mate=stonebeard,arcfang,lightbinder`, and the
   others by swapping the ids in `hero` and `mate` (ids in docs/TOOLS.md). Tell which look is wrong for the hero's

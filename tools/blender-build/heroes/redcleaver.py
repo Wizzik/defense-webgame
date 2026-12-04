@@ -22,6 +22,6 @@ def build():
     b.tube([((0.34, -0.1, 0.56), 0.03), ((0.38, -0.12, 0.42), 0.03), ((0.3, -0.16, 0.36), 0.02)], "steel", "hips")
     kit.arms(b, "skin", "skin", "leather", thick=1.25)
     kit.legs(b, "leather", "leather", "steel", thick=1.15)
-    kit.cleaver(b, rig, -1, "steel", "wood")
-    kit.cleaver(b, rig, 1, "steel", "wood")
+    kit.cleaver(b, rig, -1, "steel", "wood", stain="blood")
+    kit.cleaver(b, rig, 1, "steel", "wood", stain="rot")
     return kit.finish(b, rig, "Redcleaver", PAL, "Dualwield_Melee_Attack_Chop")

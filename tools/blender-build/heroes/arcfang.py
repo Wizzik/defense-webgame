@@ -22,5 +22,5 @@ def build():
     kit.arms(b, "coat", "fox", "bolt")
     kit.legs(b, "coat_dark", "leather")
     kit.wand(b, rig, -1, "wood", "bolt")
-    kit.book(b, rig, 1, "coat_dark", "paper")
+    kit.book(b, rig, 1, "coat_dark", "paper", "gold", "bolt")
     return kit.finish(b, rig, "Arcfang", PAL, "Spellcast_Shoot")

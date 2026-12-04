@@ -1296,6 +1296,11 @@ random items that come next: `docs/superpowers/specs/2026-11-26-random-items-des
   parts live in `tools/blender-build/lib/kit.py`; a palette has `black` and `white` plus at most 14 colours of the
   hero. Weapons are built in the hand slot's item frame (+Z along the weapon, +Y up; the same for both hands);
   shields face forward (item +Z). Galestrider fights with fists: Punch is `Unarmed_Melee_Attack_Punch_A`.
+- Hero weapons (2026-12-04, Petr: "more striking and showy rather than bigger, at most 20 % bigger"): weapons live
+  in `tools/blender-build/lib/weapons.py`, scaled 1.2 around the grip; blades are flat outlines with a bright `edge`
+  colour (a third base palette colour) around a darker core, plus glowing rune lines, gems, studded rims, wrapped
+  grips, ribbons on hammers, axes and staffs, and a ring of floating sparks around orb, crystal, sun, antler and
+  skull staff tops.
 - WebGPU on SwiftShader (2026-11-29, Claude's investigation): the project `webgpu-swiftshader` picks ANGLE's backend by
   host in `playwright.config.ts`: `--use-angle=swiftshader` (GL) by default and on the GitHub runner,
   `--use-angle=vulkan` in the Claude Code cloud container (`CLAUDE_CODE_REMOTE` is set); `PW_ANGLE` overrides it.

@@ -24,6 +24,6 @@ def build():
     kit.apron(b, "teal_dark", "mirror", 0.34)
     kit.arms(b, "cloth", "leather", "teal")
     kit.legs(b, "cloth", "cloth_dark", "teal")
-    kit.dagger(b, rig, -1, "mirror", "leather")
-    kit.dagger(b, rig, 1, "mirror", "leather")
+    kit.dagger(b, rig, -1, "steel", "leather", edge="mirror", gem_c="teal")
+    kit.dagger(b, rig, 1, "steel", "leather", edge="mirror", gem_c="teal")
     return kit.finish(b, rig, "Mirrorblade", PAL, "Dualwield_Melee_Attack_Slice")

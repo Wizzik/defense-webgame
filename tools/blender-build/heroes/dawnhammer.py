@@ -22,6 +22,6 @@ def build():
     kit.pauldrons(b, "plate", "gold", 1.05)
     kit.arms(b, "plate_dark", "plate", "gold")
     kit.legs(b, "plate_dark", "plate", "gold", knee="gold")
-    kit.hammer(b, rig, -1, "plate", "leather", "gold", 0.7, 1.0)
-    kit.shield(b, rig, 1, "blue", "gold", "glow", round_=False, size=1.0)
+    kit.hammer(b, rig, -1, "plate", "leather", "gold", 0.7, 1.0, glow="glow", tassel="blue")
+    kit.shield(b, rig, 1, "blue", "gold", "glow", round_=False, size=1.0, emblem="gold")
     return kit.finish(b, rig, "Dawnhammer", PAL, "1H_Melee_Attack_Chop")

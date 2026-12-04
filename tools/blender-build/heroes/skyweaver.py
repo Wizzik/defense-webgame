@@ -21,6 +21,6 @@ def build():
     kit.arms(b, "robe", "skin")
     kit.wide_sleeves(b, "robe", "feather")
     kit.legs(b, "robe_dark", "gold")
-    kit.staff(b, rig, -1, "wood", "gold", "crystal", glow="crystal", length=1.15)
-    kit.book(b, rig, 1, "robe_dark", "feather")
+    kit.staff(b, rig, -1, "wood", "gold", "crystal", glow="crystal", length=1.15, tassel="feather_tip")
+    kit.book(b, rig, 1, "robe_dark", "feather", "gold", "crystal")
     return kit.finish(b, rig, "Skyweaver", PAL, "Spellcast_Raise")

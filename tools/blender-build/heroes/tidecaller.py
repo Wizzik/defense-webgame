@@ -23,5 +23,5 @@ def build():
     kit.arms(b, "robe", "skin")
     kit.wide_sleeves(b, "robe", "foam")
     kit.legs(b, "robe_dark", "skin_dark")
-    kit.staff(b, rig, -1, "wood", "gold", "trident", length=1.15)
+    kit.staff(b, rig, -1, "wood", "gold", "trident", glow="foam", length=1.15, tassel="coral")
     return kit.finish(b, rig, "Tidecaller", PAL, "Spellcast_Shoot")

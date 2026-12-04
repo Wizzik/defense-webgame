@@ -24,5 +24,5 @@ def build():
     kit.arms(b, "robe", "bone")
     kit.wide_sleeves(b, "robe", "purple")
     kit.legs(b, "robe_dark", "robe_dark")
-    kit.staff(b, rig, -1, "wood", "bone", "skull", glow="green", length=1.15)
+    kit.staff(b, rig, -1, "wood", "bone", "skull", glow="green", length=1.15, tassel="purple")
     return kit.finish(b, rig, "Gravecaller", PAL, "Spellcast_Shoot")

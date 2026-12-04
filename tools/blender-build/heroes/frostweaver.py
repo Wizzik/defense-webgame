@@ -24,5 +24,5 @@ def build():
     kit.wide_sleeves(b, "robe", "fur")
     kit.legs(b, "robe_dark", "fur")
     kit.wand(b, rig, -1, "silver", "ice")
-    kit.book(b, rig, 1, "ice_dark", "fur")
+    kit.book(b, rig, 1, "ice_dark", "fur", "silver", "ice")
     return kit.finish(b, rig, "Frostweaver", PAL, "Spellcast_Shoot")

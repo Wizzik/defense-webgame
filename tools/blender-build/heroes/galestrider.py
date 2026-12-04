@@ -21,7 +21,7 @@ def build():
     kit.apron(b, "pants", "gold", 0.32)
     kit.arms(b, "skin", "iron", "wrap", thick=1.35)
     for sx in (1, -1):
-        kit.gauntlet(b, sx, "iron", "iron_light", 1.9)
+        kit.gauntlet(b, sx, "iron", "iron_light", 1.9, spike="wrap")
         b.tube([((0.62 * sx, 0.08, kit.ARM_Z), 0.05), ((0.6 * sx, 0.3, kit.ARM_Z - 0.06), 0.04),
                 ((0.56 * sx, 0.48, kit.ARM_Z - 0.1), 0.01)], "wrap", f"lowerarm.{kit.side(sx)}", segments=4)
     kit.legs(b, "pants", "leather", "iron", thick=1.25)

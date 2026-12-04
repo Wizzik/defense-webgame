@@ -26,5 +26,5 @@ def build():
     kit.arms(b, "basalt", "basalt_light", "magma")
     kit.claws(b, "magma_tip")
     kit.legs(b, "basalt", "basalt_light", "magma")
-    kit.crossbow(b, rig, -1, "wood", "iron", 1.1)
+    kit.crossbow(b, rig, -1, "wood", "iron", 1.1, bolt="magma")
     return kit.finish(b, rig, "Emberclaw", PAL, "1H_Ranged_Shoot")

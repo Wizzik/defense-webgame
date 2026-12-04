@@ -23,5 +23,5 @@ def build():
     kit.pauldrons(b, "silver", "violet_dark", 0.8)
     kit.arms(b, "violet_dark", "skin", "silver")
     kit.legs(b, "violet_dark", "leather", "silver")
-    kit.glaive(b, rig, -1, "silver", "leather")
+    kit.glaive(b, rig, -1, "silver", "leather", gem_c="glow")
     return kit.finish(b, rig, "Nightglaive", PAL, "Throw")

@@ -24,6 +24,6 @@ def build():
     kit.arms(b, "robe", "skin")
     kit.wide_sleeves(b, "robe", "gold")
     kit.legs(b, "robe_dark", "gold_dark")
-    kit.staff(b, rig, -1, "wood", "gold", "sun", glow="sun", length=1.15)
-    kit.book(b, rig, 1, "gold_dark", "robe")
+    kit.staff(b, rig, -1, "wood", "gold", "sun", glow="sun", length=1.15, tassel="blue")
+    kit.book(b, rig, 1, "gold_dark", "robe", "gold", "sun")
     return kit.finish(b, rig, "Lightbinder", PAL, "Spellcasting")

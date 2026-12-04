@@ -22,5 +22,5 @@ def build():
     kit.claws(b, "fang")
     kit.legs(b, "fur", "iron", "iron_light", thick=1.1, knee="iron_light")
     kit.tail(b, "fur", "mane", 0.1)
-    kit.axe(b, rig, -1, "iron_light", "leather", 0.75, 1.15)
+    kit.axe(b, rig, -1, "iron", "leather", 0.75, 1.15, trim="iron_light", gem_c="red", tassel="red")
     return kit.finish(b, rig, "Ironroar", PAL, "1H_Melee_Attack_Chop")

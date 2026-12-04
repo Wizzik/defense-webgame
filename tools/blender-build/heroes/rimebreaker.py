@@ -23,5 +23,5 @@ def build():
     kit.apron(b, "fur_dark", "ice", 0.34)
     kit.arms(b, "skin", "fur", "fur", thick=1.3, fist=1.2)
     kit.legs(b, "leather", "fur", thick=1.2, knee="fur")
-    kit.sword(b, rig, -1, "ice", "steel", "leather", length=1.25, width=0.26)
+    kit.greatsword(b, rig, -1, "ice", "steel", "leather", "ice_dark")
     return kit.finish(b, rig, "Rimebreaker", PAL, "2H_Melee_Attack_Slice")

@@ -24,5 +24,5 @@ def build():
     kit.fur_shoulders(b, "wolf")
     kit.arms(b, "cloth", "skin", "wolf")
     kit.legs(b, "cloth_dark", "wolf_dark")
-    kit.staff(b, rig, -1, "wood", "bone", "antlers", glow="bolt", length=1.15)
+    kit.staff(b, rig, -1, "wood", "bone", "antlers", glow="bolt", length=1.15, tassel="cloth")
     return kit.finish(b, rig, "Stormseer", PAL, "Spellcasting")

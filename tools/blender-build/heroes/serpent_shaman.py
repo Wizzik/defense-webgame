@@ -27,5 +27,5 @@ def build():
     kit.fur_shoulders(b, "skin_dark")
     kit.arms(b, "skin", "skin", "bone")
     kit.legs(b, "skin", "skin_dark", knee="bone")
-    kit.staff(b, rig, -1, "wood", "skin", "serpent", glow="glow", length=1.15)
+    kit.staff(b, rig, -1, "wood", "skin", "serpent", glow="glow", length=1.15, tassel="feather")
     return kit.finish(b, rig, "SerpentShaman", PAL, "Spellcast_Raise")

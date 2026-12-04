@@ -20,6 +20,6 @@ def build():
     kit.apron(b, "leather", "gold", 0.3)
     kit.arms(b, "leather", "skin", "iron", thick=1.25, fist=1.15)
     kit.legs(b, "leather", "iron", "gold", thick=1.2)
-    kit.hammer(b, rig, -1, "iron_light", "wood", "rune", length=0.6, size=1.05)
-    kit.shield(b, rig, 1, "wood", "iron", "gold", round_=True, size=1.0)
+    kit.hammer(b, rig, -1, "iron_light", "wood", "gold", length=0.6, size=1.05, glow="rune", tassel="beard")
+    kit.shield(b, rig, 1, "wood", "iron", "gold", round_=True, size=1.0, emblem="iron")
     return kit.finish(b, rig, "Stonebeard", PAL, "1H_Melee_Attack_Chop")

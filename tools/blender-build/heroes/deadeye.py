@@ -22,6 +22,6 @@ def build():
         b.box((x, -0.28, 0.56), (0.1, 0.08, 0.14), "brass", "hips", bevel=0.02)  # powder flasks
     kit.arms(b, "poncho", "leather", "stripe")
     kit.legs(b, "pants", "leather", "brass")
-    kit.gun(b, rig, -1, "steel", "wood", 0.5)
-    kit.gun(b, rig, 1, "steel", "wood", 0.5)
+    kit.gun(b, rig, -1, "steel", "wood", 0.5, brass="brass")
+    kit.gun(b, rig, 1, "steel", "wood", 0.5, brass="brass")
     return kit.finish(b, rig, "Deadeye", PAL, "1H_Ranged_Shoot")
