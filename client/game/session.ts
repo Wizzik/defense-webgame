@@ -1,5 +1,5 @@
 import type { DifficultyId, GameData } from "../../data/schema";
-import { botInput, createRun, EventKind, HeroHitSource, InputAction, type LoadoutEntry, NO_INPUT, type PlayerOptions, type Run, SlamEvent, TICK_SECONDS, type TickInput, ULTIMATE_SLOT } from "../../sim";
+import { botInput, companionFor, createRun, EventKind, HeroHitSource, InputAction, type LoadoutEntry, NO_INPUT, type PlayerOptions, type Run, SlamEvent, TICK_SECONDS, type TickInput, ULTIMATE_SLOT } from "../../sim";
 import { CoopNet, type CoopNetDeps } from "../net/coop-net";
 import { SCENE_SCALE } from "../render/coords";
 import type { FollowCamera } from "../render/camera";
@@ -145,16 +145,37 @@ export class Session {
     const phase = startPhase !== undefined && startPhase <= this.data.rules.phases.length + 1 ? startPhase : undefined;
     const loadout = this.loadoutFor(hero ?? this.data.rules.start.hero);
     const mates = this.mates();
+    // solo companion (2026-12-05): an AI teammate of the complementary role, when on and no debug mates are set
+    const companion = mates.length === 0 ? this.companionOf(hero ?? this.data.rules.start.hero) : null;
+    const teammates: PlayerOptions[] = companion !== null
+      ? [{ hero: companion, companion: true }]
+      : mates.map((id) => ({ hero: id }));
     this.run = createRun(this.data, {
       seed, durationSeconds, startPhase: phase, world: this.world, difficulty: this.difficulty,
-      ...(mates.length > 0 ? { players: [{ hero, loadout }, ...mates.map((id) => ({ hero: id }))] } : { hero, loadout }),
+      ...(teammates.length > 0 ? { players: [{ hero, loadout }, ...teammates] } : { hero, loadout }),
     });
-    this.inputs = [this.input, ...this.mateInputs.slice(0, mates.length)];
+    this.inputs = [this.input, ...this.mateInputs.slice(0, teammates.length)];
     this.onStart();
     this.seed = seed;
     this.paused = paused;
     this.pendingCard = -1;
     this.pendingKeep = false;
+  }
+
+  /** The solo companion is on (the world screen's toggle, ?companion=0|1; a debug run only with companion=1). */
+  companion = false;
+
+  /** The companion's hero for `hero` when the companion is on, else null. */
+  companionOf(hero: string): string | null {
+    return this.companion ? companionFor(this.data, hero) : null;
+  }
+
+  /** The other heroes of the next local run with `hero`: the debug mates, else the companion (models to load). */
+  teammates(hero: string): string[] {
+    const mates = this.mates();
+    if (mates.length > 0) return mates;
+    const companion = this.companionOf(hero);
+    return companion === null ? [] : [companion];
   }
 
   /** The other heroes of a local debug co-op run (?debug=1&mate=<id>,...): the known ids, at most three. */

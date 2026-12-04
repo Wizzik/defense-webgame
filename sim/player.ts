@@ -49,6 +49,13 @@ export class PlayerState {
    * rules.coop.revive.seconds he stands up. 0 while he lives or nobody is near.
    */
   reviveTicks = 0;
+  /** An AI companion (solo companion): the autopilot steers it, the difficulty does not count it. */
+  companion = false;
+  /** A companion's order from the human's last ping (sim/companion.ts): a PingKind (0 none), its point, its end tick. */
+  orderKind = 0;
+  orderX = 0;
+  orderY = 0;
+  orderUntil = 0;
   /** Steps the hero stood without walking or dashing (sim/chill.ts); 0 after a step he walked. */
   stillTicks = 0;
   /** The blizzard froze him (base attacks slower) until he walks again (sim/chill.ts). */

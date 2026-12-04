@@ -23,6 +23,8 @@ export interface GameParams {
    * by the autopilot (no network), to see and test the co-op HUD and cards. The caller checks the ids against the data.
    */
   mates: string[];
+  /** ?companion=0|1: the solo companion off or on (2026-12-05); missing: the stored choice (a debug run: off). */
+  companion?: boolean;
   /** ?pace=0.85|0.75|0.65, only with debug=1: the game's pace instead of rules.pace (solo runs only; co-op keeps rules.pace). */
   pace?: DebugPace;
 }
@@ -74,5 +76,6 @@ export function readGameParams(search: string, randomSeed: () => number): GamePa
     difficulty: (DIFFICULTY_IDS as readonly string[]).includes(difficulty ?? "") ? (difficulty as DifficultyId) : undefined,
     mates: debug ? mates : [],
     pace: debug ? readPace(params.get("pace")) : undefined,
+    companion: params.get("companion") === "1" ? true : params.get("companion") === "0" ? false : undefined,
   };
 }

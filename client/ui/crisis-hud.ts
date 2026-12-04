@@ -193,6 +193,7 @@ export class CrisisHud {
     setText(this.status, text);
     this.status.hidden = text === "";
     this.pings.hidden = !pingMenu;
-    if (pingMenu) setText(this.pings, t(lang, "ping.menu"));
+    // with a solo companion the list says what each ping orders it
+    if (pingMenu) setText(this.pings, t(lang, run.players.some((p) => p.companion) ? "ping.menu.companion" : "ping.menu"));
   }
 }

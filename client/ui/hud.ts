@@ -23,6 +23,7 @@ import { AbilityTooltipView, abilityTooltip } from "./ability-tooltip";
 import { Announcer } from "./announcer";
 import { CrisisHud } from "./crisis-hud";
 import { BossBar } from "./boss-bar";
+import { GateBars } from "./gate-bars";
 import { BuffBar, type HazardCells } from "./buff-bar";
 import { el, formatTime, setText } from "./dom";
 import type { Drop } from "../../meta";
@@ -121,6 +122,8 @@ export class Hud {
   private readonly announce: HTMLElement;
   private readonly announcer = new Announcer();
   private readonly bossBar: BossBar;
+  /** Petr 2026-12-05: the gates' hp as green bars in the left column. */
+  private readonly gateBars: GateBars;
   private readonly buffBar: BuffBar;
   private thicketRun: Run | null = null;
   private readonly hazardCells: HazardCells = {
@@ -151,6 +154,7 @@ export class Hud {
     this.heroXp = bar(left, "xp");
     this.gold = el("div", "hud-gold", left);
     this.gold.id = "hud-gold";
+    this.gateBars = new GateBars(left);
     const center = el("div", "hud-center", this.root);
     this.time = el("div", "hud-time", center);
     this.phase = el("div", "hud-phase", center);
@@ -382,6 +386,7 @@ export class Hud {
     }
     this.announce.hidden = news === "";
     this.bossBar.update(run, lang);
+    this.gateBars.update(run, lang);
     const attacked = castle.lastHitTick >= 0 && run.tick - castle.lastHitTick <= ATTACK_BANNER_TICKS;
     let barricadeHit = false;
     for (let b = 0; b < run.walls.count; b++) {

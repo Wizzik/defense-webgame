@@ -216,6 +216,8 @@ async function start(): Promise<void> {
   const followCamera = new FollowCamera(innerWidth / innerHeight);
   const keyboard = new Keyboard(window);
   const session = new Session({ data, coopData, params, scene, camera: followCamera, keyboard });
+  // the solo companion (2026-12-05): ?companion=0|1, else the stored choice (on by default); a debug run only with =1
+  session.companion = params.companion ?? (params.debug ? false : storedCompanion());
   session.world = course.world;
   session.difficulty = course.difficulty;
   // the run behind the menu starts once the first hero's model is loaded and uses this seed
@@ -319,7 +321,7 @@ async function start(): Promise<void> {
     allyView.setModel(gltfs[local]!);
   };
   const ui = createUi(data, gear, progress, !params.debug && !gear.persistent, session, followCamera, sound, randomSeed, hero, gpu.software, (setLoading) =>
-    heroLoader(models, session, heroViews, allyView, setLoading, params.mates.filter((id) => data.heroes.some((h) => h.id === id))),
+    heroLoader(models, session, heroViews, allyView, setLoading),
   loadWorld, loadCoopModels);
   const overlay = params.fps ? new Overlay(document.getElementById("overlay")!) : null;
   if (overlay) {
@@ -356,7 +358,6 @@ function heroLoader(
   heroViews: readonly HeroView[],
   allyView: AllyView,
   setLoading: (loading: boolean, failed?: boolean) => void,
-  mates: readonly string[] = [],
 ): UseHero {
   let latest = 0;
   let errorShown = false;
@@ -365,8 +366,8 @@ function heroLoader(
     setLoading(true);
     try {
       const gltf = await models.get(modelUrl("heroes", id));
-      // ?debug=1&mate=<id>,...: the autopilot's heroes of a local co-op run
-      const mateGltfs = await Promise.all(mates.map((id) => models.get(modelUrl("heroes", id))));
+      // ?debug=1&mate=<id>,... or the solo companion: the autopilot's heroes of a local run
+      const mateGltfs = await Promise.all(session.teammates(id).map((mate) => models.get(modelUrl("heroes", mate))));
       // a co-op run that started meanwhile (a hero picked in the lobby just before) keeps its own models and run
       if (ticket !== latest || session.coop) {
         if (ticket === latest) setLoading(false);
@@ -536,6 +537,15 @@ function createUi(
   });
   const worldScreen = new WorldScreen(root, {
     data, progress,
+    // the solo companion: a new choice reloads the hero (and the companion's model) into a fresh paused run
+    companion: {
+      on: () => session.companion,
+      set: (on) => {
+        session.companion = on;
+        storeCompanion(on);
+        void useHero(heroId, session.seed);
+      },
+    },
     onStart: async (world, difficulty) => {
       if (coopCourse === "restart") {
         const started = await coop.restart(world, difficulty);
@@ -559,7 +569,8 @@ function createUi(
       // the paused run behind the menu goes on when it already has this course (debug setups made on it stay);
       // another course starts a new run with the same seed
       const run = session.run;
-      if (run && run.world === world && run.difficulty === difficulty && run.hero.def.id === heroId) {
+      if (run && run.world === world && run.difficulty === difficulty && run.hero.def.id === heroId &&
+        run.players.length === 1 + session.teammates(heroId).length) {
         session.paused = false;
       } else {
         session.world = world;
@@ -813,3 +824,22 @@ function runLoop(
 }
 
 start().catch(showError);
+
+const COMPANION_KEY = "defense-webgame.companion";
+
+/** The stored companion choice (on when nothing is stored or the storage is closed). */
+function storedCompanion(): boolean {
+  try {
+    return localStorage.getItem(COMPANION_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
+
+function storeCompanion(on: boolean): void {
+  try {
+    localStorage.setItem(COMPANION_KEY, on ? "1" : "0");
+  } catch {
+    // a closed storage keeps the choice for this page only
+  }
+}

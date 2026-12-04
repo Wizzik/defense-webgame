@@ -338,6 +338,19 @@
     },
     "pincerPlayers": 2
   },
+  "companion": {
+    "forMelee": "serpent-shaman",
+    "forRanged": "stonehorn",
+    "damage": 0.6,
+    "orders": {
+      "defendSeconds": 45,
+      "assistSeconds": 30,
+      "retreatSeconds": 15,
+      "repairSeconds": 30,
+      "holdRadius": 250,
+      "fightRadius": 500
+    }
+  },
   "hero": {
     "collision": 32,
     "baseRegen": 0.25,

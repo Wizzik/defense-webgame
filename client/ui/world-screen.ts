@@ -13,6 +13,8 @@ export class WorldScreen {
   private readonly root: HTMLElement;
   private readonly title: HTMLElement;
   private readonly difficultyLabel: HTMLElement;
+  private readonly companion: { on(): boolean; set(on: boolean): void } | null;
+  private readonly companionButton: HTMLButtonElement;
   private readonly difficultyButtons = new Map<DifficultyId, HTMLButtonElement>();
   private readonly cards: HTMLButtonElement[] = [];
   private readonly detail: HTMLElement;
@@ -32,8 +34,11 @@ export class WorldScreen {
     /** May return a promise (the world's models load first): Start shows "Loading…" and stays disabled until then. */
     onStart(world: number, difficulty: DifficultyId): void | Promise<void>;
     onBack(): void;
+    /** The solo companion's toggle (2026-12-05): whether it is on, and a switch. Missing: no toggle. */
+    companion?: { on(): boolean; set(on: boolean): void };
   }) {
     this.data = deps.data;
+    this.companion = deps.companion ?? null;
     this.progress = deps.progress;
     this.onStart = deps.onStart;
     this.onBack = deps.onBack;
@@ -61,6 +66,14 @@ export class WorldScreen {
     this.detail = el("div", "world-detail", panel);
     this.detail.id = "world-detail";
     const bottom = el("div", "world-bottom", panel);
+    this.companionButton = el("button", "button world-companion", bottom);
+    this.companionButton.id = "world-companion";
+    this.companionButton.hidden = this.companion === null;
+    this.companionButton.addEventListener("click", () => {
+      if (!this.companion) return;
+      this.companion.set(!this.companion.on());
+      this.render();
+    });
     this.back = el("button", "button", bottom);
     this.back.id = "world-back";
     this.back.addEventListener("click", () => this.close());
@@ -135,6 +148,11 @@ export class WorldScreen {
   private render(): void {
     const lang = this.lang;
     this.title.textContent = t(lang, "world.title");
+    if (this.companion) {
+      const on = this.companion.on();
+      this.companionButton.textContent = t(lang, on ? "world.companion.on" : "world.companion.off");
+      this.companionButton.setAttribute("aria-pressed", String(on));
+    }
     this.difficultyLabel.textContent = t(lang, "world.difficulty");
     for (const [id, button] of this.difficultyButtons) {
       const open = this.progress.isUnlocked(1, id);

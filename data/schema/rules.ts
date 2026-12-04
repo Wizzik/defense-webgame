@@ -266,6 +266,18 @@ export const RulesSchema = z.object({
     /** Crisis step 7: with this many players or more, a peak's packs come from two opposite sides (0 = never). */
     pincerPlayers: z.number().int().min(0).optional(),
   }).strict().optional(),
+  /**
+   * The solo AI companion (plan 2026-12-05-solo-companion.md): `forMelee` plays with a melee hero, `forRanged` with a
+   * ranged one; its hits deal `damage` of their damage; a human's ping orders it for `orders.*Seconds`: Defend and
+   * Assist / On my way hold the point within `holdRadius` and fight within `fightRadius` of it. Missing: no companion.
+   */
+  companion: z.object({
+    forMelee: Slug, forRanged: Slug, damage: positive,
+    orders: z.object({
+      defendSeconds: positive, assistSeconds: positive, retreatSeconds: positive, repairSeconds: positive,
+      holdRadius: positive, fightRadius: positive,
+    }).strict(),
+  }).strict().optional(),
   hero: z.object({
     collision: positive,
     baseRegen: nonNegative,

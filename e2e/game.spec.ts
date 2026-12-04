@@ -495,6 +495,28 @@ test("a crisis: a choice is announced, the ram and the caravan come, an escort s
   await expect(page.locator("#announce")).toContainText("Player 1: Defend here!", { timeout: 10_000 });
 });
 
+test("the solo companion: a ranged teammate for a melee hero, and G 2 sends it to hold the pointed spot", async ({ page }) => {
+  await page.goto("/?seed=1&lang=en&debug=1&companion=1&hero=stonehorn");
+  await startRun(page);
+  await waitForScreen(page, "playing");
+  await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
+  const players = await page.evaluate(() => window.__game!.players.map((p) => p.hero));
+  expect(players).toEqual(["stonehorn", "serpent-shaman"]);
+  await expect(page.locator("#team")).toContainText("companion");
+  // ping Defend with the mouse on the hero (the camera follows him: the middle of the screen); the companion comes
+  await page.evaluate(() => window.__game!.debug!.teleport(0, -900));
+  const size = page.viewportSize()!;
+  await page.mouse.move(size.width / 2, size.height / 2);
+  await page.keyboard.down("KeyG");
+  await page.keyboard.press("Digit2");
+  await page.keyboard.up("KeyG");
+  await page.waitForFunction(() => window.__game!.players[1]!.order === 2, undefined, { timeout: 10_000 });
+  await page.waitForFunction(() => {
+    const mate = window.__game!.players[1]!;
+    return Math.hypot(mate.orderX - mate.x, mate.orderY - mate.y) < 400;
+  }, undefined, { timeout: 30_000 });
+});
+
 test("building: X builds a Lightning Tower at the north-east spot, the HUD shows the prompt and progress, V upgrades it", async ({ page }) => {
   await page.goto("/?seed=1&lang=en&debug=1");
   await startRun(page);

@@ -256,6 +256,42 @@
   font-weight: 700;
   white-space: nowrap;
 }
+/* Petr 2026-12-05: the gates' hp in the left column, like the boss bar but friendly green */
+.gate-bars {
+  margin-top: 8px;
+  width: min(240px, 40vw);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.gate-name {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: capitalize;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.gate-track {
+  margin-top: 2px;
+  height: 9px;
+  border-radius: 4px;
+  border: 1px solid var(--edge);
+  background: rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+.gate-fill {
+  height: 100%;
+  background: #3fae5a;
+}
+.gate-row[data-tone="low"] .gate-fill {
+  background: #d6a23a;
+}
+.gate-row[data-tone="open"] .gate-name {
+  color: #ff8a7a;
+}
+.gate-row[data-hit="1"] .gate-track {
+  border-color: #ffd27a;
+}
 .boss-bar {
   margin-top: 8px;
   width: min(440px, 60vw);
@@ -1475,7 +1511,8 @@
 /* co-op: the teammates under the own bars, the plates over their heroes, the banner when down */
 .team {
   position: absolute;
-  top: 150px;
+  /* below the hero's bars, the gold and the gates' bars (2026-12-05) */
+  top: 228px;
   left: 14px;
   width: min(220px, 26vw);
   font-size: 13px;

@@ -73,7 +73,8 @@ export class TeamPanel {
       const hpShare = Math.max(0, hero.hp / hero.stats.maxHp);
       row.root.hidden = false;
       row.root.classList.toggle("down", down);
-      setText(row.name, hero.def.name[lang]);
+      // the solo companion is named as such (it takes the pings as orders)
+      setText(row.name, run.players[p]!.companion ? t(lang, "team.companion", { name: hero.def.name[lang] }) : hero.def.name[lang]);
       row.hp.style.width = `${(hpShare * 100).toFixed(1)}%`;
       const state = down ? t(lang, "team.down") : run.players[p]!.choosingTicks > 0 ? t(lang, "team.choosing") : "";
       setText(row.state, state);
