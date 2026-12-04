@@ -1313,6 +1313,8 @@ random items that come next: `docs/superpowers/specs/2026-11-26-random-items-des
   colour (a third base palette colour) around a darker core, plus glowing rune lines, gems, studded rims, wrapped
   grips, ribbons on hammers, axes and staffs, and a ring of floating sparks around orb, crystal, sun, antler and
   skull staff tops.
+- Emberclaw (Petr, 2026-12-04): ember hands instead of a crossbow: two molten fists (magma bands, glowing claws, a
+  ball of flames all round so they burn in any pose); Punch is `Spellcast_Shoot` (he throws fire from his hands).
 - WebGPU on SwiftShader (2026-11-29, Claude's investigation): the project `webgpu-swiftshader` picks ANGLE's backend by
   host in `playwright.config.ts`: `--use-angle=swiftshader` (GL) by default and on the GitHub runner,
   `--use-angle=vulkan` in the Claude Code cloud container (`CLAUDE_CODE_REMOTE` is set); `PW_ANGLE` overrides it.
