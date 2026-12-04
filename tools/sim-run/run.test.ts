@@ -203,8 +203,11 @@ describe("bot run speed", () => {
     // 25 -> 75 s in crisis step 4: the autopilot repairs the gates, so the run lasts 45 800 steps instead of 33 000 with
     // 272 enemies alive on average instead of 231 (a step costs the same: 0.79 ms against 0.72 ms); alone about 36 s,
     // 45 s on CI, so the limit is 75 s
-    expect(performance.now() - start).toBeLessThan(75000);
-  }, 90_000);
+    // 75 -> 130 s in crisis step 8b (gates 3x wider, a palisade across each): the packs spread along the palisades, so
+    // 354 enemies are alive on average instead of 238 and the run lasts 54 700 steps instead of 45 400; a step costs the
+    // same per enemy (0.92 ms against 0.62 ms for 1.49x the enemies); alone about 50 s, 85-99 s on CI
+    expect(performance.now() - start).toBeLessThan(130_000);
+  }, 150_000);
 });
 
 describe("chests in the summaries", () => {
