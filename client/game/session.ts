@@ -5,7 +5,7 @@ import { SCENE_SCALE } from "../render/coords";
 import type { FollowCamera } from "../render/camera";
 import type { Scene } from "three/webgpu";
 import { FixedStepLoop } from "./loop";
-import type { Keyboard } from "./keyboard";
+import type { Keyboard, PingWheel } from "./keyboard";
 import type { GameParams } from "./params";
 import { viewTiming } from "./view-timing";
 
@@ -84,6 +84,11 @@ export class Session {
   onStart: () => void = () => {};
 
   /** True while the local player holds G (the HUD shows the ping list, crisis step 5). */
+  /** The open ping wheel (G held), for the HUD. */
+  get pingWheel(): PingWheel | null {
+    return this.keyboard.pingWheel;
+  }
+
   get pingMenu(): boolean {
     return this.keyboard.pingMenu;
   }

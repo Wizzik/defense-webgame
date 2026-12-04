@@ -18,12 +18,32 @@ const TOWER_KEYS: Readonly<Record<string, number>> = {
   KeyV: towerBits(TowerKind.Ballista),
 };
 const TOWER_MASK = towerBits(3);
-/** Crisis step 5: hold G and press 1-6 for a ping (Danger, Defend, Assist, On my way, Retreat, Repair); G alone: Danger. */
+/**
+ * Pings (Petr 2026-12-05: a wheel, no G + digit): hold G and a wheel of the six pings opens at the pointer; the
+ * pointer's direction from there picks one (Danger at the top, then clockwise Defend, Assist, On my way, Retreat,
+ * Repair); releasing G sends it at the place the pointer was when G went down. Released within PING_DEAD pixels of
+ * the start: nothing.
+ */
 const PING_KEY = "KeyG";
-const PING_DIGITS: Readonly<Record<string, number>> = {
-  Digit1: 1, Digit2: 2, Digit3: 3, Digit4: 4, Digit5: 5, Digit6: 6,
-  Numpad1: 1, Numpad2: 2, Numpad3: 3, Numpad4: 4, Numpad5: 5, Numpad6: 6,
-};
+export const PING_WHEEL_KINDS = 6;
+/** Pixels the pointer must move from the wheel's centre before a ping is picked. */
+export const PING_DEAD = 28;
+
+/** The ping (PingKind 1-6) the direction (dx right, dy down, in pixels) picks on the wheel; 0 within PING_DEAD. */
+export function wheelPick(dx: number, dy: number): number {
+  if (dx * dx + dy * dy < PING_DEAD * PING_DEAD) return 0;
+  // 0 at the top, growing clockwise; each ping owns a sector of 60 degrees centred on its direction
+  const angle = Math.atan2(dx, -dy);
+  const turn = (angle < 0 ? angle + Math.PI * 2 : angle) / ((Math.PI * 2) / PING_WHEEL_KINDS);
+  return (Math.round(turn) % PING_WHEEL_KINDS) + 1;
+}
+
+/** The open ping wheel: its centre in pixels and the ping the pointer picks now (0 none). */
+export interface PingWheel {
+  x: number;
+  y: number;
+  picked: number;
+}
 const MOVE_KEYS = new Set([...LEFT, ...RIGHT, ...UP, ...DOWN]);
 
 type KeyTarget = Pick<EventTarget, "addEventListener" | "removeEventListener">;
@@ -39,7 +59,7 @@ function targetsControl(event: Event): boolean {
 
 /**
  * Held movement keys (WASD and arrows), the action keys R, T, Space, F and E (repair), the tower keys Z, X and V and
- * the pings (hold G, then 1-6; G alone is Danger), by `event.code`, so any keyboard
+ * the ping wheel (hold G, point, release), by `event.code`, so any keyboard
  * layout works. An action key counts once per press; holding it does not repeat.
  */
 export class Keyboard {
@@ -47,27 +67,34 @@ export class Keyboard {
   private readonly held = new Set<string>();
   /** Action bits pressed since the last `read`. */
   private pending = 0;
-  /** The ping of the last press (a PingKind), sent with the next read; G held, and whether a digit was used. */
+  /** The ping picked on the wheel (a PingKind), sent with the next read, and where it points (NDC). */
   private pendingPing = 0;
+  private pingNdcX = 0;
+  private pingNdcY = 0;
   private pingHeld = false;
-  private pingUsed = false;
-  /** True while G is held: the HUD shows the ping list. */
+  /** The wheel while G is held (its centre in pixels, the pick), else null; the HUD draws it. */
+  private readonly wheel: PingWheel = { x: 0, y: 0, picked: 0 };
+  private wheelNdcX = 0;
+  private wheelNdcY = 0;
+  get pingWheel(): PingWheel | null {
+    return this.pingHeld ? this.wheel : null;
+  }
+  /** True while G is held (the wheel is open). */
   get pingMenu(): boolean {
     return this.pingHeld;
   }
   private readonly onKeyDown = (event: Event): void => {
     const { code, repeat } = event as KeyboardEvent;
-    if (code === PING_KEY || (this.pingHeld && PING_DIGITS[code] !== undefined)) {
+    if (code === PING_KEY) {
       if (targetsControl(event)) return;
       event.preventDefault();
-      if (repeat) return;
-      if (code === PING_KEY) {
-        this.pingHeld = true;
-        this.pingUsed = false;
-      } else {
-        this.pendingPing = PING_DIGITS[code]!;
-        this.pingUsed = true;
-      }
+      if (repeat || this.pingHeld) return;
+      this.pingHeld = true;
+      this.wheel.x = this.pointerX;
+      this.wheel.y = this.pointerY;
+      this.wheel.picked = 0;
+      this.wheelNdcX = this.ndcX;
+      this.wheelNdcY = this.ndcY;
       return;
     }
     const action = ACTION_KEYS[code];
@@ -89,7 +116,12 @@ export class Keyboard {
   private readonly onKeyUp = (event: Event): void => {
     const { code } = event as KeyboardEvent;
     if (code === PING_KEY && this.pingHeld) {
-      if (!this.pingUsed) this.pendingPing = 1;
+      // the pick goes to the place the pointer was when the wheel opened
+      if (this.wheel.picked > 0) {
+        this.pendingPing = this.wheel.picked;
+        this.pingNdcX = this.wheelNdcX;
+        this.pingNdcY = this.wheelNdcY;
+      }
       this.pingHeld = false;
     }
     this.held.delete(code);
@@ -97,12 +129,18 @@ export class Keyboard {
   /** The pointer in normalized device coordinates (the window is the canvas); the centre until it moves. */
   private ndcX = 0;
   private ndcY = 0;
+  /** The pointer in pixels (the window's middle until it moves). */
+  private pointerX = (globalThis.innerWidth || 0) / 2;
+  private pointerY = (globalThis.innerHeight || 0) / 2;
   private readonly onPointerMove = (event: Event): void => {
     const { clientX, clientY } = event as PointerEvent;
     const w = globalThis.innerWidth || 1;
     const h = globalThis.innerHeight || 1;
+    this.pointerX = clientX;
+    this.pointerY = clientY;
     this.ndcX = (clientX / w) * 2 - 1;
     this.ndcY = 1 - (clientY / h) * 2;
+    if (this.pingHeld) this.wheel.picked = wheelPick(clientX - this.wheel.x, clientY - this.wheel.y);
   };
   /** Set by the session: the aim of a blink at the pointer. Without it a blink aims straight ahead. */
   aimAt: AimFn | null = null;
@@ -131,7 +169,9 @@ export class Keyboard {
     const blink = (out.actions & InputAction.Blink) !== 0;
     out.ping = blink ? 0 : this.pendingPing;
     if (!blink) this.pendingPing = 0;
-    const aim = (blink || out.ping > 0) && this.aimAt ? this.aimAt(this.ndcX, this.ndcY) : null;
+    const aim = !this.aimAt ? null
+      : blink ? this.aimAt(this.ndcX, this.ndcY)
+        : out.ping > 0 ? this.aimAt(this.pingNdcX, this.pingNdcY) : null;
     out.aimX = aim ? Math.round(aim.x) : undefined;
     out.aimY = aim ? Math.round(aim.y) : undefined;
   }

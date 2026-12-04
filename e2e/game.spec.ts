@@ -467,7 +467,7 @@ test("crisis step 7: a portal is announced, its keeper stands outside and the HU
   await expect(page.locator("#hud-crisis")).toContainText("Portal at the");
 });
 
-test("a crisis: a choice is announced, the ram and the caravan come, an escort shows in the HUD, G 2 pings", async ({ page }) => {
+test("a crisis: a choice is announced, the ram and the caravan come, an escort shows in the HUD, the ping wheel pings", async ({ page }) => {
   await page.goto("/?seed=1&lang=en&debug=1&hero=stonehorn&phase=4");
   await startRun(page);
   await waitForScreen(page, "playing");
@@ -488,14 +488,19 @@ test("a crisis: a choice is announced, the ram and the caravan come, an escort s
   // stand by the caravan: it is escorted
   await page.evaluate((x) => window.__game!.debug!.teleport(x, 0), crisis.caravanGate === 1 ? 2550 : -2550);
   await expect(page.locator("#hud-crisis")).toContainText("escorted", { timeout: 30_000 });
+  // the ping wheel: hold G, point up-right (Defend), release
+  const view = page.viewportSize()!;
+  await page.mouse.move(view.width / 2, view.height / 2);
   await page.keyboard.down("KeyG");
-  await expect(page.locator("#hud-pings")).toBeVisible();
-  await page.keyboard.press("Digit2");
+  await expect(page.locator("#ping-wheel")).toBeVisible();
+  await page.mouse.move(view.width / 2 + 70, view.height / 2 - 40);
+  await expect(page.locator("#ping-wheel")).toHaveAttribute("data-picked", "2");
   await page.keyboard.up("KeyG");
+  await expect(page.locator("#ping-wheel")).toBeHidden();
   await expect(page.locator("#announce")).toContainText("Player 1: Defend here!", { timeout: 10_000 });
 });
 
-test("the solo companion: a ranged teammate for a melee hero, and G 2 sends it to hold the pointed spot", async ({ page }) => {
+test("the solo companion: a ranged teammate for a melee hero, and a Defend ping on the wheel sends it to hold the spot", async ({ page }) => {
   await page.goto("/?seed=1&lang=en&debug=1&companion=1&hero=stonehorn");
   await startRun(page);
   await waitForScreen(page, "playing");
@@ -508,7 +513,8 @@ test("the solo companion: a ranged teammate for a melee hero, and G 2 sends it t
   const size = page.viewportSize()!;
   await page.mouse.move(size.width / 2, size.height / 2);
   await page.keyboard.down("KeyG");
-  await page.keyboard.press("Digit2");
+  await expect(page.locator("#ping-wheel")).toContainText("companion holds here");
+  await page.mouse.move(size.width / 2 + 70, size.height / 2 - 40);
   await page.keyboard.up("KeyG");
   await page.waitForFunction(() => window.__game!.players[1]!.order === 2, undefined, { timeout: 10_000 });
   await page.waitForFunction(() => {

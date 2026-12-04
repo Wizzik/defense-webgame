@@ -24,6 +24,8 @@ import { Announcer } from "./announcer";
 import { CrisisHud } from "./crisis-hud";
 import { BossBar } from "./boss-bar";
 import { GateBars } from "./gate-bars";
+import { PingWheelView } from "./ping-wheel";
+import type { PingWheel } from "../game/keyboard";
 import { BuffBar, type HazardCells } from "./buff-bar";
 import { el, formatTime, setText } from "./dom";
 import type { Drop } from "../../meta";
@@ -143,6 +145,9 @@ export class Hud {
   crisisDrop: ((index: number) => Drop) | null = null;
   /** Whether the ping list shows (G held); main.ts sets it. */
   pingMenu: () => boolean = () => false;
+  /** The open ping wheel (G held) or null; main.ts sets it. */
+  pingWheel: () => PingWheel | null = () => null;
+  private readonly wheel: PingWheelView;
   private readonly crisis: CrisisHud;
   /** Called with the rarity class ("rarity-legendary", "rarity-mythic") of a top-rarity drop or chest pick. */
   onLoot: ((tone: string) => void) | null = null;
@@ -167,6 +172,7 @@ export class Hud {
     this.buildPrompt.id = "hud-build";
     this.buildPrompt.hidden = true;
     this.crisis = new CrisisHud(center);
+    this.wheel = new PingWheelView(this.root);
     const right = el("div", "hud-corner hud-right", this.root);
     this.castle = bar(right, "castle");
     this.inside = el("div", "hud-inside", right);
@@ -416,6 +422,7 @@ export class Hud {
 
     this.updateBuildPrompt(run, lang);
     this.crisis.update(run, lang, this.pingMenu());
+    this.wheel.update(this.pingWheel(), lang, run.players.some((p) => p.companion));
 
     const hazard = run.data.worlds[run.world - 1]!.hazard;
     const pending = hazardPending(run);

@@ -677,6 +677,7 @@ function createUi(
     return gear.onCrisisDone(session.seed, index, run ? runMagicFind(run) : 0, course);
   };
   hud.pingMenu = () => session.pingMenu;
+  hud.pingWheel = () => session.pingWheel;
   // the HUD reads the events of every step for its news line
   session.views.push({ update: () => {}, onEvents: (run) => hud.onEvents(run, lang), dispose: () => {} });
   const pointer = new CastlePointer(root);

@@ -8,6 +8,12 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## The ping wheel (2026-12-05; Petr: "pingy při držení G vytvořili nabídku (kolečko s možnostmi) a já jen přejel myší které chci pingnout, žádné g+1 atd")
+- Hold **G**: a wheel of the six pings opens at the pointer (Danger at the top, then clockwise Defend, Assist, On my
+  way, Retreat, Repair); the pointer's direction from the centre picks one (60-degree sectors, nothing within
+  **28 px**); releasing G sends it at the place the pointer was when G went down. No G + digit any more. With a solo
+  companion each item says what it orders it. Client only (`client/game/keyboard.ts`, `client/ui/ping-wheel.ts`).
+
 ## Solo companion; the gates' hp on the left (2026-12-05; Petr: "potřebujeme toho pomocníka do single playeru, a ukazatel hp of gates někde vlevo, podobně jako je hp bosse, ale friendly"; asked: a permanent AI companion steered by pings, of the complementary role; numbers Claude's [tune])
 - Plan `docs/superpowers/plans/2026-12-05-solo-companion.md`; `rules.companion`, `sim/companion.ts`.
 - **Companion:** in a solo run a second hero plays the whole run on the autopilot: **serpent-shaman** with a melee

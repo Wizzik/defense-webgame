@@ -11,15 +11,15 @@ step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, tow
 ## Solo companion; gates' hp bars (branch `claude/crisis-step-5-crises`, draft PR)
 
 Plan `docs/superpowers/plans/2026-12-05-solo-companion.md`; DECISIONS "Solo companion". Built: an AI companion of
-the complementary role in solo runs (not counted for the difficulty, 60 % damage), steered by pings (G + 2 hold,
-3 / 4 come, 5 back, 6 repair); a world-screen toggle; green gate bars in the left column. Digest unchanged
+the complementary role in solo runs (not counted for the difficulty, 60 % damage), steered by pings on the ping wheel (hold G, point, release: Defend holds, Assist / On my way come, Retreat back, Repair); a world-screen toggle; green gate bars in the left column. Digest unchanged
 (`9e63493d`: solo runs without a companion). Not measured with `sim:run` yet (it has no companion flag).
 
 **Petr checks:**
 - A normal run (no debug): the world screen shows "Companion: on"; with Stonehorn a Serpent Shaman plays along
   ("(companion)" in the left column); with a ranged hero a Stonehorn.
-- Debug: [https://wizzik.github.io/defense-webgame/?debug=1&companion=1&hero=stonehorn](https://wizzik.github.io/defense-webgame/?debug=1&companion=1&hero=stonehorn): hold G, point the
-  mouse somewhere, press 2: the companion walks there and holds it; 5 brings it back; 6 at a damaged gate repairs it.
+- Debug: [https://wizzik.github.io/defense-webgame/?debug=1&companion=1&hero=stonehorn](https://wizzik.github.io/defense-webgame/?debug=1&companion=1&hero=stonehorn): point the mouse
+  somewhere, hold G, move the mouse towards Defend, release: the companion walks there and holds it; Retreat brings it
+  back; Repair at a damaged gate repairs it. The wheel shows what each ping orders it.
 - The left column: North / East / West Gate with green bars, amber when low, "broken, repair it (E)" when open.
 
 ## Ranged enemies shoot through the gates (2026-12-05)
