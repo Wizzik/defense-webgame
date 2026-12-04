@@ -195,6 +195,14 @@
 .hud-inside[data-tone="red"] {
   color: #ff5a4f;
 }
+/* crisis step 4: the prompt at a building site */
+.hud-build {
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(16, 22, 34, 0.7);
+  font-weight: 600;
+}
 .hud-gates {
   font-size: 12px;
   color: var(--muted);

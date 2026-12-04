@@ -1,4 +1,4 @@
-import { InputAction, type TickInput } from "../../sim";
+import { InputAction, type TickInput, TowerKind, towerBits } from "../../sim";
 
 const LEFT = ["KeyA", "ArrowLeft"];
 const RIGHT = ["KeyD", "ArrowRight"];
@@ -9,7 +9,15 @@ const ACTION_KEYS: Readonly<Record<string, number>> = {
   KeyT: InputAction.ToggleAuto,
   Space: InputAction.Dash,
   KeyF: InputAction.Blink,
+  KeyE: InputAction.Repair,
 };
+/** Crisis step 4: build the tower of this key at the spot the hero stands at. */
+const TOWER_KEYS: Readonly<Record<string, number>> = {
+  KeyZ: towerBits(TowerKind.Frost),
+  KeyX: towerBits(TowerKind.Lightning),
+  KeyV: towerBits(TowerKind.Ballista),
+};
+const TOWER_MASK = towerBits(3);
 const MOVE_KEYS = new Set([...LEFT, ...RIGHT, ...UP, ...DOWN]);
 
 type KeyTarget = Pick<EventTarget, "addEventListener" | "removeEventListener">;
@@ -24,7 +32,8 @@ function targetsControl(event: Event): boolean {
 }
 
 /**
- * Held movement keys (WASD and arrows) and the action keys R, T, Space and F, by `event.code`, so any keyboard
+ * Held movement keys (WASD and arrows), the action keys R, T, Space, F and E (repair) and the tower keys Z, X and V,
+ * by `event.code`, so any keyboard
  * layout works. An action key counts once per press; holding it does not repeat.
  */
 export class Keyboard {
@@ -35,9 +44,15 @@ export class Keyboard {
   private readonly onKeyDown = (event: Event): void => {
     const { code, repeat } = event as KeyboardEvent;
     const action = ACTION_KEYS[code];
-    if (!MOVE_KEYS.has(code) && action === undefined) return;
+    const tower = TOWER_KEYS[code];
+    if (!MOVE_KEYS.has(code) && action === undefined && tower === undefined) return;
     if (targetsControl(event)) return;
     event.preventDefault();
+    if (tower !== undefined) {
+      // the last tower key pressed wins (the bits hold one kind)
+      if (!repeat) this.pending = (this.pending & ~TOWER_MASK) | tower;
+      return;
+    }
     if (action !== undefined) {
       if (!repeat) this.pending |= action;
       return;

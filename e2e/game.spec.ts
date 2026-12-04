@@ -449,6 +449,24 @@ test("the castle's ring wall: three barricades, the inside counter and the gates
   await expect(page.locator(".hud-gates")).toHaveText(/^Gates N \d+ % · E \d+ % · W \d+ %$/);
 });
 
+test("building at the gates: X builds a Lightning Tower at the north spot, the HUD shows the prompt and progress", async ({ page }) => {
+  await page.goto("/?seed=1&lang=en&debug=1");
+  await startRun(page);
+  await waitForScreen(page, "playing");
+  await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
+  await page.evaluate(() => {
+    window.__game!.debug!.grantGold(2000);
+    window.__game!.debug!.teleport(220, 520); // the north gate's tower spot
+  });
+  await expect(page.locator("#hud-build")).toContainText("X Lightning");
+  await page.keyboard.press("KeyX");
+  await page.waitForFunction(() => window.__game?.build.jobs[3] === 2, undefined, { timeout: 10_000 });
+  await expect(page.locator("#hud-build")).toContainText("Lightning Tower:");
+  // 6 s of building for one hero at the game's pace
+  await page.waitForFunction(() => window.__game?.build.towers[0] === 2, undefined, { timeout: 30_000 });
+  await expect(page.locator("#hud-build")).toHaveText("Lightning Tower");
+});
+
 test("Space dashes", async ({ page }) => {
   await page.goto("/?seed=1&lang=en");
   await startRun(page); // the Start button hides; keyboard focus then falls back to the page, so Space reaches the game

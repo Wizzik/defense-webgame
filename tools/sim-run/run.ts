@@ -26,6 +26,9 @@ export interface RunSummary {
   /** Crisis step 3: the highest weighted count of enemies inside the ring wall, and the gates open at the end. */
   insidePeak: number;
   gatesOpen: number;
+  /** Crisis step 4: towers standing at the end and repairs finished. */
+  towers: number;
+  repairs: number;
   heroHp: number;
   heroMaxHp: number;
   /** Lowest hero hp / max hp seen during the run, in whole percent. */
@@ -150,6 +153,8 @@ export function playBot(
     castleHpPercent: Math.max(0, Math.round((run.castle.hp / run.castle.maxHp) * 100)),
     insidePeak: run.walls.insidePeak,
     gatesOpen: run.walls.hp.filter((hp) => hp <= 0).length,
+    towers: run.build.tower.filter((kind) => kind !== 0).length,
+    repairs: run.build.repairsDone,
     heroHp: Math.max(0, Math.round(run.hero.hp)),
     heroMaxHp: Math.round(run.hero.stats.maxHp),
     minHeroHpPercent: Math.max(0, Math.round(lowest * 100)),
@@ -202,7 +207,7 @@ export function formatSummary(s: RunSummary): string {
     .join(", ");
   return (
     `${s.hero} seed ${s.seed}: ${outcome} at ${m}:${sec}, kills ${s.kills}, spawned ${s.spawned}, level ${s.level}, ` +
-    `castle ${s.castleHpPercent}%, inside peak ${s.insidePeak}, gates open ${s.gatesOpen}, hero ${s.heroHp}/${s.heroMaxHp}, hero low ${s.minHeroHpPercent}%, chests ${s.chests}, gold ${s.gold}` +
+    `castle ${s.castleHpPercent}%, inside peak ${s.insidePeak}, gates open ${s.gatesOpen}, towers ${s.towers}, repairs ${s.repairs}, hero ${s.heroHp}/${s.heroMaxHp}, hero low ${s.minHeroHpPercent}%, chests ${s.chests}, gold ${s.gold}` +
     (bosses ? `, bosses: ${bosses}` : "") +
     (s.enraged ? ", enraged" : "")
   );

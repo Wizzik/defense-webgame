@@ -7,12 +7,12 @@ import { matrixCases, matrixDigest, runCase } from "./matrix";
  * a refactor must keep the one-player game, so the matrix digest stays. A change of the game on purpose
  * (balance, a new mechanic) changes it too: then put the new digest here (`npm run sim:digest`) and say so in the PR.
  */
-const EXPECTED_DIGEST = "ec6fdee1";
+const EXPECTED_DIGEST = "a2148d5d";
 
 describe("determinism matrix digest", () => {
   it("stays the digest of the one-player game", () => {
     const data = gameData();
     const results = matrixCases(data).map((c) => runCase(data, c));
     expect(matrixDigest(results)).toBe(EXPECTED_DIGEST);
-  }, 60_000);
+  }, 180_000); // about 60 s alone since crisis step 4 (the gates hold, so the cases run longer)
 });

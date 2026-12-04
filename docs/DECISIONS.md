@@ -8,6 +8,28 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Crisis step 4: building at the gates, repairs and towers (2026-12-04; spec "Barikády a věže"; Petr: "Pokračuj krokem 4, stavění a věže"; the numbers are Claude's [tune])
+- **Sites (sim/build.ts, `rules.build`):** per gate its barricade and one tower spot inside the wall beside it
+  (`map.castleWall.towerSpots`, world 1: (220, 520), (520, -220), (-520, -220)). A hero is at a site within the site's
+  radius + **120** (barricade 180, spot 60).
+- **Inputs:** `InputAction.Repair` (32, key **E**) and a tower kind in bits 64-128 (keys **Z** Frost, **X** Lightning,
+  **V** Ballista). Net protocol **9** (actions 0-255).
+- **Paying:** the starter pays the whole price at once from his own gold; one job per site, so a second press (or a
+  second player in the same step, taken in player order) never pays again. No refund, no selling.
+- **Progress:** only while a living hero stands at the site (a fallen one does not count), team speed **1 / 1.6 / 2 /
+  2.3**; with nobody there it stops, after **10 s** it decays **5 %** of the job a second down to 0, and the job stays
+  paid (whoever comes back resumes it).
+- **Repair:** a barricade missing at least **10 %** of its hp; price ceil(**250** x missing share), time max(1, **4 s** x
+  missing share); done = full hp (a broken one stays open until then).
+- **Towers** (one per spot, its kind for the run; cannot be hurt yet): Frost **400** g / 6 s: every 1 s the nearest
+  enemy within 450, 30 damage and a 40 % slow for 2 s within 160 of it. Lightning **500** g / 6 s: every 1.2 s the
+  nearest within 450 for 60, then 3 jumps within 220, x0.8 each. Ballista **500** g / 7 s: every 2 s the enemy with
+  the most hp within 600 for 350, no armor. Frost and Lightning are reduced by armor. Damage x (1 + 0.035 x (hero
+  level - 1)), the scale of a new enemy's hp. Source 2 (no knockback, no lifesteal), on nobody's damage meter.
+- **Autopilot:** helps a running job first, else repairs a barricade below 50 % it can pay, else builds a free spot's
+  tower it can pay (N Lightning, E Frost, W Ballista); chests come after.
+- **Pings** (roadmap row 4 "Building and pings") moved to step 5: they point at crises, which come there.
+
 ## Crisis step 3: the castle's ring wall and its barricades (2026-12-04; spec "Hrad a hradby", "Nepřátelé"; Petr: "Ta prohra při 50 - to nedělej zatím, nech tam hrad s 10 000 hp"; the numbers are Claude's)
 - **Castle:** keeps its hp, 58 000 -> **10 000** (Petr), regen 1 %/min, co-op +25 % per extra player as before. The
   run is lost when it falls, as before. The spec's loss at 50 inside, its 5 s countdown and the warnings at 25/40

@@ -39,6 +39,23 @@ castle: { hp: 10000, radius: 180, regenPercentPerMinute: 1 }
 walls:
   barricade: { hp: 20000, radius: 180, regenPercentPerMinute: 1, aggroRange: 300 }
   inside: { weights: { common: 1, elite: 3, boss: 10 } }
+# build (crisis step 4, sim/build.ts and sim/towers.ts; plan 2026-12-04-crisis-step-4-building.md): a living hero
+# within reachMargin of a site's edge (a barricade's radius, a tower spot's spotRadius) works there; teamSpeed by the
+# count of heroes there (spec: 1, 1.6, 2, 2.3); alone for decayAfterSeconds the progress falls by decayPerSecond of
+# the job a second (the job stays paid). The starter pays the whole price at once. repair: a barricade missing at
+# least minMissing of its hp; price ceil(cost x missing share), time max(1, seconds x missing share). towers: one
+# spot per gate, a kind chosen once per spot; damage x (1 + enemies.levelScaling.hp x (hero level - 1)).
+build:
+  reachMargin: 120
+  spotRadius: 60
+  teamSpeed: [1, 1.6, 2, 2.3]
+  decayAfterSeconds: 10
+  decayPerSecond: 0.05
+  repair: { cost: 250, seconds: 4, minMissing: 0.1 }
+  towers:
+    frost: { cost: 400, seconds: 6, range: 450, everySeconds: 1, damage: 30, slow: 0.4, slowSeconds: 2, slowRadius: 160 }
+    lightning: { cost: 500, seconds: 6, range: 450, everySeconds: 1.2, damage: 60, jumps: 3, jumpRange: 220, jumpScale: 0.8 }
+    ballista: { cost: 500, seconds: 7, range: 600, everySeconds: 2, damage: 350 }
 hero: { collision: 32, baseRegen: 0.25, regenPerStr: 0.05, spellPowerPerInt: 0.005,   # spec 2026-11-19 4.2: was 0.01
         cooldownSpeedPerInt: 0.01,
         # Petr 2026-11-29: a shared spell (Sentry Ward and the others in slots 4-5) scales with this power in place of

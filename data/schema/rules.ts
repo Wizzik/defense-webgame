@@ -82,6 +82,34 @@ export const RulesSchema = z.object({
       weights: z.object({ common: positive, elite: positive, boss: positive }).strict(),
     }).strict(),
   }).strict(),
+  /**
+   * Building at the ring wall's sites (crisis step 4, sim/build.ts): a living hero within `reachMargin` of a site's
+   * edge works there; `teamSpeed[n - 1]` is the speed of n heroes; with nobody there the progress stops and after
+   * `decayAfterSeconds` falls by `decayPerSecond` of the job a second. repair: a barricade missing at least
+   * `minMissing` of its hp; price ceil(cost x missing share), time max(1, seconds x missing share). towers: one spot
+   * per gate (`map.castleWall.towerSpots`), the kinds and their shots (sim/towers.ts).
+   */
+  build: z.object({
+    reachMargin: positive,
+    spotRadius: positive,
+    teamSpeed: z.array(positive).length(4),
+    decayAfterSeconds: nonNegative,
+    decayPerSecond: nonNegative,
+    repair: z.object({ cost: positive, seconds: positive, minMissing: z.number().gt(0).max(1) }).strict(),
+    towers: z.object({
+      frost: z.object({
+        cost: positive, seconds: positive, range: positive, everySeconds: positive, damage: nonNegative,
+        slow: z.number().gt(0).max(1), slowSeconds: positive, slowRadius: positive,
+      }).strict(),
+      lightning: z.object({
+        cost: positive, seconds: positive, range: positive, everySeconds: positive, damage: positive,
+        jumps: z.number().int().min(0), jumpRange: positive, jumpScale: positive,
+      }).strict(),
+      ballista: z.object({
+        cost: positive, seconds: positive, range: positive, everySeconds: positive, damage: positive,
+      }).strict(),
+    }).strict(),
+  }).strict(),
   hero: z.object({
     collision: positive,
     baseRegen: nonNegative,

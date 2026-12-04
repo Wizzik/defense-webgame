@@ -8,7 +8,7 @@ import { ChestAction, chestPrice } from "./chests";
 import { silenceSpawns } from "./testing/silence";
 import { Charge } from "./enemy-charge";
 import { stateHash } from "./hash";
-import { InputAction, NO_INPUT } from "./input";
+import { InputAction, NO_INPUT, TowerKind } from "./input";
 import type { TickInput } from "./input";
 import { Role } from "./enemies";
 import { createRun } from "./run";
@@ -457,14 +457,34 @@ describe("balance", () => {
       expect(run.state).toBe("chest");
     });
 
+    it("with a tower's price the bot builds the tower of the nearest free spot (crisis step 4)", () => {
+      const run = quiet();
+      run.gold = 2000;
+      const input: TickInput = { moveX: 0, moveY: 0, card: -1, actions: 0 };
+      for (let i = 0; i < 20 * 30 && run.build.tower[0] === TowerKind.None; i++) run.step(botInput(run, input));
+      expect(run.build.tower[0]).toBe(TowerKind.Lightning);
+      expect(run.gold).toBe(2000 - run.data.rules.build.towers.lightning.cost);
+    });
+
+    it("the bot repairs a broken barricade before it builds (crisis step 4)", () => {
+      const run = quiet();
+      run.gold = 2000;
+      run.walls.hp[1] = 0;
+      const input: TickInput = { moveX: 0, moveY: 0, card: -1, actions: 0 };
+      for (let i = 0; i < 30 * 30 && run.walls.hp[1]! <= 0; i++) run.step(botInput(run, input));
+      expect(run.walls.hp[1]).toBe(run.walls.maxHp);
+      expect(run.build.tower[0]).toBe(TowerKind.None);
+    });
+
     it("without the gold, with a hurt hero or a hurt castle the bot stays at its post", () => {
       const poor = quiet();
       poor.gold = chestPrice(poor) - 1;
+      // gold for a chest but not for a tower (crisis step 4: with a tower's price the bot goes to build)
       const hurt = quiet();
-      hurt.gold = 1000;
+      hurt.gold = 300;
       hurt.hero.hp = hurt.hero.stats.maxHp * 0.29;
       const siege = quiet();
-      siege.gold = 1000;
+      siege.gold = 300;
       siege.castle.hp = siege.castle.maxHp * 0.49;
       for (const run of [poor, hurt, siege]) {
         const input = botInput(run, { moveX: 0, moveY: 0, card: -1, actions: 0 });

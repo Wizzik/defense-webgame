@@ -56,6 +56,9 @@ export const HANDLED_EVENTS: Record<keyof typeof EventKind, "sound" | "skip"> = 
   BossZone: "sound", // one warning and one landing cue per step, however many circles a boss spell lays
   BarricadeHit: "sound", // the castle's hit sound and the attacker's swing
   BarricadeBroken: "sound", // the boss-arrival cue: a gate is open
+  BuildStart: "sound", // gold spent at a site: the chest's open cue
+  BuildDone: "sound", // a repair or a tower finished: the chest pick cue
+  TowerShot: "skip", // towers shoot every second or two; the hit numbers show them
   HazardWave: "sound", // only the chill of a hero; the storm's first bolt is heard in the same step, a weather has no sound of its own
 };
 
@@ -137,10 +140,14 @@ export function resolveEventCues(run: Run, data: AudioData, enemyIds: readonly s
         break;
       }
       case EventKind.ChestOpen:
+      case EventKind.BuildStart:
         sound("chest.open", i);
         break;
       case EventKind.ChestPick:
         sound("chest.pick", i, false);
+        break;
+      case EventKind.BuildDone:
+        sound("chest.pick", i);
         break;
       case EventKind.LevelUp:
         sound("levelUp", i, false);

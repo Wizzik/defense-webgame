@@ -1,0 +1,207 @@
+import { describe, expect, it } from "vitest";
+import { BuildJob, repairPrice } from "./build";
+import { TICKS_PER_SECOND } from "./constants";
+import { Role } from "./enemies";
+import { EventKind } from "./events";
+import { InputAction, NO_INPUT, type TickInput, TowerKind, towerBits } from "./input";
+import { createRun, type Run } from "./run";
+import { gameData } from "./testing/game-data";
+import { silenceSpawns } from "./testing/silence";
+
+function quietRun(players = 1): Run {
+  const data = gameData();
+  silenceSpawns(data);
+  const run = createRun(data, { seed: 5, durationSeconds: 100000, players: Array.from({ length: players }, () => ({})) });
+  for (const player of run.players) for (const slot of player.abilities) slot.cooldown = 1_000_000;
+  run.nextEvent = run.timeline.length;
+  for (let i = 0; i < run.orbs.alive.length; i++) run.orbs.timer[i] = 1_000_000;
+  for (const player of run.players) {
+    player.hero.stats.maxHp = 1e9;
+    player.hero.hp = 1e9;
+  }
+  return run;
+}
+
+function stand(run: Run, p: number, x: number, y: number): void {
+  const hero = run.players[p]!.hero;
+  hero.x = x;
+  hero.y = y;
+  hero.prevX = x;
+  hero.prevY = y;
+}
+
+function press(actions: number): TickInput {
+  return { moveX: 0, moveY: 0, card: -1, actions };
+}
+
+function idle(players: number): TickInput[] {
+  return Array.from({ length: players }, () => ({ ...NO_INPUT }));
+}
+
+function count(run: Run, kind: number): number {
+  let n = 0;
+  for (let k = 0; k < run.events.count; k++) if (run.events.kind[k] === kind) n++;
+  return n;
+}
+
+const SPOT_N = 3; // the tower spot of the north gate: site gates + 0
+
+describe("building at the ring wall (crisis step 4)", () => {
+  it("world 1 has a tower spot by each gate", () => {
+    const run = quietRun();
+    expect(run.build.gates).toBe(3);
+    expect(run.build.sites).toBe(6);
+    expect([...run.build.spotX]).toEqual([220, 520, -520]);
+    expect([...run.build.spotY]).toEqual([520, -220, -220]);
+  });
+
+  it("a hero at a spot pays once and builds a tower in its time; it then stays", () => {
+    const run = quietRun();
+    const rule = run.data.rules.build.towers.lightning;
+    run.gold = 2000;
+    stand(run, 0, 220, 520);
+    run.step(press(towerBits(TowerKind.Lightning)));
+    expect(run.gold).toBe(2000 - rule.cost);
+    expect(run.build.job[SPOT_N]).toBe(TowerKind.Lightning);
+    expect(count(run, EventKind.BuildStart)).toBe(1);
+    // a second press while it builds does nothing
+    run.step(press(towerBits(TowerKind.Frost)));
+    expect(run.gold).toBe(2000 - rule.cost);
+    let done = -1;
+    for (let t = 2; t < rule.seconds * TICKS_PER_SECOND + 5 && done < 0; t++) {
+      run.step(NO_INPUT);
+      if (count(run, EventKind.BuildDone) > 0) done = t;
+    }
+    expect(done).toBeGreaterThanOrEqual(rule.seconds * TICKS_PER_SECOND - 1);
+    expect(done).toBeLessThanOrEqual(rule.seconds * TICKS_PER_SECOND + 1);
+    expect(run.build.tower[0]).toBe(TowerKind.Lightning);
+    expect(run.build.job[SPOT_N]).toBe(BuildJob.None);
+    // a built spot takes no other tower
+    run.step(press(towerBits(TowerKind.Frost)));
+    expect(run.gold).toBe(2000 - rule.cost);
+    expect(run.build.tower[0]).toBe(TowerKind.Lightning);
+  });
+
+  it("without the gold, or away from the spot, nothing starts", () => {
+    const run = quietRun();
+    run.gold = 10;
+    stand(run, 0, 220, 520);
+    run.step(press(towerBits(TowerKind.Frost)));
+    expect(run.build.job[SPOT_N]).toBe(BuildJob.None);
+    run.gold = 5000;
+    stand(run, 0, 0, -400);
+    run.step(press(towerBits(TowerKind.Frost)));
+    expect(run.gold).toBe(5000);
+  });
+
+  it("two players pressing in the same step: only the first pays", () => {
+    const run = quietRun(2);
+    for (const player of run.players) player.gold = 1000;
+    stand(run, 0, 220, 520);
+    stand(run, 1, 240, 500);
+    run.step([press(towerBits(TowerKind.Frost)), press(towerBits(TowerKind.Ballista))]);
+    expect(run.players[0]!.gold).toBe(1000 - run.data.rules.build.towers.frost.cost);
+    expect(run.players[1]!.gold).toBe(1000);
+    expect(run.build.job[SPOT_N]).toBe(TowerKind.Frost);
+    expect(run.build.payer[SPOT_N]).toBe(0);
+  });
+
+  it("more heroes build faster (team speed), a fallen one does not count", () => {
+    const solo = quietRun();
+    const duo = quietRun(2);
+    for (const run of [solo, duo]) {
+      for (const player of run.players) player.gold = 1000;
+      stand(run, 0, 220, 520);
+      if (run.players.length > 1) stand(run, 1, 220, 540);
+      run.step(run.players.map((_, p) => press(p === 0 ? towerBits(TowerKind.Frost) : 0)));
+      for (let t = 0; t < 30; t++) run.step(idle(run.players.length));
+    }
+    const speed = duo.data.rules.build.teamSpeed;
+    expect(duo.build.progress[SPOT_N]! / solo.build.progress[SPOT_N]!).toBeCloseTo(speed[1]! / speed[0]!, 2);
+    duo.players[1]!.hero.hp = 0;
+    const before = duo.build.progress[SPOT_N]!;
+    duo.step(idle(2));
+    expect(duo.build.workers[SPOT_N]).toBe(1);
+    expect(duo.build.progress[SPOT_N]! - before).toBeCloseTo(1 / duo.build.needTicks[SPOT_N]!, 9);
+  });
+
+  it("alone the job stops, decays after 10 s, never below 0, and stays paid", () => {
+    const run = quietRun();
+    const rule = run.data.rules.build;
+    run.gold = 1000;
+    stand(run, 0, 220, 520);
+    run.step(press(towerBits(TowerKind.Frost)));
+    for (let t = 0; t < 60; t++) run.step(NO_INPUT);
+    const reached = run.build.progress[SPOT_N]!;
+    stand(run, 0, 0, -400);
+    for (let t = 0; t < rule.decayAfterSeconds * TICKS_PER_SECOND; t++) run.step(NO_INPUT);
+    expect(run.build.progress[SPOT_N]).toBe(reached);
+    for (let t = 0; t < TICKS_PER_SECOND; t++) run.step(NO_INPUT);
+    expect(run.build.progress[SPOT_N]).toBeCloseTo(reached - rule.decayPerSecond, 6);
+    for (let t = 0; t < 60 * TICKS_PER_SECOND; t++) run.step(NO_INPUT);
+    expect(run.build.progress[SPOT_N]).toBe(0);
+    expect(run.build.job[SPOT_N]).toBe(TowerKind.Frost);
+    expect(run.gold).toBe(1000 - rule.towers.frost.cost);
+  });
+
+  it("repairs a broken barricade for its price and gives it full hp", () => {
+    const run = quietRun();
+    const { repair } = run.data.rules.build;
+    run.walls.hp[0] = 0;
+    expect(repairPrice(run, 0)).toBe(repair.cost);
+    run.gold = 1000;
+    stand(run, 0, 0, 600);
+    run.step(press(InputAction.Repair));
+    expect(run.gold).toBe(1000 - repair.cost);
+    expect(run.build.job[0]).toBe(BuildJob.Repair);
+    for (let t = 0; t < repair.seconds * TICKS_PER_SECOND + 2; t++) run.step(NO_INPUT);
+    expect(run.walls.hp[0]).toBe(run.walls.maxHp);
+    expect(run.build.job[0]).toBe(BuildJob.None);
+  });
+
+  it("a damaged barricade costs its missing share; one nearly whole is not repaired", () => {
+    const run = quietRun();
+    const { repair } = run.data.rules.build;
+    run.walls.hp[1] = run.walls.maxHp * 0.6;
+    expect(repairPrice(run, 1)).toBe(Math.ceil(repair.cost * 0.4));
+    run.walls.hp[1] = run.walls.maxHp * 0.95;
+    run.gold = 1000;
+    stand(run, 0, 600, 0);
+    run.step(press(InputAction.Repair));
+    expect(run.build.job[1]).toBe(BuildJob.None);
+    expect(run.gold).toBe(1000);
+  });
+
+  it("built towers shoot enemies in range: Frost slows, Ballista hits the strongest", () => {
+    const run = quietRun();
+    stand(run, 0, 0, -400);
+    run.build.tower[0] = TowerKind.Frost;
+    run.build.tower[1] = TowerKind.Ballista;
+    const type = run.data.enemies.findIndex((e) => e.id === "shieldbearer");
+    const north = run.enemies.spawn(type, Role.Sieger, 220, 800, 1e6, 0, 0);
+    const weak = run.enemies.spawn(type, Role.Sieger, 800, -220, 1000, 0, 0);
+    const strong = run.enemies.spawn(type, Role.Sieger, 850, -150, 5000, 0, 0);
+    run.step(NO_INPUT);
+    expect(count(run, EventKind.TowerShot)).toBe(2);
+    expect(run.enemies.slowTicks[north]).toBeGreaterThan(0);
+    expect(run.enemies.hp[north]).toBeLessThan(1e6);
+    expect(run.enemies.hp[strong]).toBeLessThan(5000);
+    expect(run.enemies.hp[weak]).toBe(1000);
+  });
+
+  it("Lightning jumps to more enemies, weaker each jump", () => {
+    const run = quietRun();
+    stand(run, 0, 0, -400);
+    run.build.tower[0] = TowerKind.Lightning;
+    const type = run.data.enemies.findIndex((e) => e.id === "shieldbearer");
+    const slots = [0, 1, 2, 3, 4].map((k) => run.enemies.spawn(type, Role.Sieger, 220 + k * 150, 800, 1e6, 0, 0));
+    run.step(NO_INPUT);
+    const rule = run.data.rules.build.towers.lightning;
+    expect(count(run, EventKind.TowerShot)).toBe(rule.jumps + 1);
+    const lost = slots.map((s) => 1e6 - run.enemies.hp[s]!);
+    expect(lost[0]).toBeGreaterThan(lost[1]!);
+    expect(lost[1]).toBeGreaterThan(lost[2]!);
+    expect(lost[3]).toBeGreaterThan(0);
+    expect(lost[4]).toBe(0);
+  });
+});

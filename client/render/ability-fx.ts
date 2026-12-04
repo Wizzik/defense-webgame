@@ -1,6 +1,6 @@
 import { eventOwner } from "./event-owner";
 import { Group } from "three/webgpu";
-import { AllyKind, EventKind, type PlayerState, type Run, TICKS_PER_SECOND } from "../../sim";
+import { AllyKind, EventKind, type PlayerState, type Run, TICKS_PER_SECOND, TowerKind } from "../../sim";
 import type { RunView } from "../game/session";
 import { SCENE_SCALE } from "./coords";
 import { type Palette, palette } from "./elements";
@@ -94,6 +94,15 @@ export class AbilityFx implements RunView {
         case EventKind.Heal:
           this.rings.addHeal(now, x, z);
           break;
+        case EventKind.TowerShot: {
+          // crisis step 4: a tower's shot from the tower (or the last enemy of a Lightning jump) to its target
+          const kind = events.value[i]!;
+          const pal = palette(kind === TowerKind.Frost ? "frost" : kind === TowerKind.Lightning ? "storm" : "earth");
+          const tx = events.u[i]! * SCENE_SCALE;
+          const tz = -events.v[i]! * SCENE_SCALE;
+          this.vfx.zap(now, x, z, tx, tz, kind === TowerKind.Lightning ? 0.8 : 0.35, pal, 1, 0.15);
+          break;
+        }
         case EventKind.Blink: {
           // a teleport, not a dash (Petr 2026-11-27): a flash where the hero left and one where he landed, no trail;
           // the stunning burst and a shockwave of the hero's element at the landing spot

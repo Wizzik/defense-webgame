@@ -63,6 +63,7 @@
       radius: 700
       gateWidth: 300
       gates: [[0, 700], [700, 0], [-700, 0]]
+      towerSpots: [[220, 520], [520, -220], [-520, -220]]
     islands:
       count: { min: 30, max: 40 }
       radius: { min: 40, max: 220 }

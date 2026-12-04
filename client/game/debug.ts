@@ -38,6 +38,9 @@ export interface GameSnapshot {
   /** Crisis step 3: the weighted count of enemies inside the ring wall and the hp of each gate's barricade. */
   inside: number;
   barricades: number[];
+  /** Crisis step 4: per site (barricades, then tower spots) the running job (-1 none, 0 repair, 1-3 a tower) and its
+   *  progress 0..1; per gate the built tower (0 none, 1 Frost, 2 Lightning, 3 Ballista). */
+  build: { jobs: number[]; progress: number[]; towers: number[] };
   enemies: number;
   /** How many different enemy types are alive. */
   enemyTypes: number;
@@ -197,7 +200,7 @@ export interface GearRowSnapshot {
 /** Creates the snapshot and publishes it as `window.__game`. */
 export function publishSnapshot(backend: Backend, gpu: GpuInfo): GameSnapshot {
   const snapshot: GameSnapshot = {
-    backend, gpu, frames: 0, screen: "menu", tick: 0, level: 0, kills: 0, heroHp: 0, castleHp: 0, inside: 0, barricades: [], enemies: 0, enemyTypes: 0,
+    backend, gpu, frames: 0, screen: "menu", tick: 0, level: 0, kills: 0, heroHp: 0, castleHp: 0, inside: 0, barricades: [], build: { jobs: [], progress: [], towers: [] }, enemies: 0, enemyTypes: 0,
     hero: "", heroX: 0, heroY: 0, abilityLevels: [], abilityCooldowns: [], abilityIds: [], ultimateAuto: true, allies: 0,
     projectiles: 0, packArrows: 0, charging: 0, phase: 1, boss: null, slams: 0,
     render: { enemyMeshes: 0, heroModels: 0, shadows: false, slamRings: 0, bossZoneRings: 0, hazardRings: 0, particles: 0, pools: 0, vfx: emptyCounts() },
@@ -373,6 +376,11 @@ export function updateSnapshot(snapshot: GameSnapshot, run: Run | null, menuOpen
   snapshot.castleHp = run.castle.hp;
   snapshot.inside = run.walls.inside;
   snapshot.barricades = Array.from(run.walls.hp, Math.round);
+  snapshot.build = {
+    jobs: Array.from(run.build.job),
+    progress: Array.from(run.build.progress, (p) => Math.round(p * 100) / 100),
+    towers: Array.from(run.build.tower),
+  };
   snapshot.enemies = run.enemies.aliveCount;
   snapshot.enemyTypes = countTypes(run);
   snapshot.hero = run.hero.def.id;

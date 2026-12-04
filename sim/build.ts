@@ -1,0 +1,185 @@
+import type { GameData } from "../data/schema";
+import { TICKS_PER_SECOND } from "./constants";
+import { EventKind } from "./events";
+import { InputAction, inputTower, type TickInput, TowerKind } from "./input";
+import type { Run } from "./run";
+
+/** The job of a site: none, a repair of its barricade, or a tower of a TowerKind (1-3). */
+export const BuildJob = { None: -1, Repair: 0 } as const;
+
+/**
+ * Building at the ring wall (crisis step 4, rules.build): every gate has two sites, its barricade (site g) and a
+ * tower spot beside it (site gates + g). A hero starts a job with an input bit and pays its whole price at once; the
+ * job advances only while a living hero stands at the site (faster with more heroes, rules.build.teamSpeed), stops
+ * when nobody is there and decays after `decayAfterSeconds` alone. One job per site at a time, so a second press
+ * never pays twice. A finished repair gives the barricade its full hp; a finished tower stays for the run.
+ */
+export class BuildState {
+  readonly gates: number;
+  readonly sites: number;
+  /** The tower spots, one per gate (map.castleWall.towerSpots). */
+  readonly spotX: Float64Array;
+  readonly spotY: Float64Array;
+  /** Per site: the running job (BuildJob.None, BuildJob.Repair or a TowerKind). */
+  readonly job: Int8Array;
+  /** Per site: the share of the job done, 0..1. */
+  readonly progress: Float64Array;
+  /** Per site: the steps the job takes for one hero. */
+  readonly needTicks: Float64Array;
+  /** Per site: steps since a hero last stood there. */
+  readonly idleTicks: Int32Array;
+  /** Per site: the player who paid the job, -1 for none. */
+  readonly payer: Int8Array;
+  /** Per site: living heroes there in the last step (the client shows it). */
+  readonly workers: Uint8Array;
+  /** Per gate: the tower built at its spot (TowerKind, 0 none). */
+  readonly tower: Uint8Array;
+  /** Per gate: steps until its tower shoots again. */
+  readonly towerCooldown: Int32Array;
+  /** Repairs finished in the run (sim:run reports it). */
+  repairsDone = 0;
+
+  constructor(data: GameData, world: number) {
+    const ring = data.worlds[world - 1]!.map.castleWall;
+    const spots = ring?.towerSpots ?? [];
+    this.gates = ring?.gates.length ?? 0;
+    this.sites = this.gates * 2;
+    this.spotX = Float64Array.from(spots, (s) => s[0]);
+    this.spotY = Float64Array.from(spots, (s) => s[1]);
+    this.job = new Int8Array(this.sites).fill(BuildJob.None);
+    this.progress = new Float64Array(this.sites);
+    this.needTicks = new Float64Array(this.sites);
+    this.idleTicks = new Int32Array(this.sites);
+    this.payer = new Int8Array(this.sites).fill(-1);
+    this.workers = new Uint8Array(this.sites);
+    this.tower = new Uint8Array(this.gates);
+    this.towerCooldown = new Int32Array(this.gates);
+  }
+}
+
+/** Centre of site `s`. */
+export function siteX(run: Run, s: number): number {
+  const b = run.build;
+  return s < b.gates ? run.walls.x[s]! : b.spotX[s - b.gates]!;
+}
+
+export function siteY(run: Run, s: number): number {
+  const b = run.build;
+  return s < b.gates ? run.walls.y[s]! : b.spotY[s - b.gates]!;
+}
+
+/** A hero stands at site `s` when his centre is within the site's radius + rules.build.reachMargin of its centre. */
+export function siteReach(run: Run, s: number): number {
+  const rule = run.data.rules.build;
+  return (s < run.build.gates ? run.walls.radius : rule.spotRadius) + rule.reachMargin;
+}
+
+function atSite(run: Run, s: number, x: number, y: number): boolean {
+  const dx = x - siteX(run, s);
+  const dy = y - siteY(run, s);
+  const r = siteReach(run, s);
+  return dx * dx + dy * dy <= r * r;
+}
+
+/** The share of barricade `g`'s max hp it misses. */
+function missingShare(run: Run, g: number): number {
+  const walls = run.walls;
+  return (walls.maxHp - walls.hp[g]!) / walls.maxHp;
+}
+
+/** The price of repairing barricade `g` now, 0 when it needs no repair (misses less than repair.minMissing). */
+export function repairPrice(run: Run, g: number): number {
+  const { repair } = run.data.rules.build;
+  const missing = missingShare(run, g);
+  if (missing < repair.minMissing) return 0;
+  return Math.ceil(repair.cost * missing);
+}
+
+/** The price of a tower of `kind` (1-3). */
+export function towerPrice(run: Run, kind: number): number {
+  return towerRule(run, kind).cost;
+}
+
+export function towerRule(run: Run, kind: number): { cost: number; seconds: number } {
+  const { towers } = run.data.rules.build;
+  return kind === TowerKind.Frost ? towers.frost : kind === TowerKind.Lightning ? towers.lightning : towers.ballista;
+}
+
+/**
+ * Player `p`'s build input: the Repair bit starts a repair of a barricade he stands by, the tower bits a tower at an
+ * empty spot he stands at. Nothing happens for a fallen hero, a site with a job, or without the gold.
+ */
+export function applyBuild(run: Run, p: number, input: Readonly<TickInput>): void {
+  const b = run.build;
+  if (b.sites === 0) return;
+  const repair = (input.actions & InputAction.Repair) !== 0;
+  const kind = inputTower(input.actions);
+  if (!repair && kind === 0) return;
+  const player = run.players[p]!;
+  const hero = player.hero;
+  if (hero.hp <= 0) return;
+  for (let g = 0; g < b.gates; g++) {
+    if (repair && b.job[g] === BuildJob.None && atSite(run, g, hero.x, hero.y)) {
+      const price = repairPrice(run, g);
+      if (price > 0 && player.gold >= price) {
+        const seconds = Math.max(1, run.data.rules.build.repair.seconds * missingShare(run, g));
+        start(run, g, BuildJob.Repair, price, seconds, p);
+      }
+    }
+    const s = b.gates + g;
+    if (kind !== 0 && b.tower[g] === 0 && b.job[s] === BuildJob.None && atSite(run, s, hero.x, hero.y)) {
+      const rule = towerRule(run, kind);
+      if (player.gold >= rule.cost) start(run, s, kind, rule.cost, rule.seconds, p);
+    }
+  }
+}
+
+function start(run: Run, s: number, job: number, price: number, seconds: number, p: number): void {
+  const b = run.build;
+  run.players[p]!.gold -= price;
+  b.job[s] = job;
+  b.progress[s] = 0;
+  b.needTicks[s] = Math.round(seconds * TICKS_PER_SECOND);
+  b.idleTicks[s] = 0;
+  b.payer[s] = p;
+  run.events.push(EventKind.BuildStart, s, price, siteX(run, s), siteY(run, s), job, p);
+}
+
+/** Advances every job by the living heroes at its site; finishes a job at full progress. */
+export function updateBuild(run: Run): void {
+  const b = run.build;
+  if (b.sites === 0) return;
+  const rule = run.data.rules.build;
+  const decayAfter = Math.round(rule.decayAfterSeconds * TICKS_PER_SECOND);
+  for (let s = 0; s < b.sites; s++) {
+    let n = 0;
+    for (let p = 0; p < run.players.length; p++) {
+      const hero = run.players[p]!.hero;
+      if (hero.hp > 0 && atSite(run, s, hero.x, hero.y)) n++;
+    }
+    b.workers[s] = n;
+    if (b.job[s] === BuildJob.None) continue;
+    if (n > 0) {
+      b.idleTicks[s] = 0;
+      b.progress[s] = b.progress[s]! + rule.teamSpeed[Math.min(n, rule.teamSpeed.length) - 1]! / b.needTicks[s]!;
+    } else {
+      b.idleTicks[s] = b.idleTicks[s]! + 1;
+      if (b.idleTicks[s]! > decayAfter) {
+        b.progress[s] = Math.max(0, b.progress[s]! - rule.decayPerSecond / TICKS_PER_SECOND);
+      }
+    }
+    if (b.progress[s]! < 1) continue;
+    const job = b.job[s]!;
+    if (s < b.gates) {
+      run.walls.hp[s] = run.walls.maxHp;
+      b.repairsDone++;
+    } else {
+      b.tower[s - b.gates] = job;
+      b.towerCooldown[s - b.gates] = 0;
+    }
+    b.job[s] = BuildJob.None;
+    b.progress[s] = 0;
+    b.payer[s] = -1;
+    run.events.push(EventKind.BuildDone, s, job, siteX(run, s), siteY(run, s), 0, 0);
+  }
+}

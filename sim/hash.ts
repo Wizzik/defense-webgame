@@ -77,6 +77,12 @@ export function stateHash(run: Run): number {
   mixFloat(run.castle.hp);
   for (let b = 0; b < run.walls.count; b++) mixFloat(run.walls.hp[b]!);
   mixFloat(run.walls.inside);
+  const build = run.build;
+  for (let i = 0; i < build.sites; i++) {
+    mixInt(build.job[i]!);
+    mixFloat(build.progress[i]!);
+  }
+  for (let g = 0; g < build.gates; g++) mixInt(build.tower[g]!);
   mixInt(run.nextPackTick);
   mixInt(run.elitePhase);
   mixInt(run.factionIndex);
