@@ -1,35 +1,45 @@
 # Next
 
 Updated: 2026-12-04 (later). Crisis rebuild (spec `docs/superpowers/specs/2026-12-03-crisis-rebuild-design.md`, roadmap
-`docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`): steps 1-4 merged to `main`; steps 5 and 6 (core) are built and pushed, waiting on Petr's playtest.
+`docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`): steps 1-4 merged to `main`; steps 5 and 6 (core) are built and pushed (CI green), waiting on Petr's playtest; next: more crises and the rest of the director.
 
-## Current step: 6, the director: its next parts
-Built on branch `claude/crisis-step-5-crises`, draft PR #69 to `main` (not merged; merge only at Petr's word "sluč
-to"): the big ring, towers (reach, models), crises (caravan, ram, choice), rewards, pings, chests only for rings,
-trinkets and neck (Petr: no spell chests), the director's core (plan
-`docs/superpowers/plans/2026-12-04-crisis-step-6-director.md`). Standing rules: no loss at 50 inside for now, the
-castle keeps 10 000 hp; do not push the tag `classic-2026-11-30`; talk to Petr in Czech.
+## Current step: 7, more crises and the rest of the director (Petr, 2026-12-04)
+Petr: "Chtěl bych pokračovat ve vývoji, hlavně další eventy a dodělat directora". Work on branch
+`claude/crisis-step-5-crises` (draft PR #69 to `main`, CI green at 34ae2de, not merged; merge only at Petr's word
+"sluč to"; it holds steps 5-6: the big ring, towers, caravan / ram / choice, rewards, pings, chests only rings /
+trinkets / neck, the director's core). Standing rules: no loss at 50 inside for now, the castle keeps 10 000 hp; do
+not push the tag `classic-2026-11-30`; talk to Petr in Czech; a plan first for each rule change, tell Petr briefly.
 
 ## Waiting on Petr (nothing below blocks the next actions)
-- Playtest of step 5 and 6 (STATUS, the three newest sections): is the choice real, are the rewards worth it, does
-  the director's peak / relax feel right. Then merge of PR #69.
-- Which visuals bore him most (asked 2026-12-04): a visual step of its own, unless he asks for it first.
+- Playtest of steps 5-6 (STATUS, the newest sections). Which visuals bore him most (asked 2026-12-04).
 
 ## Next actions
 0. Check PR #69 CI on the head (`gh api repos/wizzik/defense-webgame/commits/<sha>/check-runs`); fix a red job first.
-1. Autopilot: it saves no caravan (`sim/bot.ts`, the escort needs nobody inside the wall). Tried 2026-12-04:
-   escorting while fewer than 10 are inside saved 1 of 18 caravans and cost Mistwarden a win (the inside count is
-   rarely that low): reverted. A better rule needs thought (e.g. escort only right after a peak's relax starts).
-2. The director's next parts from the batch 4 plan `docs/superpowers/plans/2026-11-30-petr-batch-4.md`, "Stage 6",
-   each its own short plan and commit: elite affixes (`sim/elite-affixes.ts`: swift, armored, vampiric, explosive in a
-   dominant peak), boss modifiers (`sim/boss-modifiers.ts`), the relax merchant. Ask Petr which first only if unsure.
-3. Balance after Petr's play: strong heroes lose more often with the director (Mistwarden 1/3), weak ones last much
-   longer.
+1. Plan `docs/superpowers/plans/<date>-crisis-step-7-events-director.md`, tell Petr in Czech what it does, then build
+   in small commits (each: tests, `npm run sim:digest` -> `client/determinism/digest.test.ts`, `npm run check`):
+   a. **More crises** from the ideas backlog `docs/superpowers/specs/2026-12-03-crisis-ideas-events.md` (read only
+      the items you pick): recommend 2-3 that fit the existing pieces, e.g. 2 "Nekromantický rituál" (a circle
+      outside to break in time, else raised dead), 5 "Sabotéři" (sneakers going for a tower or a gate inside),
+      6 "Nepřátelský portál" (a portal outside spawning until destroyed), 14 "Uprchlíci" (escort, like the caravan).
+      Each a crisis card (spec section 14: warning, decision, split pressure, failure, recovery) in
+      `rules.crises` + `sim/crises.ts` (split into a file per crisis when it grows), HUD lines in
+      `client/ui/crisis-hud.ts`, visuals in `client/render/crisis-view.ts`, autopilot in `sim/bot.ts`.
+   b. **Let the director pick the crises** (batch 4 plan `docs/superpowers/plans/2026-11-30-petr-batch-4.md`,
+      "Stage 6", line ~350: "peak may start one map event"): replace the fixed `rules.crises.schedule` by the
+      director starting a crisis in a peak (never in relax or stress > 0.6), with a minimum gap and one choice a run.
+   c. **The rest of the director** (same Stage 6): elite affixes in a dominant peak (`sim/elite-affixes.ts`: swift,
+      armored, vampiric, explosive), boss modifiers when gear is high (`sim/boss-modifiers.ts`: enraged, shielded,
+      summoner), co-op combined attacks (pincer packs), the relax merchant (buy / sell / reroll at the castle),
+      difficulty rules (`rules.difficulty.levels.<id>.director`).
+   d. The autopilot saves no caravan (`sim/bot.ts`); a rule that works (tried "fewer than 10 inside": 1 of 18).
+2. `sim:run --gear mid` (4 heroes in parallel, about 30 min) before / after each balance-moving commit; STATUS
+   sections with Petr's checks and ready links; DECISIONS for every number.
 
 ## Read only these
-- `sim/director.ts`, `sim/crises.ts`, `sim/bot.ts` (the crisis block, search `crisis step 5`), `sim/spawner.ts`.
+- `sim/director.ts`, `sim/crises.ts`, `sim/run.ts` `step`, `sim/spawner.ts`, `sim/bot.ts` (search `crisis step`).
 - Search, do not read: `docs/DECISIONS.md` ("Crisis step 6", "Crisis step 5", "Chests"), `docs/STATUS.md`,
-  `ARCHITECTURE.md`; the batch 4 plan's Stage 6 (line ~350).
+  `ARCHITECTURE.md`, the batch 4 plan's Stage 6 (line ~350), the framework spec
+  `docs/superpowers/specs/2026-12-01-batch-4-framework.md` section 14.
 
 ## Known problems
 - Autopilot with the director (`--gear mid`, seeds 1-3): Mistwarden 1/3, Serpent Shaman 1/3, Frostweaver 1/3,
