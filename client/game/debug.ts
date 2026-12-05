@@ -15,6 +15,7 @@ import type { PlayerSnapshot } from "./net-snapshot";
 import type { NetStats } from "../net/coop-net";
 import { cardItem } from "../ui/rolled-item";
 import { meterLines } from "../ui/damage-meter-lines";
+import { killRows, playerKills } from "../ui/party-meter-lines";
 import { namedLevels } from "../../meta";
 
 const CHEST_ACTIONS = ["new", "choice", "level"] as const;
@@ -140,7 +141,9 @@ export interface GameSnapshot {
    * The local player's damage meter (sim/damage-meter.ts), refreshed every 15 steps: `total` and one row per source
    * with damage, the biggest first (`source`: slot 0-9, 10 attack, 11 item effects, 12 thorns; `ability` id or "").
    */
-  meter: { total: number; rows: { source: number; ability: string; damage: number; share: number }[] };
+  meter: { total: number; rows: { source: number; ability: string; damage: number; share: number }[];
+    /** The party meter (Petr 2026-12-05): damage and kills per player in player order, kills by nobody's hits. */
+    party: { hero: string; damage: number; kills: number }[]; worldKills: number };
   /** Id of the enemy faction of the current phase (`human`, `orc`, `undead`, `elf`). */
   faction: string;
   /** Seconds left of the web's slow and of the roots on the hero (0 when none runs). */
@@ -246,7 +249,7 @@ export function publishSnapshot(backend: Backend, gpu: GpuInfo): GameSnapshot {
     render: { enemyMeshes: 0, heroModels: 0, shadows: false, slamRings: 0, healthBars: 0, bossZoneRings: 0, hazardRings: 0, particles: 0, pools: 0, vfx: emptyCounts() },
     local: 0, players: [], net: null,
     gold: 0, chestPrice: 0, chests: [], chestsOpened: 0, chestCards: null, chestCompare: null, settingsOpen: false, gear: [], collection: {}, collectionSize: 0, gearSaved: false,
-    orbs: [], hearts: 0, buffs: { boots: 0, berserk: 0, heal: 0 }, lifesteal: 0, meter: { total: 0, rows: [] },
+    orbs: [], hearts: 0, buffs: { boots: 0, berserk: 0, heal: 0 }, lifesteal: 0, meter: { total: 0, rows: [], party: [], worldKills: 0 },
     faction: "human", slowed: 0, rooted: 0, world: 1, difficulty: "normal", unlocked: [], progressSaved: false,
     obstacles: 0, hazard: { kind: "storm", pending: 0, waves: 0, weather: 0, warning: 0, ground: 1, chilled: false, pools: 0 },
   };
@@ -576,6 +579,8 @@ export function updateSnapshot(snapshot: GameSnapshot, run: Run | null, menuOpen
     const lines = meterLines("en", run.players[run.current]!, run.tick);
     snapshot.meter.total = lines.total;
     snapshot.meter.rows = lines.rows.map((row) => ({ source: row.source, ability: row.ability, damage: row.damage, share: row.share }));
+    snapshot.meter.party = run.players.map((p) => ({ hero: p.hero.def.id, damage: p.meter.total(), kills: playerKills(p) }));
+    snapshot.meter.worldKills = killRows("en", run, run.current).world;
   }
   snapshot.faction = run.data.rules.factions[run.phaseFaction[run.phaseIndex]!]!.id;
   snapshot.slowed = run.hero.slowTicks / TICKS_PER_SECOND;

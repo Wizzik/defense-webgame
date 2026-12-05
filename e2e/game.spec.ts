@@ -1538,6 +1538,34 @@ test("F teleports the hero to the mouse point at once, far beyond a dash", async
   expect(after.y).toBeGreaterThan(before.y);
 });
 
+test("the party meter: a bar per player, a click opens his breakdown, Kills and Compare tabs, own kills in the HUD", async ({ page }) => {
+  await page.goto("/?seed=1&debug=1&hero=tidecaller&phase=3&speed=4&companion=1");
+  await waitForScreen(page, "menu");
+  await startRun(page);
+  await waitForScreen(page, "playing");
+  await page.evaluate(() => window.__game!.debug!.spawnEach());
+  await page.waitForFunction(() => window.__game!.meter.party.length === 2 && window.__game!.meter.party[0]!.damage > 0, null, { timeout: 60_000 });
+  const meter = page.locator("#damage-meter");
+  await expect(meter.locator(".meter-tab")).toHaveCount(3);
+  await expect(meter.locator(".meter-player")).toHaveCount(2);
+  await expect(meter).toContainText("(you)");
+  await expect(meter).toContainText("(companion)");
+  // a player's breakdown, and back
+  await meter.locator(".meter-player", { hasText: "(you)" }).dispatchEvent("pointerdown");
+  await expect(meter.locator(".meter-back")).toBeVisible();
+  await expect(meter.locator("[data-source]").first()).toBeVisible();
+  await meter.locator(".meter-back").dispatchEvent("pointerdown");
+  await expect(meter.locator(".meter-player")).toHaveCount(2);
+  await meter.locator(".meter-tab[data-tab=kills]").dispatchEvent("pointerdown");
+  await expect(meter.locator(".meter-world")).toBeVisible();
+  await meter.locator(".meter-tab[data-tab=compare]").dispatchEvent("pointerdown");
+  // the corner, two players and seven metrics
+  await expect(meter.locator(".meter-compare th")).toHaveCount(1 + 2 + 7);
+  await meter.locator(".meter-tab[data-tab=party]").dispatchEvent("pointerdown");
+  await page.waitForFunction(() => window.__game!.meter.party[0]!.kills > 0, null, { timeout: 60_000 });
+  await expect(page.locator(".hud-kills")).toContainText("team");
+});
+
 test("the damage meter lists the hero's sources, the biggest first; N hides it", async ({ page }) => {
   await page.goto("/?seed=1&debug=1&hero=tidecaller&phase=3&speed=4");
   await waitForScreen(page, "menu");

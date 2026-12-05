@@ -1769,8 +1769,32 @@
 .meter-source-11 .meter-fill { background: #b5853f; }
 .meter-source-12 .meter-fill { background: #3f8f6a; }
 .meter-empty { color: var(--muted); }
+.meter-tabs { display: flex; gap: 3px; margin-bottom: 4px; }
+.meter-tab {
+  flex: 1;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 11px;
+  color: var(--muted);
+  background: #121b2c;
+  border: 1px solid #2c3a54;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.meter-tab.active { color: #e6edf7; border-color: #5a78a8; background: #1c2a44; }
+.meter-player { cursor: pointer; }
+.meter-player:hover { outline: 1px solid #5a78a8; }
+.meter-back { padding: 1px 4px 3px; color: #9fc0ff; cursor: pointer; }
+.meter-world { color: var(--muted); padding-top: 2px; }
+.meter-compare { width: 100%; border-collapse: collapse; font-size: 11px; }
+.meter-compare th, .meter-compare td { padding: 1px 3px; text-align: right; white-space: nowrap; }
+.meter-compare thead th { text-align: center; overflow: hidden; text-overflow: ellipsis; max-width: 90px; }
+.meter-compare tbody th { text-align: left; color: var(--muted); font-weight: 400; }
+.meter-compare td.best { color: #ffd27a; font-weight: 700; }
+.damage-meter[data-view="party"], .damage-meter[data-view="kills"] { width: 290px; }
+.damage-meter[data-view="compare"] { width: 320px; }
 @media (max-width: 700px) {
-  .damage-meter { width: 180px; font-size: 11px; }
+  .damage-meter, .damage-meter[data-view] { width: 180px; font-size: 11px; }
 }
 
 /* gear and settings in the co-op lobby */

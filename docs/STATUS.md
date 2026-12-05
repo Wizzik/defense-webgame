@@ -8,6 +8,14 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Party damage meter, kills per player; upgrades to 15; the autopilot plays the crises (branch `claude/crisis-next-events`, PR #77, 2026-12-05)
+- Done: the meter's Party / Kills / Compare tabs and a player's breakdown on a click; own kills in the HUD; towers and
+  barricades up to 15 levels; `sim:run` always with the companion, who fills the fire's well, frees and escorts the
+  knight and lights the golem's runes. Balance with the companion in DECISIONS ("Tower and barricade upgrades").
+- Petr checks: https://wizzik.github.io/defense-webgame/?debug=1&companion=1&phase=4 : the meter on the right (N):
+  Party bars for you and the companion, click one (its spells, "◂ Party" back), Kills, Compare; top right "Kills: n
+  · team m". Towers / gates: `window.__game.debug.grantGold(50000)`, then 1/2/3 at a tower and 1 at a gate past 5.
+
 ## Forest fire, lost knight, own looks, elite health bars, autopilot builds (branch `claude/crisis-next-events`, draft PR #77, 2026-12-05)
 - Done: two new pool crises (DECISIONS, same day): the forest fire (deep in the woods off the gates, ragged flames, a
   well outside) and the lost knight (free him, escort him, he guards the gate); the golem as a walking pile of rocks,

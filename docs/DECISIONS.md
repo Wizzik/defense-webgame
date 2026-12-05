@@ -8,6 +8,11 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Party damage meter, kills per player (2026-12-05; Petr: "chci aby dps meter měl menu na zobrazení informací kdo z party dal čím kolik dmg a porovnání mezi sebou, nastuduj si details z world of warcraft a udělej to podle toho. Pak taky počet killů co máme, tak aby měl každý svůj počet"; plan `docs/superpowers/plans/2026-12-05-party-meter.md`)
+- The meter (N) has tabs after Details!: **Party** (a bar per player in his hero's colour: damage, share, DPS; a click opens his breakdown by source, a back row returns), **Kills** (per player, plus the kills of nobody's hits: towers, the knight, storms, fire) and **Compare** (a column per player: damage, DPS, share, kills, hits, biggest hit, best source; the best value gold). A solo run without a companion shows the breakdown only. Tab remembered in the browser.
+- A player's kills are the blows of his sources that felled an enemy (the meter's count). The HUD shows "Kills: {mine} · team {all}"; the end screen keeps the team's.
+- A readout only: nothing in the game reads it; digest unchanged.
+
 ## Tower and barricade upgrades to level 15 (2026-12-05; Petr: "Taky nám zbývá dost zlata, nemůžeme udělat prostě víc levelu věží? Klidně až do lvlu 10 nebo 15, to samé hradby"; plan `docs/superpowers/plans/2026-12-05-upgrades-to-15.md`; prices Claude's [tune])
 - Towers: **15** upgrades in all (was 5), each level as before; prices 250, 350, 500, 700, 950, 1250, 1600, 2000, 2500, 3000, 3600, 4300, 5100, 6000, 7000.
 - Barricades: **15** levels of +25 % base hp (was 5; level 15 x4.75); prices 300, 400, 550, 750, 1000, 1300, 1700, 2200, 2800, 3500, 4300, 5200, 6200, 7300, 8500.
