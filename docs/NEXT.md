@@ -9,10 +9,11 @@ the companion, companion share per hero), **#80** (melee damage cut 0.7, Spirit 
 and stat icons, the stat sheet in groups, unequip buttons). Details: DECISIONS, newest sections.
 
 ## Current step
-**Castles of worlds 2-5** (branch `claude/determined-dijkstra-f09g1z`, draft PR; plan
+**Castles of worlds 2-5** (PR #82, merged at Petr's word on 2026-12-05; plan
 `docs/superpowers/plans/2026-12-05-castles-worlds-2-5.md` with a picture): Red Waste a long hall (2 gates, 4 towers),
 Shadewood a star of trees (5 gates, 5 towers), Frostreach a triangle (3 gates by the castle, 3 towers), Blightscar a
-hexagon (4 breaches, 6 towers). Worlds 2-5 are open with crises. Waits for Petr's play and his word on world 5: the
+hexagon (4 breaches, 6 towers). Worlds 2-5 are open with crises; equipped items stand out in the gear screen. Waits for Petr's play and his word
+on world 5: the
 autopilot loses 4 of 4 there (world 1's ring in world 5: 2 of 4); proposal: world 5 strength 1.1 -> 1.0.
 
 Crises from the ideas file `docs/superpowers/specs/2026-12-03-crisis-ideas-events.md` and balance. Standing rules: no
@@ -25,7 +26,7 @@ Czech; a plan first for each rule change; merge to `main` only at his word.
   cloud by the data-build rules; it should change nothing.
 
 ## Next actions
-1. Fix what Petr reports from playing (the castles PR first: its branch; else a new branch from `main`).
+1. Fix what Petr reports from playing, on a new branch from `main`.
 2. Balance left (`--gear mid --seeds 1-10`, always with the companion; ten seeds swing by 2-3 wins): Mirrorblade and
    Serpent Shaman win 10 of 10 (Mirrorblade's Shuriken Lane and Twin Shades, the shaman's Forked Bolt; Petr: leave
    the other melee heroes for now); ranged heroes 3-7 (Stormseer, Lightbinder 3). Propose numbers to Petr first
