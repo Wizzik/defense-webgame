@@ -1,6 +1,7 @@
 import { CrisisRole } from "./enemies";
 import { barricadeDistance, barricadeMaxHp } from "./walls";
 import { nearestRefugee } from "./crisis-refugees";
+import { crisisSpot, crisisTarget, sortiePlayer, spotStand, spotX, spotY } from "./bot-crises";
 import { RARITIES, stormOf } from "../data/schema";
 import { poolAt } from "./fire-pools";
 import { sharedSlotRange, ULTIMATE_SLOT } from "./abilities/slots";
@@ -11,7 +12,7 @@ import { Charge } from "./enemy-charge";
 import { wornRarity } from "./gear";
 import { Slam, windupRadius } from "./enemy-slam";
 import { InputAction, PingKind, TowerKind, towerBits } from "./input";
-import { BuildJob, upgradeLevel, repairPrice, siteReach, siteX, siteY, towerPrice, TowerUpgrade, upgradePrice } from "./build";
+import { BuildJob, fortifyPrice, upgradeLevel, repairPrice, siteReach, siteX, siteY, towerPrice, TowerUpgrade, upgradePrice } from "./build";
 import type { TickInput } from "./input";
 import type { Run } from "./run";
 import { computeFlow, crossesFeature, crossesIsland, flowDir, flowX, flowY } from "./world-map/flow";
@@ -182,31 +183,58 @@ const BUILD_STAND_SHARE = 0.5;
 /** The tower it builds at the spot of each gate (N, E, W). */
 const BOT_TOWERS = [TowerKind.Lightning, TowerKind.Frost, TowerKind.Ballista];
 
+/** With this much gold beyond a tower's price it builds the tower before a repair (2026-12-05 balance check: it
+ *  repaired all run long and never built). */
+const BUILD_TOWER_RESERVE = 150;
+/** It fortifies a barricade (Petr 2026-12-05: key 1 at a gate) only above this share of its hp. */
+const BUILD_FORTIFY_ABOVE = 0.8;
+/** Set by buildSite: the chosen gate site is to be fortified, not repaired. */
+let botFortify = false;
+
 /**
- * The site the autopilot works at, or -1: the nearest running job it can help, else the nearest barricade below
- * BUILD_REPAIR_BELOW it can pay for, else the nearest free tower spot it can pay for.
+ * The site the autopilot works at, or -1: the nearest running job it can help, else a broken barricade, else a free
+ * tower spot when it has BUILD_TOWER_RESERVE to spare, else the nearest barricade below BUILD_REPAIR_BELOW it can pay for, else the nearest
+ * free tower spot it can pay for, else a tower upgrade, else a barricade upgrade, both with gold to spare (the next
+ * chest, while the castle is high enough for chests).
  */
 function buildSite(run: Run): number {
   const b = run.build;
   const { hero } = run;
   let best = -1;
   let bestScore = Infinity;
+  botFortify = false;
+  // upgrades keep the next chest's price only while it would buy a chest (2026-12-05: with the castle too low for
+  // chests it saved gold for nothing)
+  const reserve = run.castle.hp >= run.castle.maxHp * CHEST_CASTLE_HP ? chestPrice(run) : 0;
   for (let s = 0; s < b.sites; s++) {
     const tower = s >= b.gates;
     const g = tower ? s - b.gates : s;
     let rank: number;
+    let fortify = false;
+    const free = tower && b.tower[g] === TowerKind.None;
+    const price = free ? towerPrice(run, BOT_TOWERS[g % BOT_TOWERS.length]!) : 0;
     if (b.job[s] !== BuildJob.None) rank = 0;
-    else if (!tower && run.walls.hp[g]! < barricadeMaxHp(run, g) * BUILD_REPAIR_BELOW && run.gold >= repairPrice(run, g)) rank = 1;
-    else if (tower && b.tower[g] === TowerKind.None && run.gold >= towerPrice(run, BOT_TOWERS[g % BOT_TOWERS.length]!)) rank = 2;
+    // a broken barricade first: the gate stands open
+    else if (!tower && run.walls.hp[g]! <= 0 && run.gold >= repairPrice(run, g)) rank = 1;
+    else if (free && run.gold >= price + BUILD_TOWER_RESERVE) rank = 1.5;
+    else if (!tower && run.walls.hp[g]! < barricadeMaxHp(run, g) * BUILD_REPAIR_BELOW && run.gold >= repairPrice(run, g)) rank = 2;
+    else if (free && run.gold >= price) rank = 3;
     // crisis step 8: an upgrade with gold to spare (the upgrade and the next chest)
-    else if (tower && b.tower[g] !== TowerKind.None && botUpgrade(run, g) > 0 && run.gold >= upgradePrice(run, g) + chestPrice(run)) rank = 3;
-    else continue;
+    else if (tower && !free && botUpgrade(run, g) > 0 && run.gold >= upgradePrice(run, g) + reserve) rank = 4;
+    else if (
+      !tower && fortifyPrice(run, g) > 0 && run.walls.hp[g]! >= barricadeMaxHp(run, g) * BUILD_FORTIFY_ABOVE &&
+      run.gold >= fortifyPrice(run, g) + reserve
+    ) {
+      rank = 5;
+      fortify = true;
+    } else continue;
     const dx = siteX(run, s) - hero.x;
     const dy = siteY(run, s) - hero.y;
     const score = rank * 1e8 + dx * dx + dy * dy;
     if (score < bestScore) {
       bestScore = score;
       best = s;
+      botFortify = fortify;
     }
   }
   return best;
@@ -416,7 +444,18 @@ export function botInput(run: Run, out: TickInput): TickInput {
   // solo companion: the human's last ping is its order (defend / come to a point, retreat, repair a gate)
   if (followOrder(run, out)) return out;
 
-  // crisis step 4: repair a barricade below half of its hp, else build the tower of a free spot it can pay for
+  // the fire's well, the lost knight, the golem's runes (Petr 2026-12-05, sim/bot-crises.ts): the sortie player goes
+  // before any building (a captor at the knight or the cracked golem is fought as a sortie target below)
+  if (
+    sortiePlayer(run, threat >= 0 && isInside(run, enemies.x[threat], enemies.y[threat]), SORTIE_HERO_HP) &&
+    crisisTarget(run) < 0 && crisisSpot(run)
+  ) {
+    const tx = spotX - hero.x;
+    const ty = spotY - hero.y;
+    if (tx * tx + ty * ty > spotStand * spotStand) return walkTo(run, out, spotX, spotY);
+    return out;
+  }
+  // crisis step 4: towers, repairs and upgrades (buildSite)
   const site = buildSite(run);
   if (site >= 0) {
     const sx = siteX(run, site);
@@ -428,7 +467,8 @@ export function botInput(run: Run, out: TickInput): TickInput {
     const b = run.build;
     if (b.job[site] === BuildJob.None) {
       const g = site - b.gates;
-      out.actions |= site < b.gates ? InputAction.Repair
+      // key 1 at a gate fortifies it (Petr 2026-12-05)
+      out.actions |= site < b.gates ? (botFortify ? towerBits(TowerKind.Frost) : InputAction.Repair)
         : towerBits(b.tower[g] !== TowerKind.None ? botUpgrade(run, g) : BOT_TOWERS[g % BOT_TOWERS.length]!);
     }
     return out;
@@ -733,7 +773,8 @@ function sortieTarget(run: Run, busyInside: boolean): number {
   }
   if (c.portalSlot >= 0 && e.alive[c.portalSlot] === 1) return c.portalSlot;
   if (c.nestSlot >= 0 && e.alive[c.nestSlot] === 1) return c.nestSlot;
-  return -1;
+  // the cracked golem, a captor at the walking knight (Petr 2026-12-05)
+  return crisisTarget(run);
 }
 
 /** The living enemy of crisis role `role` nearest to (x, y), or -1. */
@@ -785,14 +826,17 @@ function obeliskStone(run: Run, busyInside: boolean): number {
   return best;
 }
 
-/** The autopilot's next upgrade of gate `g`'s tower (crisis step 8): special, power, special, power, speed; 0 when none is left. */
+/**
+ * The autopilot's next upgrade of gate `g`'s tower (crisis step 8): the option with the lowest level, special before
+ * power before speed on a tie (Petr 2026-12-05: up to 15 upgrades a tower); 0 when none is left.
+ */
 function botUpgrade(run: Run, g: number): number {
   if (upgradePrice(run, g) <= 0) return 0;
-  // special, power, special, power, speed
   const special = upgradeLevel(run, g, TowerUpgrade.Special);
   const power = upgradeLevel(run, g, TowerUpgrade.Power);
-  if (special <= power && special < 2) return TowerUpgrade.Special;
-  if (power < 2) return TowerUpgrade.Power;
+  const speed = upgradeLevel(run, g, TowerUpgrade.Speed);
+  if (special <= power && special <= speed) return TowerUpgrade.Special;
+  if (power <= speed) return TowerUpgrade.Power;
   return TowerUpgrade.Speed;
 }
 

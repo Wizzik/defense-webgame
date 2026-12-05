@@ -6,6 +6,7 @@ import { damageCaravan } from "./crises";
 import { saboteurBlast } from "./crisis-saboteurs";
 import { damageRefugee, nearestRefugee } from "./crisis-refugees";
 import { thiefEscape } from "./crisis-thieves";
+import { captorsHold, damageKnight, KNIGHT_RADIUS, KnightState } from "./crisis-knight";
 
 /** A refugee's size for the pursuers' reach (crisis step 7c). */
 const REFUGEE_RADIUS = 25;
@@ -80,6 +81,8 @@ export function updateEnemies(run: Run): void {
     else if (crisis === CrisisRole.Saboteur) walk *= rules.crises!.saboteurs!.speedScale;
     else if (crisis === CrisisRole.Thief) walk *= rules.crises!.thieves!.speedScale;
     else if (crisis === CrisisRole.Keeper || crisis === CrisisRole.Ritualist) walk = 0;
+    // the lost knight's captors (Petr 2026-12-05) stand by him while he is in chains
+    else if (crisis === CrisisRole.Captor && captorsHold(run)) walk = 0;
     walk *= groundSpeedScale(run.map, x, y) * weatherScale * affixWalk(run, i);
     if (e.slowTicks[i] > 0) {
       walk *= 1 - e.slowFactor[i];
@@ -138,6 +141,7 @@ export function updateEnemies(run: Run): void {
       let caravan = false;
       let refugee = -1;
       let thief = false;
+      let knight = false;
       if (crisis === CrisisRole.Ram) {
         targetsHero = false;
         cancelCharge(run, i);
@@ -157,6 +161,10 @@ export function updateEnemies(run: Run): void {
         // crisis step 7c: a pursuer goes for the nearest walking refugee (a hero pulls it as usual)
         refugee = nearestRefugee(run, x, y);
         if (refugee >= 0) barricade = -1;
+      } else if (crisis === CrisisRole.Captor && !targetsHero && run.crises.knightState === KnightState.Walking) {
+        // the lost knight's captors (Petr 2026-12-05) hunt him once he is free (a hero pulls them as usual)
+        knight = true;
+        barricade = -1;
       } else if (crisis === CrisisRole.Thief) {
         // a thief runs off with the gold and ignores the heroes
         targetsHero = false;
@@ -201,6 +209,10 @@ export function updateEnemies(run: Run): void {
           tx = run.crises.refX[refugee]!;
           ty = run.crises.refY[refugee]!;
           targetRadius = REFUGEE_RADIUS;
+        } else if (knight) {
+          tx = run.crises.knightX;
+          ty = run.crises.knightY;
+          targetRadius = KNIGHT_RADIUS;
         } else if (thief) {
           tx = run.crises.thieves.goalX;
           ty = run.crises.thieves.goalY;
@@ -231,8 +243,9 @@ export function updateEnemies(run: Run): void {
               thiefEscape(run, i);
               continue;
             }
-            if (refugee >= 0 && !targetsHero) {
-              damageRefugee(run, refugee, raw);
+            if ((refugee >= 0 || knight) && !targetsHero) {
+              if (knight) damageKnight(run, raw);
+              else damageRefugee(run, refugee, raw);
               e.attackCooldown[i] = attackDelayTicks(run, i);
               e.lastAttackTick[i] = run.tick;
               e.facingX[i] = ux;

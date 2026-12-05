@@ -62,10 +62,12 @@ build:
   # 250 / 350 / 500 / 700 / 950 gold. Petr 2026-12-05 ("upgradovaly pouze 1/2 času stavby ... upgrady musí být
   # signifikantní"): half a tower's build time (2.5 s); power +100 % damage a level (was 40), speed +60 % shots (was
   # 30), special Frost +2 projectiles (was 1), Lightning +3 jumps (was 2), Ballista splash 220 / 75 %, +60 / +10 %.
-  upgrades: { max: 5, cost: [250, 350, 500, 700, 950], seconds: 2.5, power: 1, speed: 0.6, frostTargets: 2, lightningJumps: 3, splash: { radius: 220, share: 0.75, radiusPerLevel: 60, sharePerLevel: 0.1 } }
+  upgrades: { max: 15, cost: [250, 350, 500, 700, 950, 1250, 1600, 2000, 2500, 3000, 3600, 4300, 5100, 6000, 7000], seconds: 2.5, power: 1, speed: 0.6, frostTargets: 2, lightningJumps: 3, splash: { radius: 220, share: 0.75, radiusPerLevel: 60, sharePerLevel: 0.1 } }
   # Petr 2026-12-05 ("upgrade barikád ... plného času jako stavění ... 25% hp up a možnost 5x"): key 1 at a standing
   # barricade, 5 s, +25 % of its base max hp a level (gained at once), 5 levels [tune prices]
-  barricadeUpgrades: { max: 5, cost: [300, 400, 550, 750, 1000], seconds: 5, hpShare: 0.25 }
+  # Petr 2026-12-05 ("víc levelu věží ... klidně až do lvlu 10 nebo 15, to samé hradby"): towers and barricades up to
+  # 15 levels each (plan 2026-12-05-upgrades-to-15.md) [tune prices]
+  barricadeUpgrades: { max: 15, cost: [300, 400, 550, 750, 1000, 1300, 1700, 2200, 2800, 3500, 4300, 5200, 6200, 7300, 8500], seconds: 5, hpShare: 0.25 }
   towers:
     frost: { cost: 400, seconds: 5, range: 1300, everySeconds: 1, damage: 30, slow: 0.4, slowSeconds: 2, slowRadius: 160 }
     lightning: { cost: 500, seconds: 5, range: 1300, everySeconds: 1.2, damage: 60, jumps: 3, jumpRange: 220, jumpScale: 0.8 }
@@ -99,6 +101,8 @@ crises:
     - { kind: thieves, weight: 1, fromSeconds: 360 }
     - { kind: nest, weight: 1, fromSeconds: 540 }
     - { kind: golem, weight: 1, fromSeconds: 420 }
+    - { kind: fire, weight: 1, fromSeconds: 360 }
+    - { kind: knight, weight: 1, fromSeconds: 420 }
   ram: { hpScale: 6, speedScale: 0.6, hit: 1500, everySeconds: 2.5, escorts: 4, gold: 150 }
   caravan:
     hp: 4000
@@ -127,6 +131,11 @@ crises:
   # two runes 1300 from the castle, 600 to either side of its gate's axis, 3 s each for a hero within 150; both lit
   # crack it for 12 s (takes x1.5), then the runes go dark and can be lit again. Killed: 250 gold to every player.
   golem: { hpScale: 10, speedScale: 0.45, barricadeHit: 4, armoredTaken: 0.2, crackedTaken: 1.5, runeDistance: 1300, runeSide: 600, runeRange: 150, runeSeconds: 3, crackSeconds: 12, gold: 250 }
+  # the forest fire and the lost knight (Petr 2026-12-05; plans 2026-12-05-crisis-fire.md, -knight.md; Claude's [tune])
+  fire: { patches: 5, radius: 110, spacing: 180, minDistance: 2300, maxDistance: 2900, gateAvoid: 0.9, wallMargin: 60, speed: 22, pack: 6, burnShare: 0.04, douseSeconds: 2, wellDistance: 2100, wellSide: 450, wellRange: 120, wellSeconds: 8, barricadeShare: 0.2, goldLoss: 40, gold: 120 }
+  knight:
+    { distance: 2500, captors: 6, freeRange: 200, limitSeconds: 90, speed: 70, escortRange: 400, hp: 3000, everySeconds: 1.2,
+      range: 180, share: 0.12, bossShare: 0.01, arriveRange: 200, gold: 120, guard: { everySeconds: 1.5, range: 280, share: 0.1 } }
   thieves: { count: 4, share: 0.25, most: 250, from: 1700, escape: 2900, hpScale: 3, speedScale: 0.35, bonus: 1.2 }
   obelisk: { distance: 1900, range: 120, seconds: 5, limitSeconds: 75, guards: 4, gold: 100, blessSeconds: 90, damage: 1.25, barricadeTaken: 0.5 }
 # director (crisis step 6, sim/director.ts; plan 2026-12-04-crisis-step-6-director.md; numbers of the batch 4 plan,

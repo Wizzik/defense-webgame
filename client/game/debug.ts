@@ -6,7 +6,7 @@ import { groundSpeedScale,
   type ChestOffer, chestPrice, debugDropHeart, debugGrantGold, debugGrantXp, debugSetAbilityLevel, debugSpawnEach, debugSpawnOrb,
   debugWear, killEnemy, recomputeGear, Rng, rollItem, wearRolled, learnAbility, OrbKind, debugHazard, hazardPending,
   type Run,
-  EMPTY_ITEM, itemStatAt, MAX_ROWS, ROLLED_ITEM, SLOT_IDS, type SlotId, slotTypeOf, TICKS_PER_SECOND, CrisisKind, saboteursLeft, thievesLeft, golemCracked,
+  EMPTY_ITEM, itemStatAt, MAX_ROWS, ROLLED_ITEM, SLOT_IDS, type SlotId, slotTypeOf, TICKS_PER_SECOND, CrisisKind, saboteursLeft, thievesLeft, golemCracked, firesBurning,
 } from "../../sim";
 import { enemyName } from "../ui/boss-name";
 import { latestBoss, runPhase } from "./boss";
@@ -15,6 +15,7 @@ import type { PlayerSnapshot } from "./net-snapshot";
 import type { NetStats } from "../net/coop-net";
 import { cardItem } from "../ui/rolled-item";
 import { meterLines } from "../ui/damage-meter-lines";
+import { killRows, playerKills } from "../ui/party-meter-lines";
 import { namedLevels } from "../../meta";
 
 const CHEST_ACTIONS = ["new", "choice", "level"] as const;
@@ -26,11 +27,12 @@ let shownOffer: ChestOffer | null = null;
 
 /** Read by the e2e tests; refreshed every frame. */
 /** Crisis names for `debug.crisis` (crisis steps 5 and 7). */
-type CrisisName = "caravan" | "ram" | "choice" | "saboteurs" | "portal" | "ritual" | "obelisk" | "refugees" | "nest" | "thieves" | "golem";
+type CrisisName = "caravan" | "ram" | "choice" | "saboteurs" | "portal" | "ritual" | "obelisk" | "refugees" | "nest" | "thieves" | "golem" | "fire" | "knight";
 const CRISIS_KINDS: Record<CrisisName, number> = {
   caravan: CrisisKind.Caravan, ram: CrisisKind.Ram, choice: CrisisKind.Choice,
   saboteurs: CrisisKind.Saboteurs, portal: CrisisKind.Portal, ritual: CrisisKind.Ritual, obelisk: CrisisKind.Obelisk,
   refugees: CrisisKind.Refugees, nest: CrisisKind.Nest, thieves: CrisisKind.Thieves, golem: CrisisKind.Golem,
+  fire: CrisisKind.Fire, knight: CrisisKind.Captive,
 };
 
 export interface GameSnapshot {
@@ -63,6 +65,9 @@ export interface GameSnapshot {
     refugeeGate: number; nestGate: number; thieves: number;
     /** The golem's gate (-1 none) and whether its skin is cracked (Petr 2026-12-05); its runes are in `stones`. */
     golemGate: number; golemCracked: boolean;
+    /** The forest fire's nearest gate (-1 none), patches burning and the first patch's place; the knight's KnightState (0 none, 1 chained, 2 walking,
+     *  3 guard) and gate (Petr 2026-12-05). The fire's well is `stones[0]`. */
+    fireGate: number; fires: number; fireX: number; fireY: number; knight: number; knightGate: number;
   };
   enemies: number;
   /** How many different enemy types are alive. */
@@ -90,7 +95,7 @@ export interface GameSnapshot {
   /** Slams winding up (warning circles on the ground). */
   slams: number;
   /** What the renderer built: `heroModels` is how many hero figures stand in the scene (refreshed every frame), `slamRings` how many slam circles lie on the floor, `bossZoneRings` how many boss spell circles, `particles` how many weather particles are drawn, `vfx` the live spell effect instances per VFX layer. */
-  render: { enemyMeshes: number; heroModels: number; shadows: boolean; slamRings: number; bossZoneRings: number; hazardRings: number; particles: number; pools: number; vfx: VfxCounts };
+  render: { enemyMeshes: number; heroModels: number; shadows: boolean; slamRings: number; healthBars: number; bossZoneRings: number; hazardRings: number; particles: number; pools: number; vfx: VfxCounts };
   /** Co-op (multiplayer migration step 7): the player this window steers, every player, and the net loop's numbers (null alone). */
   local: number;
   players: PlayerSnapshot[];
@@ -136,7 +141,9 @@ export interface GameSnapshot {
    * The local player's damage meter (sim/damage-meter.ts), refreshed every 15 steps: `total` and one row per source
    * with damage, the biggest first (`source`: slot 0-9, 10 attack, 11 item effects, 12 thorns; `ability` id or "").
    */
-  meter: { total: number; rows: { source: number; ability: string; damage: number; share: number }[] };
+  meter: { total: number; rows: { source: number; ability: string; damage: number; share: number }[];
+    /** The party meter (Petr 2026-12-05): damage and kills per player in player order, kills by nobody's hits. */
+    party: { hero: string; damage: number; kills: number }[]; worldKills: number };
   /** Id of the enemy faction of the current phase (`human`, `orc`, `undead`, `elf`). */
   faction: string;
   /** Seconds left of the web's slow and of the roots on the hero (0 when none runs). */
@@ -235,13 +242,14 @@ export function publishSnapshot(backend: Backend, gpu: GpuInfo): GameSnapshot {
       ramGate: -1, caravanGate: -1, caravanHp: 0, escorted: false, saved: 0, killed: 0, saboteurs: 0, portalGate: -1,
       ritualGate: -1, done: 0, stones: [], blessed: false,
       refugeeGate: -1, nestGate: -1, thieves: 0, golemGate: -1, golemCracked: false,
+      fireGate: -1, fires: 0, fireX: 0, fireY: 0, knight: 0, knightGate: -1,
     }, enemies: 0, enemyTypes: 0,
     hero: "", heroX: 0, heroY: 0, abilityLevels: [], abilityCooldowns: [], abilityIds: [], ultimateAuto: true, allies: 0,
     projectiles: 0, packArrows: 0, charging: 0, phase: 1, boss: null, slams: 0,
-    render: { enemyMeshes: 0, heroModels: 0, shadows: false, slamRings: 0, bossZoneRings: 0, hazardRings: 0, particles: 0, pools: 0, vfx: emptyCounts() },
+    render: { enemyMeshes: 0, heroModels: 0, shadows: false, slamRings: 0, healthBars: 0, bossZoneRings: 0, hazardRings: 0, particles: 0, pools: 0, vfx: emptyCounts() },
     local: 0, players: [], net: null,
     gold: 0, chestPrice: 0, chests: [], chestsOpened: 0, chestCards: null, chestCompare: null, settingsOpen: false, gear: [], collection: {}, collectionSize: 0, gearSaved: false,
-    orbs: [], hearts: 0, buffs: { boots: 0, berserk: 0, heal: 0 }, lifesteal: 0, meter: { total: 0, rows: [] },
+    orbs: [], hearts: 0, buffs: { boots: 0, berserk: 0, heal: 0 }, lifesteal: 0, meter: { total: 0, rows: [], party: [], worldKills: 0 },
     faction: "human", slowed: 0, rooted: 0, world: 1, difficulty: "normal", unlocked: [], progressSaved: false,
     obstacles: 0, hazard: { kind: "storm", pending: 0, waves: 0, weather: 0, warning: 0, ground: 1, chilled: false, pools: 0 },
   };
@@ -453,12 +461,13 @@ export function updateSnapshot(snapshot: GameSnapshot, run: Run | null, menuOpen
     ramGate: c.ramSlot >= 0 ? c.ramGate : -1, caravanGate: c.caravanActive === 1 ? c.caravanGate : -1,
     caravanHp: Math.round(c.caravanHp), escorted: c.caravanEscorted === 1, saved: c.caravansSaved, killed: c.ramsKilled,
     saboteurs: c.sabActive === 1 ? saboteursLeft(run) : 0, portalGate: c.portalGate, ritualGate: c.ritualGate,
-    stones: c.obeliskActive === 1 || c.golemSlot >= 0 ? Array.from(c.stoneLit.subarray(0, c.stoneCount)) : [],
+    stones: c.obeliskActive === 1 || c.golemSlot >= 0 || c.fireActive === 1 ? Array.from(c.stoneLit.subarray(0, c.stoneCount)) : [],
     blessed: run.tick < c.blessUntil,
     refugeeGate: c.refActive === 1 ? c.refGate : -1, nestGate: c.nestGate, thieves: c.thieves.active === 1 ? thievesLeft(run) : 0,
     done: c.ramsKilled + c.caravansSaved + c.saboteursStopped + c.portalsClosed + c.ritualsStopped + c.obelisksDone +
-      c.refugeesDone + c.nestsDone + c.thievesDone + c.golemsKilled,
+      c.refugeesDone + c.nestsDone + c.thievesDone + c.golemsKilled + c.firesDone + c.knightsSaved,
     golemGate: c.golemGate, golemCracked: golemCracked(run),
+    fireGate: c.fireActive === 1 ? c.fireGate : -1, fires: firesBurning(run), fireX: Math.round(c.fireX[0]!), fireY: Math.round(c.fireY[0]!), knight: c.knightState, knightGate: c.knightGate,
   };
   snapshot.enemies = run.enemies.aliveCount;
   snapshot.enemyTypes = countTypes(run);
@@ -570,6 +579,8 @@ export function updateSnapshot(snapshot: GameSnapshot, run: Run | null, menuOpen
     const lines = meterLines("en", run.players[run.current]!, run.tick);
     snapshot.meter.total = lines.total;
     snapshot.meter.rows = lines.rows.map((row) => ({ source: row.source, ability: row.ability, damage: row.damage, share: row.share }));
+    snapshot.meter.party = run.players.map((p) => ({ hero: p.hero.def.id, damage: p.meter.total(), kills: playerKills(p) }));
+    snapshot.meter.worldKills = killRows("en", run, run.current).world;
   }
   snapshot.faction = run.data.rules.factions[run.phaseFaction[run.phaseIndex]!]!.id;
   snapshot.slowed = run.hero.slowTicks / TICKS_PER_SECOND;

@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
 import { botInput, idleCard } from "../../sim/bot";
 import { TICKS_PER_SECOND } from "../../sim/constants";
-import { createRun, EventKind, HeroHitSource, inThicket, isEmptySlot, poolAt, passiveSlotRange, sharedSlotRange } from "../../sim/index";
+import { companionFor, createRun, EventKind, HeroHitSource, inThicket, isEmptySlot, poolAt, passiveSlotRange, sharedSlotRange } from "../../sim/index";
 import type { LoadoutEntry, Run, RunResult } from "../../sim/index";
 import type { TickInput } from "../../sim/input";
 import { gameData } from "../../sim/testing/game-data";
@@ -51,8 +51,10 @@ export interface RunSummary {
   phaseXp: number[];
   /** Chests opened. */
   chests: number;
-  /** Gold gained in the run. */
+  /** Gold gained in the run (every player, crisis pay included). */
   gold: number;
+  /** Gold the players hold at the end (unspent). */
+  goldLeft?: number;
   /** Damage by source (meterOf: ability id, attack, item, thorns). */
   meter: Record<string, number>;
   /** One cast of the strongest signature spell at the start of each of `BURST_PHASES` (null: not reached). */
@@ -96,13 +98,22 @@ export function idleInput(run: Run, out: TickInput): TickInput {
   return out;
 }
 
-/** Plays one run with the autopilot, or with no input at all when `idle` is set. */
+/**
+ * Plays one run with the autopilot, or with no input at all when `idle` is set. With `companion` (Petr 2026-12-05:
+ * "ať má vždy pomocníka tak jako singleplayer") the solo AI companion of the game (`companionFor`) plays along,
+ * steered by the autopilot as in the game; the summary describes player 0.
+ */
 export function playBot(
   data: GameData, seed: number, durationSeconds?: number, hero?: string, idle = false, startPhase?: number,
-  loadout: readonly LoadoutEntry[] = [], world = 1, difficulty: DifficultyId = "normal",
+  loadout: readonly LoadoutEntry[] = [], world = 1, difficulty: DifficultyId = "normal", companion = false,
 ): RunSummary {
-  const run = createRun(data, { seed, durationSeconds, hero, startPhase, loadout, world, difficulty });
+  const mate = companion ? companionFor(data, hero ?? data.rules.start.hero) : null;
+  const run = createRun(data, mate === null
+    ? { seed, durationSeconds, hero, startPhase, loadout, world, difficulty }
+    : { seed, durationSeconds, startPhase, world, difficulty, players: [{ hero, loadout }, { hero: mate, companion: true }] });
   const input: TickInput = { moveX: 0, moveY: 0, card: -1, actions: 0 };
+  const mateInput: TickInput = { moveX: 0, moveY: 0, card: -1, actions: 0 };
+  const inputs = [input, mateInput];
   const phaseTicks = data.rules.run.phaseSeconds * TICKS_PER_SECOND;
   const phaseXp: number[] = [];
   const burst: (number | null)[] = BURST_PHASES.map(() => null);
@@ -126,7 +137,14 @@ export function playBot(
     }
     if (idle) idleInput(run, input);
     else botInput(run, input);
-    run.step(input);
+    if (mate !== null) {
+      run.current = 1;
+      botInput(run, mateInput);
+      run.current = 0;
+      run.step(inputs);
+    } else {
+      run.step(input);
+    }
     steps++;
     if (inThicket(run.map, run.hero.x, run.hero.y)) thicketSteps++;
     if (run.players[0]!.chilled) chillSteps++;
@@ -176,6 +194,7 @@ export function playBot(
     phaseXp,
     chests: run.chestsOpened,
     gold: run.stats.goldGained,
+    goldLeft: Math.round(run.players.reduce((a, p) => a + p.gold, 0)),
     burst,
     attack,
     sustain: {
@@ -213,7 +232,7 @@ export function formatSummary(s: RunSummary): string {
     .join(", ");
   return (
     `${s.hero} seed ${s.seed}: ${outcome} at ${m}:${sec}, kills ${s.kills}, spawned ${s.spawned}, level ${s.level}, ` +
-    `castle ${s.castleHpPercent}%, inside peak ${s.insidePeak}, gates open ${s.gatesOpen}, towers ${s.towers}, repairs ${s.repairs}, hero ${s.heroHp}/${s.heroMaxHp}, hero low ${s.minHeroHpPercent}%, chests ${s.chests}, gold ${s.gold}` +
+    `castle ${s.castleHpPercent}%, inside peak ${s.insidePeak}, gates open ${s.gatesOpen}, towers ${s.towers}, repairs ${s.repairs}, hero ${s.heroHp}/${s.heroMaxHp}, hero low ${s.minHeroHpPercent}%, chests ${s.chests}, gold earned ${s.gold}${s.goldLeft !== undefined ? `, left ${s.goldLeft}` : ""}` +
     (s.crises ? `, crises: ${s.crises}` : "") +
     (s.director ? `, director ${s.director}` : "") +
     (bosses ? `, bosses: ${bosses}` : "") +
@@ -284,7 +303,7 @@ export function formatHeroSummary(
     `final boss fight median ${fights.length > 0 ? `${median(fights)} s` : "-"}; ` +
     `enraged in ${summaries.filter((s) => s.enraged).length}; losses by minutes: ${lossWindows(summaries)}`;
   const wonChests = wonRuns.length > 0 ? (wonRuns.reduce((a, s) => a + s.chests, 0) / wonRuns.length).toFixed(1) : "-";
-  const gear = `  chests avg ${avg((s) => s.chests).toFixed(1)} (won runs ${wonChests}), gold avg ${Math.round(avg((s) => s.gold))}`;
+  const gear = `  chests avg ${avg((s) => s.chests).toFixed(1)} (won runs ${wonChests}), gold earned avg ${Math.round(avg((s) => s.gold))}, left avg ${Math.round(avg((s) => s.goldLeft ?? 0))}`;
   return `${head}\n${tail}\n${gear}\n${kitLine(summaries)}\n${burstLine(summaries, data)}\n${meterLine(summaries.map((s) => s.meter))}\n${sustainLine(summaries)}\n${factionLine(summaries)}\n${worldLine(summaries)}`;
 }
 
@@ -448,6 +467,8 @@ function main(): void {
         for (let i = 0; i < args.runs; i++) {
           const s = playBot(
             data, args.seed + i, args.duration, hero, args.idle, args.phase, gearPreset(data, hero, args.gear), world, difficulty,
+            // Petr 2026-12-05: "I tester bude mít vždy pomocníka jako singleplayer takže runy bez jsou zbytečně"
+            true,
           );
           summaries.push(s);
           console.log(formatSummary(s));
@@ -504,6 +525,9 @@ function crisisLine(run: Run): { crises?: string } {
   add("refugees", c.refugeesDone, c.refugeesFailed, c.refActive);
   add("nests", c.nestsDone, 0, c.nestSlot >= 0 ? 1 : 0);
   add("thieves", c.thievesDone, c.thievesFailed, c.thieves.active);
+  add("golems", c.golemsKilled, 0, c.golemSlot >= 0 ? 1 : 0);
+  add("fires", c.firesDone, c.firesFailed, c.fireActive);
+  add("knights", c.knightsSaved, c.knightsLost, c.knightState === 1 || c.knightState === 2 ? 1 : 0);
   return parts.length === 0 ? {} : { crises: parts.join(", ") };
 }
 

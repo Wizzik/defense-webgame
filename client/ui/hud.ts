@@ -1,3 +1,4 @@
+import { playerKills } from "./party-meter-lines";
 import {
   chestPrice, EventKind, isEmptySlot, passiveSlotRange, sharedSlotRange, TICKS_PER_SECOND, type Run, ULTIMATE_SLOT,
   xpToNext,
@@ -422,7 +423,8 @@ export class Hud {
     setText(this.castle.label, `${t(lang, "hud.castle")} ${Math.max(0, Math.ceil(castle.hp))} / ${castle.maxHp}`);
     this.castle.fill.style.width = fraction(castle.hp, castle.maxHp);
     setText(this.muteKey, `${t(lang, "gear.key")} · ${t(lang, "settings.key")} · ${t(lang, "meter.key")} · ${t(lang, "hud.muteKey")}`);
-    setText(this.kills, t(lang, "hud.kills", { n: run.stats.kills }));
+    // Petr 2026-12-05: each player sees his own kills, then the team's
+    setText(this.kills, t(lang, "hud.kills", { n: playerKills(run.players[run.current]!), team: run.stats.kills }));
     const { walls } = run;
     this.inside.hidden = walls.count === 0;
     this.gates.hidden = walls.count !== 3;

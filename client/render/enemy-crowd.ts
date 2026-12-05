@@ -11,7 +11,7 @@ import {
 import { Action, CrisisRole, type Run, TICKS_PER_SECOND } from "../../sim";
 
 /** The golem (Petr 2026-12-05) is drawn this much larger than the elite it is made of (its collision stays). */
-const GOLEM_LOOK = 2.2;
+export const GOLEM_LOOK = 2.2;
 import type { RunView } from "../game/session";
 import { MODEL_HEIGHT_FACTOR, SCENE_SCALE } from "./coords";
 import { type CrowdSkins, meshIndex } from "./boss-looks";
@@ -138,6 +138,8 @@ export class EnemyCrowd implements RunView {
       if (enemies.alive[slot] === 0) continue;
       const x = enemies.prevX[slot] + (enemies.x[slot] - enemies.prevX[slot]) * alpha;
       const y = enemies.prevY[slot] + (enemies.y[slot] - enemies.prevY[slot]) * alpha;
+      // the golem has its own body of rocks (client/render/golem-view.ts)
+      if (enemies.crisis[slot] === CrisisRole.Golem) continue;
       const type = enemies.type[slot];
       const mesh = this.skins ? meshIndex(this.skins, run.world, type) : type;
       const { matrices, anim, lust, walk, punch, idle, height, feet, size } = types[mesh];

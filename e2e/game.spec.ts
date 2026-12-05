@@ -491,6 +491,49 @@ test("the golem is announced, wakes at its gate with two runes and the HUD shows
   expect(crisis.stones).toEqual([0, 0]);
   expect(crisis.golemCracked).toBe(false);
   await expect(page.locator("#hud-crisis")).toContainText("stone skin");
+  // the golem is an elite: it has a health bar (crisis step 9, rule 6)
+  await page.waitForFunction(() => window.__game!.render.healthBars >= 1, undefined, { timeout: 10_000 });
+});
+
+test("the forest fire breaks out in the woods with its well, and the HUD counts the patches", async ({ page }) => {
+  await page.goto("/?seed=1&lang=en&debug=1&hero=stonehorn&phase=4");
+  await startRun(page);
+  await waitForScreen(page, "playing");
+  await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
+  await page.evaluate(() => window.__game!.debug!.crisis("fire"));
+  await expect(page.locator("#announce")).toContainText("A forest fire breaks out", { timeout: 30_000 });
+  const deadline = Date.now() + 120_000;
+  while (Date.now() < deadline) {
+    const { crisis, screen } = await page.evaluate(() => ({ crisis: window.__game!.crisis, screen: window.__game!.screen }));
+    if (crisis.fireGate >= 0) break;
+    if (screen === "levelUp") await pickCard(page);
+    await page.waitForTimeout(200);
+  }
+  const crisis = await page.evaluate(() => window.__game!.crisis);
+  expect(crisis.fireGate).toBeGreaterThanOrEqual(0);
+  expect(crisis.fires).toBe(5);
+  expect(crisis.stones).toEqual([0]);
+  await expect(page.locator("#hud-crisis")).toContainText("Forest fire towards");
+});
+
+test("the lost knight is announced in chains at his gate and the HUD counts down his time", async ({ page }) => {
+  await page.goto("/?seed=1&lang=en&debug=1&hero=stonehorn&phase=4");
+  await startRun(page);
+  await waitForScreen(page, "playing");
+  await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
+  await page.evaluate(() => window.__game!.debug!.crisis("knight"));
+  await expect(page.locator("#announce")).toContainText("A knight is held captive", { timeout: 30_000 });
+  const deadline = Date.now() + 120_000;
+  while (Date.now() < deadline) {
+    const { crisis, screen } = await page.evaluate(() => ({ crisis: window.__game!.crisis, screen: window.__game!.screen }));
+    if (crisis.knightGate >= 0) break;
+    if (screen === "levelUp") await pickCard(page);
+    await page.waitForTimeout(200);
+  }
+  const crisis = await page.evaluate(() => window.__game!.crisis);
+  expect(crisis.knightGate).toBeGreaterThanOrEqual(0);
+  expect(crisis.knight).toBe(1);
+  await expect(page.locator("#hud-crisis")).toContainText("knight is in chains");
 });
 
 test("a crisis: a choice is announced, the ram and the caravan come, an escort shows in the HUD, the ping wheel pings", async ({ page }) => {
@@ -565,11 +608,11 @@ test("building: 2 builds a Lightning Tower at the north-east spot, the HUD shows
   // 6 s of building for one hero at the game's pace
   await page.waitForFunction(() => window.__game?.build.towers[0] === 2, undefined, { timeout: 30_000 });
   // crisis step 8: the built tower offers its upgrades; 3 buys the special (+3 chain jumps)
-  await expect(page.locator("#hud-build")).toContainText("Lightning Tower upgrade 1 of 5 for 250 gold");
+  await expect(page.locator("#hud-build")).toContainText("Lightning Tower upgrade 1 of 15 for 250 gold");
   await expect(page.locator("#hud-build")).toContainText("3 +3 chain jumps");
   await page.keyboard.press("Digit3");
   await page.waitForFunction(() => window.__game?.build.upgrades[0]?.[2] === 1, undefined, { timeout: 30_000 });
-  await expect(page.locator("#hud-build")).toContainText("upgrade 2 of 5 for 350 gold");
+  await expect(page.locator("#hud-build")).toContainText("upgrade 2 of 15 for 350 gold");
   await expect(page.locator("#hud-build")).toContainText("3 +3 chain jumps 1");
 });
 
@@ -1210,7 +1253,8 @@ test("orbs lie on the map; a berserk orb shows in the HUD; a heart heals the hur
     g.debug!.teleport(2600, 2200);
     g.debug!.hurt(400);
   });
-  await page.waitForTimeout(300);
+  // the snapshot is refreshed by a drawn frame: wait for it (a fixed 300 ms read a stale hp on swiftshader)
+  await page.waitForFunction((hp) => window.__game!.heroHp < hp - 60, full, { timeout: 10_000 });
   const before = await page.evaluate(() => window.__game!.heroHp);
   expect(before).toBeLessThan(full - 60);
   await page.evaluate(() => window.__game!.debug!.dropHeart());
@@ -1493,6 +1537,34 @@ test("F teleports the hero to the mouse point at once, far beyond a dash", async
   // the top left corner of the screen lies to the north west
   expect(after.x).toBeLessThan(before.x);
   expect(after.y).toBeGreaterThan(before.y);
+});
+
+test("the party meter: a bar per player, a click opens his breakdown, Kills and Compare tabs, own kills in the HUD", async ({ page }) => {
+  await page.goto("/?seed=1&debug=1&hero=tidecaller&phase=3&speed=4&companion=1");
+  await waitForScreen(page, "menu");
+  await startRun(page);
+  await waitForScreen(page, "playing");
+  await page.evaluate(() => window.__game!.debug!.spawnEach());
+  await page.waitForFunction(() => window.__game!.meter.party.length === 2 && window.__game!.meter.party[0]!.damage > 0, null, { timeout: 60_000 });
+  const meter = page.locator("#damage-meter");
+  await expect(meter.locator(".meter-tab")).toHaveCount(3);
+  await expect(meter.locator(".meter-player")).toHaveCount(2);
+  await expect(meter).toContainText("(you)");
+  await expect(meter).toContainText("(companion)");
+  // a player's breakdown, and back
+  await meter.locator(".meter-player", { hasText: "(you)" }).dispatchEvent("pointerdown");
+  await expect(meter.locator(".meter-back")).toBeVisible();
+  await expect(meter.locator("[data-source]").first()).toBeVisible();
+  await meter.locator(".meter-back").dispatchEvent("pointerdown");
+  await expect(meter.locator(".meter-player")).toHaveCount(2);
+  await meter.locator(".meter-tab[data-tab=kills]").dispatchEvent("pointerdown");
+  await expect(meter.locator(".meter-world")).toBeVisible();
+  await meter.locator(".meter-tab[data-tab=compare]").dispatchEvent("pointerdown");
+  // the corner, two players and seven metrics
+  await expect(meter.locator(".meter-compare th")).toHaveCount(1 + 2 + 7);
+  await meter.locator(".meter-tab[data-tab=party]").dispatchEvent("pointerdown");
+  await page.waitForFunction(() => window.__game!.meter.party[0]!.kills > 0, null, { timeout: 60_000 });
+  await expect(page.locator(".hud-kills")).toContainText("team");
 });
 
 test("the damage meter lists the hero's sources, the biggest first; N hides it", async ({ page }) => {

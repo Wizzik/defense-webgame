@@ -8,6 +8,30 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Party damage meter, kills per player; upgrades to 15; the autopilot plays the crises (branch `claude/crisis-next-events`, PR #77, 2026-12-05)
+- Done: the meter's Party / Kills / Compare tabs and a player's breakdown on a click; own kills in the HUD; towers and
+  barricades up to 15 levels; `sim:run` always with the companion, who fills the fire's well, frees and escorts the
+  knight and lights the golem's runes. Balance with the companion in DECISIONS ("Tower and barricade upgrades").
+- Petr checks: https://wizzik.github.io/defense-webgame/?debug=1&companion=1&phase=4 : the meter on the right (N):
+  Party bars for you and the companion, click one (its spells, "◂ Party" back), Kills, Compare; top right "Kills: n
+  · team m". Towers / gates: `window.__game.debug.grantGold(50000)`, then 1/2/3 at a tower and 1 at a gate past 5.
+
+## Forest fire, lost knight, own looks, elite health bars, autopilot builds (branch `claude/crisis-next-events`, draft PR #77, 2026-12-05)
+- Done: two new pool crises (DECISIONS, same day): the forest fire (deep in the woods off the gates, ragged flames, a
+  well outside) and the lost knight (free him, escort him, he guards the gate); the golem as a walking pile of rocks,
+  the knight gilded with a banner; elite health bars; the autopilot builds towers and fortifies gates. Unit and e2e
+  tests. Digest `4ae0d17f`.
+- Balance (`--gear mid`, seeds 1-5, all heroes): wins 2 -> 8 of 115 (DECISIONS); the castle still falls in 99 of 108 losses.
+- Not done: the autopilot and the companion do not beat out fires, free the knight or light the golem's runes.
+- Petr checks (console `window.__game.debug.crisis("...")`):
+  - Fire: https://wizzik.github.io/defense-webgame/?debug=1&phase=8 then `crisis("fire")`: the warning ring stands far
+    out in the woods (off the gates), a ragged burning front creeps to the wall; stand in it (you burn, it dies out in
+    2 s) or fill the well (a stone outside, 8 s); let it reach the wall: the gate loses 20 % and you 40 gold.
+  - Knight: `crisis("knight")`: a gilded knight with a banner among captors far out; walk to him, then stay near: he
+    walks to the gate and fights; at the gate he stays as its guard (blue ring) and strikes enemies.
+  - Golem: `crisis("golem")`: a walking pile of rocks with glowing eyes, the arms slam the gate; cracked: cyan.
+  - Elites (rush elites, crisis units) have a green bar with a gold edge; bosses and common enemies none.
+
 ## Stat sheet; the menu's hero from the front (branch `claude/crisis-golem`, PR #75, 2026-12-05)
 - Done: the stat sheet beside the doll (gear screen, C in a run) with hover help; the menu shows the chosen hero from
   the front, without the companion.
