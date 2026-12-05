@@ -444,6 +444,17 @@ export function botInput(run: Run, out: TickInput): TickInput {
   // solo companion: the human's last ping is its order (defend / come to a point, retreat, repair a gate)
   if (followOrder(run, out)) return out;
 
+  // the fire's well, the lost knight, the golem's runes (Petr 2026-12-05, sim/bot-crises.ts): the sortie player goes
+  // before any building (a captor at the knight or the cracked golem is fought as a sortie target below)
+  if (
+    sortiePlayer(run, threat >= 0 && isInside(run, enemies.x[threat], enemies.y[threat]), SORTIE_HERO_HP) &&
+    crisisTarget(run) < 0 && crisisSpot(run)
+  ) {
+    const tx = spotX - hero.x;
+    const ty = spotY - hero.y;
+    if (tx * tx + ty * ty > spotStand * spotStand) return walkTo(run, out, spotX, spotY);
+    return out;
+  }
   // crisis step 4: towers, repairs and upgrades (buildSite)
   const site = buildSite(run);
   if (site >= 0) {
@@ -486,13 +497,6 @@ export function botInput(run: Run, out: TickInput): TickInput {
     const reach = def.baseAttack.kind === "melee" ? MELEE_STOP : def.baseAttack.range - RANGED_MARGIN;
     if (tx * tx + ty * ty > reach * reach) return walkTo(run, out, enemies.x[sortie], enemies.y[sortie]);
     priority = sortie;
-  }
-  // the fire's well, the lost knight, the golem's runes (Petr 2026-12-05, sim/bot-crises.ts): on the same terms
-  if (sortie < 0 && sortiePlayer(run, threat >= 0 && isInside(run, enemies.x[threat], enemies.y[threat]), SORTIE_HERO_HP) && crisisSpot(run)) {
-    const tx = spotX - hero.x;
-    const ty = spotY - hero.y;
-    if (tx * tx + ty * ty > spotStand * spotStand) return walkTo(run, out, spotX, spotY);
-    return out;
   }
   // crisis step 7b: the nearest unlit rune stone of an obelisk, on the same terms as a sortie: walk there and stand
   if (sortie < 0) {

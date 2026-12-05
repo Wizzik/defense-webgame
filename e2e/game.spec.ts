@@ -495,13 +495,13 @@ test("the golem is announced, wakes at its gate with two runes and the HUD shows
   await page.waitForFunction(() => window.__game!.render.healthBars >= 1, undefined, { timeout: 10_000 });
 });
 
-test("the forest fire creeps on a gate with its well, and the HUD counts the patches", async ({ page }) => {
+test("the forest fire breaks out in the woods with its well, and the HUD counts the patches", async ({ page }) => {
   await page.goto("/?seed=1&lang=en&debug=1&hero=stonehorn&phase=4");
   await startRun(page);
   await waitForScreen(page, "playing");
   await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
   await page.evaluate(() => window.__game!.debug!.crisis("fire"));
-  await expect(page.locator("#announce")).toContainText("A forest fire creeps", { timeout: 30_000 });
+  await expect(page.locator("#announce")).toContainText("A forest fire breaks out", { timeout: 30_000 });
   const deadline = Date.now() + 120_000;
   while (Date.now() < deadline) {
     const { crisis, screen } = await page.evaluate(() => ({ crisis: window.__game!.crisis, screen: window.__game!.screen }));

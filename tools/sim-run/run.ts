@@ -378,8 +378,6 @@ interface Args {
   players: number[];
   /** Print only the summary lines, not one line per run. */
   quiet?: boolean;
-  /** A solo run brings the game's AI companion (`--companion 0|1`, on by default like the game). */
-  companion: boolean;
 }
 
 const SWITCHES = new Set(["--idle", "--phase-xp", "--quiet"]);
@@ -387,7 +385,6 @@ const SWITCHES = new Set(["--idle", "--phase-xp", "--quiet"]);
 export function parseArgs(argv: string[], worldCount = gameData().worlds.length): Args {
   const out: Args = {
     hero: "all", seed: 1, runs: 1, idle: false, phaseXp: false, gear: "none", worlds: [1], difficulties: ["normal"], players: [1],
-    companion: true,
   };
   for (let i = 0; i < argv.length; i += 2) {
     const flag = argv[i];
@@ -431,11 +428,6 @@ export function parseArgs(argv: string[], worldCount = gameData().worlds.length)
       out.players = Array.from({ length: hi - lo + 1 }, (_, k) => lo + k);
       continue;
     }
-    if (flag === "--companion") {
-      if (raw !== "0" && raw !== "1") throw new Error("sim:run: --companion needs 0 or 1");
-      out.companion = raw === "1";
-      continue;
-    }
     if (flag === "--seeds") {
       const match = /^(\d+)-(\d+)$/.exec(raw ?? "");
       if (!match || Number(match[2]) < Number(match[1])) throw new Error("sim:run: --seeds needs a range like 1-20");
@@ -472,7 +464,8 @@ function main(): void {
         for (let i = 0; i < args.runs; i++) {
           const s = playBot(
             data, args.seed + i, args.duration, hero, args.idle, args.phase, gearPreset(data, hero, args.gear), world, difficulty,
-            args.companion,
+            // Petr 2026-12-05: "I tester bude mít vždy pomocníka jako singleplayer takže runy bez jsou zbytečně"
+            true,
           );
           summaries.push(s);
           console.log(formatSummary(s));
