@@ -51,8 +51,10 @@ export interface RunSummary {
   phaseXp: number[];
   /** Chests opened. */
   chests: number;
-  /** Gold gained in the run. */
+  /** Gold gained in the run (every player, crisis pay included). */
   gold: number;
+  /** Gold the players hold at the end (unspent). */
+  goldLeft?: number;
   /** Damage by source (meterOf: ability id, attack, item, thorns). */
   meter: Record<string, number>;
   /** One cast of the strongest signature spell at the start of each of `BURST_PHASES` (null: not reached). */
@@ -192,6 +194,7 @@ export function playBot(
     phaseXp,
     chests: run.chestsOpened,
     gold: run.stats.goldGained,
+    goldLeft: Math.round(run.players.reduce((a, p) => a + p.gold, 0)),
     burst,
     attack,
     sustain: {
@@ -229,7 +232,7 @@ export function formatSummary(s: RunSummary): string {
     .join(", ");
   return (
     `${s.hero} seed ${s.seed}: ${outcome} at ${m}:${sec}, kills ${s.kills}, spawned ${s.spawned}, level ${s.level}, ` +
-    `castle ${s.castleHpPercent}%, inside peak ${s.insidePeak}, gates open ${s.gatesOpen}, towers ${s.towers}, repairs ${s.repairs}, hero ${s.heroHp}/${s.heroMaxHp}, hero low ${s.minHeroHpPercent}%, chests ${s.chests}, gold ${s.gold}` +
+    `castle ${s.castleHpPercent}%, inside peak ${s.insidePeak}, gates open ${s.gatesOpen}, towers ${s.towers}, repairs ${s.repairs}, hero ${s.heroHp}/${s.heroMaxHp}, hero low ${s.minHeroHpPercent}%, chests ${s.chests}, gold earned ${s.gold}${s.goldLeft !== undefined ? `, left ${s.goldLeft}` : ""}` +
     (s.crises ? `, crises: ${s.crises}` : "") +
     (s.director ? `, director ${s.director}` : "") +
     (bosses ? `, bosses: ${bosses}` : "") +
@@ -300,7 +303,7 @@ export function formatHeroSummary(
     `final boss fight median ${fights.length > 0 ? `${median(fights)} s` : "-"}; ` +
     `enraged in ${summaries.filter((s) => s.enraged).length}; losses by minutes: ${lossWindows(summaries)}`;
   const wonChests = wonRuns.length > 0 ? (wonRuns.reduce((a, s) => a + s.chests, 0) / wonRuns.length).toFixed(1) : "-";
-  const gear = `  chests avg ${avg((s) => s.chests).toFixed(1)} (won runs ${wonChests}), gold avg ${Math.round(avg((s) => s.gold))}`;
+  const gear = `  chests avg ${avg((s) => s.chests).toFixed(1)} (won runs ${wonChests}), gold earned avg ${Math.round(avg((s) => s.gold))}, left avg ${Math.round(avg((s) => s.goldLeft ?? 0))}`;
   return `${head}\n${tail}\n${gear}\n${kitLine(summaries)}\n${burstLine(summaries, data)}\n${meterLine(summaries.map((s) => s.meter))}\n${sustainLine(summaries)}\n${factionLine(summaries)}\n${worldLine(summaries)}`;
 }
 

@@ -3,7 +3,8 @@
 Updated: 2026-12-05. Crisis rebuild (spec `docs/superpowers/specs/2026-12-03-crisis-rebuild-design.md`, roadmap
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`): steps 1-6 and the director are in `main` (PR #74, #75).
 This block (branch `claude/crisis-next-events`, **draft PR #77**, not merged): the forest fire and the lost knight
-crises, own looks for the golem / knight / fire, elite health bars, an autopilot that builds and fortifies.
+crises, own looks for the golem / knight / fire, elite health bars, an autopilot that builds, fortifies and plays the
+crises (the companion goes), tower and barricade upgrades to level 15.
 
 ## Current step
 Crises from the ideas file `docs/superpowers/specs/2026-12-03-crisis-ideas-events.md` (plans
@@ -13,22 +14,21 @@ first for each rule change; merge to `main` only at his word.
 
 ## Waiting on Petr (nothing below blocks the next actions)
 - Play PR #77 (STATUS, newest section: links and what to check); merge at his word.
-- Balance: the autopilot loses almost every run to the castle falling (DECISIONS, section "Forest fire, lost knight":
-  the table). Ask whether enemies / barricades should get easier, or the autopilot better first.
 - A local `data:build` rerun: `data/generated/rules.json` was written in the cloud.
 
 ## Next actions
-1. Autopilot crisis play (`sim/bot.ts`, tests in `sim/bot.test.ts`): beat out fire patches or fill the well
-   (`sim/crisis-fire.ts`: `fireX/fireY/fireOn`, `stoneX[0]`), free and escort the knight (`sim/crisis-knight.ts`:
-   `knightState`, `knightX/Y`), light the golem's runes (`sim/crisis-golem.ts`). The companion uses the same bot.
-2. Balance from the measurement: barricades fall in 30-60 s from phase 4 and the castle dies (`sim:run` lines
-   "walls", `--gear mid`). Propose numbers to Petr (`design/rules.yaml` `walls.barricade`, `build`), measure with the
-   skill `balance-check` (`npm run sim:run -- --hero all --seeds 1-5 --gear mid --quiet`, about 25 min).
-3. The autopilot ends runs with ~10 000 unspent gold: let it spend on tower upgrades without the chest reserve late.
+1. Petr plays PR #77; fix what he reports. `sim:run` now always brings the companion (no switch) and prints
+   `gold earned` and `left` (unspent gold at the end).
+2. Balance with the companion (`npm run sim:run -- --hero all --seeds 1-5 --gear mid --quiet`, about 15 min, skill
+   `balance-check`): heroes at 0-2 of 5 wins (Gravecaller, Lightbinder, Ashsinger, Stormseer, Skyweaver, Nightglaive,
+   Frostweaver, Arcfang: DECISIONS "Tower and barricade upgrades to level 15") are the next tuning targets; propose
+   numbers to Petr first.
+3. ARCHITECTURE.md: describe barricade levels, the golem, the fire, the knight, the autopilot's crisis part
+   (`sim/bot-crises.ts`) and the menu's showcase.
 4. Next crisis ideas when Petr asks (ideas file items 11, 26, 27).
 
 ## Read only these
-- `sim/bot.ts` (`buildSite`, the crisis branches near "caravan worth saving"), `sim/crisis-fire.ts`, `sim/crisis-knight.ts`.
+- `sim/bot.ts` (`buildSite`, `botUpgrade`), `sim/bot-crises.ts`, `tools/sim-run/run.ts` (`playBot`).
 - Search, do not read: `docs/DECISIONS.md` (newest first), `docs/STATUS.md`, `ARCHITECTURE.md`.
 
 ## Known problems

@@ -203,8 +203,8 @@ function buildSite(run: Run): number {
   let best = -1;
   let bestScore = Infinity;
   botFortify = false;
-  // upgrades keep the next chest's price only while it would buy a chest (2026-12-05: it ended runs on ~10 000 gold
-  // while the castle was too low for chests)
+  // upgrades keep the next chest's price only while it would buy a chest (2026-12-05: with the castle too low for
+  // chests it saved gold for nothing)
   const reserve = run.castle.hp >= run.castle.maxHp * CHEST_CASTLE_HP ? chestPrice(run) : 0;
   for (let s = 0; s < b.sites; s++) {
     const tower = s >= b.gates;

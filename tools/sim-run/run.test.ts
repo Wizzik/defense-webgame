@@ -20,7 +20,7 @@ describe("formatSummary", () => {
         factions: { rootedSeconds: 0, cloudDamage: 0, raised: 0 }, world: { islands: 0, waves: 0, bolts: 0, boltHits: 0 },
       }),
     ).toBe(
-      "stonehorn seed 1: lost (castle) at 2:14, kills 63, spawned 320, level 7, castle 0%, inside peak 0, gates open 0, towers 0, repairs 0, hero 812/1555, hero low 42%, chests 4, gold 321",
+      "stonehorn seed 1: lost (castle) at 2:14, kills 63, spawned 320, level 7, castle 0%, inside peak 0, gates open 0, towers 0, repairs 0, hero 812/1555, hero low 42%, chests 4, gold earned 321",
     );
   });
 
@@ -33,7 +33,7 @@ describe("formatSummary", () => {
         sustain: { hearts: 0, orbsBoots: 0, orbsBerserk: 0, orbsHeal: 0, healedLifesteal: 0, healedHearts: 0, healedOrb: 0 },
         factions: { rootedSeconds: 0, cloudDamage: 0, raised: 0 }, world: { islands: 0, waves: 0, bolts: 0, boltHits: 0 },
       }),
-    ).toBe("nightglaive seed 2: won at 3:00, kills 5, spawned 9, level 2, castle 62%, inside peak 0, gates open 0, towers 0, repairs 0, hero 1/2, hero low 0%, chests 4, gold 321");
+    ).toBe("nightglaive seed 2: won at 3:00, kills 5, spawned 9, level 2, castle 62%, inside peak 0, gates open 0, towers 0, repairs 0, hero 1/2, hero low 0%, chests 4, gold earned 321");
   });
 });
 
@@ -217,7 +217,7 @@ describe("chests in the summaries", () => {
       summary({ chests: 14, gold: 1100 }),
       summary({ result: "castle", chests: 3, gold: 400 }),
     ], false, "dread-regent");
-    expect(text).toContain("chests avg 9.0 (won runs 12.0), gold avg 800");
+    expect(text).toContain("chests avg 9.0 (won runs 12.0), gold earned avg 800");
   });
 
   it("a played run reports its chests and gold", () => {
