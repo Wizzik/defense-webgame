@@ -13,7 +13,7 @@ step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, tow
   well outside) and the lost knight (free him, escort him, he guards the gate); the golem as a walking pile of rocks,
   the knight gilded with a banner; elite health bars; the autopilot builds towers and fortifies gates. Unit and e2e
   tests. Digest `4ae0d17f`.
-- Balance (`--gear mid`, seeds 1-5, all heroes): see DECISIONS; the castle falls in almost every run (BALANCE_TABLE).
+- Balance (`--gear mid`, seeds 1-5, all heroes): wins 2 -> 8 of 115 (DECISIONS); the castle still falls in 99 of 108 losses.
 - Not done: the autopilot and the companion do not beat out fires, free the knight or light the golem's runes.
 - Petr checks (console `window.__game.debug.crisis("...")`):
   - Fire: https://wizzik.github.io/defense-webgame/?debug=1&phase=8 then `crisis("fire")`: the warning ring stands far
