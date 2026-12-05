@@ -27,3 +27,10 @@ export function meterLine(meters: readonly Record<string, number>[], top = 12): 
     .map(([name, damage]) => `${name} ${Math.round((damage / total) * 100)} %`);
   return `  meter ${parts.join(" | ")}`;
 }
+
+/** A player's damage of the run from every source. */
+export function totalDamage(player: PlayerState): number {
+  let total = 0;
+  for (let source = 0; source < METER_SOURCES; source++) total += Math.max(0, player.meter.damage[source]!);
+  return total;
+}
