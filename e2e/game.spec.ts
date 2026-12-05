@@ -608,11 +608,11 @@ test("building: 2 builds a Lightning Tower at the north-east spot, the HUD shows
   // 6 s of building for one hero at the game's pace
   await page.waitForFunction(() => window.__game?.build.towers[0] === 2, undefined, { timeout: 30_000 });
   // crisis step 8: the built tower offers its upgrades; 3 buys the special (+3 chain jumps)
-  await expect(page.locator("#hud-build")).toContainText("Lightning Tower upgrade 1 of 5 for 250 gold");
+  await expect(page.locator("#hud-build")).toContainText("Lightning Tower upgrade 1 of 15 for 250 gold");
   await expect(page.locator("#hud-build")).toContainText("3 +3 chain jumps");
   await page.keyboard.press("Digit3");
   await page.waitForFunction(() => window.__game?.build.upgrades[0]?.[2] === 1, undefined, { timeout: 30_000 });
-  await expect(page.locator("#hud-build")).toContainText("upgrade 2 of 5 for 350 gold");
+  await expect(page.locator("#hud-build")).toContainText("upgrade 2 of 15 for 350 gold");
   await expect(page.locator("#hud-build")).toContainText("3 +3 chain jumps 1");
 });
 
