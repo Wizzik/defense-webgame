@@ -442,6 +442,9 @@
     "forMelee": "serpent-shaman",
     "forRanged": "stonehorn",
     "damage": 0.6,
+    "damageOf": {
+      "serpent-shaman": 0.45
+    },
     "orders": {
       "defendSeconds": 45,
       "assistSeconds": 30,

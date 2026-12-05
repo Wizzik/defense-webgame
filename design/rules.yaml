@@ -176,6 +176,9 @@ companion:
   forMelee: serpent-shaman
   forRanged: stonehorn
   damage: 0.6
+  # Petr 2026-12-05 ("Udělej dle doporučení"): Serpent Shaman as companion dealt 40-50 % of a melee party's damage,
+  # Stonehorn 16-29 % of a ranged one's: a share per companion hero; missing ones deal `damage`
+  damageOf: { serpent-shaman: 0.45 }
   orders: { defendSeconds: 45, assistSeconds: 30, retreatSeconds: 15, repairSeconds: 30, holdRadius: 250, fightRadius: 500 }
 hero: { collision: 32, baseRegen: 0.25, regenPerStr: 0.05, spellPowerPerInt: 0.005,   # spec 2026-11-19 4.2: was 0.01
         cooldownSpeedPerInt: 0.01,

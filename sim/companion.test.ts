@@ -61,7 +61,7 @@ describe("solo companion (2026-12-05)", () => {
     for (const id of [rule.forMelee, rule.forRanged]) expect(data.heroes.some((h) => h.id === id)).toBe(true);
   });
 
-  it("its hits deal rules.companion.damage of a human's", () => {
+  it("its hits deal its hero's rules.companion.damageOf (else damage) of a human's", () => {
     const run = duo();
     const type = run.data.enemies.findIndex((e) => e.id === "shieldbearer");
     const a = run.enemies.spawn(type, Role.Sieger, 2000, 0, 1e6, 1, 0);
@@ -71,7 +71,8 @@ describe("solo companion (2026-12-05)", () => {
     run.current = 1;
     damageEnemy(run, b, 100, 1, 0);
     run.current = 0;
-    expect((1e6 - run.enemies.hp[b]!) / (1e6 - run.enemies.hp[a]!)).toBeCloseTo(run.data.rules.companion!.damage, 9);
+    expect((1e6 - run.enemies.hp[b]!) / (1e6 - run.enemies.hp[a]!)).toBeCloseTo(
+      run.data.rules.companion!.damageOf?.["serpent-shaman"] ?? run.data.rules.companion!.damage, 9);
   });
 
   it("a human's Defend ping sends it to the point; Retreat brings it back; Danger and its own pings give no order", () => {

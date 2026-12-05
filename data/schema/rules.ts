@@ -318,11 +318,11 @@ export const RulesSchema = z.object({
   }).strict().optional(),
   /**
    * The solo AI companion (plan 2026-12-05-solo-companion.md): `forMelee` plays with a melee hero, `forRanged` with a
-   * ranged one; its hits deal `damage` of their damage; a human's ping orders it for `orders.*Seconds`: Defend and
+   * ranged one; its hits deal `damage` of their damage, or `damageOf[its hero id]` when listed; a human's ping orders it for `orders.*Seconds`: Defend and
    * Assist / On my way hold the point within `holdRadius` and fight within `fightRadius` of it. Missing: no companion.
    */
   companion: z.object({
-    forMelee: Slug, forRanged: Slug, damage: positive,
+    forMelee: Slug, forRanged: Slug, damage: positive, damageOf: z.record(Slug, positive).optional(),
     orders: z.object({
       defendSeconds: positive, assistSeconds: positive, retreatSeconds: positive, repairSeconds: positive,
       holdRadius: positive, fightRadius: positive,

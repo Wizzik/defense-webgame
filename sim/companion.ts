@@ -35,8 +35,10 @@ export function giveOrder(run: Run, kind: number, x: number, y: number): void {
   }
 }
 
-/** A companion's hits deal this share (the current player's); 1 for a human. */
+/** A companion's hits deal this share (the current player's): `damageOf` of its hero, else `damage`; 1 for a human. */
 export function companionDamage(run: Run): number {
   const player = run.players[run.current]!;
-  return player.companion ? run.data.rules.companion?.damage ?? 1 : 1;
+  const rule = run.data.rules.companion;
+  if (!player.companion || rule === undefined) return 1;
+  return rule.damageOf?.[run.data.heroes[player.heroIndex]!.id] ?? rule.damage;
 }
