@@ -51,6 +51,8 @@ export {
 export { CHOICE_SECONDS, CHOICE_TICKS } from "./coop-choice";
 export { barricadeMaxHp } from "./walls";
 export { golemCracked, golemTaken, runesLit } from "./crisis-golem";
+export { FIRE_PATCHES, firesBurning } from "./crisis-fire";
+export { KnightState } from "./crisis-knight";
 export { reviveShare, updateRevive } from "./revive";
 export { isChoosing, PlayerState } from "./player";
 export { enemyTarget, nearestPlayer, TARGET_SWITCH_MARGIN } from "./targets";

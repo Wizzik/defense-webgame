@@ -4,7 +4,7 @@ import type { Run } from "./run";
 import { packHalf, scatterMember, timeScale } from "./spawner";
 
 /** The kinds of a crisis (`rules.crises`); a choice is a ram and a caravan at once. */
-export const CrisisKind = { None: 0, Caravan: 1, Ram: 2, Choice: 3, Saboteurs: 4, Portal: 5, Ritual: 6, Obelisk: 7, Refugees: 8, Nest: 9, Thieves: 10, Golem: 11 } as const;
+export const CrisisKind = { None: 0, Caravan: 1, Ram: 2, Choice: 3, Saboteurs: 4, Portal: 5, Ritual: 6, Obelisk: 7, Refugees: 8, Nest: 9, Thieves: 10, Golem: 11, Fire: 12, Captive: 13 } as const;
 
 /** Pays `gold` to every player (a crisis done). */
 export function payAll(run: Run, gold: number): void {

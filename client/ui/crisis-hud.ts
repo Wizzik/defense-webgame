@@ -1,5 +1,5 @@
 import {
-  CrisisKind, EventKind, golemCracked, obeliskSecondsLeft, runesLit, refugeesSaved, refugeesWalking, ritualSecondsLeft, type Run, saboteursLeft,
+  CrisisKind, EventKind, firesBurning, golemCracked, KnightState, obeliskSecondsLeft, runesLit, refugeesSaved, refugeesWalking, ritualSecondsLeft, type Run, saboteursLeft,
   stonesLit, thievesLeft, TICKS_PER_SECOND,
 } from "../../sim";
 import type { Drop } from "../../meta";
@@ -15,7 +15,7 @@ const DONE_NAMES: Record<number, string> = {
   [CrisisKind.Ram]: "ram", [CrisisKind.Caravan]: "caravan", [CrisisKind.Saboteurs]: "saboteurs",
   [CrisisKind.Portal]: "portal", [CrisisKind.Ritual]: "ritual", [CrisisKind.Obelisk]: "obelisk",
   [CrisisKind.Refugees]: "refugees", [CrisisKind.Nest]: "nest", [CrisisKind.Thieves]: "thieves",
-  [CrisisKind.Golem]: "golem",
+  [CrisisKind.Golem]: "golem", [CrisisKind.Fire]: "fire", [CrisisKind.Captive]: "knight",
 };
 
 function share(hp: number, max: number): number {
@@ -87,6 +87,10 @@ export class CrisisHud {
                         ? t(lang, "crisis.warn.thieves", { gate: this.gateName(lang, ramGate) })
                         : a === CrisisKind.Golem
                           ? t(lang, "crisis.warn.golem", { gate: this.gateName(lang, ramGate) })
+                          : a === CrisisKind.Fire
+                            ? t(lang, "crisis.warn.fire", { gate: this.gateName(lang, ramGate) })
+                            : a === CrisisKind.Captive
+                              ? t(lang, "crisis.warn.knight", { gate: this.gateName(lang, ramGate) })
                 : t(lang, "crisis.warn.caravan", { gate: this.gateName(lang, caravanGate) });
       announcer.push(text, ticks, "crisis");
       return true;
@@ -130,6 +134,20 @@ export class CrisisHud {
       const v = events.value[i]!;
       const key = v < 0 ? "crisis.step.golemHealed" : v >= events.v[i]! ? "crisis.step.golemCracked" : "crisis.step.golemRune";
       announcer.push(t(lang, key, { n: events.u[i]!, all: events.v[i]! }), NEWS_TICKS, "crisis");
+      return true;
+    }
+    if (kind === EventKind.CrisisStep && events.a[i] === CrisisKind.Fire) {
+      // a patch beaten out (value its index) or the well's water (value -1)
+      const key = events.value[i]! < 0 ? "crisis.step.fireWell" : "crisis.step.fire";
+      announcer.push(t(lang, key, { n: events.u[i]!, all: events.v[i]! }), NEWS_TICKS, "crisis");
+      return true;
+    }
+    if (kind === EventKind.CrisisBlast && events.a[i] === CrisisKind.Fire) {
+      announcer.push(t(lang, "crisis.blast.fire", { gate: this.gateName(lang, events.u[i]!), gold: events.v[i]! }), NEWS_TICKS, "");
+      return true;
+    }
+    if (kind === EventKind.CrisisStep && events.a[i] === CrisisKind.Captive) {
+      announcer.push(t(lang, "crisis.step.knight", { gate: this.gateName(lang, events.u[i]!) }), NEWS_TICKS, "crisis");
       return true;
     }
     if (kind === EventKind.CrisisStep) {
@@ -199,6 +217,22 @@ export class CrisisHud {
       text = join(text, golemCracked(run)
         ? t(lang, "crisis.status.golemCracked", { gate, hp, seconds: Math.ceil((c.crackUntil - run.tick) / TICKS_PER_SECOND) })
         : t(lang, "crisis.status.golem", { gate, hp, n: runesLit(run), all: c.stoneCount }));
+    }
+    if (c.fireActive === 1) {
+      text = join(text, t(lang, "crisis.status.fire", {
+        gate: this.gateName(lang, c.fireGate), n: firesBurning(run), well: Math.floor(c.stoneFill[0]! * 100),
+      }));
+    }
+    if (c.knightState === KnightState.Chained) {
+      const limit = (run.data.rules.crises?.knight?.limitSeconds ?? 0) * TICKS_PER_SECOND;
+      text = join(text, t(lang, "crisis.status.knightChained", {
+        gate: this.gateName(lang, c.knightGate), seconds: Math.max(0, Math.ceil((c.knightStart + limit - run.tick) / TICKS_PER_SECOND)),
+      }));
+    } else if (c.knightState === KnightState.Walking) {
+      text = join(text, t(lang, "crisis.status.knight", {
+        gate: this.gateName(lang, c.knightGate), hp: share(c.knightHp, c.knightMaxHp),
+        escort: t(lang, c.knightEscorted === 1 ? "crisis.status.knightEscorted" : "crisis.status.knightAlone"),
+      }));
     }
     if (c.thieves.active === 1) text = join(text, t(lang, "crisis.status.thieves", { n: thievesLeft(run) }));
     if (run.tick < c.blessUntil) {

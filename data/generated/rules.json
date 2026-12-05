@@ -200,6 +200,16 @@
         "kind": "golem",
         "weight": 1,
         "fromSeconds": 420
+      },
+      {
+        "kind": "fire",
+        "weight": 1,
+        "fromSeconds": 360
+      },
+      {
+        "kind": "knight",
+        "weight": 1,
+        "fromSeconds": 420
       }
     ],
     "ram": {
@@ -294,6 +304,42 @@
       "runeSeconds": 3,
       "crackSeconds": 12,
       "gold": 250
+    },
+    "fire": {
+      "patches": 5,
+      "radius": 110,
+      "spacing": 180,
+      "distance": 2700,
+      "speed": 22,
+      "pack": 6,
+      "burnShare": 0.04,
+      "douseSeconds": 2,
+      "wellDistance": 1100,
+      "wellRange": 120,
+      "wellSeconds": 8,
+      "barricadeShare": 0.2,
+      "goldLoss": 40,
+      "gold": 120
+    },
+    "knight": {
+      "distance": 2500,
+      "captors": 6,
+      "freeRange": 200,
+      "limitSeconds": 90,
+      "speed": 70,
+      "escortRange": 400,
+      "hp": 3000,
+      "everySeconds": 1.2,
+      "range": 180,
+      "share": 0.12,
+      "bossShare": 0.01,
+      "arriveRange": 200,
+      "gold": 120,
+      "guard": {
+        "everySeconds": 1.5,
+        "range": 280,
+        "share": 0.1
+      }
     },
     "thieves": {
       "count": 4,

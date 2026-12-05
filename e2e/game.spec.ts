@@ -493,6 +493,47 @@ test("the golem is announced, wakes at its gate with two runes and the HUD shows
   await expect(page.locator("#hud-crisis")).toContainText("stone skin");
 });
 
+test("the forest fire creeps on a gate with its well, and the HUD counts the patches", async ({ page }) => {
+  await page.goto("/?seed=1&lang=en&debug=1&hero=stonehorn&phase=4");
+  await startRun(page);
+  await waitForScreen(page, "playing");
+  await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
+  await page.evaluate(() => window.__game!.debug!.crisis("fire"));
+  await expect(page.locator("#announce")).toContainText("A forest fire creeps", { timeout: 30_000 });
+  const deadline = Date.now() + 120_000;
+  while (Date.now() < deadline) {
+    const { crisis, screen } = await page.evaluate(() => ({ crisis: window.__game!.crisis, screen: window.__game!.screen }));
+    if (crisis.fireGate >= 0) break;
+    if (screen === "levelUp") await pickCard(page);
+    await page.waitForTimeout(200);
+  }
+  const crisis = await page.evaluate(() => window.__game!.crisis);
+  expect(crisis.fireGate).toBeGreaterThanOrEqual(0);
+  expect(crisis.fires).toBe(5);
+  expect(crisis.stones).toEqual([0]);
+  await expect(page.locator("#hud-crisis")).toContainText("Fire at the");
+});
+
+test("the lost knight is announced in chains at his gate and the HUD counts down his time", async ({ page }) => {
+  await page.goto("/?seed=1&lang=en&debug=1&hero=stonehorn&phase=4");
+  await startRun(page);
+  await waitForScreen(page, "playing");
+  await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
+  await page.evaluate(() => window.__game!.debug!.crisis("knight"));
+  await expect(page.locator("#announce")).toContainText("A knight is held captive", { timeout: 30_000 });
+  const deadline = Date.now() + 120_000;
+  while (Date.now() < deadline) {
+    const { crisis, screen } = await page.evaluate(() => ({ crisis: window.__game!.crisis, screen: window.__game!.screen }));
+    if (crisis.knightGate >= 0) break;
+    if (screen === "levelUp") await pickCard(page);
+    await page.waitForTimeout(200);
+  }
+  const crisis = await page.evaluate(() => window.__game!.crisis);
+  expect(crisis.knightGate).toBeGreaterThanOrEqual(0);
+  expect(crisis.knight).toBe(1);
+  await expect(page.locator("#hud-crisis")).toContainText("knight is in chains");
+});
+
 test("a crisis: a choice is announced, the ram and the caravan come, an escort shows in the HUD, the ping wheel pings", async ({ page }) => {
   await page.goto("/?seed=1&lang=en&debug=1&hero=stonehorn&phase=4");
   await startRun(page);

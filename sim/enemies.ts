@@ -4,7 +4,7 @@ export const Action = { Move: 0, Attack: 1, Stunned: 2 } as const;
  * A crisis's part for an enemy (sim/crises.ts): none, the ram, a raider of the caravan, a saboteur, the portal's
  * keeper, the ritualist (crisis step 7), a pursuer of refugees, a thief (step 7c).
  */
-export const CrisisRole = { None: 0, Ram: 1, Raider: 2, Saboteur: 3, Keeper: 4, Ritualist: 5, Pursuer: 6, Thief: 7, Golem: 8 } as const;
+export const CrisisRole = { None: 0, Ram: 1, Raider: 2, Saboteur: 3, Keeper: 4, Ritualist: 5, Pursuer: 6, Thief: 7, Golem: 8, Captor: 9 } as const;
 
 /** Enemies in typed arrays of fixed capacity; a slot is stable while the enemy lives. */
 export class EnemyStore {

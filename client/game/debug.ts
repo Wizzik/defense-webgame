@@ -6,7 +6,7 @@ import { groundSpeedScale,
   type ChestOffer, chestPrice, debugDropHeart, debugGrantGold, debugGrantXp, debugSetAbilityLevel, debugSpawnEach, debugSpawnOrb,
   debugWear, killEnemy, recomputeGear, Rng, rollItem, wearRolled, learnAbility, OrbKind, debugHazard, hazardPending,
   type Run,
-  EMPTY_ITEM, itemStatAt, MAX_ROWS, ROLLED_ITEM, SLOT_IDS, type SlotId, slotTypeOf, TICKS_PER_SECOND, CrisisKind, saboteursLeft, thievesLeft, golemCracked,
+  EMPTY_ITEM, itemStatAt, MAX_ROWS, ROLLED_ITEM, SLOT_IDS, type SlotId, slotTypeOf, TICKS_PER_SECOND, CrisisKind, saboteursLeft, thievesLeft, golemCracked, firesBurning,
 } from "../../sim";
 import { enemyName } from "../ui/boss-name";
 import { latestBoss, runPhase } from "./boss";
@@ -26,11 +26,12 @@ let shownOffer: ChestOffer | null = null;
 
 /** Read by the e2e tests; refreshed every frame. */
 /** Crisis names for `debug.crisis` (crisis steps 5 and 7). */
-type CrisisName = "caravan" | "ram" | "choice" | "saboteurs" | "portal" | "ritual" | "obelisk" | "refugees" | "nest" | "thieves" | "golem";
+type CrisisName = "caravan" | "ram" | "choice" | "saboteurs" | "portal" | "ritual" | "obelisk" | "refugees" | "nest" | "thieves" | "golem" | "fire" | "knight";
 const CRISIS_KINDS: Record<CrisisName, number> = {
   caravan: CrisisKind.Caravan, ram: CrisisKind.Ram, choice: CrisisKind.Choice,
   saboteurs: CrisisKind.Saboteurs, portal: CrisisKind.Portal, ritual: CrisisKind.Ritual, obelisk: CrisisKind.Obelisk,
   refugees: CrisisKind.Refugees, nest: CrisisKind.Nest, thieves: CrisisKind.Thieves, golem: CrisisKind.Golem,
+  fire: CrisisKind.Fire, knight: CrisisKind.Captive,
 };
 
 export interface GameSnapshot {
@@ -63,6 +64,9 @@ export interface GameSnapshot {
     refugeeGate: number; nestGate: number; thieves: number;
     /** The golem's gate (-1 none) and whether its skin is cracked (Petr 2026-12-05); its runes are in `stones`. */
     golemGate: number; golemCracked: boolean;
+    /** The forest fire's gate (-1 none) and patches burning; the knight's KnightState (0 none, 1 chained, 2 walking,
+     *  3 guard) and gate (Petr 2026-12-05). The fire's well is `stones[0]`. */
+    fireGate: number; fires: number; knight: number; knightGate: number;
   };
   enemies: number;
   /** How many different enemy types are alive. */
@@ -235,6 +239,7 @@ export function publishSnapshot(backend: Backend, gpu: GpuInfo): GameSnapshot {
       ramGate: -1, caravanGate: -1, caravanHp: 0, escorted: false, saved: 0, killed: 0, saboteurs: 0, portalGate: -1,
       ritualGate: -1, done: 0, stones: [], blessed: false,
       refugeeGate: -1, nestGate: -1, thieves: 0, golemGate: -1, golemCracked: false,
+      fireGate: -1, fires: 0, knight: 0, knightGate: -1,
     }, enemies: 0, enemyTypes: 0,
     hero: "", heroX: 0, heroY: 0, abilityLevels: [], abilityCooldowns: [], abilityIds: [], ultimateAuto: true, allies: 0,
     projectiles: 0, packArrows: 0, charging: 0, phase: 1, boss: null, slams: 0,
@@ -453,12 +458,13 @@ export function updateSnapshot(snapshot: GameSnapshot, run: Run | null, menuOpen
     ramGate: c.ramSlot >= 0 ? c.ramGate : -1, caravanGate: c.caravanActive === 1 ? c.caravanGate : -1,
     caravanHp: Math.round(c.caravanHp), escorted: c.caravanEscorted === 1, saved: c.caravansSaved, killed: c.ramsKilled,
     saboteurs: c.sabActive === 1 ? saboteursLeft(run) : 0, portalGate: c.portalGate, ritualGate: c.ritualGate,
-    stones: c.obeliskActive === 1 || c.golemSlot >= 0 ? Array.from(c.stoneLit.subarray(0, c.stoneCount)) : [],
+    stones: c.obeliskActive === 1 || c.golemSlot >= 0 || c.fireActive === 1 ? Array.from(c.stoneLit.subarray(0, c.stoneCount)) : [],
     blessed: run.tick < c.blessUntil,
     refugeeGate: c.refActive === 1 ? c.refGate : -1, nestGate: c.nestGate, thieves: c.thieves.active === 1 ? thievesLeft(run) : 0,
     done: c.ramsKilled + c.caravansSaved + c.saboteursStopped + c.portalsClosed + c.ritualsStopped + c.obelisksDone +
-      c.refugeesDone + c.nestsDone + c.thievesDone + c.golemsKilled,
+      c.refugeesDone + c.nestsDone + c.thievesDone + c.golemsKilled + c.firesDone + c.knightsSaved,
     golemGate: c.golemGate, golemCracked: golemCracked(run),
+    fireGate: c.fireActive === 1 ? c.fireGate : -1, fires: firesBurning(run), knight: c.knightState, knightGate: c.knightGate,
   };
   snapshot.enemies = run.enemies.aliveCount;
   snapshot.enemyTypes = countTypes(run);

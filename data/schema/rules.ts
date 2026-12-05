@@ -9,7 +9,7 @@ function slotCount(types: readonly SlotType[]): number {
 }
 
 /** The kinds of a crisis (sim/crises.ts CrisisKind). */
-const crisisKind = z.enum(["ram", "caravan", "choice", "saboteurs", "portal", "ritual", "obelisk", "refugees", "nest", "thieves", "golem"]);
+const crisisKind = z.enum(["ram", "caravan", "choice", "saboteurs", "portal", "ritual", "obelisk", "refugees", "nest", "thieves", "golem", "fire", "knight"]);
 
 export const PointSchema = z.object({ x: z.number(), y: z.number() }).strict();
 export type Point = z.infer<typeof PointSchema>;
@@ -205,6 +205,33 @@ export const RulesSchema = z.object({
       hpScale: positive, speedScale: positive, barricadeHit: positive, armoredTaken: positive, crackedTaken: positive,
       runeDistance: positive, runeSide: positive, runeRange: positive, runeSeconds: positive, crackSeconds: positive,
       gold: nonNegative,
+    }).strict().optional(),
+    /**
+     * The forest fire (Petr 2026-12-05; backlog item 10; sim/crisis-fire.ts): `patches` fire patches of `radius`,
+     * `spacing` apart across the way, start `distance` from the castle on a gate's axis and creep to its wall at
+     * `speed`, with a `pack` of the phase's heavies. A hero inside a patch burns (`burnShare` of his max hp a second)
+     * and beats it out in `douseSeconds`; the well `wellDistance` from the castle, filled in `wellSeconds` by a hero
+     * within `wellRange`, puts out every patch. A patch at the wall burns `barricadeShare` of the barricade's max hp and
+     * `goldLoss` of every player's gold. None reached the wall: `gold` to every player (and the crisis's item).
+     */
+    fire: z.object({
+      patches: z.number().int().min(1).max(8), radius: positive, spacing: positive, distance: positive, speed: positive,
+      pack: z.number().int().min(0), burnShare: nonNegative, douseSeconds: positive, wellDistance: positive,
+      wellRange: positive, wellSeconds: positive, barricadeShare: nonNegative, goldLoss: nonNegative, gold: nonNegative,
+    }).strict().optional(),
+    /**
+     * The lost knight (Petr 2026-12-05; backlog item 25; sim/crisis-knight.ts): in chains `distance` from the castle on
+     * a gate's axis among `captors` heavies; a hero within `freeRange` frees him, else he dies after `limitSeconds`.
+     * Free, he walks at `speed` to his gate while a hero is within `escortRange`, with `hp` x the enemies' damage scale;
+     * every `everySeconds` the nearest enemy within `range` loses `share` of its max hp (a boss `bossShare`). Within
+     * `arriveRange` of the gate: `gold` to every player (and the crisis's item), and he guards the gate for the rest of
+     * the run (`guard`: the same strike, unhurt).
+     */
+    knight: z.object({
+      distance: positive, captors: z.number().int().min(0), freeRange: positive, limitSeconds: positive, speed: positive,
+      escortRange: positive, hp: positive, everySeconds: positive, range: positive, share: positive, bossShare: positive,
+      arriveRange: positive, gold: nonNegative,
+      guard: z.object({ everySeconds: positive, range: positive, share: positive }).strict(),
     }).strict().optional(),
     /** Crisis step 7b (sim/crisis-obelisk.ts): rune stones at `distance` on the gates' axes, each filled in `seconds`
      *  by a hero within `range`, calling `guards` heavies when lit; all lit within `limitSeconds`: `gold` to every

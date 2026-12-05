@@ -3,6 +3,8 @@ import { CrisisKind, gateDir, gateDirX as dirXOf, gateDirY as dirYOf, payAll } f
 import { startPortal, updatePortal } from "./crisis-portal";
 import { startRitual, updateRitual } from "./crisis-ritual";
 import { startGolem, updateGolem } from "./crisis-golem";
+import { FIRE_PATCHES, startFire, updateFire } from "./crisis-fire";
+import { knightBusy, KnightState, startKnight, updateKnight } from "./crisis-knight";
 import { OBELISK_STONES, startObelisk, updateObelisk } from "./crisis-obelisk";
 import { REFUGEE_SLOTS, startRefugees, updateRefugees } from "./crisis-refugees";
 import { nestBusy, startNest, updateNest } from "./crisis-nest";
@@ -21,6 +23,7 @@ const KIND_IDS = {
   caravan: CrisisKind.Caravan, ram: CrisisKind.Ram, choice: CrisisKind.Choice,
   saboteurs: CrisisKind.Saboteurs, portal: CrisisKind.Portal, ritual: CrisisKind.Ritual, obelisk: CrisisKind.Obelisk,
   refugees: CrisisKind.Refugees, nest: CrisisKind.Nest, thieves: CrisisKind.Thieves, golem: CrisisKind.Golem,
+  fire: CrisisKind.Fire, knight: CrisisKind.Captive,
 } as const;
 
 /** Gate indices of world 1 (map.castleWall.gates): north, east, west. A choice brings its two at east and west. */
@@ -120,7 +123,6 @@ export class CrisisState {
   readonly refState = new Uint8Array(REFUGEE_SLOTS);
   workers = 0;
 
-  /** The nest (crisis step 7c): its mother's slot (-1 none), spawn tick, gate, place, broods and next brood's tick. */
   /** The golem (Petr 2026-12-05): its slot (-1 none), spawn tick, gate, place and the tick its crack closes (-1 none). */
   golemSlot = -1;
   golemSpawn = -1;
@@ -129,6 +131,33 @@ export class CrisisState {
   golemY = 0;
   crackUntil = -1;
   golemsKilled = 0;
+  /** The forest fire (Petr 2026-12-05): 1 while a patch burns; its gate, the patches (place, fill 0..1 of beating it
+   *  out, burning) and how many reached the wall. Its well is the obelisk's stone 0. */
+  fireActive = 0;
+  fireGate = -1;
+  fireCount = 0;
+  readonly fireX = new Float64Array(FIRE_PATCHES);
+  readonly fireY = new Float64Array(FIRE_PATCHES);
+  readonly fireFill = new Float64Array(FIRE_PATCHES);
+  readonly fireOn = new Uint8Array(FIRE_PATCHES);
+  fireReached = 0;
+  firesDone = 0;
+  firesFailed = 0;
+  /** The lost knight (Petr 2026-12-05): his KnightState, gate, place, hp, start, next strike's tick, 1 while escorted;
+   *  as a guard he stays for the rest of the run. */
+  knightState: number = KnightState.None;
+  knightGate = -1;
+  knightX = 0;
+  knightY = 0;
+  knightHp = 0;
+  knightMaxHp = 1;
+  knightStart = 0;
+  knightNext = 0;
+  knightEscorted = 0;
+  knightStrikes = 0;
+  knightsSaved = 0;
+  knightsLost = 0;
+  /** The nest (crisis step 7c): its mother's slot (-1 none), spawn tick, gate, place, broods and next brood's tick. */
   nestSlot = -1;
   nestSpawn = -1;
   nestGate = -1;
@@ -177,7 +206,8 @@ export class CrisisState {
 export function crisisBusy(run: Run): boolean {
   const c = run.crises;
   return c.pendingKind !== 0 || c.ramSlot >= 0 || c.caravanActive === 1 || c.sabActive === 1 || c.portalSlot >= 0 ||
-    c.ritualSlot >= 0 || c.obeliskActive === 1 || c.refActive === 1 || nestBusy(run) || c.thieves.active === 1 || c.golemSlot >= 0;
+    c.ritualSlot >= 0 || c.obeliskActive === 1 || c.refActive === 1 || nestBusy(run) || c.thieves.active === 1 || c.golemSlot >= 0 ||
+    c.fireActive === 1 || knightBusy(run);
 }
 
 /**
@@ -245,6 +275,8 @@ function startCrisis(run: Run, kind: number, a: number, b: number): void {
   else if (kind === CrisisKind.Nest) startNest(run, a);
   else if (kind === CrisisKind.Thieves) startThieves(run, a);
   else if (kind === CrisisKind.Golem) startGolem(run, a);
+  else if (kind === CrisisKind.Fire) startFire(run, a);
+  else if (kind === CrisisKind.Captive) startKnight(run, a);
   else {
     if (a >= 0 && c.ramSlot < 0) spawnRam(run, a);
     if (b >= 0 && c.caravanActive === 0) startCaravan(run, b);
@@ -262,6 +294,8 @@ function followCrises(run: Run): void {
   updateNest(run);
   updateThieves(run);
   updateGolem(run);
+  updateFire(run);
+  updateKnight(run);
 }
 
 /**
@@ -318,11 +352,13 @@ function pickKind(run: Run): number {
   return CrisisKind.None;
 }
 
-/** May pool row `k` come now: its time came, not the last kind again, not a second nest while one stands? */
+/** May pool row `k` come now: its time came, not the last kind again, not a second nest while one stands, no knight
+ *  once one guards a gate? */
 function allowed(run: Run, k: number): boolean {
   const c = run.crises;
   const kind = c.poolKinds[k]!;
-  return run.tick >= c.poolFrom[k]! && kind !== c.lastKind && !(kind === CrisisKind.Nest && c.nestSlot >= 0);
+  return run.tick >= c.poolFrom[k]! && kind !== c.lastKind && !(kind === CrisisKind.Nest && c.nestSlot >= 0) &&
+    !(kind === CrisisKind.Captive && c.knightState !== KnightState.None);
 }
 
 function drawGates(run: Run, kind: number): void {
@@ -334,7 +370,8 @@ function drawGates(run: Run, kind: number): void {
     c.warnedCaravanGate = ramEast ? WEST : EAST;
   } else if (
     kind === CrisisKind.Ram || kind === CrisisKind.Portal || kind === CrisisKind.Ritual || kind === CrisisKind.Refugees ||
-    kind === CrisisKind.Nest || kind === CrisisKind.Thieves || kind === CrisisKind.Golem
+    kind === CrisisKind.Nest || kind === CrisisKind.Thieves || kind === CrisisKind.Golem ||
+    kind === CrisisKind.Fire || kind === CrisisKind.Captive
   ) {
     c.warnedRamGate = run.rng.int(gates);
   } else if (kind === CrisisKind.Saboteurs) {

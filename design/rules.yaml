@@ -99,6 +99,8 @@ crises:
     - { kind: thieves, weight: 1, fromSeconds: 360 }
     - { kind: nest, weight: 1, fromSeconds: 540 }
     - { kind: golem, weight: 1, fromSeconds: 420 }
+    - { kind: fire, weight: 1, fromSeconds: 360 }
+    - { kind: knight, weight: 1, fromSeconds: 420 }
   ram: { hpScale: 6, speedScale: 0.6, hit: 1500, everySeconds: 2.5, escorts: 4, gold: 150 }
   caravan:
     hp: 4000
@@ -127,6 +129,11 @@ crises:
   # two runes 1300 from the castle, 600 to either side of its gate's axis, 3 s each for a hero within 150; both lit
   # crack it for 12 s (takes x1.5), then the runes go dark and can be lit again. Killed: 250 gold to every player.
   golem: { hpScale: 10, speedScale: 0.45, barricadeHit: 4, armoredTaken: 0.2, crackedTaken: 1.5, runeDistance: 1300, runeSide: 600, runeRange: 150, runeSeconds: 3, crackSeconds: 12, gold: 250 }
+  # the forest fire and the lost knight (Petr 2026-12-05; plans 2026-12-05-crisis-fire.md, -knight.md; Claude's [tune])
+  fire: { patches: 5, radius: 110, spacing: 180, distance: 2700, speed: 22, pack: 6, burnShare: 0.04, douseSeconds: 2, wellDistance: 1100, wellRange: 120, wellSeconds: 8, barricadeShare: 0.2, goldLoss: 40, gold: 120 }
+  knight:
+    { distance: 2500, captors: 6, freeRange: 200, limitSeconds: 90, speed: 70, escortRange: 400, hp: 3000, everySeconds: 1.2,
+      range: 180, share: 0.12, bossShare: 0.01, arriveRange: 200, gold: 120, guard: { everySeconds: 1.5, range: 280, share: 0.1 } }
   thieves: { count: 4, share: 0.25, most: 250, from: 1700, escape: 2900, hpScale: 3, speedScale: 0.35, bonus: 1.2 }
   obelisk: { distance: 1900, range: 120, seconds: 5, limitSeconds: 75, guards: 4, gold: 100, blessSeconds: 90, damage: 1.25, barricadeTaken: 0.5 }
 # director (crisis step 6, sim/director.ts; plan 2026-12-04-crisis-step-6-director.md; numbers of the batch 4 plan,
