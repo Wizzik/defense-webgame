@@ -13,7 +13,7 @@ step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, tow
   10 (DECISIONS "Melee damage cut 30 %"). Generated json edited in the cloud: rerun `data:build` locally.
 - Petr checks: https://wizzik.github.io/defense-webgame/?debug=1&companion=1&hero=redcleaver (a melee hero feels the
   hits more), `...&hero=serpent-shaman&phase=10` (the ultimate's shield ends sooner), `...&hero=mirrorblade&phase=10`.
-- Ironroar power 0.24 (was 0.16; 4 of 10). Open: Mirrorblade and Serpent Shaman 10 of 10.
+- Ironroar power 0.24 (was 0.16): 4 -> 8 of 10. Open: Mirrorblade and Serpent Shaman 10 of 10.
 
 ## Hero balance with the companion (branch `claude/balance-weak-heroes`, PR #79 merged at Petr's word, 2026-12-05)
 - Done: Serpent Shaman as companion deals 0.45 (`rules.companion.damageOf`), six weak heroes stronger, the ten-of-ten heroes and Serpent Shaman weaker, Mirrorblade's ultimate x0.7,

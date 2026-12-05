@@ -26,8 +26,8 @@ first for each rule change; merge to `main` only at his word.
 1. Petr plays what PR #79 brought (STATUS "Hero balance with the companion": links); fix what he reports on a new
    branch from `main`.
 2. Balance left (`--gear mid --seeds 1-10`): Mirrorblade and Serpent Shaman win 10 of 10 (Mirrorblade's Shuriken
-   Lane and Twin Shades, the shaman's Forked Bolt; Petr: leave the other melee heroes for now); measure Ironroar at
-   power 0.24 (was 4 of 10 at 0.16); ranged heroes 3-7. Propose numbers to
+   Lane and Twin Shades, the shaman's Forked Bolt; Petr: leave the other melee heroes for now); Ironroar at power
+   0.24 won 8 of 10 (was 4); ranged heroes 3-7. Propose numbers to
    Petr first (`npm run sim:run -- --hero <id> --seeds 1-10 --gear mid --quiet`, 4 in parallel).
 3. Early losses at 4-8 min (no tower, a gate broken, the hero unhurt; ranged heroes): see why the autopilot builds no
    tower (`sim/bot.ts` `buildSite`) before the gate falls.
