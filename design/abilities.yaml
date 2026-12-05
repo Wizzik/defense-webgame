@@ -303,8 +303,8 @@
   kind: summon
   targeting: densest_cluster
   # Petr 2026-11-30 (batch 4, task 1.1): every row is Serpent Totem's (cooldown, count, duration, bite, reach,
-  # interval, cap); power 0.333 x Mistwarden's 1.2 = 0.4, the shaman's power, so a wisp bites like a totem.
-  power: 0.333
+  # interval, cap); power 0.296 x Mistwarden's 1.08 = 0.32, the shaman's power, so a wisp bites like a totem (was 0.333 x 1.2 = 0.4).
+  power: 0.296
   cooldown: { design: [15, 15, 15, 15, 15] }
   params:
     count: { design: [2, 2, 2, 3, 3] }

@@ -8,6 +8,16 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Hero balance with the companion (branch `claude/balance-weak-heroes`, 2026-12-05)
+- Done: six weak heroes stronger, the ten-of-ten heroes and Serpent Shaman weaker, Mirrorblade's ultimate x0.7,
+  Ashsinger tougher, Radiant Pulse x2; `sim:run` prints the hero's and the companion's damage shares. Numbers and wins
+  in DECISIONS ("Hero balance with the companion"). Generated json edited in the cloud: rerun `data:build` locally.
+- Petr checks (a few minutes each, with the companion as in solo):
+  https://wizzik.github.io/defense-webgame/?debug=1&companion=1&hero=gravecaller ,
+  `...&hero=ashsinger` (she should live longer), `...&hero=lightbinder` (the pulse should now hurt),
+  `...&hero=mirrorblade` (the cyclone weaker) and `...&hero=redcleaver` (Serpent Shaman as companion is weaker).
+- Open: melee heroes still win 8-10 of 10 (the companion pick, see DECISIONS); early losses at 4-8 min with no tower.
+
 ## Party damage meter, kills per player; upgrades to 15; the autopilot plays the crises (branch `claude/crisis-next-events`, PR #77, 2026-12-05)
 - Done: the meter's Party / Kills / Compare tabs and a player's breakdown on a click; own kills in the HUD; towers and
   barricades up to 15 levels; `sim:run` always with the companion, who fills the fire's well, frees and escorts the
