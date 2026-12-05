@@ -33,6 +33,18 @@ export function unequip(save: SaveData, heroId: string, slot: SlotId): SaveData 
   return { ...save, loadouts: { ...save.loadouts, [heroId]: rest } };
 }
 
+/**
+ * Takes every item off one hero's doll, or off every doll when `heroId` is null (Petr 2026-12-05: "unequip all, jak v
+ * celém menu, tak u každého hrdiny"). The items stay in the collection.
+ */
+export function unequipAll(save: SaveData, heroId: string | null): SaveData {
+  if (heroId === null) return Object.keys(save.loadouts).length === 0 ? save : { ...save, loadouts: {} };
+  if (!save.loadouts[heroId]) return save;
+  const loadouts = { ...save.loadouts };
+  delete loadouts[heroId];
+  return { ...save, loadouts };
+}
+
 /** A record as a loadout entry for `slot`, or null when the game does not know its item. */
 export function loadoutEntry(data: GameData, record: ItemRecord, slot: SlotId): LoadoutEntry | null {
   if (record.named !== undefined) {

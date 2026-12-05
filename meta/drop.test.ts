@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GameData, Rarity } from "../data/schema";
 import { gameData } from "../sim/testing/game-data";
-import { applyDrop, type Drop, rollCrisisDrop, rollDrop } from "./drop";
+import { applyDrop, type Drop, playerDropSeed, rollCrisisDrop, rollDrop } from "./drop";
 import { namedRecord } from "./item-record";
 import { emptySave, type SaveData } from "./save";
 
@@ -197,5 +197,24 @@ describe("crisis drops (crisis step 5)", () => {
     if (late.kind !== "none") expect(last).toContain(late.item.rarity);
     const seen = new Set([0, 1, 2, 3, 4, 5].map((seed) => JSON.stringify(rollCrisisDrop(data, save, seed, 0))));
     expect(seen.size).toBeGreaterThan(1);
+  });
+});
+
+describe("co-op drops per player (Petr 2026-12-05: no trading, so no shared drops)", () => {
+  it("player 0 keeps the run's seed; the others get seeds of their own", () => {
+    expect(playerDropSeed(1234, 0)).toBe(1234);
+    const seeds = new Set([0, 1, 2, 3].map((p) => playerDropSeed(1234, p)));
+    expect(seeds.size).toBe(4);
+  });
+
+  it("two players with the same collection get different rolled drops from the same boss", () => {
+    const data = gameData();
+    const boss = data.rules.drops[0]!.boss;
+    const differ = [1, 2, 3, 4, 5, 6, 7, 8].some((seed) => {
+      const a = rollDrop(data, emptySave(), boss, playerDropSeed(seed, 0), 0, 0, { primary: "str" });
+      const b = rollDrop(data, emptySave(), boss, playerDropSeed(seed, 1), 0, 0, { primary: "str" });
+      return JSON.stringify(a) !== JSON.stringify(b);
+    });
+    expect(differ).toBe(true);
   });
 });

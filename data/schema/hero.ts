@@ -18,6 +18,8 @@ export const HeroSchema = z.object({
     cooldown: z.number().positive(),
     damageMin: z.number(),
     damageMax: z.number(),
+    /** Every hit of the attack x this (with the attribute bonus): the attack slowed to rules' maxAttacksPerSecond keeps its DPS; missing means 1. */
+    hitScale: z.number().positive().optional(),
     /** Blows per attack (two axes: 2); missing means 1. Each blow rolls its own damage. */
     strikes: z.number().int().min(2).max(4).optional(),
     /** Every blow also hits the other enemies within `radius` of its target for `share` of its damage. */

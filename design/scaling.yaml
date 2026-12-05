@@ -1,6 +1,9 @@
 # Uniform multipliers from the map's numbers to the survivors pace (spec 5).
 # data-build applies them to every hero, ability and enemy, so the map's ratios stay.
-heroes: { moveSpeed: 1.4, attackCooldown: 0.5, maxAttackRange: 600 }
+heroes: { moveSpeed: 1.4, attackCooldown: 0.5, maxAttackRange: 600, maxAttacksPerSecond: 1.5 }
+# maxAttacksPerSecond (Petr 2026-12-05: "bez itemů attackspeed max 1.5 attacks/s, ale dle toho musíme navýšit basic
+# attack damage, aby vycházelo stejné dps"): a base attack faster than this is slowed to it (cooldown 0.67 s) and
+# every hit gets baseAttack.hitScale = new cooldown / old, on the attribute bonus too; attributes and gear still speed it
 abilities: { cooldown: 0.33, damage: 0.3, levelGrowthExponent: 0.5, levels: 6, ultimateLevels: 3, passiveLevels: 9, areaScale: 0.5, maxReach: 600 }   # damage: direct, tick and heal amounts of every ability; empower is untouched
 # maxAttackRange, maxReach (Petr 2026-11-28: "snížit attack range hrdinů a spellů na úroveň enemy ranged hrdinů, cca 600"):
 # the base attack range of every hero and the cast range (`range`) of every ability are capped at 600, applied last;

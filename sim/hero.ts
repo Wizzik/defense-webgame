@@ -30,7 +30,7 @@ export function heroStats(data: GameData, hero: HeroState, out: HeroStats): Hero
   const primary = def.primary === "str" ? str : def.primary === "agi" ? agi : int;
   const bonus = primary * c.primaryAttackBonus;
   const power = def.power ?? 1;
-  const damage = (1 + hero.bonus.damage + gear.damage + passive.attack) * power;
+  const damage = (1 + hero.bonus.damage + gear.damage + passive.attack) * power * (def.baseAttack.hitScale ?? 1);
   out.maxHp = (def.hp + str * c.strHitPointBonus + gear.hp) * (1 + passive.hp + hero.bonus.hp);
   out.regenPerSecond = rules.hero.baseRegen + str * rules.hero.regenPerStr + gear.regen + passive.regen;
   out.armor = def.armor + agi * c.agiDefenseBonus + gear.armor + hero.bonus.armor;

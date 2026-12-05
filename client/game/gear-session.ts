@@ -1,7 +1,7 @@
 import type { GameData, Rarity, RoleTag, SlotType } from "../../data/schema";
 import {
   applyDrop, canSalvage, type Drop, type DropCourse, emptySave, equip, grantNamed, parseSave, rollCrisisDrop, rollDrop, salvage,
-  rolledAsItem, rolledRecord, type SaveData, takeBank, toLoadout, unequip,
+  rolledAsItem, rolledRecord, type SaveData, takeBank, toLoadout, unequip, unequipAll,
 } from "../../meta";
 import { levelAtPower, type LoadoutEntry, Rng, rollItem, type SlotId } from "../../sim";
 import type { SaveBackend } from "./save-store";
@@ -90,6 +90,11 @@ export class GearSession {
 
   unequip(heroId: string, slot: SlotId): void {
     this.commit(unequip(this.save, heroId, slot));
+  }
+
+  /** Takes every item off this hero's doll, or off every doll with null. */
+  unequipAll(heroId: string | null): void {
+    this.commit(unequipAll(this.save, heroId));
   }
 
   /** Salvages the item `uid`, named or random (meta/salvage.ts); returns whether it was salvaged. */

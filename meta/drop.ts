@@ -22,6 +22,15 @@ export interface DropCourse {
   primary?: RoleTag;
 }
 
+/**
+ * The seed a player's drops roll from (Petr 2026-12-05: "každý hero po runu získával jiné itemy v coopu ... nebudeme tu
+ * mít trading"): player 0 (and a solo run) keeps the run's seed, every other co-op player gets one of their own, so two
+ * players never share a drop.
+ */
+export function playerDropSeed(seed: number, player: number): number {
+  return player <= 0 ? seed >>> 0 : (seed ^ Math.imul(player, 0x85ebca6b) ^ 0x27d4eb2f) >>> 0;
+}
+
 /** A named item of the rarity new to the collection, or one more level of an owned one; null when all are at the top. */
 function namedOfRarity(data: GameData, save: SaveData, rarity: Rarity, rng: Rng): Drop | null {
   const items = data.items.filter((item) => item.rarity === rarity);

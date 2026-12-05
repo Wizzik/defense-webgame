@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createRun, ROLLED_ITEM, SLOT_IDS } from "../sim";
 import { gameData } from "../sim/testing/game-data";
-import { equip, grantNamed, toLoadout, unequip } from "./equip";
+import { equip, grantNamed, toLoadout, unequip, unequipAll } from "./equip";
 import type { ItemRecord } from "./item-record";
 import { emptySave, namedLevels, type SaveData } from "./save";
 
@@ -112,5 +112,21 @@ describe("equip", () => {
     toLoadout(save, data, "stonehorn");
     grantNamed(save, data, helm, 3);
     expect(save).toEqual(copy);
+  });
+});
+
+describe("unequip all (Petr 2026-12-05)", () => {
+  it("empties one hero's doll, or every doll, and keeps the items", () => {
+    const data = gameData();
+    const ids = data.items.slice(0, 2).map((i) => i.id);
+    let save = grantNamed(grantNamed(emptySave(), data, ids[0]!, 1), data, ids[1]!, 1);
+    save = equip(save, data, "stonehorn", 1);
+    save = equip(save, data, "sparkshot", 2);
+    const one = unequipAll(save, "stonehorn");
+    expect(one.loadouts.stonehorn).toBeUndefined();
+    expect(one.loadouts.sparkshot).toEqual(save.loadouts.sparkshot);
+    const all = unequipAll(save, null);
+    expect(all.loadouts).toEqual({});
+    expect(all.items).toEqual(save.items);
   });
 });
