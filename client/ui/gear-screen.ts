@@ -1,10 +1,11 @@
+import type { HeroPortrait } from "../render/hero-portrait";
 import type { GameData, Rarity, RoleTag, SlotType } from "../../data/schema";
 import { RARITIES, ROLE_TAGS, SLOT_TYPES } from "../../data/schema";
 import { recordByUid, recordItem, salvageValue } from "../../meta";
 import { createRun, SLOT_IDS } from "../../sim";
 import type { GearSession } from "../game/gear-session";
 import { compareTarget, gridList } from "./collection-grid";
-import { Doll, type DollSlotView, type DollTotals } from "./doll";
+import { Doll, type DollSlotView } from "./doll";
 import { el, setText } from "./dom";
 import { type Lang, type MessageKey, t } from "./i18n";
 import { iconSvg, itemIconHtml } from "./item-icons";
@@ -21,6 +22,8 @@ export class GearScreen {
   private readonly root: HTMLElement;
   private readonly title: HTMLElement;
   private readonly sheet: StatSheet;
+  /** The hero's own figure in the doll (Petr 2026-12-05). */
+  private readonly portrait: HeroPortrait | null;
   private readonly doll: Doll;
   private readonly tooltip: ItemTooltip;
   private readonly filters: HTMLElement;
@@ -49,7 +52,11 @@ export class GearScreen {
 
   private readonly onEquip: () => void;
 
-  constructor(parent: HTMLElement, deps: { data: GameData; gear: GearSession; onClose(changed: boolean): void; onEquip?(): void }) {
+  constructor(
+    parent: HTMLElement,
+    deps: { data: GameData; gear: GearSession; onClose(changed: boolean): void; onEquip?(): void; portrait?: HeroPortrait },
+  ) {
+    this.portrait = deps.portrait ?? null;
     this.data = deps.data;
     this.gear = deps.gear;
     this.onClose = deps.onClose;
@@ -159,15 +166,10 @@ export class GearScreen {
     URL.revokeObjectURL(url);
   }
 
-  /** The hero at level 1 with the doll on: a scratch run gives exactly the numbers a run starts with. */
-  private totals(): DollTotals {
+  /** The stat sheet of the hero at level 1 with the doll on: a scratch run gives exactly the numbers a run starts with. */
+  private renderSheet(): void {
     const { hero } = createRun(this.data, { seed: 0, hero: this.heroId, loadout: this.gear.loadout(this.heroId) });
     this.sheet.render(hero, this.lang);
-    return {
-      ...hero.stats, str: hero.str + hero.gear.str, agi: hero.agi + hero.gear.agi, int: hero.int + hero.gear.int,
-      magicFind: hero.gear.magicFind,
-      lifesteal: hero.gear.lifesteal,
-    };
   }
 
   private render(): void {
@@ -187,7 +189,12 @@ export class GearScreen {
       const item = record ? recordItem(data, record) : null;
       if (record && item) slots.push({ slot, item, level: record.level, temp: 0 });
     }
-    this.doll.render(slots, this.totals());
+    this.doll.render(slots);
+    if (this.portrait) {
+      this.doll.setFigure(this.portrait.canvas);
+      void this.portrait.show(heroId);
+    }
+    this.renderSheet();
 
     this.filters.replaceChildren();
     for (const type of ["all", ...SLOT_TYPES] as const) {

@@ -1022,7 +1022,7 @@ test("the gear screen equips an item for one hero; the run starts with it", asyn
   await expect(page.locator("#gear-screen .gear-grid .doll-slot")).toHaveCount(70);
   await expect(page.locator("#gear-screen .gear-grid .doll-slot:not(.missing)")).toHaveCount(3);
   await expect(page.locator("#gear-screen .gear-count")).toHaveText("Sbírka: 3 z 200");
-  const hp = Number(await page.locator("#gear-screen .doll-total-value").nth(3).textContent());
+  const hp = Number(await page.locator('#gear-screen [data-stat="maxHp"] .stat-sheet-value').textContent());
 
   await page.locator('#gear-screen .gear-filter[data-filter="ring"]').click();
   await expect(page.locator("#gear-screen .gear-grid .doll-slot")).toHaveCount(5);
@@ -1034,7 +1034,7 @@ test("the gear screen equips an item for one hero; the run starts with it", asyn
   await expect(page.locator("#gear-screen .gear-left .doll-slot:not(.empty)")).toHaveCount(3);
   await expect(page.locator("#gear-screen .gear-grid .doll-slot.equipped")).toHaveCount(3);
   // the shield and the ring carry strength, so the hero's hp grew
-  expect(Number(await page.locator("#gear-screen .doll-total-value").nth(3).textContent())).toBeGreaterThan(hp);
+  expect(Number(await page.locator('#gear-screen [data-stat="maxHp"] .stat-sheet-value').textContent())).toBeGreaterThan(hp);
   await page.locator('#gear-screen .gear-grid [data-item="helm-of-the-unbroken-line"]').hover();
   await expect(page.locator("#gear-screen .item-tooltip")).toContainText("nevlastníš");
   await expect(page.locator("#gear-screen .item-tooltip")).toContainText("Padá:");

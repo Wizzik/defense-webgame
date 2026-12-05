@@ -12,6 +12,7 @@ step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, tow
 - Done: the stat sheet beside the doll (gear screen, C in a run) with hover help; the menu shows the chosen hero from
   the front, without the companion.
 - Petr checks: https://wizzik.github.io/defense-webgame/ (Gear; a run and C): the Stats column, hover a line.
+- The doll's totals row is gone; its middle shows the hero's own model (gear screen and C).
 
 ## Revive circle, the menu's hero and gear (branch `claude/crisis-golem`, 2026-12-05)
 - Done: revive radius 220 with a green ring, faster with two, a 2 s grace; the companion stays by a fallen teammate

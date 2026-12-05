@@ -1,3 +1,4 @@
+import type { HeroPortrait } from "../render/hero-portrait";
 import type { GameData } from "../../data/schema";
 import { type Run, SLOT_IDS } from "../../sim";
 import type { Session } from "../game/session";
@@ -34,7 +35,14 @@ export class GearPanel {
   private readonly getLang: () => Lang;
   private readonly menuOpen: () => boolean;
 
-  constructor(parent: HTMLElement, deps: { data: GameData; session: Session; getLang: () => Lang; menuOpen: () => boolean }) {
+  /** The hero's own figure in the doll (Petr 2026-12-05). */
+  private readonly portrait: HeroPortrait | null;
+
+  constructor(
+    parent: HTMLElement,
+    deps: { data: GameData; session: Session; getLang: () => Lang; menuOpen: () => boolean; portrait?: HeroPortrait },
+  ) {
+    this.portrait = deps.portrait ?? null;
     this.session = deps.session;
     this.getLang = deps.getLang;
     this.menuOpen = deps.menuOpen;
@@ -85,11 +93,11 @@ export class GearPanel {
     setText(this.hint, t(lang, "gear.close"));
     this.doll.setLang(lang);
     this.doll.setHeroName(hero.def.name[lang]);
-    this.doll.render(runSlots(run), {
-      ...hero.stats, str: hero.str + hero.gear.str, agi: hero.agi + hero.gear.agi, int: hero.int + hero.gear.int,
-      magicFind: hero.gear.magicFind,
-      lifesteal: hero.gear.lifesteal,
-    });
+    this.doll.render(runSlots(run));
+    if (this.portrait) {
+      this.doll.setFigure(this.portrait.canvas);
+      void this.portrait.show(hero.def.id);
+    }
     this.sheet.render(hero, lang);
   }
 

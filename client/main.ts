@@ -57,6 +57,7 @@ import { Cards } from "./ui/cards";
 import { CastlePointer } from "./ui/castle-pointer";
 import { ChestPointer } from "./ui/chest-pointer";
 import { DamageMeterPanel } from "./ui/damage-meter";
+import { HeroPortrait } from "./render/hero-portrait";
 import { MenuGear } from "./ui/menu-gear";
 import { GameMenu } from "./ui/game-menu";
 import { HeroPicker } from "./ui/hero-picker";
@@ -327,7 +328,7 @@ async function start(): Promise<void> {
   };
   const ui = createUi(data, gear, progress, !params.debug && !gear.persistent, session, followCamera, sound, randomSeed, hero, gpu.software, (setLoading) =>
     heroLoader(models, session, heroViews, allyView, setLoading),
-  loadWorld, loadCoopModels);
+  loadWorld, loadCoopModels, new HeroPortrait(models));
   const overlay = params.fps ? new Overlay(document.getElementById("overlay")!) : null;
   if (overlay) {
     document.getElementById("overlay")!.hidden = false;
@@ -432,6 +433,7 @@ function createUi(
   makeUseHero: (setLoading: (loading: boolean, failed?: boolean) => void) => UseHero,
   loadWorld: (world: number) => Promise<void>,
   loadCoopModels: (heroes: readonly string[], local: number, world: number) => Promise<void>,
+  portrait: HeroPortrait,
 ): Ui {
   const root = document.getElementById("ui")!;
   let heroId = initialHero;
@@ -630,7 +632,7 @@ function createUi(
   });
   // the paused run behind the menu wears the old doll: after a change it is started again
   const gearScreen = new GearScreen(root, {
-    data, gear,
+    data, gear, portrait,
     onEquip: () => sound.engine.play(sound.data.sounds["gear.equip"]),
     onClose: (changed) => {
       const from = gearFrom;
@@ -698,7 +700,7 @@ function createUi(
   const chestPointer = new ChestPointer(root);
   const cards = new Cards(root, (index, keep) => session.setCard(index, keep), (fn) => void session.asLocal(fn));
   const team = new TeamPanel(root, followCamera.camera);
-  new GearPanel(root, { data, session, getLang: () => lang, menuOpen: () => menuOpen });
+  new GearPanel(root, { data, session, getLang: () => lang, menuOpen: () => menuOpen, portrait });
   const end = new EndScreen(root, () => {
     // co-op: the host starts the group's next run over the same links (Petr's batch 3); a guest leaves
     if (coop.restartRole() === "host") {
