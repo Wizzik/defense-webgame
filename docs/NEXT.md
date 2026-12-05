@@ -1,10 +1,13 @@
 # Next
 
-Updated: 2026-12-05. Crisis rebuild (spec `docs/superpowers/specs/2026-12-03-crisis-rebuild-design.md`, roadmap
+Updated: 2026-12-05 (hero balance). Crisis rebuild (spec `docs/superpowers/specs/2026-12-03-crisis-rebuild-design.md`, roadmap
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`): steps 1-6 and the director are in `main` (PR #74, #75).
 **PR #77 merged at Petr's word (2026-12-05)**: the forest fire and the lost knight
 crises, own looks for the golem / knight / fire, elite health bars, an autopilot that builds, fortifies and plays the
 crises (the companion goes), tower and barricade upgrades to level 15.
+
+**PR #79 merged at Petr's word (2026-12-05)**: hero balance with the companion: weak heroes up, strong ones down,
+Mirrorblade's ultimate x0.7, Serpent Shaman as companion deals 0.45 (DECISIONS "Hero balance with the companion").
 
 ## Current step
 Crises from the ideas file `docs/superpowers/specs/2026-12-03-crisis-ideas-events.md` (plans
@@ -14,25 +17,25 @@ first for each rule change; merge to `main` only at his word.
 
 ## Waiting on Petr (nothing below blocks the next actions)
 - Play what PR #77 brought (STATUS, newest sections: links and what to check).
-- A local `data:build` rerun: `data/generated/rules.json` was written in the cloud.
+- A local `data:build` rerun: `data/generated/rules.json`, `heroes.json` and `abilities.json` were written in the cloud.
 
 ## Next actions
-1. Petr plays what PR #77 brought; fix what he reports on a new branch from `main`. `sim:run` now always brings the companion (no switch) and prints
-   `gold earned` and `left` (unspent gold at the end).
-2. Balance with the companion (`npm run sim:run -- --hero all --seeds 1-5 --gear mid --quiet`, about 15 min, skill
-   `balance-check`): heroes at 0-2 of 5 wins (Gravecaller, Lightbinder, Ashsinger, Stormseer, Skyweaver, Nightglaive,
-   Frostweaver, Arcfang: DECISIONS "Tower and barricade upgrades to level 15") are the next tuning targets; propose
-   numbers to Petr first.
-3. ARCHITECTURE.md: describe barricade levels, the golem, the fire, the knight, the autopilot's crisis part
+1. Petr plays what PR #79 brought (STATUS "Hero balance with the companion": links); fix what he reports on a new
+   branch from `main`.
+2. Balance gap left: melee heroes win about 8 of 10, ranged ones 3-7 (`--gear mid --seeds 1-10`). Propose numbers to
+   Petr before changing them (`npm run sim:run -- --hero <id> --seeds 1-10 --gear mid --quiet`, 4 in parallel).
+3. Early losses at 4-8 min (no tower, a gate broken, the hero unhurt; ranged heroes): see why the autopilot builds no
+   tower (`sim/bot.ts` `buildSite`) before the gate falls.
+4. ARCHITECTURE.md: describe barricade levels, the golem, the fire, the knight, the autopilot's crisis part
    (`sim/bot-crises.ts`) and the menu's showcase.
-4. Next crisis ideas when Petr asks (ideas file items 11, 26, 27).
+5. Next crisis ideas when Petr asks (ideas file items 11, 26, 27).
 
 ## Read only these
 - `sim/bot.ts` (`buildSite`, `botUpgrade`), `sim/bot-crises.ts`, `tools/sim-run/run.ts` (`playBot`).
 - Search, do not read: `docs/DECISIONS.md` (newest first), `docs/STATUS.md`, `ARCHITECTURE.md`.
 
 ## Known problems
-- Determinism digest `4ae0d17f`.
+- Determinism digest `e4f3269c`.
 - `npx tsc -p .` does not check `client/`: use `npm run typecheck`.
 - A bare "Knight" is a map name (repo guard): the knight's kind is `CrisisKind.Captive`; never write "Knight" alone in
   `client/`, `sim/`, `meta/` (KnightState and lowercase are fine).

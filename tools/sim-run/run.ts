@@ -7,7 +7,7 @@ import type { TickInput } from "../../sim/input";
 import { gameData } from "../../sim/testing/game-data";
 import { DIFFICULTY_IDS, type DifficultyId, type GameData } from "../../data/schema";
 import { attackHit, BURST_PHASES, burstLine, spellBurst } from "./burst";
-import { meterLine, meterOf } from "./meter";
+import { meterLine, meterOf, totalDamage } from "./meter";
 import { formatCoop, formatCoopGroup, formatCoopTotal, heroGroups, playCoop, type CoopSummary } from "./coop";
 import { GEAR_PRESETS, type GearPresetName, gearPreset } from "./gear-presets";
 
@@ -57,6 +57,8 @@ export interface RunSummary {
   goldLeft?: number;
   /** Damage by source (meterOf: ability id, attack, item, thorns). */
   meter: Record<string, number>;
+  /** The solo companion's total damage and its hero id (absent without one). */
+  mate?: { hero: string; damage: number };
   /** One cast of the strongest signature spell at the start of each of `BURST_PHASES` (null: not reached). */
   burst: (number | null)[];
   /** The average base attack hit at the start of each of `BURST_PHASES` (null: not reached). */
@@ -165,6 +167,7 @@ export function playBot(
     hero: data.heroes[run.heroIndex].id,
     seed,
     meter: meterOf(run.players[0]!),
+    ...(mate === null ? {} : { mate: { hero: mate, damage: totalDamage(run.players[1]!) } }),
     result: run.result ?? "won",
     seconds: Math.floor(run.tick / TICKS_PER_SECOND),
     kills: run.stats.kills,
@@ -304,7 +307,23 @@ export function formatHeroSummary(
     `enraged in ${summaries.filter((s) => s.enraged).length}; losses by minutes: ${lossWindows(summaries)}`;
   const wonChests = wonRuns.length > 0 ? (wonRuns.reduce((a, s) => a + s.chests, 0) / wonRuns.length).toFixed(1) : "-";
   const gear = `  chests avg ${avg((s) => s.chests).toFixed(1)} (won runs ${wonChests}), gold earned avg ${Math.round(avg((s) => s.gold))}, left avg ${Math.round(avg((s) => s.goldLeft ?? 0))}`;
-  return `${head}\n${tail}\n${gear}\n${kitLine(summaries)}\n${burstLine(summaries, data)}\n${meterLine(summaries.map((s) => s.meter))}\n${sustainLine(summaries)}\n${factionLine(summaries)}\n${worldLine(summaries)}`;
+  return `${head}\n${tail}\n${gear}\n${kitLine(summaries)}\n${burstLine(summaries, data)}\n${meterLine(summaries.map((s) => s.meter))}${mateLine(summaries)}\n${sustainLine(summaries)}\n${factionLine(summaries)}\n${worldLine(summaries)}`;
+}
+
+/** `  party: hero 40 % | companion stonehorn 60 %`: the damage shares of the hero and its solo companion. */
+function mateLine(summaries: readonly RunSummary[]): string {
+  const mates = summaries.filter((s) => s.mate !== undefined);
+  if (mates.length === 0) return "";
+  let hero = 0;
+  let mate = 0;
+  for (const s of mates) {
+    hero += Object.values(s.meter).reduce((a, d) => a + d, 0);
+    mate += s.mate!.damage;
+  }
+  const total = hero + mate;
+  if (total <= 0) return "";
+  const ids = [...new Set(mates.map((s) => s.mate!.hero))].join("/");
+  return `\n  party: hero ${Math.round((hero / total) * 100)} % | companion ${ids} ${Math.round((mate / total) * 100)} %`;
 }
 
 /** Hearts, orbs by kind and hp healed by lifesteal, hearts and the heal orb: averages per run. */
