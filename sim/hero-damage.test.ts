@@ -13,13 +13,13 @@ describe("damage taken by the hero", () => {
     expect(heroDamageScale(run)).toBe(2);
   });
 
-  it("stonehorn and redcleaver take half (melee fighters, Petr's batch 2)", () => {
+  it("stonehorn and redcleaver take 0.7 of it (melee fighters; Petr 2026-12-05: a 30 % cut, was half)", () => {
     for (const id of ["stonehorn", "redcleaver"]) {
       const run = abilityRun(id, {});
       const hp = run.hero.hp;
       damageHero(run, 100, -1);
-      expect(hp - run.hero.hp).toBeCloseTo(100, 9);
-      expect(heroDamageScale(run)).toBe(1);
+      expect(hp - run.hero.hp).toBeCloseTo(140, 9);
+      expect(heroDamageScale(run)).toBeCloseTo(1.4, 9);
     }
   });
 
