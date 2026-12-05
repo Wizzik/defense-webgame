@@ -5,7 +5,7 @@ import { Role } from "./enemies";
 import { EventKind } from "./events";
 import type { Run } from "./run";
 import { packHalf, scatterMember, timeScale } from "./spawner";
-import { barricadeMaxHp, damageBarricade } from "./walls";
+import { barricadeMaxHp, damageBarricade, wallReach } from "./walls";
 import { nearestFree, pushX, pushY } from "./world-map/geometry";
 import { IslandKind } from "./world-map/map";
 
@@ -156,7 +156,7 @@ export function updateFire(run: Run): void {
   const rule = run.data.rules.crises!.fire!;
   const dx = c.fireDirX;
   const dy = c.fireDirY;
-  const wall = run.data.worlds[run.world - 1]!.map.castleWall!.radius + rule.wallMargin;
+  const wall = wallReach(run, dx, dy) + rule.wallMargin;
   const step = rule.speed / TICKS_PER_SECOND;
   const douse = 1 / (rule.douseSeconds * TICKS_PER_SECOND);
   const r2 = rule.radius * rule.radius;

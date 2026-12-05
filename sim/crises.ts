@@ -26,9 +26,13 @@ const KIND_IDS = {
   fire: CrisisKind.Fire, knight: CrisisKind.Captive,
 } as const;
 
-/** Gate indices of world 1 (map.castleWall.gates): north, east, west. A choice brings its two at east and west. */
-const EAST = 1;
-const WEST = 2;
+/**
+ * The choice's pair of gates (map.castleWall.gates): 1 and 2 (world 1's east and west); a castle of two gates (Red
+ * Waste) takes 0 and 1.
+ */
+function choiceGate(run: Run, second: boolean): number {
+  return (run.walls.count > 2 ? 1 : 0) + (second ? 1 : 0);
+}
 
 /**
  * The crises of a run (crisis steps 5 and 7, rules.crises): the director picks the next one from `rules.crises.pool`
@@ -338,7 +342,7 @@ function pickKind(run: Run): number {
   const c = run.crises;
   const rule = run.data.rules.crises!;
   const now = run.tick;
-  if (c.choiceDone === 0 && now >= Math.round(rule.choiceSeconds * TICKS_PER_SECOND) && run.walls.count > WEST) {
+  if (c.choiceDone === 0 && now >= Math.round(rule.choiceSeconds * TICKS_PER_SECOND) && run.walls.count >= 2) {
     c.choiceDone = 1;
     return CrisisKind.Choice;
   }
@@ -374,8 +378,8 @@ function drawGates(run: Run, kind: number): void {
   const gates = run.walls.count;
   if (kind === CrisisKind.Choice) {
     const ramEast = run.rng.next() < 0.5;
-    c.warnedRamGate = ramEast ? EAST : WEST;
-    c.warnedCaravanGate = ramEast ? WEST : EAST;
+    c.warnedRamGate = choiceGate(run, !ramEast);
+    c.warnedCaravanGate = choiceGate(run, ramEast);
   } else if (
     kind === CrisisKind.Ram || kind === CrisisKind.Portal || kind === CrisisKind.Ritual || kind === CrisisKind.Refugees ||
     kind === CrisisKind.Nest || kind === CrisisKind.Thieves || kind === CrisisKind.Golem ||

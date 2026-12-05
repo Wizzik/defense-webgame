@@ -37,16 +37,25 @@ export const WorldMapSchema = z.object({
       .refine((k) => k.rock + k.trees + k.ruin > 0, { message: "the island kind weights must sum above 0" }),
   }).strict(),
   /**
-   * The castle's ring wall (crisis step 3): its segments are part of `feature.segments`; `gates` are the middles of
-   * its gaps (one barricade each, rules.walls), `radius` the ring's axis. A world without one is locked in the menu.
+   * The castle's wall (crisis step 3): its segments are part of `feature.segments`; `gates` are the middles of its
+   * gaps (one barricade each, rules.walls). A world without one is locked in the menu. Gates 1 and 2 are the choice
+   * crisis's pair (with two gates: 0 and 1).
    */
   castleWall: z.object({
-    radius: positive,
+    /** A round castle (world 1): the ring's axis. Exactly one of `radius` and `outline`. */
+    radius: positive.optional(),
+    /**
+     * Any other castle (worlds 2-5, 2026-12-05): the wall's axis as a closed polygon, counter-clockwise; its segments
+     * (the edges less the gates) are part of `feature.segments`, every gate lies on an edge.
+     */
+    outline: z.array(Point).min(3).optional(),
     gateWidth: positive,
     gates: z.array(Point).min(1),
     /** The tower spots (crisis step 4, rules.build; step 8c: on the diagonals between the gates, any count). */
     towerSpots: z.array(Point).min(1),
-  }).strict().optional(),
+  }).strict().refine((c) => (c.radius === undefined) !== (c.outline === undefined), {
+    message: "a castle wall has either a radius or an outline",
+  }).optional(),
   /** Zones kept free of islands. */
   clear: z.object({
     castle: positive,

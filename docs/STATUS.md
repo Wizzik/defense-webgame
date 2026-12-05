@@ -8,6 +8,27 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Castles of worlds 2-5 (branch `claude/determined-dijkstra-f09g1z`, draft PR, 2026-12-05)
+- Done: every world has its own castle (plan `docs/superpowers/plans/2026-12-05-castles-worlds-2-5.md`): Red Waste a
+  long hall with 2 gates and 4 towers, Shadewood a five-pointed star of trees with 5 gates and 5 towers, Frostreach a
+  triangle of ice with 3 gates by the castle and 3 towers in the corners, Blightscar a broken hexagon with 4 breaches
+  and 6 towers. Worlds 2-5 are open in the world screen with crises, towers and repairs; world 1 is unchanged.
+- Gate names follow the gate's direction (north-east, south, ...) in the gate bars, crisis news and warnings.
+- Gear screen: an equipped item in the collection has a bright green frame, a green tint and a check badge.
+- Petr checks (after the merge, or on a local build of the branch):
+  - https://wizzik.github.io/defense-webgame/?debug=1&world=2 : two gates at the ends, the run between them, towers by
+    the gates reach the palisade.
+  - https://wizzik.github.io/defense-webgame/?debug=1&world=3 : five narrow gates in the star's recesses, each under two
+    towers; thornbrake outside the points.
+  - https://wizzik.github.io/defense-webgame/?debug=1&world=4 : gates close to the castle, towers far in the corners
+    (do they still reach the gates' fights?).
+  - https://wizzik.github.io/defense-webgame/?debug=1&world=5 : four breaches, a tower in every corner. The autopilot loses 4 of 4 here
+    (world 1's ring in world 5: 2 of 4): lower world 5's strength 1.1 to 1.0?
+  - https://wizzik.github.io/defense-webgame/ menu, Gear: are equipped items easy to tell apart now?
+  - In each: crises at the right gates (the news names the gate's direction), the fire stops at the wall, the choice
+    crisis at two different gates (Red Waste: east and west).
+- Not done: balance per world (autopilot runs per world) after Petr has played them.
+
 ## Attack speed cap, co-op drops per player, gear screen (branch `claude/gear-ui-and-attack-speed`, PR #81 merged at Petr's word, 2026-12-05)
 - Done: base attacks at most 1.5/s with harder hits (same DPS); every co-op player gets his own drops; gear screen
   tabs (All / Items / Legendary / Mythic), bigger item pictures and stat icons, icons on the stat sheet, unequip

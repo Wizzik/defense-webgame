@@ -89,7 +89,8 @@ const RED_WASTE: WorldLook = {
   path: 0x3c2c30,
   stone: { wall: 0x7a6670, top: 0x665660, ruin: 0x80707a },
   water: 0x2e4a5c,
-  feature: "river",
+  // the Clan Longhall's wall of red stone (castles of worlds 2-5, 2026-12-05; its river is gone)
+  feature: "wall",
   islands: { rock: ["mesa-a", "mesa-c", "rock-d", "rock-b"], trees: ["stump-a", "stumps"], ruin: ["tent"] },
   forest: ["stumps", "stump-a", "rock-d", "mesa-c"],
   propTint: 0xb4a6c4,

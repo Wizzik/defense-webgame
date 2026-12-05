@@ -20,11 +20,16 @@ export interface MatrixCase {
   world?: number;
   difficulty?: DifficultyId;
   /**
-   * The castle's hp in place of the rules' (set on the run after it is made). Worlds 2-5 have no ring wall yet
-   * (crisis step 3): every sieger walks straight at the castle of 10 000 hp and the case would end in seconds, so their
-   * cases keep a standing castle and still cover the world's hazard.
+   * The castle's hp in place of the rules' (set on the run after it is made). Worlds 2-5 had no castle wall when their
+   * cases were written (every sieger walked straight at the castle of 10 000 hp); their cases keep a standing castle
+   * and still cover the world's hazard.
    */
   castleHp?: number;
+  /**
+   * The run's world without its castle wall (2026-12-05: every world has a castle; behind its gates the autopilot
+   * defends and opens no chests, so the loot case runs in the open as before).
+   */
+  noWall?: boolean;
 }
 
 /** The castle of the cases in worlds without a ring wall (MatrixCase.castleHp). */
@@ -72,7 +77,7 @@ export function matrixCases(data: GameData): MatrixCase[] {
     // (since the salvage bank of stage 4 it starts with 300 gold: its first chests come at once); rolled-mid
     // since 2026-11-28: full is mythic everywhere, where a chest offers only Level cards, and on mid (legendary
     // named items now) the autopilot keeps its named items
-    { id: "loot-t3", hero: "gravecaller", seed: 27, startPhase: 11, gear: "rolled-full", maxTicks: 4500, world: 3, difficulty: "insane", gold: 1500, castleHp: UNWALLED_CASTLE_HP },
+    { id: "loot-t3", hero: "gravecaller", seed: 27, startPhase: 11, gear: "rolled-full", maxTicks: 4500, world: 3, difficulty: "insane", gold: 1500, castleHp: UNWALLED_CASTLE_HP, noWall: true },
   );
   return cases;
 }
@@ -93,6 +98,10 @@ export function runCase(
   data: GameData, c: MatrixCase, every = CHECKPOINT_EVERY, onStep?: (run: Run) => void,
 ): CaseResult {
   const loadout = c.gear === "none" ? [] : gearPreset(data, c.hero, c.gear);
+  if (c.noWall === true) {
+    data = structuredClone(data);
+    delete data.worlds[(c.world ?? 1) - 1]!.map.castleWall;
+  }
   const run = createRun(data, {
     seed: c.seed, hero: c.hero, startPhase: c.startPhase, durationSeconds: c.durationSeconds, loadout,
     world: c.world, difficulty: c.difficulty, gold: c.gold,

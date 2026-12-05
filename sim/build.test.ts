@@ -228,7 +228,7 @@ describe("building at the ring wall (crisis step 4)", () => {
       expect(len(b.spotX[g]!, b.spotY[g]!) + siteReach(run, b.gates + g)).toBeLessThan(run.walls.insideRadius);
     }
     // every point 250 outside the ring wall, all round (every degree; a rotation, no trigonometry), is in some reach
-    const outside = run.data.worlds[0]!.map.castleWall!.radius + 250;
+    const outside = run.data.worlds[0]!.map.castleWall!.radius! + 250;
     const c = 0.9998476951563913; // cos 1 degree
     const s1 = 0.01745240643728351; // sin 1 degree
     let px = outside;
