@@ -2,7 +2,7 @@
 
 Updated: 2026-12-05. Crisis rebuild (spec `docs/superpowers/specs/2026-12-03-crisis-rebuild-design.md`, roadmap
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`): steps 1-6 and the director are in `main` (PR #74, #75).
-This block (branch `claude/crisis-next-events`, **draft PR #77**, not merged): the forest fire and the lost knight
+**PR #77 merged at Petr's word (2026-12-05)**: the forest fire and the lost knight
 crises, own looks for the golem / knight / fire, elite health bars, an autopilot that builds, fortifies and plays the
 crises (the companion goes), tower and barricade upgrades to level 15.
 
@@ -13,11 +13,11 @@ Crises from the ideas file `docs/superpowers/specs/2026-12-03-crisis-ideas-event
 first for each rule change; merge to `main` only at his word.
 
 ## Waiting on Petr (nothing below blocks the next actions)
-- Play PR #77 (STATUS, newest section: links and what to check); merge at his word.
+- Play what PR #77 brought (STATUS, newest sections: links and what to check).
 - A local `data:build` rerun: `data/generated/rules.json` was written in the cloud.
 
 ## Next actions
-1. Petr plays PR #77; fix what he reports. `sim:run` now always brings the companion (no switch) and prints
+1. Petr plays what PR #77 brought; fix what he reports on a new branch from `main`. `sim:run` now always brings the companion (no switch) and prints
    `gold earned` and `left` (unspent gold at the end).
 2. Balance with the companion (`npm run sim:run -- --hero all --seeds 1-5 --gear mid --quiet`, about 15 min, skill
    `balance-check`): heroes at 0-2 of 5 wins (Gravecaller, Lightbinder, Ashsinger, Stormseer, Skyweaver, Nightglaive,
