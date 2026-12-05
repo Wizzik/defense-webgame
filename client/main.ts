@@ -226,7 +226,9 @@ async function start(): Promise<void> {
   // the run behind the menu starts once the first hero's model is loaded and uses this seed
   session.seed = params.seed;
   // one view per player of a co-op run (two for now); the second hides in a run of one player
-  const heroViews = [new HeroView(0), new HeroView(1), new HeroView(2), new HeroView(3)];
+  // the menu's showcase shows only the chosen hero, not the companion beside him (Petr 2026-12-05)
+  const showcased = (): boolean => followCamera.showcasing;
+  const heroViews = [new HeroView(0), new HeroView(1, showcased), new HeroView(2, showcased), new HeroView(3, showcased)];
   for (const view of heroViews) scene.add(view.object);
   // one bake per model: a type that borrows a model shares its texture and gets its own copy of the geometry
   const bakedByModel = new Map<string, BakedVat>();
@@ -813,7 +815,8 @@ function createUi(
       sound.music.setDuck(sound.director.duck(input, performance.now() / 1000));
       hud.setVisible(!menuOpen);
       // the menu shows the chosen hero up close beside its panel on a wide screen (Petr 2026-12-05)
-      followCamera.setShowcase(menuOpen && width >= SHOWCASE_MIN_WIDTH);
+      const showcase = menuOpen && width >= SHOWCASE_MIN_WIDTH;
+      followCamera.setShowcase(showcase);
       if (menuOpen) {
         ended = false;
         meterPanel.hide();

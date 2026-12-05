@@ -8,6 +8,7 @@ import { Doll, type DollSlotView, type DollTotals } from "./doll";
 import { el, setText } from "./dom";
 import { type Lang, type MessageKey, t } from "./i18n";
 import { iconSvg, itemIconHtml } from "./item-icons";
+import { StatSheet } from "./stat-sheet";
 import { ItemTooltip, tooltipLines } from "./item-tooltip";
 
 /**
@@ -19,6 +20,7 @@ import { ItemTooltip, tooltipLines } from "./item-tooltip";
 export class GearScreen {
   private readonly root: HTMLElement;
   private readonly title: HTMLElement;
+  private readonly sheet: StatSheet;
   private readonly doll: Doll;
   private readonly tooltip: ItemTooltip;
   private readonly filters: HTMLElement;
@@ -68,6 +70,8 @@ export class GearScreen {
         this.render();
       },
     });
+    // Petr 2026-12-05: every parameter with its meaning, beside the doll
+    this.sheet = new StatSheet(el("div", "gear-middle", columns), deps.data);
     const right = el("div", "gear-right", columns);
     this.filters = el("div", "gear-filters", right);
     this.subFilters = el("div", "gear-filters gear-subfilters", right);
@@ -158,6 +162,7 @@ export class GearScreen {
   /** The hero at level 1 with the doll on: a scratch run gives exactly the numbers a run starts with. */
   private totals(): DollTotals {
     const { hero } = createRun(this.data, { seed: 0, hero: this.heroId, loadout: this.gear.loadout(this.heroId) });
+    this.sheet.render(hero, this.lang);
     return {
       ...hero.stats, str: hero.str + hero.gear.str, agi: hero.agi + hero.gear.agi, int: hero.int + hero.gear.int,
       magicFind: hero.gear.magicFind,

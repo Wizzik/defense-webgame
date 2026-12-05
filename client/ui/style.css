@@ -2000,3 +2000,48 @@
     width: min(440px, 34vw);
   }
 }
+
+/* Petr 2026-12-05: the stat sheet beside the doll (gear screen and the run's C panel); the help shows on hover */
+.gear-panel-row {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.stat-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 220px;
+  max-width: 260px;
+  font-size: 13px;
+}
+.stat-sheet-title {
+  color: var(--accent);
+  font-weight: 600;
+}
+.stat-sheet-list {
+  display: flex;
+  flex-direction: column;
+}
+.stat-sheet-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  cursor: help;
+}
+.stat-sheet-row:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.stat-sheet-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.stat-sheet-help {
+  min-height: 4.2em;
+  color: var(--muted);
+  font-size: 12px;
+}

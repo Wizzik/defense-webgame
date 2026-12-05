@@ -30,7 +30,8 @@ export class HeroView implements RunView {
   private lastRun: Run | null = null;
   private down = false;
 
-  constructor(readonly player = 0) {
+  /** `hide`: the menu's showcase shows only the chosen hero (Petr 2026-12-05). */
+  constructor(readonly player = 0, private readonly hide: () => boolean = () => false) {
     const material = this.ring.material as MeshBasicNodeMaterial;
     material.opacity = RING_OPACITY;
     material.polygonOffset = true;
@@ -75,7 +76,7 @@ export class HeroView implements RunView {
 
   update(run: Run, alpha: number, dt: number): void {
     const player = run.players[this.player];
-    this.object.visible = !!player;
+    this.object.visible = !!player && !this.hide();
     const figure = this.figure;
     if (!figure || !player) return;
     const { hero } = player;

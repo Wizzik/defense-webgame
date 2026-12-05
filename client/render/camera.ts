@@ -86,9 +86,13 @@ export class FollowCamera {
   }
 
   /**
-   * The menu's look at the chosen hero: the camera comes SHOWCASE_DISTANCE of its way closer and the view shifts so the
-   * hero stands at SHOWCASE_SHIFT right of the centre, beside the menu's panel. Off: the game's camera.
+   * The menu's look at the chosen hero: from the north (his face), SHOWCASE_DISTANCE of its way closer, the view
+   * shifted so the hero stands at SHOWCASE_SHIFT right of the centre, beside the menu's panel. Off: the game's camera.
    */
+  get showcasing(): boolean {
+    return this.showcase;
+  }
+
   setShowcase(on: boolean): void {
     if (on === this.showcase) return;
     this.showcase = on;
@@ -114,8 +118,10 @@ export class FollowCamera {
       oz = (Math.random() * 2 - 1) * k;
       this.shakeLeft = Math.max(0, this.shakeLeft - dt);
     }
+    // the showcase looks from the north, at the hero's face (Petr 2026-12-05: "ukazovat zepředu a ne zezadu")
     const k = this.showcase ? SHOWCASE_DISTANCE : 1;
-    this.camera.position.set(this.x + ox, OFFSET_Y * k + oy, this.z + OFFSET_Z * k + oz);
+    const side = this.showcase ? -1 : 1;
+    this.camera.position.set(this.x + ox, OFFSET_Y * k + oy, this.z + side * OFFSET_Z * k + oz);
     this.camera.lookAt(this.x + ox, 0, this.z + oz);
   }
 }
