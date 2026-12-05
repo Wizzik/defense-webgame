@@ -184,7 +184,7 @@
       "mending-tide"
     ],
     "ultimate": "spirit-ward",
-    "power": 0.4
+    "power": 0.32
   },
   {
     "id": "mistwarden",
@@ -231,7 +231,7 @@
       "mist-surge"
     ],
     "ultimate": "wailing-wave",
-    "power": 1.2
+    "power": 1.08
   },
   {
     "id": "sparkshot",
@@ -328,7 +328,7 @@
     ],
     "ultimate": "rot-field",
     "damageTaken": 0.5,
-    "power": 0.46
+    "power": 0.41
   },
   {
     "id": "tidecaller",
@@ -609,6 +609,7 @@
       "ember-comet"
     ],
     "ultimate": "phoenix-wrath",
+    "damageTaken": 0.75,
     "power": 0.33
   },
   {
@@ -894,7 +895,7 @@
     ],
     "ultimate": "roaring-axe",
     "damageTaken": 0.5,
-    "power": 0.18
+    "power": 0.16
   },
   {
     "id": "stonebeard",
@@ -943,7 +944,7 @@
     ],
     "ultimate": "titan-form",
     "damageTaken": 0.5,
-    "power": 0.51
+    "power": 0.46
   },
   {
     "id": "rimebreaker",
@@ -992,7 +993,7 @@
     ],
     "ultimate": "frost-colossus",
     "damageTaken": 0.5,
-    "power": 0.39
+    "power": 0.35
   },
   {
     "id": "arcfang",
@@ -1137,6 +1138,6 @@
     ],
     "ultimate": "twister-rampage",
     "damageTaken": 0.5,
-    "power": 0.26
+    "power": 0.23
   }
 ]

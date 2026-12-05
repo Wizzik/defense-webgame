@@ -1327,7 +1327,7 @@
   targeting: around_self
   cooldown: { design: [15, 25, 25] }
   params:
-    tickDamage: { design: [6000, 30000, 84000] }
+    tickDamage: { design: [4200, 21000, 58800] }   # Petr 2026-12-05: Mirrorblade's strength is its ultimate, x0.7 (was 6000, 30000, 84000)
     ticksPerSecond: { design: [4, 4, 4] }
     radius: { design: [100, 100, 100] }
     hitRadius: { design: [600, 600, 600] }
@@ -1344,7 +1344,7 @@
   kind: nova
   targeting: around_self
   params:
-    damage: { design: [75, 150, 300, 450, 900] }
+    damage: { design: [150, 300, 600, 900, 1800] }   # Petr 2026-12-05: x2 (was 75, 150, 300, 450, 900); Lightbinder's spells barely hurt
     radius: { design: [1400, 1400, 1400, 1400, 1400] }
   review:
     jassFunctions:
