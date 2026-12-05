@@ -9,6 +9,9 @@ crises (the companion goes), tower and barricade upgrades to level 15.
 **PR #79 merged at Petr's word (2026-12-05)**: hero balance with the companion: weak heroes up, strong ones down,
 Mirrorblade's ultimate x0.7, Serpent Shaman as companion deals 0.45 (DECISIONS "Hero balance with the companion").
 
+**Branch `claude/melee-cleave`** (draft PR, not merged): melee heroes take 0.7, Spirit Ward and Steel Cyclone x0.7
+(DECISIONS "Melee damage cut 30 %").
+
 ## Current step
 Crises from the ideas file `docs/superpowers/specs/2026-12-03-crisis-ideas-events.md` (plans
 `docs/superpowers/plans/2026-12-05-crisis-fire.md`, `-knight.md`, `-golem.md`) and balance. Standing rules: no loss at
@@ -22,8 +25,9 @@ first for each rule change; merge to `main` only at his word.
 ## Next actions
 1. Petr plays what PR #79 brought (STATUS "Hero balance with the companion": links); fix what he reports on a new
    branch from `main`.
-2. Balance gap left: melee heroes win about 8 of 10, ranged ones 3-7 (`--gear mid --seeds 1-10`). Propose numbers to
-   Petr before changing them (`npm run sim:run -- --hero <id> --seeds 1-10 --gear mid --quiet`, 4 in parallel).
+2. Balance left (`--gear mid --seeds 1-10`): Mirrorblade and Serpent Shaman win 10 of 10 (Mirrorblade's Shuriken
+   Lane and Twin Shades, the shaman's Forked Bolt), Ironroar 4 (power 0.16); ranged heroes 3-7. Propose numbers to
+   Petr first (`npm run sim:run -- --hero <id> --seeds 1-10 --gear mid --quiet`, 4 in parallel).
 3. Early losses at 4-8 min (no tower, a gate broken, the hero unhurt; ranged heroes): see why the autopilot builds no
    tower (`sim/bot.ts` `buildSite`) before the gate falls.
 4. ARCHITECTURE.md: describe barricade levels, the golem, the fire, the knight, the autopilot's crisis part
@@ -35,7 +39,7 @@ first for each rule change; merge to `main` only at his word.
 - Search, do not read: `docs/DECISIONS.md` (newest first), `docs/STATUS.md`, `ARCHITECTURE.md`.
 
 ## Known problems
-- Determinism digest `e4f3269c`.
+- Determinism digest `346f6626` (branch `claude/melee-cleave`; `main` has `e4f3269c`).
 - `npx tsc -p .` does not check `client/`: use `npm run typecheck`.
 - A bare "Knight" is a map name (repo guard): the knight's kind is `CrisisKind.Captive`; never write "Knight" alone in
   `client/`, `sim/`, `meta/` (KnightState and lowercase are fine).

@@ -8,6 +8,13 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Melee damage cut 30 %, Spirit Ward and Steel Cyclone shorter (2026-12-05; Petr: "Tak v tom případě máme nastavený moc velký damage reduction pro melee ... Make it 30% pouze jako Diablo 3", then "Necháme to na 0.7 jak určuješ, serpent šamanovi musíme snížit délku trvání ulti o 30% a mirrorbladovi snížit dmg ulti o 30%")
+- Every melee hero's `damageTaken` 0.5 -> **0.7** (a 30 % cut, as in Diablo 3). With `rules.threat.heroDamageTaken` 2 a melee hero takes x1.4 of an enemy hit, a ranged one x2.
+- Serpent Shaman's Spirit Ward lasts **7 / 10.5 / 14 s** (the map's 10 / 15 / 20 x0.7). Mirrorblade's Steel Cyclone x0.7 again (design **2940, 14700, 41160**; game 882, 1972, 3300 a tick).
+- Tried and dropped unmeasured: melee splash radius x0.75 (Petr: "cleave asi nepomůže") and `damageTaken` 0.55.
+- **Wins of 10** (`--gear mid`, with the companion; before -> damageTaken 0.7 alone -> all three): Mirrorblade 10 -> 10 -> 10, Serpent Shaman 10 -> - -> 10, Redcleaver 9 -> 5 -> 9, Stonehorn 9 -> 9 -> 7, Rimebreaker 9 -> 9 -> 8, Dawnhammer 9 -> 8 -> 8, Thunderhoof 9 -> 7 -> 7, Galestrider 8 -> 8 -> 7, Stonebeard 8 -> 8 -> 8, Razorwind 8 -> 5 -> 8, Ironroar 4 -> 3 -> 4; melee average **8.3 -> 7.2 -> 7.6** (ten seeds swing by 2-3). Losses: 17 castle, 7 both heroes down.
+- Open: Mirrorblade still 10 of 10 (Steel Cyclone 32 % of his damage, Shuriken Lane 27 %, Twin Shades 17 %); Serpent Shaman 10 of 10 (Forked Bolt 40 %); Ironroar 4 (power 0.16). Digest `346f6626`.
+
 ## Hero balance with the companion (2026-12-05, PR #79; Petr: "Pokračuj k ladění nejslabších hrdinů", "Ano", then "Tak ty silné taky checkni a možná nerfni" and "Souhlasím, mirrorblade má silnou jen ulti, tomu změn tu ulti na menší dmg"; numbers Claude's [tune], approved by Petr)
 - Measured with `sim:run --gear mid --seeds 1-10`, always with the companion. The companion is not too strong (`rules.companion.damage` 0.6 stays), but its pick is uneven: a melee hero gets **Serpent Shaman**, who dealt **42-53 %** of the party's damage; a ranged hero gets **Stonehorn**, **16-29 %**. So every melee hero won 7-10 of 10 and the ranged ones 1-6. `sim:run` prints the shares (`party:` line).
 - **Weak heroes, `power` up:** Gravecaller 0.36 -> **0.47**, Lightbinder 0.3 -> **0.39**, Ashsinger 0.26 -> **0.33**, Stormseer 0.3 -> **0.38**, Frostweaver 0.32 -> **0.38**, Skyweaver 0.3 -> **0.35**.

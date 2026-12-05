@@ -8,6 +8,13 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Melee damage cut 30 %, Spirit Ward and Steel Cyclone shorter (branch `claude/melee-cleave`, 2026-12-05)
+- Done: melee heroes take 0.7 (was 0.5), Spirit Ward x0.7 long, Steel Cyclone x0.7; melee average 8.3 -> 7.6 wins of
+  10 (DECISIONS "Melee damage cut 30 %"). Generated json edited in the cloud: rerun `data:build` locally.
+- Petr checks: https://wizzik.github.io/defense-webgame/?debug=1&companion=1&hero=redcleaver (a melee hero feels the
+  hits more), `...&hero=serpent-shaman&phase=10` (the ultimate's shield ends sooner), `...&hero=mirrorblade&phase=10`.
+- Open: Mirrorblade and Serpent Shaman 10 of 10, Ironroar 4 of 10.
+
 ## Hero balance with the companion (branch `claude/balance-weak-heroes`, PR #79 merged at Petr's word, 2026-12-05)
 - Done: Serpent Shaman as companion deals 0.45 (`rules.companion.damageOf`), six weak heroes stronger, the ten-of-ten heroes and Serpent Shaman weaker, Mirrorblade's ultimate x0.7,
   Ashsinger tougher, Radiant Pulse x2; `sim:run` prints the hero's and the companion's damage shares. Numbers and wins
