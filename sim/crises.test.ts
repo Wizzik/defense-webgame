@@ -190,7 +190,9 @@ describe("crises (crisis step 5)", () => {
   });
 
   it("no crises in a world without a ring wall or in the Lab", () => {
+    // every world has a castle since 2026-12-05: take world 2's away
     const data = gameData();
+    delete data.worlds[1]!.map.castleWall;
     const run = createRun(data, { seed: 1, world: 2 });
     expect(run.crises.ticks.length).toBe(0);
     const lab = createRun(gameData(), { seed: 1, lab: true });

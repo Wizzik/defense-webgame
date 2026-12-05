@@ -1,6 +1,7 @@
 import { barricadeMaxHp, type Run, TICKS_PER_SECOND } from "../../sim";
 import { el, setText } from "./dom";
-import { type Lang, type MessageKey, t } from "./i18n";
+import { gateName } from "./gate-name";
+import { type Lang, t } from "./i18n";
 
 /** A gate hit within this long counts as under attack (its bar's frame flashes). */
 const ATTACK_TICKS = TICKS_PER_SECOND;
@@ -43,7 +44,7 @@ export class GateBars {
       const row = this.rows[g]!;
       const hp = walls.hp[g]!;
       const share = Math.max(0, Math.min(1, hp / barricadeMaxHp(run, g)));
-      const gate = t(lang, `gate.${g}` as MessageKey);
+      const gate = gateName(run, lang, g);
       setText(row.name, hp <= 0 ? t(lang, "hud.gateOpen", { gate }) : t(lang, "hud.gateHp", { gate, n: Math.ceil(share * 100) }));
       row.fill.style.width = `${share * 100}%`;
       const tone = hp <= 0 ? "open" : share < LOW_SHARE ? "low" : "";

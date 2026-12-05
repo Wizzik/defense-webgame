@@ -59,36 +59,35 @@ describe("hero collisions", () => {
     expect(run.hero.dashTicks).toBe(0);
   });
 
-  it("a dash at the river stops on the bank", () => {
+  it("a dash at the Clan Longhall's north wall stops before it", () => {
     const data = gameData();
     data.worlds[1]!.map.islands.count = { min: 0, max: 0 };
     silenceSpawns(data);
     const run = createRun(data, { seed: 1, world: 2 });
-    run.hero.x = -2200;
-    run.hero.y = 1000;
+    run.hero.x = 0;
+    run.hero.y = 300;
     run.hero.dashDirX = 0;
     run.hero.dashDirY = 1;
     run.hero.dashTicks = 12;
     walk(run, 0, 0, 12);
-    // the river's axis at x = -2200 lies at y = 1500 - 350 * 700 / 1500 (segment (-3000,1500)-(-1500,1150))
-    const axis = 1500 - (350 * 800) / 1500;
-    expect(run.hero.y).toBeLessThan(axis - 75 - 32 + 1);
+    // the north wall at y = 700, half thickness 45
+    expect(run.hero.y).toBeLessThan(700 - 45 - 32 + 1);
     expect(isFree(run.map, run.hero.x, run.hero.y, 31)).toBe(true);
   });
 
-  it("a dash at the ice ridge stops before it", () => {
+  it("a dash at the Frost Spike's ice wall stops before it", () => {
     const data = gameData();
     data.worlds[3]!.map.islands.count = { min: 0, max: 0 };
     silenceSpawns(data);
     const run = createRun(data, { seed: 1, world: 4 });
-    run.hero.x = 0;
-    run.hero.y = 1200;
+    run.hero.x = 400;
+    run.hero.y = -500;
     run.hero.dashDirX = 0;
-    run.hero.dashDirY = 1;
+    run.hero.dashDirY = -1;
     run.hero.dashTicks = 12;
     walk(run, 0, 0, 12);
-    // the ridge's segment (-260,1477)-(260,1477), half thickness 90
-    expect(run.hero.y).toBeLessThan(1477 - 90 - 32 + 1);
+    // the south side at y = -875 (its gate spans x -300..300), half thickness 75
+    expect(run.hero.y).toBeGreaterThan(-875 + 75 + 32 - 1);
     expect(isFree(run.map, run.hero.x, run.hero.y, 31)).toBe(true);
   });
 
@@ -97,14 +96,14 @@ describe("hero collisions", () => {
     data.worlds[4]!.map.islands.count = { min: 0, max: 0 };
     silenceSpawns(data);
     const run = createRun(data, { seed: 1, world: 5 });
-    run.hero.x = -300;
-    run.hero.y = 1300;
+    run.hero.x = -600;
+    run.hero.y = 1100;
     run.hero.dashDirX = 0;
     run.hero.dashDirY = 1;
     run.hero.dashTicks = 12;
     walk(run, 0, 0, 12);
-    // the wall's segment (0,1600)-(-1131,1131) at x = -300 lies at y = 1600 - 469 * 300 / 1131; half thickness 55
-    const axis = 1600 - (469 * 300) / 1131;
+    // the Shattered Citadel's north side at y = 1429 (its breach spans x -250..250); half thickness 55
+    const axis = 1429;
     expect(run.hero.y).toBeLessThan(axis - 55 - 32 + 1);
     expect(isFree(run.map, run.hero.x, run.hero.y, 31)).toBe(true);
   });

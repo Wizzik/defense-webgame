@@ -69,7 +69,8 @@ describe("world looks", () => {
   });
 
   it("red waste and shadewood have their own feature style", () => {
-    expect(lookOf("red-waste").feature).toBe("river");
+    // the Clan Longhall's red stone wall (castles of worlds 2-5, 2026-12-05)
+    expect(lookOf("red-waste").feature).toBe("wall");
     expect(lookOf("shadewood").feature).toBe("trees");
   });
 

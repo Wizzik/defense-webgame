@@ -8,6 +8,27 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Castles of worlds 2-5 (2026-12-05; Petr: "produce next maps according to what we learnt at our first ... I dont want to have every other the same size of castle. Buď inovativní ... víc bran, méně bran, víc věží, méně věží, hranatý tvar"; shapes and numbers Claude's [tune])
+- Plan `docs/superpowers/plans/2026-12-05-castles-worlds-2-5.md` (its table and the rules every castle keeps).
+- **Red Waste, Clan Longhall:** a rectangle 3000 x 1400 of red stone (thickness 90), **2** gates 900 wide at the short
+  ends (east, west), **4** tower spots (+-950, +-420).
+- **Shadewood, Thorn Crown:** a five-pointed star of ancient trees (110), tips 1800, recesses 1150 out, **5** gates 500
+  wide in the recesses, **5** tower spots in the points (1380 out); thornbrake: five zones r 260 at 2150 outside the
+  points.
+- **Frostreach, Frost Spike:** a triangle of ice (150) pointing north, corners 1750, sides 875 out, **3** gates 600 wide
+  in the sides' middles (south, north-east, north-west), **3** tower spots in the corners (1250 out).
+- **Blightscar, Shattered Citadel:** a broken hexagon (110), corners 1650, **4** breaches 500 wide in the middles of
+  its slanted sides (north and south whole), **6** tower spots, one in every corner (1330 out). Six breaches lost the
+  autopilot (Stonehorn, gear mid, 4 seeds) 4 of 4 with 3 towers and with 6; four breaches still lose 4 of 4 (later), world 1's
+  ring in world 5 wins 2 of 4: the strength of world 5 (1.1) waits for Petr's word.
+- The old features of worlds 2-5 (river, tree ring, ice horseshoe, octagon) are gone; the castle's wall is drawn in the
+  world's style (Red Waste now "wall" in its red stone).
+- **Code:** `castleWall` has `radius` (world 1) or `outline` (a counter-clockwise polygon of the wall's axis); a gate
+  on an outline's edge has its palisade along that edge; inside = in the polygon and half the thickness off every edge;
+  the fire reaches the wall at `wallReach` (the outline's distance along its way) + 60. Gates 1 and 2 are the choice's
+  pair (two gates: 0 and 1). Gate names come from the gate's direction (8 compass names). World 1 is unchanged (digest
+  stays). Worlds 2-5 open in the world screen with crises, towers and repairs.
+
 ## Attack speed cap, co-op drops per player, gear screen (2026-12-05; Petr: "chtěl bych abychom bez itemů měli attackspeed třeba max 1.5 attacks/s ale dle toho musíme navýšit basic attack damage! aby vycházelo stejné dps", "je možné, aby každý hero po runu získával jiné itemy v coopu? ... nebudeme tu mít trading", tabs "jak v project diablo 2", pictures and stat icons "o 50% větší", "unequip all")
 - **Attack speed cap:** `design/scaling.yaml` `heroes.maxAttacksPerSecond` **1.5**: data-build slows a faster base attack to **0.67 s** and writes `baseAttack.hitScale` = new / old cooldown (Redcleaver 1.97, Razorwind 1.76, Dawnhammer 2.23, Frostweaver 1.76, Deadeye 1.76, Ashsinger 2.58, Thunderhoof 3.05, Stormseer 3.19, Mirrorblade 2.58, Lightbinder 2.58, Skyweaver 2.23, Ironroar 2.58, Stonebeard 1.76, Rimebreaker 1.76, Arcfang 2.23, Emberclaw 1.49, Galestrider 2.23; the rest keep 0.75 s). `heroStats` multiplies every hit (with the attribute bonus) by it, so the attack's DPS stays; Agility, gear and passives still speed it up. Per-hit effects (procs, flat on-hit bonuses) fire less often.
 - Wins of 10 before -> after (`--gear mid`): Razorwind 8 -> 8, Mirrorblade 10 -> 10, Stormseer 4 -> 3, Thunderhoof 7 -> 7, Ashsinger 3 -> 5, Redcleaver 9 -> 5, Lightbinder 4 -> 3, Ironroar 8 -> 9 (53 -> 50 of 80, inside the noise). Digest `64892ced`.

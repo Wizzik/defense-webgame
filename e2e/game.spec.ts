@@ -1386,25 +1386,25 @@ test("world 1 has its wall and islands; the storm's bolt warns with a circle", a
   await expect(page.locator(".buff-cell.storm")).toBeVisible();
 });
 
-test("world 2: river, bridges and a sandstorm", async ({ page }) => {
+test("world 2: the Clan Longhall and a sandstorm", async ({ page }) => {
   await page.goto("/?seed=1&lang=en&debug=1&world=2&hero=stonehorn");
   await expect(page.locator("#start")).toHaveText("Start", { timeout: 90_000 });
   await startRun(page);
   await waitForScreen(page, "playing");
   expect(await page.evaluate(() => window.__game!.hazard.kind)).toBe("weather");
-  expect(await page.evaluate(() => window.__game!.obstacles)).toBeGreaterThanOrEqual(7 + 28);
+  expect(await page.evaluate(() => window.__game!.obstacles)).toBeGreaterThanOrEqual(6 + 28);
   await page.evaluate(() => window.__game!.debug!.hazard());
   await page.waitForFunction(
     () => window.__game!.hazard.weather > 0 && window.__game!.render.particles > 0,
     undefined, { timeout: 2_000, polling: 50 },
   );
   await expect(page.locator(".buff-cell.sand")).toBeVisible();
-  await page.evaluate(() => window.__game!.debug!.teleport(-2200, 1000));
+  await page.evaluate(() => window.__game!.debug!.teleport(0, 300));
   await page.keyboard.down("KeyW");
   await page.waitForTimeout(1_000);
   await page.keyboard.up("KeyW");
-  // the river's axis at x = -2200 lies at y = 1337; half its thickness is 75
-  expect(await page.evaluate(() => window.__game!.heroY)).toBeLessThan(1337 - 75);
+  // the longhall's north wall lies at y = 700; half its thickness is 45
+  expect(await page.evaluate(() => window.__game!.heroY)).toBeLessThan(700 - 45);
 });
 
 test("world 3: the thicket slows the hero", async ({ page }) => {
@@ -1413,11 +1413,12 @@ test("world 3: the thicket slows the hero", async ({ page }) => {
   await startRun(page);
   await waitForScreen(page, "playing");
   expect(await page.evaluate(() => window.__game!.hazard.kind)).toBe("thicket");
-  await page.evaluate(() => window.__game!.debug!.teleport(0, 900));
+  // a thornbrake zone outside the Thorn Crown's northern point
+  await page.evaluate(() => window.__game!.debug!.teleport(0, 2150));
   await page.waitForFunction(() => Math.abs(window.__game!.hazard.ground - 0.7) < 0.01, undefined, { timeout: 2_000, polling: 50 });
   await expect(page.locator(".buff-cell.thicket")).toBeVisible();
   expect(await page.evaluate(() => window.__game!.render.particles)).toBeGreaterThan(0);
-  await page.evaluate(() => window.__game!.debug!.teleport(0, -600));
+  await page.evaluate(() => window.__game!.debug!.teleport(300, -600));
   await page.waitForFunction(() => window.__game!.hazard.ground === 1, undefined, { timeout: 2_000, polling: 50 });
 });
 
@@ -1445,7 +1446,8 @@ test("switching worlds rebuilds the arena", async ({ page }) => {
   expect(await page.evaluate(() => [window.__game!.world, window.__game!.hazard.kind])).toEqual([3, "thicket"]);
   const ring = await page.evaluate(() => window.__game!.obstacles);
   expect(ring).not.toBe(riverMap);
-  expect(ring).toBeGreaterThanOrEqual(16 + 34);
+  // the Thorn Crown's 20 segments and at least 28 islands
+  expect(ring).toBeGreaterThanOrEqual(20 + 28);
   // every env model is fetched once, however often the worlds change
   expect(envRequests.length).toBe(new Set(envRequests).size);
   expect(new Set(envRequests).has("tent")).toBe(true);
@@ -1470,12 +1472,12 @@ test("world 4: the ridge, a blizzard and chill", async ({ page }) => {
   await page.keyboard.down("KeyD");
   await page.waitForFunction(() => !window.__game!.hazard.chilled, undefined, { timeout: 3_000, polling: 50 });
   await page.keyboard.up("KeyD");
-  await page.evaluate(() => window.__game!.debug!.teleport(0, 1200));
-  await page.keyboard.down("KeyW");
+  await page.evaluate(() => window.__game!.debug!.teleport(400, -500));
+  await page.keyboard.down("KeyS");
   await page.waitForTimeout(1_000);
-  await page.keyboard.up("KeyW");
-  // the ridge's axis at x = 0 lies at y = 1477; half its thickness is 90
-  expect(await page.evaluate(() => window.__game!.heroY)).toBeLessThan(1477 - 90);
+  await page.keyboard.up("KeyS");
+  // the Frost Spike's south side lies at y = -875 (its gate spans x -300..300); half its thickness is 75
+  expect(await page.evaluate(() => window.__game!.heroY)).toBeGreaterThan(-875 + 75);
 });
 
 test("world 5: meteors leave fire", async ({ page }) => {

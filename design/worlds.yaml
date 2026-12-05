@@ -92,32 +92,36 @@
     cs: "Rudá hlína a suchá tráva, kde se pod tvrdým nebem shromažďují klany."
   color: "#3d2427"
   ready: true
-  # A river across the arena (thickness 150) with two bridges, gaps 400 at x = -1100..-700 and 950..1350 (spec 4.5).
+  # The Clan Longhall (castles of worlds 2-5, 2026-12-05, plan 2026-12-05-castles-worlds-2-5): a long rectangle
+  # 3000 x 1400 of red stone, two gates 900 wide only at its short ends (east, west), four tower spots, two by each
+  # gate. Few gates and big pushes, a 3000 run between them. Its segments are `segments`.
   map:
     paths:
       width: 160
       speedBonus: 0.15
       lines:
-        - [[0, 200], [-900, 1205], [-1200, 2800]]
-        - [[0, 200], [1150, 1100], [1500, 2800]]
-        - [[0, -200], [0, -2850]]
-        - [[200, 0], [2850, -300]]
+        - [[200, 0], [1500, 0], [2850, 0]]
+        - [[-200, 0], [-1500, 0], [-2850, 0]]
     feature:
-      thickness: 150
+      thickness: 90
       segments:
-        - [-3000, 1500, -1500, 1150]
-        - [-1500, 1150, -1100, 1186]
-        - [-700, 1223, -400, 1250]
-        - [-400, 1250, 600, 1000]
-        - [600, 1000, 950, 1064]
-        - [1350, 1136, 1700, 1200]
-        - [1700, 1200, 3000, 900]
+        - [1500, -700, 1500, -450]
+        - [1500, 450, 1500, 700]
+        - [1500, 700, -1500, 700]
+        - [-1500, 700, -1500, 450]
+        - [-1500, -450, -1500, -700]
+        - [-1500, -700, 1500, -700]
+    castleWall:
+      outline: [[1500, -700], [1500, 700], [-1500, 700], [-1500, -700]]
+      gateWidth: 900
+      gates: [[1500, 0], [-1500, 0]]
+      towerSpots: [[950, 420], [-950, 420], [-950, -420], [950, -420]]
     islands:
       count: { min: 28, max: 36 }
       radius: { min: 40, max: 200 }
       gap: 120
       kinds: { rock: 6, trees: 1, ruin: 3 }
-    clear: { castle: 600, ringInner: 2200, ringOuter: 2600, pathMargin: 60, featureMargin: 150 }
+    clear: { castle: 1800, ringInner: 2200, ringOuter: 2600, pathMargin: 60, featureMargin: 150 }
   # A sandstorm from phase 2: announced 5 s ahead, then 15 s of -20 % walking speed for everyone.
   hazard:
     kind: weather
@@ -140,54 +144,64 @@
     cs: "Nekonečná noc pod pradávnými stromy, osvětlená jen měsícem."
   color: "#1a2440"
   ready: true
-  # A ring of ancient trees 1300 around the castle (thickness 110) with four passages 400 wide on the diagonals.
+  # The Thorn Crown (plan 2026-12-05-castles-worlds-2-5): a five-pointed star of ancient trees, tips 1800 out (north
+  # first), the recesses 1150 out as short straight stretches holding five gates 500 wide (south, east, west,
+  # north-east, north-west); a tower spot in every point, so each gate is a pocket under two towers.
   map:
     paths:
       width: 160
       speedBonus: 0.15
       lines:
-        - [[150, 150], [2000, 2000]]
-        - [[-150, 150], [-2000, 2000]]
-        - [[-150, -150], [-2000, -2000]]
-        - [[150, -150], [2000, -2000]]
+        - [[0, -200], [0, -1150], [0, -2850]]
+        - [[190, -62], [1094, -355], [2711, -880]]
+        - [[-190, -62], [-1094, -355], [-2711, -880]]
+        - [[118, 162], [676, 930], [1676, 2305]]
+        - [[-118, 162], [-676, 930], [-1676, 2305]]
     feature:
       thickness: 110
       segments:
-        - [767, 1050, 427, 1228]
-        - [427, 1228, 0, 1300]
-        - [0, 1300, -427, 1228]
-        - [-427, 1228, -767, 1050]
-        - [-1050, 767, -1228, 427]
-        - [-1228, 427, -1300, 0]
-        - [-1300, 0, -1228, -427]
-        - [-1228, -427, -1050, -767]
-        - [-767, -1050, -427, -1228]
-        - [-427, -1228, 0, -1300]
-        - [0, -1300, 427, -1228]
-        - [427, -1228, 767, -1050]
-        - [1050, -767, 1228, -427]
-        - [1228, -427, 1300, 0]
-        - [1300, 0, 1228, 427]
-        - [1228, 427, 1050, 767]
+        - [1712, 556, 1016, 683]
+        - [1016, 683, 878, 783]
+        - [474, 1077, 336, 1177]
+        - [336, 1177, 0, 1800]
+        - [0, 1800, -336, 1177]
+        - [-336, 1177, -474, 1077]
+        - [-878, 783, -1016, 683]
+        - [-1016, 683, -1712, 556]
+        - [-1712, 556, -1224, 44]
+        - [-1224, 44, -1172, -117]
+        - [-1017, -593, -964, -755]
+        - [-964, -755, -1058, -1456]
+        - [-1058, -1456, -420, -1150]
+        - [-420, -1150, -250, -1150]
+        - [250, -1150, 420, -1150]
+        - [420, -1150, 1058, -1456]
+        - [1058, -1456, 964, -755]
+        - [964, -755, 1017, -593]
+        - [1172, -117, 1224, 44]
+        - [1224, 44, 1712, 556]
+    castleWall:
+      outline: [[1712, 556], [1016, 683], [336, 1177], [0, 1800], [-336, 1177], [-1016, 683], [-1712, 556], [-1224, 44], [-964, -755], [-1058, -1456], [-420, -1150], [420, -1150], [1058, -1456], [964, -755], [1224, 44]]
+      gateWidth: 500
+      gates: [[0, -1150], [1094, -355], [-1094, -355], [676, 930], [-676, 930]]
+      towerSpots: [[0, 1380], [-1312, 426], [-811, -1116], [811, -1116], [1312, 426]]
     islands:
-      count: { min: 34, max: 44 }
+      count: { min: 28, max: 40 }
       radius: { min: 40, max: 200 }
       gap: 120
       kinds: { rock: 2, trees: 7, ruin: 1 }
-    clear: { castle: 600, ringInner: 2200, ringOuter: 2600, pathMargin: 60, featureMargin: 150 }
-  # Thornbrake: walking inside a zone is 30 % slower (a path through a zone is not).
+    clear: { castle: 1955, ringInner: 2200, ringOuter: 2600, pathMargin: 60, featureMargin: 150 }
+  # Thornbrake: walking inside a zone is 30 % slower (a path through a zone is not); five zones outside the Thorn
+  # Crown's points (2026-12-05).
   hazard:
     kind: thicket
     slow: 0.3
     zones:
-      - [1850, 0, 300]
-      - [650, 1785, 280]
-      - [-1691, 616, 320]
-      - [-1832, -667, 260]
-      - [0, -1850, 300]
-      - [1645, -950, 280]
-      - [0, 900, 200]
-      - [-325, -893, 200]
+      - [0, 2150, 260]
+      - [-2045, 664, 260]
+      - [-1264, -1739, 260]
+      - [1264, -1739, 260]
+      - [2045, 664, 260]
     name: { en: Thornbrake, cs: Trnité houští }
   bosses:
     iron-marshal: { name: { en: Thorn Stalker, cs: Trnitý slídil }, model: huntress, tint: "#3f6b3a", size: 1, aura: "#7fd06a" }
@@ -203,37 +217,37 @@
   ready: true
   # Enemy hp and damage x strength on top of the world step (plan 3b, tuned to the ladder; Petr: "make it harder").
   strength: 1.03
-  # An ice ridge in a horseshoe of radius 1500 (thickness 180) over the north and east of the castle with one pass
-  # 400 wide around (1061, 1061); its arms end at 160° and -70°, inside the arrival ring.
+  # The Frost Spike (plan 2026-12-05-castles-worlds-2-5): a triangle of ice pointing north, corners 1750 out, its
+  # sides 875 from the castle; three gates 600 wide in the sides' middles (south, north-east, north-west) right by the
+  # castle, three tower spots far in the corners.
   map:
     paths:
       width: 160
       speedBonus: 0.15
       lines:
-        - [[150, 150], [1061, 1061], [2000, 2000]]
-        - [[0, -200], [0, -2850]]
-        - [[-200, 0], [-1700, 200], [-2500, 1300]]
+        - [[0, -200], [0, -875], [0, -2850]]
+        - [[173, 100], [758, 437], [2469, 1423]]
+        - [[-173, 100], [-758, 437], [-2469, 1423]]
     feature:
-      thickness: 180
+      thickness: 150
       segments:
-        - [-1410, 513, -1149, 964]
-        - [-1149, 964, -750, 1299]
-        - [-750, 1299, -260, 1477]
-        - [-260, 1477, 260, 1477]
-        - [260, 1477, 750, 1299]
-        - [750, 1299, 910, 1192]
-        - [1192, 910, 1410, 513]
-        - [1410, 513, 1500, 0]
-        - [1500, 0, 1410, -513]
-        - [1410, -513, 1149, -964]
-        - [1149, -964, 750, -1299]
-        - [750, -1299, 513, -1410]
+        - [1516, -875, 908, 177]
+        - [608, 697, 0, 1750]
+        - [0, 1750, -608, 697]
+        - [-908, 177, -1516, -875]
+        - [-1516, -875, -300, -875]
+        - [300, -875, 1516, -875]
+    castleWall:
+      outline: [[1516, -875], [0, 1750], [-1516, -875]]
+      gateWidth: 600
+      gates: [[0, -875], [758, 437], [-758, 437]]
+      towerSpots: [[0, 1250], [-1083, -625], [1083, -625]]
     islands:
       count: { min: 30, max: 38 }
       radius: { min: 40, max: 200 }
       gap: 120
       kinds: { rock: 6, trees: 3, ruin: 1 }
-    clear: { castle: 600, ringInner: 2200, ringOuter: 2600, pathMargin: 60, featureMargin: 170 }
+    clear: { castle: 1925, ringInner: 2200, ringOuter: 2600, pathMargin: 60, featureMargin: 170 }
   # A blizzard from phase 2: announced 5 s ahead, then 15 s of -25 % walking speed; a hero standing 3 s in it is
   # chilled (base attacks 20 % slower) until he walks again.
   hazard:
@@ -259,37 +273,42 @@
   color: "#2a1c34"
   ready: true
   strength: 1.1
-  # A broken octagonal wall of radius 1600 (thickness 110) with four breaches 400 wide, off the middles of their sides.
+  # The Shattered Citadel (plan 2026-12-05-castles-worlds-2-5): a broken hexagon, corners 1650 out, four breaches 500
+  # wide in the middles of its slanted sides (the north and south sides stand whole) and a tower base in every corner.
+  # Six breaches lost the autopilot 4 of 4 runs even with six towers.
   map:
     paths:
       width: 160
       speedBonus: 0.15
       lines:
-        - [[82, 160], [679, 1319], [1304, 2534]]
-        - [[-171, 55], [-1412, 452], [-2714, 869]]
-        - [[-82, -160], [-679, -1319], [-1304, -2534]]
-        - [[171, -55], [1412, -452], [2714, -869]]
+        - [[-173, 100], [-1238, 714], [-2469, 1424]]
+        - [[173, 100], [1238, 714], [2469, 1424]]
+        - [[-173, -100], [-1237, -714], [-2468, -1425]]
+        - [[173, -100], [1237, -714], [2468, -1425]]
     feature:
       thickness: 110
       segments:
-        - [1600, 0, 1131, 1131]
-        - [1131, 1131, 863, 1242]
-        - [494, 1395, 0, 1600]
-        - [0, 1600, -1131, 1131]
-        - [-1131, 1131, -1336, 637]
-        - [-1489, 268, -1600, 0]
-        - [-1600, 0, -1131, -1131]
-        - [-1131, -1131, -863, -1242]
-        - [-494, -1395, 0, -1600]
-        - [0, -1600, 1131, -1131]
-        - [1131, -1131, 1336, -637]
-        - [1489, -268, 1600, 0]
+        - [1650, 0, 1363, 497]
+        - [1113, 930, 825, 1429]
+        - [825, 1429, -825, 1429]
+        - [-825, 1429, -1113, 930]
+        - [-1363, 497, -1650, 0]
+        - [-1650, 0, -1363, -498]
+        - [-1113, -931, -825, -1429]
+        - [-825, -1429, 825, -1429]
+        - [825, -1429, 1113, -931]
+        - [1363, -498, 1650, 0]
+    castleWall:
+      outline: [[1650, 0], [825, 1429], [-825, 1429], [-1650, 0], [-825, -1429], [825, -1429]]
+      gateWidth: 500
+      gates: [[-1238, 714], [1238, 714], [-1237, -714], [1237, -714]]
+      towerSpots: [[1330, 0], [665, 1152], [-665, 1152], [-1330, 0], [-665, -1152], [665, -1152]]
     islands:
       count: { min: 30, max: 40 }
       radius: { min: 40, max: 200 }
       gap: 120
       kinds: { rock: 3, trees: 3, ruin: 4 }
-    clear: { castle: 600, ringInner: 2200, ringOuter: 2600, pathMargin: 60, featureMargin: 150 }
+    clear: { castle: 1805, ringInner: 2200, ringOuter: 2600, pathMargin: 60, featureMargin: 150 }
   # Green meteors from phase 1: every 18-24 s, 3-6 around every hero after a 1.5 s warning circle; each leaves a pool
   # of green fire for 6 s.
   hazard:

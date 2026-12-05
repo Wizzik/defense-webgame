@@ -543,7 +543,7 @@ describe("world maps", () => {
       paths: { width: number; lines: Pt[][] };
       feature: { thickness: number; segments: [number, number, number, number][] };
       clear: { castle: number; ringInner: number; ringOuter: number };
-      castleWall?: { radius: number; gateWidth: number; gates: Pt[] };
+      castleWall?: { radius?: number; outline?: Pt[]; gateWidth: number; gates: Pt[] };
     };
   };
   const worlds = JSON.parse(read("worlds.json")) as WorldJson[];
@@ -555,11 +555,30 @@ describe("world maps", () => {
     return Math.hypot(x1 + t * dx - cx, y1 + t * dy - cy);
   };
 
-  // A segment of the castle's ring wall (crisis step 3): both ends on its circle.
+  const toSegment = (px: number, py: number, [x1, y1, x2, y2]: [number, number, number, number]): number => {
+    const dx = x2 - x1, dy = y2 - y1;
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(x1 + t * dx - px, y1 + t * dy - py);
+  };
+  // Is (x, y) on an outline's edge (castles of worlds 2-5)?
+  const onOutline = (outline: Pt[], x: number, y: number): boolean => outline.some((a, k) => {
+    const b = outline[(k + 1) % outline.length]!;
+    return toSegment(x, y, [a[0], a[1], b[0], b[1]]) < 2;
+  });
+  // A segment of the castle's wall (crisis step 3): both ends on its circle, or on one edge of its outline.
   const onCastleWall = (w: WorldJson, [x1, y1, x2, y2]: [number, number, number, number]): boolean => {
     const ring = w.map.castleWall;
     if (ring === undefined) return false;
-    return Math.abs(Math.hypot(x1 - cx, y1 - cy) - ring.radius) < 2 && Math.abs(Math.hypot(x2 - cx, y2 - cy) - ring.radius) < 2;
+    if (ring.outline !== undefined) {
+      const o = ring.outline;
+      return o.some((a, k) => {
+        const b = o[(k + 1) % o.length]!;
+        const edge: [number, number, number, number] = [a[0], a[1], b[0], b[1]];
+        return toSegment(x1, y1, edge) < 2 && toSegment(x2, y2, edge) < 2;
+      });
+    }
+    const r = ring.radius!;
+    return Math.abs(Math.hypot(x1 - cx, y1 - cy) - r) < 2 && Math.abs(Math.hypot(x2 - cx, y2 - cy) - r) < 2;
   };
 
   it("the castle's ring wall leaves its gates open, each gate gateWidth wide between two segment ends", () => {
@@ -568,20 +587,26 @@ describe("world maps", () => {
       if (ring === undefined) continue;
       const ends = w.map.feature.segments.filter((s) => onCastleWall(w, s)).flatMap((s): Pt[] => [[s[0], s[1]], [s[2], s[3]]]);
       for (const [gx, gy] of ring.gates) {
-        expect(Math.abs(Math.hypot(gx - cx, gy - cy) - ring.radius), w.id).toBeLessThan(2);
         const near = ends.map(([x, y]) => Math.hypot(x - gx, y - gy)).sort((a, b) => a - b);
-        // the gate's two wall ends sit on the ring, gateWidth apart along the chord (crisis step 8b: 900 wide)
         const half = ring.gateWidth / 2;
-        const end = Math.hypot(half, ring.radius - Math.sqrt(ring.radius * ring.radius - half * half));
+        let end = half;
+        if (ring.outline !== undefined) {
+          // an outline's gate lies on one of its edges, its wall ends gateWidth / 2 to either side along it
+          expect(onOutline(ring.outline, gx, gy), `${w.id} gate ${gx},${gy}`).toBe(true);
+        } else {
+          // the gate's two wall ends sit on the ring, gateWidth apart along the chord (crisis step 8b: 900 wide)
+          const r = ring.radius!;
+          expect(Math.abs(Math.hypot(gx - cx, gy - cy) - r), w.id).toBeLessThan(2);
+          end = Math.hypot(half, r - Math.sqrt(r * r - half * half));
+        }
         expect(near[0]!, `${w.id} gate ${gx},${gy}`).toBeGreaterThan(end - 5);
         expect(near[1]!, `${w.id} gate ${gx},${gy}`).toBeLessThan(end + 5);
       }
     }
   });
 
-  // The river of Red Waste crosses the whole arena (and the arrival ring) on purpose: enemies north of it walk over
-  // the bridges. Closed features (the wall, the tree ring) stay inside the ring.
-  const crossesArena = new Set(["red-waste"]);
+  // A feature that crosses the whole arena (and the arrival ring) on purpose; none since the castles of worlds 2-5.
+  const crossesArena = new Set<string>();
 
   it("every feature segment stays out of the castle circle; closed features stay inside the arrival ring", () => {
     for (const w of worlds) {

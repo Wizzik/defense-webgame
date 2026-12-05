@@ -17,6 +17,16 @@ const WIDTH_SHARE = 0.98;
  * across each gate, tangent to the ring; it sinks with the barricade's hp (down to 40 %) and is gone when it breaks.
  * Procedural, no model. `update` does not allocate.
  */
+/**
+ * The fence's turn about the vertical: its local x runs along the palisade (ex, ey) (2026-12-05: was perpendicular
+ * to the way from the castle, which is right only for gates on the axes), its beams (local +z) face out, away from
+ * the castle (rx, ry). A turn t sends local x to the sim direction (cos t, sin t) and local z to (sin t, -cos t).
+ */
+export function fenceTurn(ex: number, ey: number, rx: number, ry: number): number {
+  const t = Math.atan2(ey, ex);
+  return Math.sin(t) * rx - Math.cos(t) * ry >= 0 ? t : t + Math.PI;
+}
+
 export class BarricadeView implements RunView {
   readonly object = new Group();
   private readonly fences: Group[] = [];
@@ -66,10 +76,7 @@ export class BarricadeView implements RunView {
         fence.add(mesh);
       }
       fence.position.set(walls.x[b]! * SCENE_SCALE, 0, -walls.y[b]! * SCENE_SCALE);
-      // the fence runs along the ring: its local x is the tangent, perpendicular to the way from the castle
-      const dx = walls.x[b]! - castle.x;
-      const dy = walls.y[b]! - castle.y;
-      fence.rotation.y = Math.atan2(dx, dy);
+      fence.rotation.y = fenceTurn(walls.bx[b]! - walls.ax[b]!, walls.by[b]! - walls.ay[b]!, walls.x[b]! - castle.x, walls.y[b]! - castle.y);
       this.object.add(fence);
       this.fences.push(fence);
     }

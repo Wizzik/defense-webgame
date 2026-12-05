@@ -87,9 +87,10 @@ describe("buildWorldMap", () => {
   it("thicket slows walking inside a zone, a path wins over the thicket", () => {
     const map = buildWorldMap(data, 3, new Rng(1));
     expect(map.thicketSlow).toBeCloseTo(0.3, 9);
-    expect(groundSpeedScale(map, 0, 900)).toBeCloseTo(0.7, 9);
-    expect(groundSpeedScale(map, 1000, 1000)).toBeCloseTo(1.15, 9);
-    expect(groundSpeedScale(map, 0, -600)).toBe(1);
+    // a zone outside the Thorn Crown's northern point; the north-eastern path inside it (castles of worlds 2-5)
+    expect(groundSpeedScale(map, 0, 2150)).toBeCloseTo(0.7, 9);
+    expect(groundSpeedScale(map, 588, 809)).toBeCloseTo(1.15, 9);
+    expect(groundSpeedScale(map, 300, -600)).toBe(1);
     const one = buildWorldMap(data, 1, new Rng(1));
     expect(one.thicketSlow).toBe(0);
     for (const [x, y] of [[300, -1500], [1800, 500], [300, 900]] as const) expect(groundSpeedScale(one, x, y)).toBe(1);
@@ -97,7 +98,7 @@ describe("buildWorldMap", () => {
 
   it("inThicket", () => {
     const map = buildWorldMap(data, 3, new Rng(1));
-    expect(inThicket(map, 1850, 0)).toBe(true);
+    expect(inThicket(map, 2045, 664)).toBe(true);
     expect(inThicket(map, 1400, 0)).toBe(false);
     expect(inThicket(buildWorldMap(data, 1, new Rng(1)), 1850, 0)).toBe(false);
   });

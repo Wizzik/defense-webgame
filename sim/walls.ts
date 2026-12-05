@@ -30,8 +30,15 @@ export class WallState {
   /** Step of the last hit per barricade, -1 = never. */
   readonly lastHitTick: Int32Array;
   readonly count: number;
-  /** An enemy whose centre is nearer to the castle than this is inside (the ring's axis less half the thickness); 0 = no wall. */
+  /** An enemy whose centre is nearer to the castle than this is inside (the ring's axis less half the thickness); 0 = no
+   *  wall. A castle with an outline (worlds 2-5) has 0 here and its polygon in outX / outY. */
   readonly insideRadius: number;
+  /** The outline of a castle that is not round (map.castleWall.outline): its vertices; outCount 0 = none. */
+  readonly outX: Float64Array;
+  readonly outY: Float64Array;
+  readonly outCount: number;
+  /** Half the wall's thickness (map.feature.thickness / 2). */
+  readonly halfThickness: number;
   /** The weighted count of the enemies inside, recounted every step by updateWalls. */
   inside = 0;
   /** The highest `inside` of the run (sim:run reports it). */
@@ -44,7 +51,8 @@ export class WallState {
     const gates = ring?.gates ?? [];
     this.count = gates.length;
     // the palisade spans the gate's chord: its centre is the chord's middle, its ends the gate's two wall ends
-    const half = ring === undefined ? 0 : Math.min(ring.gateWidth / 2, ring.radius);
+    const outline = ring?.outline;
+    const half = ring === undefined ? 0 : ring.radius === undefined ? ring.gateWidth / 2 : Math.min(ring.gateWidth / 2, ring.radius);
     const cx = rules.arena.castle.x;
     const cy = rules.arena.castle.y;
     this.x = new Float64Array(this.count);
@@ -54,7 +62,15 @@ export class WallState {
     this.bx = new Float64Array(this.count);
     this.by = new Float64Array(this.count);
     this.halfLength = half;
+    this.outCount = outline?.length ?? 0;
+    this.outX = Float64Array.from(outline ?? [], (p) => p[0]);
+    this.outY = Float64Array.from(outline ?? [], (p) => p[1]);
+    this.halfThickness = map.feature.thickness / 2;
     for (let b = 0; b < this.count; b++) {
+      if (outline !== undefined) {
+        this.gateOnEdge(b, gates[b]![0], gates[b]![1], half);
+        continue;
+      }
       const dx = gates[b]![0] - cx;
       const dy = gates[b]![1] - cy;
       const d = Math.sqrt(dx * dx + dy * dy);
@@ -75,8 +91,45 @@ export class WallState {
     this.level = new Uint8Array(this.count);
     this.radius = barricade.radius;
     this.lastHitTick = new Int32Array(this.count).fill(-1);
-    this.insideRadius = ring === undefined ? 0 : ring.radius - map.feature.thickness / 2;
+    this.insideRadius = ring?.radius === undefined ? 0 : ring.radius - map.feature.thickness / 2;
   }
+
+  /** A gate of an outline (counter-clockwise): its palisade lies along the edge nearest to it, `half` to either side. */
+  private gateOnEdge(b: number, gx: number, gy: number, half: number): void {
+    let best = Infinity;
+    let ux = 1;
+    let uy = 0;
+    for (let k = 0; k < this.outCount; k++) {
+      const ax = this.outX[k]!;
+      const ay = this.outY[k]!;
+      const ex = this.outX[(k + 1) % this.outCount]! - ax;
+      const ey = this.outY[(k + 1) % this.outCount]! - ay;
+      const d = pointSegmentDistance(gx, gy, ax, ay, ex, ey);
+      if (d < best) {
+        best = d;
+        const len = Math.sqrt(ex * ex + ey * ey);
+        ux = ex / len;
+        uy = ey / len;
+      }
+    }
+    this.x[b] = gx;
+    this.y[b] = gy;
+    // from end a to end b clockwise round the castle, as on the ring (the build view draws its bar on the inner side)
+    this.ax[b] = gx + ux * half;
+    this.ay[b] = gy + uy * half;
+    this.bx[b] = gx - ux * half;
+    this.by[b] = gy - uy * half;
+  }
+}
+
+/** Distance from (px, py) to the segment from (ax, ay) along (ex, ey). */
+function pointSegmentDistance(px: number, py: number, ax: number, ay: number, ex: number, ey: number): number {
+  const len2 = ex * ex + ey * ey;
+  let t = len2 > 0 ? ((px - ax) * ex + (py - ay) * ey) / len2 : 0;
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const dx = px - ax - ex * t;
+  const dy = py - ay - ey * t;
+  return Math.sqrt(dx * dx + dy * dy);
 }
 
 /** Subtracts `amount` from barricade `b` (nothing while any player's shield runs); a barricade at 0 breaks. */
@@ -139,9 +192,14 @@ export function barricadeDistance(run: Run, b: number, x: number, y: number): nu
 /** Second result of nearestBarricade. */
 export let barricadeEdge = 0;
 
-/** Is (x, y) within the ring wall (always false in a world without one)? */
+/**
+ * Is (x, y) within the castle's wall (always false in a world without one)? A round castle: nearer than its inside
+ * radius; an outline: inside the polygon and at least half the wall's thickness from every edge (a gate's line too).
+ */
 export function isInside(run: Run, x: number, y: number): boolean {
-  const r = run.walls.insideRadius;
+  const w = run.walls;
+  if (w.outCount > 0) return insideOutline(w, x, y);
+  const r = w.insideRadius;
   if (r <= 0) return false;
   const dx = x - run.castle.x;
   const dy = y - run.castle.y;
@@ -164,7 +222,7 @@ export function updateWalls(run: Run): void {
     if (walls.hp[b]! > 0) walls.hp[b] = Math.min(barricadeMaxHp(run, b), walls.hp[b]! + gain);
   }
   let count = 0;
-  if (walls.insideRadius > 0) {
+  if (walls.insideRadius > 0 || walls.outCount > 0) {
     const e = run.enemies;
     const { weights } = inside;
     for (let i = 0; i < e.capacity; i++) {
@@ -175,4 +233,46 @@ export function updateWalls(run: Run): void {
   }
   walls.inside = count;
   if (count > walls.insidePeak) walls.insidePeak = count;
+}
+
+function insideOutline(w: WallState, x: number, y: number): boolean {
+  let inside = false;
+  const n = w.outCount;
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    const xi = w.outX[i]!, yi = w.outY[i]!, xj = w.outX[j]!, yj = w.outY[j]!;
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  if (!inside) return false;
+  for (let k = 0; k < n; k++) {
+    const ax = w.outX[k]!;
+    const ay = w.outY[k]!;
+    if (pointSegmentDistance(x, y, ax, ay, w.outX[(k + 1) % n]! - ax, w.outY[(k + 1) % n]! - ay) < w.halfThickness) return false;
+  }
+  return true;
+}
+
+/**
+ * How far from the castle the wall's axis stands in direction (dx, dy) (a unit vector): a round castle's radius, else
+ * the farthest crossing of the outline along that ray (crisis fire: where it reaches the wall); 0 = no wall.
+ */
+export function wallReach(run: Run, dx: number, dy: number): number {
+  const w = run.walls;
+  const ring = run.data.worlds[run.world - 1]!.map.castleWall;
+  if (w.outCount === 0) return ring?.radius ?? 0;
+  const cx = run.castle.x;
+  const cy = run.castle.y;
+  let best = 0;
+  for (let k = 0; k < w.outCount; k++) {
+    const ax = w.outX[k]! - cx;
+    const ay = w.outY[k]! - cy;
+    const ex = w.outX[(k + 1) % w.outCount]! - cx - ax;
+    const ey = w.outY[(k + 1) % w.outCount]! - cy - ay;
+    // the ray t (dx, dy) meets a + s e: t d - s e = a
+    const den = dx * -ey - dy * -ex;
+    if (den === 0) continue;
+    const t = (ax * -ey - ay * -ex) / den;
+    const s = (dx * ay - dy * ax) / den;
+    if (t > best && s >= 0 && s <= 1) best = t;
+  }
+  return best;
 }

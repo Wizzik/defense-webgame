@@ -106,9 +106,9 @@ test("shot: world-1", async ({ page }) => {
 });
 
 test("shot: world-2", async ({ page }) => {
-  // the river with its western bridge, mesas and tents, and a sandstorm blowing
+  // the Clan Longhall at its eastern gate, mesas and tents, and a sandstorm blowing
   await startRun(page, "seed=7&hero=stonehorn&debug=1&lang=cs&world=2");
-  await page.evaluate(() => window.__game!.debug!.teleport(-900, 1050));
+  await page.evaluate(() => window.__game!.debug!.teleport(1250, 250));
   await page.waitForTimeout(500);
   await page.evaluate(() => window.__game!.debug!.hazard());
   await page.waitForTimeout(1_500);
@@ -116,26 +116,26 @@ test("shot: world-2", async ({ page }) => {
 });
 
 test("shot: world-3", async ({ page }) => {
-  // the ring of ancient trees at its north-eastern passage, a thicket and fireflies
+  // the Thorn Crown of ancient trees at its north-eastern gate, its points and fireflies
   await startRun(page, "seed=7&hero=stonehorn&debug=1&lang=cs&world=3");
-  await page.evaluate(() => window.__game!.debug!.teleport(850, 850));
+  await page.evaluate(() => window.__game!.debug!.teleport(560, 780));
   await page.waitForTimeout(1_000);
   await shot(page, "world-3");
 });
 
 test("shot: world-4", async ({ page }) => {
-  // the ice ridge at its pass, ice shards, snow and a blizzard blowing
+  // the Frost Spike's ice wall at its north-eastern gate, ice shards, snow and a blizzard blowing
   await startRun(page, "seed=7&hero=stonehorn&debug=1&lang=cs&world=4");
-  await page.evaluate(() => window.__game!.debug!.teleport(950, 950));
+  await page.evaluate(() => window.__game!.debug!.teleport(560, 320));
   await page.evaluate(() => window.__game!.debug!.hazard());
   await page.waitForTimeout(1_500);
   await shot(page, "world-4");
 });
 
 test("shot: world-5", async ({ page }) => {
-  // the broken wall at its northern breach, enemies on the black earth, meteor circles and a pool of fire
+  // the Shattered Citadel at its north-eastern breach, enemies on the black earth, meteor circles and a pool of fire
   await startRun(page, "seed=7&hero=stonehorn&debug=1&lang=cs&world=5");
-  await page.evaluate(() => window.__game!.debug!.teleport(679, 1180));
+  await page.evaluate(() => window.__game!.debug!.teleport(1000, 580));
   await page.evaluate(() => window.__game!.debug!.spawnEach());
   await page.evaluate(() => window.__game!.debug!.hazard());
   await page.waitForTimeout(1_000);

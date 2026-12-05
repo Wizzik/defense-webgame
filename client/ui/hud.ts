@@ -35,6 +35,7 @@ import type { Drop } from "../../meta";
 import { chestLootLine, dropLine } from "./drop-lines";
 import { wornItem } from "./rolled-item";
 import { type Lang, type MessageKey, t } from "./i18n";
+import { gateName } from "./gate-name";
 
 /** How long the news of a boss or of an enrage stays (a rush stays for its warning time). */
 const ANNOUNCE_TICKS = 4 * TICKS_PER_SECOND;
@@ -300,7 +301,7 @@ export class Hud {
       } else if (kind === EventKind.Faction) {
         faction = run.data.rules.factions[events.a[i]!]!.id;
       } else if (kind === EventKind.BarricadeBroken) {
-        const gate = t(lang, `gate.${events.a[i]!}` as MessageKey);
+        const gate = gateName(run, lang, events.a[i]!);
         this.announcer.push(t(lang, "announce.barricadeBroken", { gate }), ANNOUNCE_TICKS);
       } else if (kind === EventKind.Enrage) {
         const name = enemyName(run.data, run.world, run.finalBossType, lang);
@@ -427,13 +428,14 @@ export class Hud {
     setText(this.kills, t(lang, "hud.kills", { n: playerKills(run.players[run.current]!), team: run.stats.kills }));
     const { walls } = run;
     this.inside.hidden = walls.count === 0;
-    this.gates.hidden = walls.count !== 3;
+    // world 1's line (north, east, west); other castles show only the gates' bars
+    this.gates.hidden = walls.count !== 3 || run.world !== 1;
     if (walls.count > 0) {
       setText(this.inside, t(lang, "hud.inside", { n: walls.inside }));
       const tone = walls.inside >= INSIDE_RED ? "red" : walls.inside >= INSIDE_AMBER ? "amber" : "";
       if (this.inside.dataset.tone !== tone) this.inside.dataset.tone = tone;
     }
-    if (walls.count === 3) {
+    if (!this.gates.hidden) {
       const gate = (b: number): string => walls.hp[b]! <= 0 ? t(lang, "hud.gateBroken") : `${Math.ceil((walls.hp[b]! / barricadeMaxHp(run, b)) * 100)} %`;
       setText(this.gates, t(lang, "hud.gates", { n: gate(0), e: gate(1), w: gate(2) }));
     }
