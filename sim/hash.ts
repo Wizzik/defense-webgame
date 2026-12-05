@@ -75,7 +75,10 @@ export function stateHash(run: Run): number {
   mixInt(run.stats.kills);
   mixInt(run.stats.spawned);
   mixFloat(run.castle.hp);
-  for (let b = 0; b < run.walls.count; b++) mixFloat(run.walls.hp[b]!);
+  for (let b = 0; b < run.walls.count; b++) {
+    mixFloat(run.walls.hp[b]!);
+    mixInt(run.walls.level[b]!);
+  }
   mixFloat(run.walls.inside);
   const build = run.build;
   for (let i = 0; i < build.sites; i++) {
@@ -155,6 +158,7 @@ export function stateHash(run: Run): number {
     mixInt(e.strikeCooldown[i]);
     mixInt(e.spellTicks[i]);
     mixInt(e.spellNext[i]);
+    mixInt(e.bossPhase[i]);
     mixFloat(e.maxHp[i]);
     mixFloat(e.damageScale[i]);
     mixInt(e.spawnTick[i]);

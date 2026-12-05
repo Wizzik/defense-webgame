@@ -47,7 +47,11 @@ export class GearPanel {
     addEventListener("keydown", (event) => {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.code === "KeyC") this.toggle();
-      else if (event.code === "Escape" && this.open) this.close();
+      else if (event.code === "Escape" && this.open) {
+        // the in-run menu (Esc, client/ui/game-menu.ts) must not open with the same key
+        event.stopImmediatePropagation();
+        this.close();
+      }
     });
   }
 

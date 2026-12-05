@@ -17,6 +17,7 @@ import { DirectorState, updateDirector } from "./director";
 import { applyPing } from "./pings";
 import { updateTowers } from "./towers";
 import { BossZoneState, updateBossSpells } from "./boss-spells";
+import { DeathCauseState } from "./death-cause";
 import { HazardState, updateHazard } from "./hazard";
 import { ALLY_CAPACITY, AllyStore, updateAllies } from "./allies";
 import { PROJECTILE_CAPACITY, ProjectileStore, updateProjectiles } from "./projectiles";
@@ -223,6 +224,8 @@ export class Run {
   /** The bosses' spells (sim/boss-spells.ts): their danger circles and their own rng. */
   readonly bossRng: Rng;
   readonly bossZones: BossZoneState;
+  /** The last hit on each hero and the castle, and what felled each hero (crisis step 9; not in stateHash). */
+  readonly causes: DeathCauseState;
   /** The orb places on the map (sim/orbs.ts). */
   readonly orbs: OrbStore;
   /** The step in which the final boss comes. The run goes on until it falls. */
@@ -306,6 +309,7 @@ export class Run {
     this.hazard = new HazardState(this.players.length);
     this.bossRng = new Rng((options.seed ^ 0x2545f491) >>> 0);
     this.bossZones = new BossZoneState(this.players.length);
+    this.causes = new DeathCauseState(this.players.length);
     this.orbs = createOrbs(this);
     // co-op: more chests per extra player; each player pays his own price curve (PlayerState.chestPriceRaw)
     const chestCount = rules.chests.count + rules.coop.perPlayer.chests * (this.humans - 1);
@@ -376,7 +380,7 @@ export class Run {
    *   updateCrises(this);         // crisis step 5: warnings, the ram and the caravan's start
    *   spawnEnemies(this);         // Task 4
    *   updateEnemies(this);        // Task 4
-   *   updateBossSpells(this);     // Petr 2026-11-28: every boss casts rain, line and nova in turn
+   *   updateBossSpells(this);     // Petr 2026-11-28: every boss casts rain, line and nova in turn; from half hp also the ring, faster (crisis step 9)
    *   updateBossModifiers(this);  // crisis step 7: summoners call foot, broken boss shields regrow
    *   applyThorns(this);          // random items: thorns of gear hit back the melee enemies that hit a hero
    *   updateClouds(this);         // enemy factions: poison clouds hurt the hero (once per player)

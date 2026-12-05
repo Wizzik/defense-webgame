@@ -57,6 +57,8 @@ import { Cards } from "./ui/cards";
 import { CastlePointer } from "./ui/castle-pointer";
 import { ChestPointer } from "./ui/chest-pointer";
 import { DamageMeterPanel } from "./ui/damage-meter";
+import { GameMenu } from "./ui/game-menu";
+import { HeroPicker } from "./ui/hero-picker";
 import { EndScreen } from "./ui/end-screen";
 import { GearPanel } from "./ui/gear-panel";
 import { GearScreen } from "./ui/gear-screen";
@@ -711,6 +713,62 @@ function createUi(
     coopCourse = "restart";
     end.hide();
     worldScreen.open(last?.world ?? session.world, last?.difficulty ?? session.difficulty, lang);
+  }, () => {
+    // co-op: another hero for the group's next run (Petr 2026-12-05)
+    const hero = coop.localHero();
+    if (hero === null) return;
+    end.hide();
+    heroPicker.open(hero, lang);
+  });
+  const heroName = (id: string | null): string | null =>
+    id === null ? null : data.heroes.find((h) => h.id === id)?.name[lang] ?? id;
+  const heroPicker = new HeroPicker(root, data.heroes, (id) => {
+    if (coop.changeHero(id) && coop.restartRole() === "host") {
+      // the host's own loadout is read for this hero when he starts the group's next run
+      heroId = id;
+      storeHero(id);
+      menu.setHero(id);
+    }
+    heroPicker.close();
+    end.setHero(heroName(coop.localHero()) ?? id, lang);
+    end.reveal();
+  }, () => {
+    heroPicker.close();
+    end.reveal();
+  });
+  // the in-run menu on Esc (Petr 2026-12-05): resume, settings, leave
+  let gameMenuPaused = false;
+  const closeGameMenu = (): void => {
+    gameMenu.close();
+    if (gameMenuPaused) session.paused = false;
+    gameMenuPaused = false;
+  };
+  const gameMenu = new GameMenu(root, {
+    onResume: closeGameMenu,
+    onSettings: () => {
+      closeGameMenu();
+      openSettings(true);
+    },
+    onLeave: () => {
+      closeGameMenu();
+      // a co-op player leaves the group: starting a solo run closes his links (Session.start)
+      void useHero(heroId, nextSeed());
+      showMenu();
+    },
+  });
+  addEventListener("keydown", (event) => {
+    if (event.code !== "Escape" || event.repeat || menuOpen || settingsPanel.isOpen || heroPicker.isOpen) return;
+    if (gameMenu.isOpen) {
+      closeGameMenu();
+      return;
+    }
+    const run = session.run;
+    if (!run || run.state !== "playing") return;
+    const coopRun = session.coop !== null;
+    if (!coopRun && session.paused) return;
+    gameMenuPaused = !coopRun;
+    if (gameMenuPaused) session.paused = true;
+    gameMenu.open(lang, coopRun);
   });
   menu.setLang(lang);
   let ended = false;
@@ -762,7 +820,7 @@ function createUi(
       if ((run.state === "won" || run.state === "lost") && !ended) {
         ended = true;
         progress.record(run.world, run.difficulty, { won: run.state === "won", phase: run.inFinale ? 21 : run.phaseIndex + 1 });
-        end.show(run, session.seed, lang, gear.drops, coop.restartRole());
+        end.show(run, session.seed, lang, gear.drops, coop.restartRole(), heroName(coop.localHero()));
       }
     },
   };

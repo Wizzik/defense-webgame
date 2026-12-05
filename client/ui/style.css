@@ -41,6 +41,12 @@
 .end {
   background: rgba(10, 13, 17, 0.62);
 }
+/* Petr 2026-12-05: the in-run menu (Esc) and the co-op hero choice of the end screen */
+.game-menu,
+.hero-picker {
+  background: rgba(10, 13, 17, 0.72);
+  z-index: 6;
+}
 .cards {
   background: rgba(10, 13, 17, 0.7);
 }
@@ -86,7 +92,8 @@
   }
 }
 .hero-button,
-.coop-hero-button {
+.coop-hero-button,
+.pick-hero-button {
   min-width: 112px;
 }
 .menu-hero-role {
@@ -212,8 +219,19 @@
   color: #ffd27a;
   font-weight: 600;
 }
+/* Petr 2026-12-05 ("zvětši upozornění na eventy"): a crisis's news is a big banner */
 .hud-announce[data-tone="crisis"] {
-  color: #ffd27a;
+  color: #ffe2a0;
+  font-size: 26px;
+  padding: 10px 26px;
+  margin-top: 10px;
+  background: rgba(90, 40, 10, 0.92);
+  border: 2px solid #f2a541;
+  box-shadow: 0 0 18px rgba(242, 165, 65, 0.55);
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
+  white-space: normal;
+  max-width: min(820px, 92vw);
+  text-align: center;
 }
 .hud-announce[data-tone="ping"] {
   color: #9fe4ff;
@@ -302,10 +320,23 @@
   border: 1px solid var(--edge);
   background: rgba(0, 0, 0, 0.55);
   overflow: hidden;
+  position: relative;
 }
 .boss-fill {
   height: 100%;
   background: #8a1f3c;
+}
+/* crisis step 9: the boss changes at half hp; phase 2 burns orange */
+.boss-mark {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(255, 220, 140, 0.85);
+}
+.boss-bar[data-phase="2"] .boss-fill {
+  background: #c2441a;
 }
 .hud-banner {
   margin-top: 8px;
@@ -1917,4 +1948,10 @@
   background: rgba(40, 56, 78, 0.95);
   border-color: currentColor;
   transform: translate(-50%, -50%) scale(1.12);
+}
+
+/* crisis step 9: what felled the hero or broke the castle */
+.end-cause {
+  color: #ffb08a;
+  font-weight: 700;
 }

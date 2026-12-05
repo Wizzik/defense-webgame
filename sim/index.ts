@@ -14,6 +14,7 @@ export { cardGroups, chooseCard, openOffer } from "./cards";
 export { applyChestCard, ChestAction, chestPrice, ChestStore, chooseChestCard, rollChestOffer } from "./chests";
 export type { ChestCard, ChestOffer } from "./chests";
 export { HeroHitSource, killEnemy } from "./combat";
+export { DeathCauseState, HitWay } from "./death-cause";
 export type { Card, CardOffer } from "./cards";
 export { debugSpawnEach } from "./debug-spawn";
 export { difficultyMods, enemyDamageScale, enemyHp, runMagicFind } from "./difficulty";
@@ -45,9 +46,10 @@ export { heroStats, maxDashCharges, moveHero } from "./hero";
 export { NO_INPUT } from "./input";
 export { InputAction, inputTower, PING_KINDS, PingKind, TowerKind, towerBits } from "./input";
 export {
-  BuildJob, BuildState, upgradeLevel, repairPrice, siteReach, siteX, siteY, towerPrice, TowerUpgrade, upgradeCount, upgradePrice,
+  BuildJob, BuildState, fortifyPrice, upgradeLevel, repairPrice, siteReach, siteX, siteY, towerPrice, TowerUpgrade, upgradeCount, upgradePrice,
 } from "./build";
 export { CHOICE_SECONDS, CHOICE_TICKS } from "./coop-choice";
+export { barricadeMaxHp } from "./walls";
 export { reviveShare, updateRevive } from "./revive";
 export { isChoosing, PlayerState } from "./player";
 export { enemyTarget, nearestPlayer, TARGET_SWITCH_MARGIN } from "./targets";
@@ -64,7 +66,7 @@ export { buildWorldMap, IslandKind, MAP_CELL, MAP_SIZE, placeIsland, WorldMap } 
 export { cellOf, PASS_MARGIN } from "./world-map/grid";
 export { groundSpeedScale, inThicket, isFree, nearestFree, pushOut, pushX, pushY } from "./world-map/geometry";
 export { debugWeather, updateWeather, WeatherPhase, weatherSpeedScale } from "./weather";
-export { BOSS_ZONE_CAPACITY, bossZoneCount, BossZoneEvent, BossZoneState, updateBossSpells } from "./boss-spells";
+export { BOSS_ZONE_CAPACITY, BossSpell, bossZoneCount, BossZoneEvent, BossZoneState, updateBossSpells } from "./boss-spells";
 export { debugHazard, HAZARD_CAPACITY, hazardPending, HazardState, updateHazard } from "./hazard";
 export { chillAttackScale, chillOf, updateChill } from "./chill";
 export { addPool, meteorsOf, poolAt, POOL_CAPACITY, POOL_PULSE, updatePools } from "./fire-pools";

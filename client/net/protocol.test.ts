@@ -21,6 +21,7 @@ describe("decodeMessage", () => {
     { t: "left", p: 3 },
     { t: "gear", g: [["head", "travelers-hood", 2]] },
     { t: "gear", g: [] },
+    { t: "gear", g: [], hero: "tidecaller" },
   ];
 
   it("is version 10 (crisis step 5: pings in the input; old clients must not join)", () => {
@@ -76,6 +77,7 @@ describe("decodeMessage", () => {
     ["a left host", { t: "left", p: 0 }],
     ["gear without a list", { t: "gear" }],
     ["gear of a bad entry", { t: "gear", g: [["head", "hood", 0]] }],
+    ["gear with a hero that is no id", { t: "gear", g: [], hero: 7 }],
     ["an array", [1, 2]],
   ])("rejects %s", (_name, raw) => {
     expect(roundTrip(raw)).toBeNull();

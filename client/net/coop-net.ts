@@ -50,7 +50,7 @@ export interface CoopNetDeps {
   /** A guest: the host started the next run of the group over the same link (after a run ended). */
   onRestart?(m: StartMessage): void;
   /** The host: guest `player` changed his gear after the run ended; it counts for the group's next run. */
-  onGear?(player: number, gear: NetGear[]): void;
+  onGear?(player: number, gear: NetGear[], hero?: string): void;
 }
 
 export type StartMessage = Extract<NetMessage, { t: "start" }>;
@@ -169,7 +169,7 @@ export class CoopNet {
     } else if (m.t === "left" && deps.local !== 0 && from === 0) this.leave(m.p, "left");
     else if (m.t === "bye") this.linkClosed(from, "the other player left");
     else if (m.t === "start" && deps.local !== 0 && from === 0) deps.onRestart?.(m);
-    else if (m.t === "gear" && deps.local === 0 && from !== 0 && !this.isGone(from)) deps.onGear?.(from, m.g);
+    else if (m.t === "gear" && deps.local === 0 && from !== 0 && !this.isGone(from)) deps.onGear?.(from, m.g, m.hero);
   }
 
   /** A link closed: on the host one guest left; on a guest the host left, and with him every other player. */

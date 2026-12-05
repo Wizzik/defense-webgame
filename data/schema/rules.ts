@@ -115,11 +115,18 @@ export const RulesSchema = z.object({
      *  most `max` levels a tower in all (Petr: 5); the n-th costs `cost[n]` and takes `seconds` like a build job. */
     upgrades: z.object({
       max: z.number().int().min(0).max(9), cost: z.array(positive).min(1), seconds: positive, power: positive,
-      speed: positive, frostTargets: z.number().int().min(1).max(3), lightningJumps: z.number().int().min(0),
+      speed: positive, frostTargets: z.number().int().min(1).max(4), lightningJumps: z.number().int().min(0),
       splash: z.object({
         radius: positive, share: z.number().gt(0).max(1), radiusPerLevel: nonNegative, sharePerLevel: nonNegative,
       }).strict(),
     }).strict(),
+    /**
+     * Petr 2026-12-05: a standing barricade upgrades with key 1, the full `seconds` like a build job, each level
+     * +hpShare of its base max hp (gained at once), up to `max` levels at `cost[level]`.
+     */
+    barricadeUpgrades: z.object({
+      max: z.number().int().min(0).max(9), cost: z.array(positive).min(1), seconds: positive, hpShare: positive,
+    }).strict().optional(),
     towers: z.object({
       frost: z.object({
         cost: positive, seconds: positive, range: positive, everySeconds: positive, damage: nonNegative,
@@ -405,6 +412,22 @@ export const RulesSchema = z.object({
     rain: z.object({ count: z.number().int().min(1).max(12), radius: positive, spread: positive, windupSeconds: positive }).strict(),
     line: z.object({ count: z.number().int().min(1).max(12), radius: positive, step: positive, windupSeconds: positive }).strict(),
     nova: z.object({ radius: positive, windupSeconds: positive }).strict(),
+    /**
+     * Crisis step 9 (spec: the boss changes at 50 % hp): at hpShare of its max hp a boss enters phase 2 once, casts
+     * the ring at once, then four spells in turn every everySeconds x spellEvery and walks x speed. The ring: `count`
+     * circles (a divisor of 12: fixed angles, no trig) of `radius` at `distance` around the boss.
+     */
+    phase2: z.object({
+      hpShare: z.number().positive().max(1),
+      spellEvery: positive,
+      speed: positive,
+      ring: z.object({
+        count: z.union([z.literal(4), z.literal(6), z.literal(12)]),
+        radius: positive,
+        distance: positive,
+        windupSeconds: positive,
+      }).strict(),
+    }).strict(),
   }).strict(),
   /** Multiplier on all damage enemies deal to the hero (not to the castle). */
   threat: z.object({ heroDamageTaken: positive }).strict(),

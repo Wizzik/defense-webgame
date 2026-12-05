@@ -77,6 +77,8 @@ export class EnemyStore {
   /** Bosses: ticks until the next boss spell, and which of the three comes next (sim/boss-spells.ts). */
   readonly spellTicks: Int32Array;
   readonly spellNext: Uint8Array;
+  /** A boss's phase: 0 the first, 1 from half its hp on (crisis step 9, sim/boss-spells.ts). */
+  readonly bossPhase: Uint8Array;
 
   constructor(capacity: number) {
     this.capacity = capacity;
@@ -126,6 +128,7 @@ export class EnemyStore {
     this.strikeCooldown = new Int32Array(capacity);
     this.spellTicks = new Int32Array(capacity);
     this.spellNext = new Uint8Array(capacity);
+    this.bossPhase = new Uint8Array(capacity);
     this.bloodlustTicks = new Int32Array(capacity);
     this.bloodlustType = new Uint16Array(capacity);
     this.bloodlustCooldown = new Int32Array(capacity);
@@ -192,6 +195,7 @@ export class EnemyStore {
     this.strikeCooldown[slot] = 0;
     this.spellTicks[slot] = 0;
     this.spellNext[slot] = 0;
+    this.bossPhase[slot] = 0;
     this.bloodlustTicks[slot] = 0;
     this.bloodlustType[slot] = 0;
     this.bloodlustCooldown[slot] = 0;

@@ -9,6 +9,8 @@ import {
   maxDashCharges,
   BuildJob,
   repairPrice,
+  fortifyPrice,
+  barricadeMaxHp,
   upgradeLevel,
   upgradeCount,
   upgradePrice,
@@ -302,6 +304,9 @@ export class Hud {
       } else if (kind === EventKind.Enrage) {
         const name = enemyName(run.data, run.world, run.finalBossType, lang);
         this.announcer.push(t(lang, "announce.enrage", { name }), ANNOUNCE_TICKS);
+      } else if (kind === EventKind.BossPhase) {
+        const name = enemyName(run.data, run.world, events.value[i]!, lang);
+        this.announcer.push(t(lang, "announce.bossPhase", { name }), ANNOUNCE_TICKS);
       }
     }
     // a new faction waits behind the news of its step (a boss comes in the same step at 4:10 and 8:20)
@@ -322,12 +327,23 @@ export class Hud {
       const job = b.job[s]!;
       if (job !== BuildJob.None) {
         const what = job === BuildJob.Repair ? t(lang, "hud.build.repairing")
+          : job === BuildJob.Fortify ? t(lang, "hud.build.fortifying", { n: run.walls.level[g]! + 1 })
           : job >= BuildJob.Upgrade ? t(lang, "hud.build.upgrading", { what: upgradeName(lang, b.tower[g]!, job - BuildJob.Upgrade) })
             : t(lang, `hud.build.tower.${job}` as MessageKey);
         text = t(lang, "hud.build.working", { what, n: Math.floor(b.progress[s]! * 100) });
       } else if (!tower) {
+        // the repair (E) and the barricade's upgrade (1, Petr 2026-12-05)
         const price = repairPrice(run, g);
-        if (price > 0) text = t(lang, "hud.build.repair", { gold: price });
+        const lines: string[] = [];
+        if (price > 0) lines.push(t(lang, "hud.build.repair", { gold: price }));
+        const fortify = fortifyPrice(run, g);
+        const rule = run.data.rules.build.barricadeUpgrades;
+        if (fortify > 0 && rule !== undefined) {
+          lines.push(t(lang, "hud.build.fortify", {
+            n: run.walls.level[g]! + 1, max: rule.max, hp: Math.round(rule.hpShare * 100), gold: fortify,
+          }));
+        }
+        text = lines.join(" · ");
       } else if (b.tower[g] === TowerKind.None) {
         const { towers } = run.data.rules.build;
         text = t(lang, "hud.build.towers", { f: towers.frost.cost, l: towers.lightning.cost, b: towers.ballista.cost });
@@ -335,7 +351,7 @@ export class Hud {
         // crisis step 8: the upgrades left, or the ones taken
         const tower = t(lang, `hud.build.tower.${b.tower[g]}` as MessageKey);
         const price = upgradePrice(run, g);
-        const keys = ["", "Z", "X", "V"];
+        const keys = ["", "1", "2", "3"];
         const options: string[] = [];
         const taken: string[] = [];
         for (let o = 1; o <= 3; o++) {
@@ -398,7 +414,7 @@ export class Hud {
     for (let b = 0; b < run.walls.count; b++) {
       const hit = run.walls.lastHitTick[b]!;
       // only a barricade below half its hp: the gates are under attack most of the run
-      if (run.walls.hp[b]! > 0 && run.walls.hp[b]! < run.walls.maxHp / 2 && hit >= 0 && run.tick - hit <= ATTACK_BANNER_TICKS) barricadeHit = true;
+      if (run.walls.hp[b]! > 0 && run.walls.hp[b]! < barricadeMaxHp(run, b) / 2 && hit >= 0 && run.tick - hit <= ATTACK_BANNER_TICKS) barricadeHit = true;
     }
     setText(this.banner, attacked ? t(lang, "hud.castleAttacked") : barricadeHit ? t(lang, "hud.barricadeAttacked") : "");
     this.banner.hidden = !attacked && !barricadeHit;
@@ -416,7 +432,7 @@ export class Hud {
       if (this.inside.dataset.tone !== tone) this.inside.dataset.tone = tone;
     }
     if (walls.count === 3) {
-      const gate = (b: number): string => walls.hp[b]! <= 0 ? t(lang, "hud.gateBroken") : `${Math.ceil((walls.hp[b]! / walls.maxHp) * 100)} %`;
+      const gate = (b: number): string => walls.hp[b]! <= 0 ? t(lang, "hud.gateBroken") : `${Math.ceil((walls.hp[b]! / barricadeMaxHp(run, b)) * 100)} %`;
       setText(this.gates, t(lang, "hud.gates", { n: gate(0), e: gate(1), w: gate(2) }));
     }
 

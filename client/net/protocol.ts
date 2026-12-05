@@ -35,7 +35,8 @@ export type NetMessage =
   /** Host to every guest when the lobby changes: the heroes in player order and the receiver's number (-1: the room is full). */
   | { t: "room"; v: number; you: number; heroes: string[] }
   /** Guest to host after a run ended: the permanent gear he wears in the group's next run (Again). */
-  | { t: "gear"; g: NetGear[] }
+  /** A guest's gear after a run ended, and (Petr 2026-12-05) the hero he picked for the group's next run. */
+  | { t: "gear"; g: NetGear[]; hero?: string }
   /** Host to the other guests: guest `p` left the run. */
   | { t: "left"; p: number }
   /** An input or a hash of player `p` for step `k` (the host sets `p` from the link a guest sent it on). */
@@ -137,7 +138,9 @@ export function decodeMessage(raw: unknown): NetMessage | null {
       return { t: "room", v: m.v, you: m.you, heroes: m.heroes as string[] };
     case "gear": {
       const g = gearList(m.g);
-      return g ? { t: "gear", g } : null;
+      if (!g) return null;
+      if (m.hero === undefined) return { t: "gear", g };
+      return id(m.hero, MAX_HERO_ID) ? { t: "gear", g, hero: m.hero as string } : null;
     }
     case "left":
       return intIn(m.p, 1, MAX_PLAYERS - 1) ? { t: "left", p: m.p } : null;

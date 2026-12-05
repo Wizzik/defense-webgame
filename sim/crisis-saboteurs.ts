@@ -1,4 +1,5 @@
 import { damageCastle } from "./combat";
+import { HitWay } from "./death-cause";
 import { CrisisKind, payAll } from "./crisis-common";
 import { CrisisRole, Role } from "./enemies";
 import { EventKind } from "./events";
@@ -62,7 +63,7 @@ export function saboteurBlast(run: Run, i: number, barricade: number): void {
   const rule = run.data.rules.crises!.saboteurs!;
   const e = run.enemies;
   if (barricade >= 0) damageBarricade(run, barricade, run.walls.maxHp * rule.blast, i);
-  else damageCastle(run, rule.castleBlast, i);
+  else damageCastle(run, rule.castleBlast, i, HitWay.Blast);
   run.events.push(EventKind.CrisisBlast, CrisisKind.Saboteurs, i, e.x[i]!, e.y[i]!, barricade, 0);
   for (let k = 0; k < c.sabCount; k++) {
     if (c.sabSlots[k] === i) {
