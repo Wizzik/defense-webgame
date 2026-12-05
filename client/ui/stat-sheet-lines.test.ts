@@ -3,7 +3,7 @@ import { createRun } from "../../sim";
 import { gameData } from "../../sim/testing/game-data";
 import { messagesEn } from "./messages-en";
 import { hasStatIcon } from "./stat-icons";
-import { statLines } from "./stat-sheet-lines";
+import { STAT_GROUPS, statLines } from "./stat-sheet-lines";
 
 describe("stat sheet lines (Petr 2026-12-05)", () => {
   it("lists every parameter with a value and a help text, in English", () => {
@@ -29,5 +29,15 @@ describe("stat sheet icons (Petr 2026-12-05)", () => {
     const data = gameData();
     const { hero } = createRun(data, { seed: 0, hero: "stormseer" });
     for (const line of statLines(data, hero, "en")) expect(hasStatIcon(line.icon), line.key).toBe(true);
+  });
+});
+
+describe("stat sheet groups (Petr 2026-12-05)", () => {
+  it("lines come grouped: attributes, defense, attack, spells, utility", () => {
+    const data = gameData();
+    const { hero } = createRun(data, { seed: 0, hero: "stormseer" });
+    const groups = statLines(data, hero, "en").map((line) => STAT_GROUPS.indexOf(line.group));
+    expect(groups).toEqual([...groups].sort((a, b) => a - b));
+    expect(new Set(groups).size).toBe(STAT_GROUPS.length);
   });
 });

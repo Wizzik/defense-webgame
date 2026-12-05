@@ -1,8 +1,8 @@
 import type { GameData } from "../../data/schema";
 import type { HeroState } from "../../sim";
 import { el, setText } from "./dom";
-import { type Lang, t } from "./i18n";
-import { statLines } from "./stat-sheet-lines";
+import { type Lang, type MessageKey, t } from "./i18n";
+import { type StatGroup, statLines } from "./stat-sheet-lines";
 import { statIconSvg } from "./stat-icons";
 
 /**
@@ -26,7 +26,13 @@ export class StatSheet {
     setText(this.title, t(lang, "sheet.title"));
     setText(this.help, "");
     this.list.replaceChildren();
+    let group: StatGroup | null = null;
     for (const line of statLines(this.data, hero, lang)) {
+      if (line.group !== group) {
+        group = line.group;
+        const head = el("p", "stat-sheet-group", this.list, t(lang, `sheet.group.${group}` as MessageKey));
+        head.dataset.group = group;
+      }
       const row = el("div", "stat-sheet-row", this.list);
       row.dataset.stat = line.key;
       row.title = line.help;

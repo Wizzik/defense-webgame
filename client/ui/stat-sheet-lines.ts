@@ -3,14 +3,27 @@ import { armorReduction, type HeroState } from "../../sim";
 import { type Lang, type MessageKey, t } from "./i18n";
 
 /** One line of the stat sheet: its name, its value as text and what it does (the hover help). */
+/** The groups of the sheet, in order (Petr 2026-12-05: "setřídit, dle attack, defense, stats, others"). */
+export const STAT_GROUPS = ["attributes", "defense", "attack", "spells", "utility"] as const;
+export type StatGroup = (typeof STAT_GROUPS)[number];
+
 export interface StatLine {
   key: string;
+  group: StatGroup;
   /** The stat icon it shows (client/ui/stat-icons.ts). */
   icon: string;
   name: string;
   value: string;
   help: string;
 }
+
+/** The group of each sheet line; a key missing here is utility. */
+const GROUP_OF: Record<string, StatGroup> = {
+  str: "attributes", agi: "attributes", int: "attributes", primary: "attributes",
+  maxHp: "defense", regen: "defense", armor: "defense", damageTaken: "defense", dodge: "defense", thorns: "defense",
+  damage: "attack", attackSpeed: "attack", critChance: "attack", critDamage: "attack", lifesteal: "attack",
+  spellPower: "spells", cooldown: "spells", ultimate: "spells", area: "spells",
+};
 
 /** The icon of a sheet line whose key is not an item stat's id. */
 const ICON_OF: Record<string, string> = {
@@ -33,7 +46,7 @@ export function statLines(data: GameData, hero: HeroState, lang: Lang): StatLine
   const agi = hero.agi + g.agi;
   const int = hero.int + g.int;
   const line = (key: string, value: string, vars: Record<string, string | number> = {}): StatLine => ({
-    key, value, icon: ICON_OF[key] ?? (key === "primary" ? hero.def.primary : key), name: t(lang, `sheet.${key}` as MessageKey), help: t(lang, `sheet.${key}.help` as MessageKey, vars),
+    key, value, group: GROUP_OF[key] ?? "utility", icon: ICON_OF[key] ?? (key === "primary" ? hero.def.primary : key), name: t(lang, `sheet.${key}` as MessageKey), help: t(lang, `sheet.${key}.help` as MessageKey, vars),
   });
   const primary = hero.def.primary;
   return [
@@ -47,11 +60,11 @@ export function statLines(data: GameData, hero: HeroState, lang: Lang): StatLine
     line("damageTaken", pct(1 - s.damageTakenScale)),
     line("dodge", pct(s.dodge)),
     line("thorns", pct(s.thorns)),
-    line("lifesteal", pct(g.lifesteal)),
     line("damage", `${Math.round(s.damageMin)}-${Math.round(s.damageMax)}`),
     line("attackSpeed", one(1 / s.attackIntervalSeconds)),
     line("critChance", pct(s.critChance)),
     line("critDamage", `x${one(1 + s.critDamage)}`),
+    line("lifesteal", pct(g.lifesteal)),
     line("spellPower", `x${(Math.round(s.spellPower * 100) / 100).toFixed(2)}`),
     line("cooldown", `+${pct(1 / s.cooldownScale - 1)}`),
     line("ultimate", `+${pct(1 / s.ultimateScale - 1)}`),

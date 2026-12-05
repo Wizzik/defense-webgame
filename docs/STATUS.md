@@ -14,7 +14,7 @@ step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, tow
   buttons (hero, every hero, the menu's ✕). DECISIONS "Attack speed cap". Generated json edited in the cloud: rerun
   `data:build` locally.
 - Petr checks: https://wizzik.github.io/defense-webgame/?debug=1&hero=stormseer : Gear: the tabs, the picture sizes,
-  the icons beside every stat, Attacks / s about 1.5-1.6 with a bigger Attack damage, ✕ Unequip all / ✕ Every hero;
+  the icons beside every stat and its groups (Attributes, Defense, Attack, Spells, Utility), Attacks / s about 1.5-1.6 with a bigger Attack damage, ✕ Unequip all / ✕ Every hero;
   the menu's ✕ beside the hero's gear. Co-op: two players should get different items from the same boss.
 
 ## Melee damage cut 30 %, Spirit Ward and Steel Cyclone shorter (branch `claude/melee-cleave`, PR #80 merged at Petr's word, 2026-12-05)
