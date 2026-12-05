@@ -1253,7 +1253,8 @@ test("orbs lie on the map; a berserk orb shows in the HUD; a heart heals the hur
     g.debug!.teleport(2600, 2200);
     g.debug!.hurt(400);
   });
-  await page.waitForTimeout(300);
+  // the snapshot is refreshed by a drawn frame: wait for it (a fixed 300 ms read a stale hp on swiftshader)
+  await page.waitForFunction((hp) => window.__game!.heroHp < hp - 60, full, { timeout: 10_000 });
   const before = await page.evaluate(() => window.__game!.heroHp);
   expect(before).toBeLessThan(full - 60);
   await page.evaluate(() => window.__game!.debug!.dropHeart());
