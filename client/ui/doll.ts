@@ -1,5 +1,5 @@
 import type { GameData, Item } from "../../data/schema";
-import { type HeroStats, SLOT_IDS, type SlotId, slotTypeOf } from "../../sim";
+import { SLOT_IDS, type SlotId, slotTypeOf } from "../../sim";
 import { el, setText } from "./dom";
 import { type Lang, type MessageKey, t } from "./i18n";
 import { iconSvg, itemIconHtml } from "./item-icons";
@@ -11,26 +11,6 @@ export interface DollSlotView {
   item: Item | null;
   level: number;
   temp: number;
-}
-
-/** The hero's stats with the gear on, the attributes with the gear's share, and the gear's magic find and lifesteal. */
-export type DollTotals = HeroStats & { str: number; agi: number; int: number; magicFind: number; lifesteal: number };
-
-type TotalKey = "str" | "agi" | "int" | "hp" | "armor" | "magicFind" | "lifesteal";
-const TOTAL_KEYS: readonly TotalKey[] = ["str", "agi", "int", "hp", "armor", "magicFind", "lifesteal"];
-
-/** The text of each total under the doll: whole attributes and hp, armor to 0.1, magic find and lifesteal in percent. */
-export function totalTexts(totals: DollTotals): Record<TotalKey, string> {
-  const one = (value: number): string => String(Math.round(value * 10) / 10);
-  return {
-    str: String(Math.round(totals.str)),
-    agi: String(Math.round(totals.agi)),
-    int: String(Math.round(totals.int)),
-    hp: String(Math.round(totals.maxHp)),
-    armor: one(totals.armor),
-    magicFind: `${one(totals.magicFind * 100)} %`,
-    lifesteal: `${one(totals.lifesteal * 100)} %`,
-  };
 }
 
 const LEFT: readonly SlotId[] = ["head", "neck", "shoulders", "back", "chest", "wrist"];
@@ -61,14 +41,14 @@ interface SlotNode {
 }
 
 /**
- * The equipment doll: 16 slots around a figure and the stat totals under it. Used in the run (read only)
+ * The equipment doll: 16 slots around a figure (the hero's portrait where one is given). Used in the run (read only)
  * and in the menu's gear screen (a click on a slot takes the item off).
  */
 export class Doll {
   private readonly nodes = new Map<SlotId, SlotNode>();
   private readonly title: HTMLElement;
-  private readonly totals = {} as Record<TotalKey, HTMLElement>;
-  private readonly totalLabels: [HTMLElement, MessageKey][] = [];
+  /** The middle of the doll: a plain figure, or the hero's portrait (`setFigure`). */
+  private readonly figure: HTMLElement;
   private readonly data: GameData;
   private readonly tooltip: ItemTooltip;
   private lang: Lang;
@@ -83,25 +63,19 @@ export class Doll {
     this.title = el("div", "doll-title", doll, opts.heroName);
     const body = el("div", "doll-body", doll);
     const left = el("div", "doll-column", body);
-    const figure = el("div", "doll-figure", body);
-    figure.innerHTML = FIGURE;
+    // the hero's own figure goes here when a portrait is given (client/render/hero-portrait.ts), else a plain one
+    this.figure = el("div", "doll-figure", body);
+    this.figure.innerHTML = FIGURE;
     const right = el("div", "doll-column wide", body);
     const bottom = el("div", "doll-bottom", doll);
     for (const [slots, parent] of [[LEFT, left], [RIGHT, right], [BOTTOM, bottom]] as const) {
       for (const slot of slots) this.nodes.set(slot, this.makeSlot(parent, slot, opts.onSlotClick));
-    }
-    const totals = el("div", "doll-totals", doll);
-    for (const key of TOTAL_KEYS) {
-      const cell = el("div", "doll-total", totals);
-      this.totalLabels.push([el("span", "doll-total-label", cell), `gear.total.${key}` as MessageKey]);
-      this.totals[key] = el("span", "doll-total-value", cell);
     }
     this.setLang(opts.lang);
   }
 
   setLang(lang: Lang): void {
     this.lang = lang;
-    for (const [node, key] of this.totalLabels) setText(node, t(lang, key));
     for (const [slot, node] of this.nodes) node.button.setAttribute("aria-label", slotName(lang, slot));
   }
 
@@ -144,8 +118,16 @@ export class Doll {
     }
   }
 
-  /** Fills the slots and the totals. Slots that are not listed are shown empty. */
-  render(slots: readonly DollSlotView[], totals: DollTotals): void {
+  /** Puts `node` (the hero's portrait canvas) in the middle of the doll in place of the plain figure. */
+  setFigure(node: HTMLElement): void {
+    if (node.parentElement !== this.figure) this.figure.replaceChildren(node);
+  }
+
+  /**
+   * Fills the slots; slots that are not listed are shown empty. (Petr 2026-12-05: the totals under the doll are gone,
+   * the stat sheet beside it has them all.)
+   */
+  render(slots: readonly DollSlotView[]): void {
     this.tooltip.hide();
     for (const node of this.nodes.values()) node.view = { slot: node.view.slot, item: null, level: 0, temp: 0 };
     for (const view of slots) {
@@ -164,7 +146,5 @@ export class Doll {
       setText(node.temp, temp > 0 ? `+${temp}` : "");
       setText(node.level, item && level > 1 ? String(level) : "");
     }
-    const texts = totalTexts(totals);
-    for (const key of TOTAL_KEYS) setText(this.totals[key], texts[key]);
   }
 }

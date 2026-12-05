@@ -185,7 +185,10 @@ export function stateHash(run: Run): number {
   // the co-op choice time, only with several players, so a one-player run hashes as before
   if (run.players.length > 1) for (let i = 0; i < run.players.length; i++) mixInt(run.players[i]!.choosingTicks);
   // revive progress (step 6), likewise only with several players
-  if (run.players.length > 1) for (let i = 0; i < run.players.length; i++) mixInt(run.players[i]!.reviveTicks);
+  if (run.players.length > 1) for (let i = 0; i < run.players.length; i++) {
+    mixFloat(run.players[i]!.reviveTicks);
+    mixInt(run.players[i]!.reviveIdle);
+  }
   // the meteors' pools of fire only in a meteors world, so the other worlds keep their hashes
   if (meteorsOf(run) !== null) {
     const hz = run.hazard;

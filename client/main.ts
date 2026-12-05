@@ -57,6 +57,8 @@ import { Cards } from "./ui/cards";
 import { CastlePointer } from "./ui/castle-pointer";
 import { ChestPointer } from "./ui/chest-pointer";
 import { DamageMeterPanel } from "./ui/damage-meter";
+import { HeroPortrait } from "./render/hero-portrait";
+import { MenuGear } from "./ui/menu-gear";
 import { GameMenu } from "./ui/game-menu";
 import { HeroPicker } from "./ui/hero-picker";
 import { EndScreen } from "./ui/end-screen";
@@ -225,7 +227,9 @@ async function start(): Promise<void> {
   // the run behind the menu starts once the first hero's model is loaded and uses this seed
   session.seed = params.seed;
   // one view per player of a co-op run (two for now); the second hides in a run of one player
-  const heroViews = [new HeroView(0), new HeroView(1), new HeroView(2), new HeroView(3)];
+  // the menu's showcase shows only the chosen hero, not the companion beside him (Petr 2026-12-05)
+  const showcased = (): boolean => followCamera.showcasing;
+  const heroViews = [new HeroView(0), new HeroView(1, showcased), new HeroView(2, showcased), new HeroView(3, showcased)];
   for (const view of heroViews) scene.add(view.object);
   // one bake per model: a type that borrows a model shares its texture and gets its own copy of the geometry
   const bakedByModel = new Map<string, BakedVat>();
@@ -324,7 +328,7 @@ async function start(): Promise<void> {
   };
   const ui = createUi(data, gear, progress, !params.debug && !gear.persistent, session, followCamera, sound, randomSeed, hero, gpu.software, (setLoading) =>
     heroLoader(models, session, heroViews, allyView, setLoading),
-  loadWorld, loadCoopModels);
+  loadWorld, loadCoopModels, new HeroPortrait(models));
   const overlay = params.fps ? new Overlay(document.getElementById("overlay")!) : null;
   if (overlay) {
     document.getElementById("overlay")!.hidden = false;
@@ -429,6 +433,7 @@ function createUi(
   makeUseHero: (setLoading: (loading: boolean, failed?: boolean) => void) => UseHero,
   loadWorld: (world: number) => Promise<void>,
   loadCoopModels: (heroes: readonly string[], local: number, world: number) => Promise<void>,
+  portrait: HeroPortrait,
 ): Ui {
   const root = document.getElementById("ui")!;
   let heroId = initialHero;
@@ -443,6 +448,7 @@ function createUi(
     document.documentElement.lang = next;
     storeLang(next);
     menu.setLang(next);
+    refreshMenuGear();
   };
   const menu = new Menu(root, data.heroes, heroId, {
     // Start opens the world choice; its Start begins the run
@@ -456,6 +462,7 @@ function createUi(
       heroId = id;
       storeHero(id);
       menu.setHero(id);
+      refreshMenuGear();
       // Start waits for the model; the paused run behind the menu is then replaced by one with the new hero
       void useHero(id);
     },
@@ -590,7 +597,10 @@ function createUi(
       } else if (coopCourse) {
         coopCourse = false;
         lobby.open(lang, heroId);
-      } else menu.setVisible(true);
+      } else {
+        menu.setVisible(true);
+        refreshMenuGear();
+      }
     },
   });
   // the settings: from the menu button, or O in a run (pauses it until the panel closes)
@@ -622,7 +632,7 @@ function createUi(
   });
   // the paused run behind the menu wears the old doll: after a change it is started again
   const gearScreen = new GearScreen(root, {
-    data, gear,
+    data, gear, portrait,
     onEquip: () => sound.engine.play(sound.data.sounds["gear.equip"]),
     onClose: (changed) => {
       const from = gearFrom;
@@ -650,6 +660,10 @@ function createUi(
     storeMuted(value);
     menu.setSound(!value);
   };
+  // the chosen hero's gear beside the hero choice (Petr 2026-12-05)
+  const menuGear = new MenuGear(menu.side, data);
+  const refreshMenuGear = (): void => menuGear.show(heroId, gear.save, gear.loadout(heroId), lang);
+  refreshMenuGear();
   menu.setSound(!muted);
   menu.setGpuWarning(softwareGpu);
   menu.setSaveWarning(noSave);
@@ -686,7 +700,7 @@ function createUi(
   const chestPointer = new ChestPointer(root);
   const cards = new Cards(root, (index, keep) => session.setCard(index, keep), (fn) => void session.asLocal(fn));
   const team = new TeamPanel(root, followCamera.camera);
-  new GearPanel(root, { data, session, getLang: () => lang, menuOpen: () => menuOpen });
+  new GearPanel(root, { data, session, getLang: () => lang, menuOpen: () => menuOpen, portrait });
   const end = new EndScreen(root, () => {
     // co-op: the host starts the group's next run over the same links (Petr's batch 3); a guest leaves
     if (coop.restartRole() === "host") {
@@ -802,6 +816,9 @@ function createUi(
       sound.music.set(musicSlot(input));
       sound.music.setDuck(sound.director.duck(input, performance.now() / 1000));
       hud.setVisible(!menuOpen);
+      // the menu shows the chosen hero up close beside its panel on a wide screen (Petr 2026-12-05)
+      const showcase = menuOpen && width >= SHOWCASE_MIN_WIDTH;
+      followCamera.setShowcase(showcase);
       if (menuOpen) {
         ended = false;
         meterPanel.hide();
@@ -825,6 +842,9 @@ function createUi(
     },
   };
 }
+
+/** From this window width the menu stands left and the chosen hero shows on the right (Petr 2026-12-05). */
+const SHOWCASE_MIN_WIDTH = 1100;
 
 function runLoop(
   renderer: WebGPURenderer,

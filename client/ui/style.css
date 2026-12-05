@@ -1106,22 +1106,6 @@
   left: 4px;
   color: #e8ecf2;
 }
-.doll-totals {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  padding-top: 8px;
-  border-top: 1px solid #2c3a54;
-}
-.doll-total-label {
-  margin-right: 6px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.doll-total-value {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
 .item-tooltip {
   position: fixed;
   top: 0;
@@ -1954,4 +1938,102 @@
 .end-cause {
   color: #ffb08a;
   font-weight: 700;
+}
+
+/* Petr 2026-12-05: the chosen hero's gear beside the hero choice; on a wide screen the panel stands left and the
+   camera shows the hero up close on the right (FollowCamera.setShowcase, main.ts SHOWCASE_MIN_WIDTH) */
+.menu-gear {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: rgba(18, 26, 44, 0.85);
+  border: 1px solid var(--edge);
+}
+.menu-gear-title {
+  color: var(--accent);
+  font-weight: 600;
+}
+.menu-gear-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 40px);
+  gap: 5px;
+}
+.menu-gear-grid .doll-slot {
+  width: 40px;
+  height: 40px;
+  padding: 6px;
+}
+.menu-gear-totals {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 1100px) {
+  .menu {
+    align-items: flex-start;
+    padding-left: 3vw;
+    background: linear-gradient(90deg, rgba(10, 13, 17, 0.78) 0%, rgba(10, 13, 17, 0.62) 52%, rgba(10, 13, 17, 0) 64%);
+  }
+  .menu-side {
+    position: fixed;
+    right: 3vw;
+    bottom: 24px;
+    width: min(440px, 34vw);
+  }
+}
+
+/* Petr 2026-12-05: the stat sheet beside the doll (gear screen and the run's C panel); the help shows on hover */
+.gear-panel-row {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.stat-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 220px;
+  max-width: 260px;
+  font-size: 13px;
+}
+.stat-sheet-title {
+  color: var(--accent);
+  font-weight: 600;
+}
+.stat-sheet-list {
+  display: flex;
+  flex-direction: column;
+}
+.stat-sheet-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  cursor: help;
+}
+.stat-sheet-row:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.stat-sheet-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.stat-sheet-help {
+  min-height: 4.2em;
+  color: var(--muted);
+  font-size: 12px;
+}
+/* the hero's own figure in the doll (client/render/hero-portrait.ts) */
+.doll-figure .hero-portrait {
+  display: block;
+  margin: 0 auto;
+}
+.doll-figure:has(.hero-portrait) {
+  width: 180px;
 }

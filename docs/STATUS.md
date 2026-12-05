@@ -8,6 +8,25 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Stat sheet; the menu's hero from the front (branch `claude/crisis-golem`, PR #75, 2026-12-05)
+- Done: the stat sheet beside the doll (gear screen, C in a run) with hover help; the menu shows the chosen hero from
+  the front, without the companion.
+- Petr checks: https://wizzik.github.io/defense-webgame/ (Gear; a run and C): the Stats column, hover a line.
+- The doll's totals row is gone; its middle shows the hero's own model (gear screen and C).
+
+## Revive circle, the menu's hero and gear (branch `claude/crisis-golem`, 2026-12-05)
+- Done: revive radius 220 with a green ring, faster with two, a 2 s grace; the companion stays by a fallen teammate
+  under attack; the menu shows the chosen hero up close and his gear.
+- Petr checks: https://wizzik.github.io/defense-webgame/ (a wide window): the hero on the right, his gear below; pick
+  others. In co-op (or `?debug=1&mate=stormseer`, `window.__game.debug.down(0)`): the green ring, two in it revive faster.
+
+## The golem (branch `claude/crisis-golem`, 2026-12-05)
+- Done: a new pool crisis, the golem (plan `docs/superpowers/plans/2026-12-05-crisis-golem.md`): stone skin, two runes
+  that crack it for 12 s, it smashes its gate. Unit and e2e tests. The autopilot and the companion do not light runes.
+- Petr checks: https://wizzik.github.io/defense-webgame/?debug=1&phase=8 , console
+  `window.__game.debug.crisis("golem")`: the warning, a big golem at a gate, two rune stones; stand on both, the HUD
+  shows CRACKED and it melts; leave it alone and it breaks the gate.
+
 ## In-run menu, co-op hero change, passives to level 9 (branch `claude/crisis-step-9-boss`, PR #74, 2026-12-05)
 - Done: Esc opens Resume / Settings / Leave (e2e); the co-op end screen's Change hero (protocol test; not tested with
   two real windows); the six passives go to level 9 with linear rows. Digest `798f47b0`.

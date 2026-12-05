@@ -348,7 +348,8 @@ export class CrisisView implements RunView {
     }
     for (let k = mark; k < SABOTEUR_SLOTS; k++) this.saboteurs[k]!.visible = false;
     for (let k = 0; k < OBELISK_STONES; k++) {
-      const shown = c.obeliskActive === 1 && k < c.stoneCount;
+      // the golem's runes (Petr 2026-12-05) use the obelisk's stones
+      const shown = (c.obeliskActive === 1 || c.golemSlot >= 0) && k < c.stoneCount;
       this.stones[k]!.visible = shown;
       if (!shown) continue;
       this.stones[k]!.position.set(c.stoneX[k]! * s, 0, -c.stoneY[k]! * s);

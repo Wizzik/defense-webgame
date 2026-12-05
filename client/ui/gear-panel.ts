@@ -1,3 +1,4 @@
+import type { HeroPortrait } from "../render/hero-portrait";
 import type { GameData } from "../../data/schema";
 import { type Run, SLOT_IDS } from "../../sim";
 import type { Session } from "../game/session";
@@ -5,6 +6,7 @@ import { Doll, type DollSlotView } from "./doll";
 import { el, setText } from "./dom";
 import { type Lang, t } from "./i18n";
 import { ItemTooltip } from "./item-tooltip";
+import { StatSheet } from "./stat-sheet";
 import { wornItem } from "./rolled-item";
 
 /** The doll slots of a run: what the hero wears now, with the levels chests added. */
@@ -28,11 +30,19 @@ export class GearPanel {
   private readonly title: HTMLElement;
   private readonly hint: HTMLElement;
   private readonly doll: Doll;
+  private readonly sheet: StatSheet;
   private readonly session: Session;
   private readonly getLang: () => Lang;
   private readonly menuOpen: () => boolean;
 
-  constructor(parent: HTMLElement, deps: { data: GameData; session: Session; getLang: () => Lang; menuOpen: () => boolean }) {
+  /** The hero's own figure in the doll (Petr 2026-12-05). */
+  private readonly portrait: HeroPortrait | null;
+
+  constructor(
+    parent: HTMLElement,
+    deps: { data: GameData; session: Session; getLang: () => Lang; menuOpen: () => boolean; portrait?: HeroPortrait },
+  ) {
+    this.portrait = deps.portrait ?? null;
     this.session = deps.session;
     this.getLang = deps.getLang;
     this.menuOpen = deps.menuOpen;
@@ -42,7 +52,10 @@ export class GearPanel {
     const panel = el("div", "gear-frame", this.root);
     this.title = el("h2", "gear-title", panel);
     const tooltip = new ItemTooltip(this.root);
-    this.doll = new Doll(panel, { lang: deps.getLang(), heroName: "", data: deps.data, tooltip });
+    // the doll and beside it every parameter with its meaning (Petr 2026-12-05)
+    const row = el("div", "gear-panel-row", panel);
+    this.doll = new Doll(row, { lang: deps.getLang(), heroName: "", data: deps.data, tooltip });
+    this.sheet = new StatSheet(row, deps.data);
     this.hint = el("p", "cards-hint", panel);
     addEventListener("keydown", (event) => {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -80,11 +93,12 @@ export class GearPanel {
     setText(this.hint, t(lang, "gear.close"));
     this.doll.setLang(lang);
     this.doll.setHeroName(hero.def.name[lang]);
-    this.doll.render(runSlots(run), {
-      ...hero.stats, str: hero.str + hero.gear.str, agi: hero.agi + hero.gear.agi, int: hero.int + hero.gear.int,
-      magicFind: hero.gear.magicFind,
-      lifesteal: hero.gear.lifesteal,
-    });
+    this.doll.render(runSlots(run));
+    if (this.portrait) {
+      this.doll.setFigure(this.portrait.canvas);
+      void this.portrait.show(hero.def.id);
+    }
+    this.sheet.render(hero, lang);
   }
 
   close(): void {

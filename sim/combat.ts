@@ -1,3 +1,4 @@
+import { golemTaken } from "./crisis-golem";
 import { HitWay, recordCastleHit, recordHeroHit } from "./death-cause";
 import { companionDamage } from "./companion";
 import { blessingDamage } from "./crisis-obelisk";
@@ -6,7 +7,7 @@ import { affixDeath, affixTaken } from "./elite-affixes";
 import { METER_ATTACK, METER_ITEM } from "./damage-meter";
 import { berserkScale, lifestealOnHit } from "./buffs";
 import { TICKS_PER_SECOND } from "./constants";
-import { Role } from "./enemies";
+import { CrisisRole, Role } from "./enemies";
 import { Slam, SlamEvent, windupRadius } from "./enemy-slam";
 import { EventKind } from "./events";
 import { gainGold } from "./crystals";
@@ -115,7 +116,7 @@ export function damageEnemy(
   if (e.alive[slot] === 0) return;
   // elite_slayer (gear) counts for the hero's own hits, not for the world's hazards (meter -1)
   // crisis step 7: an armored elite takes less, a shielded boss takes it on its shield first
-  const amount = absorbShield(run, slot, raw * berserkScale(run) * (meter >= 0 ? gearDamageScale(run, e.type[slot]!) * blessingDamage(run) * companionDamage(run) : 1) * affixTaken(run, slot));
+  const amount = absorbShield(run, slot, raw * berserkScale(run) * (meter >= 0 ? gearDamageScale(run, e.type[slot]!) * blessingDamage(run) * companionDamage(run) : 1) * affixTaken(run, slot) * golemTaken(run, slot));
   const before = e.hp[slot];
   e.hp[slot] = before - amount;
   e.lastHitTick[slot] = run.tick;
@@ -132,7 +133,8 @@ export function damageEnemy(
 /** Pushes a surviving enemy away from the hero; a newer knockback replaces an older one. A boss does not move. */
 function knockBack(run: Run, slot: number, source: 0 | 1): void {
   const e = run.enemies;
-  if (run.isBoss[e.type[slot]] === 1) return;
+  // a boss does not move, nor does the golem (Petr 2026-12-05)
+  if (run.isBoss[e.type[slot]] === 1 || e.crisis[slot] === CrisisRole.Golem) return;
   const { knockback } = run.data.rules.enemies;
   const dx = e.x[slot] - run.hero.x;
   const dy = e.y[slot] - run.hero.y;

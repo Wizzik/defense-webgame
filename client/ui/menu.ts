@@ -9,6 +9,8 @@ const ATTRIBUTE_KEYS: Record<Hero["primary"], MessageKey> = { str: "attr.str", a
 /** Title screen: hero choice with role and main attribute, start button, controls and the language switch. */
 export class Menu {
   private readonly root: HTMLElement;
+  /** Beside the panel on a wide screen: the chosen hero's gear (client/ui/menu-gear.ts). */
+  readonly side: HTMLElement;
   private readonly title: HTMLElement;
   private readonly subtitle: HTMLElement;
   private readonly heroTitle: HTMLElement;
@@ -45,6 +47,7 @@ export class Menu {
     this.root = el("div", "screen menu", parent);
     this.root.id = "menu";
     const panel = el("div", "panel", this.root);
+    this.side = el("div", "menu-side", this.root);
     this.title = el("h1", "menu-title", panel);
     this.subtitle = el("p", "menu-subtitle", panel);
     this.heroTitle = el("p", "menu-hero-title", panel);

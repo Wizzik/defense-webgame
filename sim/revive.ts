@@ -3,10 +3,12 @@ import { EventKind } from "./events";
 import type { Run } from "./run";
 
 /**
- * Co-op only (multiplayer migration step 6, Petr's rule R6): a fallen hero is revived when a living teammate stands
- * within `rules.coop.revive.radius` of him for `revive.seconds` without a break; he stands up where he lies at
- * `revive.hpShare` of his max hp. The progress resets as soon as nobody is near. The nearest living teammate within
- * reach is named as the reviver. A teammate in his choice time counts (he can walk while choosing).
+ * Co-op only (multiplayer migration step 6, Petr's rule R6; Petr 2026-12-05: a bigger circle, faster with two): a
+ * fallen hero is revived by the living teammates within `rules.coop.revive.radius` of him; their count speeds it as
+ * `revive.teamSpeed` (1, 1.6, 2 ...), `revive.seconds` for one. With nobody near the progress waits `graceSeconds`,
+ * then it is lost. He stands up where he lies at `revive.hpShare` of his max hp. The nearest living teammate is named
+ * as the reviver. A teammate in his choice time counts (he can walk while choosing). `reviveTicks` holds the progress
+ * in steps of one reviver.
  */
 export function updateRevive(run: Run): void {
   const { players } = run;
@@ -14,14 +16,18 @@ export function updateRevive(run: Run): void {
   const { revive } = run.data.rules.coop;
   const reachSq = revive.radius * revive.radius;
   const needed = Math.round(revive.seconds * TICKS_PER_SECOND);
+  const grace = Math.round((revive.graceSeconds ?? 0) * TICKS_PER_SECOND);
+  const speeds = revive.teamSpeed ?? [1];
   for (let p = 0; p < players.length; p++) {
     const fallen = players[p]!;
     const hero = fallen.hero;
     if (hero.hp > 0) {
       fallen.reviveTicks = 0;
+      fallen.reviveIdle = 0;
       continue;
     }
     let reviver = -1;
+    let count = 0;
     let best = reachSq;
     for (let q = 0; q < players.length; q++) {
       if (q === p) continue;
@@ -30,16 +36,19 @@ export function updateRevive(run: Run): void {
       const dx = mate.x - hero.x;
       const dy = mate.y - hero.y;
       const sq = dx * dx + dy * dy;
+      if (sq > reachSq) continue;
+      count++;
       if (sq <= best) {
         best = sq;
         reviver = q;
       }
     }
     if (reviver < 0) {
-      fallen.reviveTicks = 0;
+      if (++fallen.reviveIdle > grace) fallen.reviveTicks = 0;
       continue;
     }
-    fallen.reviveTicks++;
+    fallen.reviveIdle = 0;
+    fallen.reviveTicks += speeds[Math.min(count, speeds.length) - 1]!;
     if (fallen.reviveTicks < needed) continue;
     fallen.reviveTicks = 0;
     hero.hp = hero.stats.maxHp * revive.hpShare;
@@ -50,5 +59,5 @@ export function updateRevive(run: Run): void {
 /** Seconds of revive progress of player `p` (0 while he lives or nobody is near), for the HUD. */
 export function reviveShare(run: Run, p: number): number {
   const needed = Math.round(run.data.rules.coop.revive.seconds * TICKS_PER_SECOND);
-  return run.players[p]!.reviveTicks / needed;
+  return Math.min(1, run.players[p]!.reviveTicks / needed);
 }

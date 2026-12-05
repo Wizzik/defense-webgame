@@ -9,7 +9,7 @@ function slotCount(types: readonly SlotType[]): number {
 }
 
 /** The kinds of a crisis (sim/crises.ts CrisisKind). */
-const crisisKind = z.enum(["ram", "caravan", "choice", "saboteurs", "portal", "ritual", "obelisk", "refugees", "nest", "thieves"]);
+const crisisKind = z.enum(["ram", "caravan", "choice", "saboteurs", "portal", "ritual", "obelisk", "refugees", "nest", "thieves", "golem"]);
 
 export const PointSchema = z.object({ x: z.number(), y: z.number() }).strict();
 export type Point = z.infer<typeof PointSchema>;
@@ -192,6 +192,19 @@ export const RulesSchema = z.object({
     ritual: z.object({
       distance: positive, hpScale: positive, guards: z.number().int().min(0), seconds: positive,
       risen: z.number().int().min(0), riseRadius: positive, gold: nonNegative,
+    }).strict().optional(),
+    /**
+     * The golem (Petr 2026-12-05: "pokračuj na vývoji dalších eventů"; backlog item 12; sim/crisis-golem.ts): the
+     * phase's elite with `hpScale` x its hp wakes on the spawn ring on a gate's axis and walks at `speedScale` to that
+     * gate's barricade (hits x `barricadeHit`), then to the castle. Its stone skin takes x `armoredTaken`; two runes at
+     * `runeDistance` from the castle, `runeSide` to either side of the gate's axis, each filled in `runeSeconds` by a
+     * hero within `runeRange`; both lit crack it for `crackSeconds` (takes x `crackedTaken`), then the runes go dark
+     * again. Killed: `gold` to every player (and the crisis's item).
+     */
+    golem: z.object({
+      hpScale: positive, speedScale: positive, barricadeHit: positive, armoredTaken: positive, crackedTaken: positive,
+      runeDistance: positive, runeSide: positive, runeRange: positive, runeSeconds: positive, crackSeconds: positive,
+      gold: nonNegative,
     }).strict().optional(),
     /** Crisis step 7b (sim/crisis-obelisk.ts): rune stones at `distance` on the gates' axes, each filled in `seconds`
      *  by a hero within `range`, calling `guards` heavies when lit; all lit within `limitSeconds`: `gold` to every
@@ -604,7 +617,11 @@ export const RulesSchema = z.object({
       hp: nonNegative, damage: nonNegative, packSize: nonNegative, eliteHp: nonNegative, castleHp: nonNegative, barricadeHp: nonNegative,
       chests: z.number().int().min(0).max(4),
     }).strict(),
-    revive: z.object({ seconds: positive, radius: positive, hpShare: z.number().gt(0).max(1) }).strict(),
+    revive: z.object({
+      seconds: positive, radius: positive, hpShare: z.number().gt(0).max(1),
+      /** Petr 2026-12-05: the speed by the count of revivers (1, 2, 3 ...); a break of graceSeconds keeps the progress. */
+      teamSpeed: z.array(positive).min(1).optional(), graceSeconds: nonNegative.optional(),
+    }).strict(),
   }).strict(),
 }).strict();
 

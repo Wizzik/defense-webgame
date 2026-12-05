@@ -13,7 +13,7 @@ export { debugSpawnOrb, OrbStore, placeOrb, updateOrbs } from "./orbs";
 export { cardGroups, chooseCard, openOffer } from "./cards";
 export { applyChestCard, ChestAction, chestPrice, ChestStore, chooseChestCard, rollChestOffer } from "./chests";
 export type { ChestCard, ChestOffer } from "./chests";
-export { HeroHitSource, killEnemy } from "./combat";
+export { armorReduction, HeroHitSource, killEnemy } from "./combat";
 export { DeathCauseState, HitWay } from "./death-cause";
 export type { Card, CardOffer } from "./cards";
 export { debugSpawnEach } from "./debug-spawn";
@@ -50,6 +50,7 @@ export {
 } from "./build";
 export { CHOICE_SECONDS, CHOICE_TICKS } from "./coop-choice";
 export { barricadeMaxHp } from "./walls";
+export { golemCracked, golemTaken, runesLit } from "./crisis-golem";
 export { reviveShare, updateRevive } from "./revive";
 export { isChoosing, PlayerState } from "./player";
 export { enemyTarget, nearestPlayer, TARGET_SWITCH_MARGIN } from "./targets";

@@ -2,6 +2,7 @@ import type { GameData } from "../data/schema";
 import { CrisisKind, gateDir, gateDirX as dirXOf, gateDirY as dirYOf, payAll } from "./crisis-common";
 import { startPortal, updatePortal } from "./crisis-portal";
 import { startRitual, updateRitual } from "./crisis-ritual";
+import { startGolem, updateGolem } from "./crisis-golem";
 import { OBELISK_STONES, startObelisk, updateObelisk } from "./crisis-obelisk";
 import { REFUGEE_SLOTS, startRefugees, updateRefugees } from "./crisis-refugees";
 import { nestBusy, startNest, updateNest } from "./crisis-nest";
@@ -19,7 +20,7 @@ export { CrisisKind } from "./crisis-common";
 const KIND_IDS = {
   caravan: CrisisKind.Caravan, ram: CrisisKind.Ram, choice: CrisisKind.Choice,
   saboteurs: CrisisKind.Saboteurs, portal: CrisisKind.Portal, ritual: CrisisKind.Ritual, obelisk: CrisisKind.Obelisk,
-  refugees: CrisisKind.Refugees, nest: CrisisKind.Nest, thieves: CrisisKind.Thieves,
+  refugees: CrisisKind.Refugees, nest: CrisisKind.Nest, thieves: CrisisKind.Thieves, golem: CrisisKind.Golem,
 } as const;
 
 /** Gate indices of world 1 (map.castleWall.gates): north, east, west. A choice brings its two at east and west. */
@@ -120,6 +121,14 @@ export class CrisisState {
   workers = 0;
 
   /** The nest (crisis step 7c): its mother's slot (-1 none), spawn tick, gate, place, broods and next brood's tick. */
+  /** The golem (Petr 2026-12-05): its slot (-1 none), spawn tick, gate, place and the tick its crack closes (-1 none). */
+  golemSlot = -1;
+  golemSpawn = -1;
+  golemGate = -1;
+  golemX = 0;
+  golemY = 0;
+  crackUntil = -1;
+  golemsKilled = 0;
   nestSlot = -1;
   nestSpawn = -1;
   nestGate = -1;
@@ -168,7 +177,7 @@ export class CrisisState {
 export function crisisBusy(run: Run): boolean {
   const c = run.crises;
   return c.pendingKind !== 0 || c.ramSlot >= 0 || c.caravanActive === 1 || c.sabActive === 1 || c.portalSlot >= 0 ||
-    c.ritualSlot >= 0 || c.obeliskActive === 1 || c.refActive === 1 || nestBusy(run) || c.thieves.active === 1;
+    c.ritualSlot >= 0 || c.obeliskActive === 1 || c.refActive === 1 || nestBusy(run) || c.thieves.active === 1 || c.golemSlot >= 0;
 }
 
 /**
@@ -235,6 +244,7 @@ function startCrisis(run: Run, kind: number, a: number, b: number): void {
   else if (kind === CrisisKind.Refugees) startRefugees(run, a);
   else if (kind === CrisisKind.Nest) startNest(run, a);
   else if (kind === CrisisKind.Thieves) startThieves(run, a);
+  else if (kind === CrisisKind.Golem) startGolem(run, a);
   else {
     if (a >= 0 && c.ramSlot < 0) spawnRam(run, a);
     if (b >= 0 && c.caravanActive === 0) startCaravan(run, b);
@@ -251,6 +261,7 @@ function followCrises(run: Run): void {
   updateRefugees(run);
   updateNest(run);
   updateThieves(run);
+  updateGolem(run);
 }
 
 /**
@@ -323,7 +334,7 @@ function drawGates(run: Run, kind: number): void {
     c.warnedCaravanGate = ramEast ? WEST : EAST;
   } else if (
     kind === CrisisKind.Ram || kind === CrisisKind.Portal || kind === CrisisKind.Ritual || kind === CrisisKind.Refugees ||
-    kind === CrisisKind.Nest || kind === CrisisKind.Thieves
+    kind === CrisisKind.Nest || kind === CrisisKind.Thieves || kind === CrisisKind.Golem
   ) {
     c.warnedRamGate = run.rng.int(gates);
   } else if (kind === CrisisKind.Saboteurs) {

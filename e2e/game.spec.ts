@@ -234,7 +234,11 @@ test("menu lets you pick a hero", async ({ page }, testInfo) => {
   await page.goto("/?seed=1&lang=en");
   await expect(page.locator("#start")).toHaveText("Start", { timeout: 90_000 });
   await expect(page.locator("button.hero-button")).toHaveCount(24);
+  // the chosen hero's gear beside the choice (Petr 2026-12-05)
+  await expect(page.locator("#menu-gear")).toContainText("Stonehorn wears");
+  await expect(page.locator("#menu-gear .doll-slot")).toHaveCount(16);
   await page.locator("button.hero-button", { hasText: "Nightglaive" }).click();
+  await expect(page.locator("#menu-gear")).toContainText("Nightglaive wears");
   await testInfo.attach(`menu-hero-${testInfo.project.name}`, {
     body: await page.screenshot({ type: "png" }),
     contentType: "image/png",
@@ -466,6 +470,27 @@ test("crisis step 7: a portal is announced, its keeper stands outside and the HU
   }
   expect(await page.evaluate(() => window.__game!.crisis.portalGate)).toBeGreaterThanOrEqual(0);
   await expect(page.locator("#hud-crisis")).toContainText("Portal at the");
+});
+
+test("the golem is announced, wakes at its gate with two runes and the HUD shows its stone skin", async ({ page }) => {
+  await page.goto("/?seed=1&lang=en&debug=1&hero=stonehorn&phase=4");
+  await startRun(page);
+  await waitForScreen(page, "playing");
+  await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
+  await page.evaluate(() => window.__game!.debug!.crisis("golem"));
+  await expect(page.locator("#announce")).toContainText("An ancient golem wakes", { timeout: 30_000 });
+  const deadline = Date.now() + 120_000;
+  while (Date.now() < deadline) {
+    const { crisis, screen } = await page.evaluate(() => ({ crisis: window.__game!.crisis, screen: window.__game!.screen }));
+    if (crisis.golemGate >= 0) break;
+    if (screen === "levelUp") await pickCard(page);
+    await page.waitForTimeout(200);
+  }
+  const crisis = await page.evaluate(() => window.__game!.crisis);
+  expect(crisis.golemGate).toBeGreaterThanOrEqual(0);
+  expect(crisis.stones).toEqual([0, 0]);
+  expect(crisis.golemCracked).toBe(false);
+  await expect(page.locator("#hud-crisis")).toContainText("stone skin");
 });
 
 test("a crisis: a choice is announced, the ram and the caravan come, an escort shows in the HUD, the ping wheel pings", async ({ page }) => {
@@ -997,7 +1022,7 @@ test("the gear screen equips an item for one hero; the run starts with it", asyn
   await expect(page.locator("#gear-screen .gear-grid .doll-slot")).toHaveCount(70);
   await expect(page.locator("#gear-screen .gear-grid .doll-slot:not(.missing)")).toHaveCount(3);
   await expect(page.locator("#gear-screen .gear-count")).toHaveText("Sbírka: 3 z 200");
-  const hp = Number(await page.locator("#gear-screen .doll-total-value").nth(3).textContent());
+  const hp = Number(await page.locator('#gear-screen [data-stat="maxHp"] .stat-sheet-value').textContent());
 
   await page.locator('#gear-screen .gear-filter[data-filter="ring"]').click();
   await expect(page.locator("#gear-screen .gear-grid .doll-slot")).toHaveCount(5);
@@ -1009,7 +1034,7 @@ test("the gear screen equips an item for one hero; the run starts with it", asyn
   await expect(page.locator("#gear-screen .gear-left .doll-slot:not(.empty)")).toHaveCount(3);
   await expect(page.locator("#gear-screen .gear-grid .doll-slot.equipped")).toHaveCount(3);
   // the shield and the ring carry strength, so the hero's hp grew
-  expect(Number(await page.locator("#gear-screen .doll-total-value").nth(3).textContent())).toBeGreaterThan(hp);
+  expect(Number(await page.locator('#gear-screen [data-stat="maxHp"] .stat-sheet-value').textContent())).toBeGreaterThan(hp);
   await page.locator('#gear-screen .gear-grid [data-item="helm-of-the-unbroken-line"]').hover();
   await expect(page.locator("#gear-screen .item-tooltip")).toContainText("nevlastníš");
   await expect(page.locator("#gear-screen .item-tooltip")).toContainText("Padá:");
@@ -1177,21 +1202,14 @@ test("orbs lie on the map; a berserk orb shows in the HUD; a heart heals the hur
   expect(await page.evaluate(() => window.__game!.buffs.berserk)).toBeGreaterThan(0);
   await expect(page.locator(".buff-cell.berserk")).toBeVisible();
 
-  // let the hunters hurt the hero, then step away from them and drop a heart
+  // hurt the hero directly, away from every enemy (waiting on hunters to hit him hung on a slow renderer: the outcome
+  // hung on the frames' timing), then drop a heart
   const full = await page.evaluate(() => window.__game!.heroHp);
-  await page.evaluate(() => window.__game!.debug!.spawnEach());
-  // the hero steps away in the same frame its hp drops (a weak hero with no gear dies fast on a slow renderer)
-  for (let i = 0; i < 30; i++) {
-    const hurt = await page.waitForFunction((limit) => {
-      const g = window.__game!;
-      if (g.screen === "levelUp" || g.screen === "chest") return "card";
-      if (g.heroHp >= limit) return false;
-      g.debug!.teleport(2600, 2200);
-      return "hurt";
-    }, full - 120, { polling: "raf", timeout: 30_000 }).then((h) => h.jsonValue());
-    if (hurt === "hurt") break;
-    await pickCard(page);
-  }
+  await page.evaluate(() => {
+    const g = window.__game!;
+    g.debug!.teleport(2600, 2200);
+    g.debug!.hurt(400);
+  });
   await page.waitForTimeout(300);
   const before = await page.evaluate(() => window.__game!.heroHp);
   expect(before).toBeLessThan(full - 60);
