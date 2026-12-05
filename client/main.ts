@@ -17,7 +17,7 @@ import { GearSession } from "./game/gear-session";
 import { indexedDbBackend, memoryBackend } from "./game/save-store";
 import { ProgressSession } from "./game/progress-session";
 import { WorldScreen } from "./ui/world-screen";
-import { firstUnlocked, namedLevels, type ProgressData } from "../meta";
+import { type DropCourse, firstUnlocked, namedLevels, playerDropSeed, type ProgressData } from "../meta";
 import { Keyboard } from "./game/keyboard";
 import { readGameParams } from "./game/params";
 import { Session } from "./game/session";
@@ -672,7 +672,10 @@ function createUi(
     menu.setSound(!value);
   };
   // the chosen hero's gear beside the hero choice (Petr 2026-12-05)
-  const menuGear = new MenuGear(menu.side, data);
+  const menuGear = new MenuGear(menu.side, data, () => {
+    gear.unequipAll(heroId);
+    refreshMenuGear();
+  });
   const refreshMenuGear = (): void => menuGear.show(heroId, gear.save, gear.loadout(heroId), lang);
   refreshMenuGear();
   menu.setSound(!muted);
@@ -691,17 +694,19 @@ function createUi(
   const hud = new Hud(root);
   const meterPanel = new DamageMeterPanel(root);
   hud.onLoot = (tone) => sound.engine.play(sound.data.sounds[tone === "rarity-mythic" ? "drop.mythic" : "drop.legendary"]);
-  // the drop rolls for the run's course and the local hero's primary attribute (smart loot)
-  hud.dropFor = (bossId, order, magicFind) => {
+  // the drop rolls for the run's course and the local hero's primary attribute (smart loot), from the local player's
+  // own seed: co-op players never share a drop (playerDropSeed)
+  const dropCourse = (): DropCourse => {
     const run = session.run;
-    const course = run ? { world: run.world, difficulty: run.difficulty, primary: run.hero.def.primary } : {};
-    return gear.onBossDeath(bossId, session.seed, order, magicFind, course);
+    const me = run?.players[session.local] ?? run?.players[0];
+    return run && me ? { world: run.world, difficulty: run.difficulty, primary: me.hero.def.primary } : {};
   };
+  hud.dropFor = (bossId, order, magicFind) =>
+    gear.onBossDeath(bossId, playerDropSeed(session.seed, session.local), order, magicFind, dropCourse());
   // crisis step 5: the item of a completed crisis, and the ping list while G is held
   hud.crisisDrop = (index) => {
     const run = session.run;
-    const course = run ? { world: run.world, difficulty: run.difficulty, primary: run.hero.def.primary } : {};
-    return gear.onCrisisDone(session.seed, index, run ? runMagicFind(run) : 0, course);
+    return gear.onCrisisDone(playerDropSeed(session.seed, session.local), index, run ? runMagicFind(run) : 0, dropCourse());
   };
   hud.pingMenu = () => session.pingMenu;
   hud.pingWheel = () => session.pingWheel;

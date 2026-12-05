@@ -1,6 +1,6 @@
-export { applyDrop, dropRank, rollCrisisDrop, rollDrop } from "./drop";
+export { applyDrop, dropRank, playerDropSeed, rollCrisisDrop, rollDrop } from "./drop";
 export type { Drop, DropCourse } from "./drop";
-export { equip, grantNamed, loadoutEntry, toLoadout, unequip } from "./equip";
+export { equip, grantNamed, loadoutEntry, toLoadout, unequip, unequipAll } from "./equip";
 export { namedRecord, parseRecord, recordItem, recordSlotType, rolledOf, rolledRecord } from "./item-record";
 export type { ItemRecord } from "./item-record";
 export { rolledAsItem, rolledName, rowTier, type ShownItem } from "./item-view";

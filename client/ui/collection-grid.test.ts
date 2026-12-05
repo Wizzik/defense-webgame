@@ -24,6 +24,15 @@ describe("collection grid", () => {
     expect(mythics).toEqual(data.items.filter((i) => i.rarity === "mythic").map((i) => i.id));
   });
 
+  it("tabs (Petr 2026-12-05, as in Project Diablo 2): named legendaries, named mythics, random items apart", () => {
+    const legendary = gridEntries(data, emptySave(), "stonehorn", "all", { tab: "legendary" });
+    expect(legendary.length).toBe(data.items.filter((i) => i.rarity === "legendary").length);
+    expect(legendary.every((e) => e.item.rarity === "legendary" && !e.rolled)).toBe(true);
+    const mythic = gridEntries(data, emptySave(), "stonehorn", "all", { tab: "mythic" });
+    expect(mythic.length).toBe(data.items.filter((i) => i.rarity === "mythic").length);
+    expect(gridEntries(data, emptySave(), "stonehorn", "all", { tab: "items" })).toEqual([]);
+  });
+
   it("a filter keeps one slot type", () => {
     const entries = gridEntries(data, emptySave(), "stonehorn", "ring");
     expect(entries.map((entry) => entry.item.id).sort()).toEqual(rings.map((i) => i.id).sort());

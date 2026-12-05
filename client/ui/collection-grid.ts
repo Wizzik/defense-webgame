@@ -22,8 +22,17 @@ export interface GridEntry {
   power: number;
 }
 
+/** The tabs of the collection screen. */
+export const GRID_TABS = ["items", "legendary", "mythic"] as const;
+export type GridTab = (typeof GRID_TABS)[number] | "all";
+
 /** The filters and the order of the collection screen beyond the slot type. */
 export interface GridOptions {
+  /**
+   * The tab (Petr 2026-12-05: tabs as in Project Diablo 2): "items" the random items, "legendary" / "mythic" the named
+   * items of that rarity with their names; "all" (the default) everything.
+   */
+  tab?: GridTab;
   role?: RoleTag | "all";
   rarity?: Rarity | "all";
   /** "rarity" (the default): the highest rarity first, named before random; "power": the strongest first. */
@@ -76,12 +85,14 @@ export function gridEntries(
   const worn = new Set(Object.values(save.loadouts[heroId] ?? {}));
   const role = options.role ?? "all";
   const rarity = options.rarity ?? "all";
+  const tab = options.tab ?? "all";
+  const named = tab === "all" || tab === "legendary" || tab === "mythic";
   const fits = (item: Item): boolean => (filter === "all" || item.slotType === filter)
     && (rarity === "all" || item.rarity === rarity) && (role === "all" || itemRole(data, item) === role);
   const entries: GridEntry[] = [];
   for (let rank = RARITIES.length - 1; rank >= 0; rank--) {
     for (const item of data.items) {
-      if (item.rarity !== RARITIES[rank] || !fits(item)) continue;
+      if (!named || item.rarity !== RARITIES[rank] || !fits(item) || (tab !== "all" && item.rarity !== tab)) continue;
       const record = namedRecordOf(save, item.id);
       const level = record?.level ?? 0;
       entries.push({
@@ -94,7 +105,7 @@ export function gridEntries(
   }
   const rolled: { record: ItemRecord; item: Item }[] = [];
   for (const record of save.items) {
-    if (record.named !== undefined) continue;
+    if (record.named !== undefined || (tab !== "all" && tab !== "items")) continue;
     const item = recordItem(data, record);
     if (item && fits(item)) rolled.push({ record, item });
   }

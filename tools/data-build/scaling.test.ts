@@ -47,7 +47,7 @@ describe("scaling", () => {
 
   it("rounds speeds and hp to integers and cooldowns to 2 decimals", () => {
     const s = parseScaling({
-      heroes: { moveSpeed: 1.4, attackCooldown: 0.5, maxAttackRange: 99999 },
+      heroes: { moveSpeed: 1.4, attackCooldown: 0.5, maxAttackRange: 99999, maxAttacksPerSecond: 99 },
       abilities: { cooldown: 0.33, damage: 0.5, levelGrowthExponent: 1, levels: 2, ultimateLevels: 2, passiveLevels: 2, areaScale: 1, maxReach: 99999 },
       enemies: { hp: 0.3, moveSpeed: 1.22, bossHp: 1, bossDamage: 1 },
     });
@@ -63,7 +63,7 @@ describe("scaling", () => {
 
   it("scales damage, tickDamage and amount but not other params", () => {
     const s = parseScaling({
-      heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999 },
+      heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999, maxAttacksPerSecond: 99 },
       abilities: { cooldown: 1, damage: 0.5, levelGrowthExponent: 1, levels: 2, ultimateLevels: 2, passiveLevels: 2, areaScale: 1, maxReach: 99999 },
       enemies: { hp: 1, moveSpeed: 1, bossHp: 1, bossDamage: 1 },
     });
@@ -81,7 +81,7 @@ describe("scaling", () => {
 
   it("areaScale shrinks radius, hitRadius, width and endWidth, rounded, and keeps the reach", () => {
     const s = parseScaling({
-      heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999 },
+      heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999, maxAttacksPerSecond: 99 },
       abilities: { cooldown: 1, damage: 1, levelGrowthExponent: 1, levels: 2, ultimateLevels: 2, passiveLevels: 2, areaScale: 0.5, maxReach: 99999 },
       enemies: { hp: 1, moveSpeed: 1, bossHp: 1, bossDamage: 1 },
     });
@@ -103,7 +103,7 @@ describe("scaling", () => {
 
   it("a boss takes bossHp on its rounded hp and bossDamage on its attack, slam and strike", () => {
     const s = parseScaling({
-      heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999 },
+      heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999, maxAttacksPerSecond: 99 },
       abilities: { cooldown: 1, damage: 1, levelGrowthExponent: 1, levels: 2, ultimateLevels: 2, passiveLevels: 2, areaScale: 1, maxReach: 99999 },
       enemies: { hp: 0.35, moveSpeed: 1, bossHp: 3, bossDamage: 2 },
     });
@@ -136,7 +136,7 @@ describe("scaling", () => {
 
   it("rejects a missing key, an unknown key and a non-positive multiplier", () => {
     const ok = {
-      heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999 },
+      heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999, maxAttacksPerSecond: 99 },
       abilities: { cooldown: 1, damage: 1, levelGrowthExponent: 1, levels: 2, ultimateLevels: 2, passiveLevels: 2, areaScale: 1, maxReach: 99999 },
       enemies: { hp: 1, moveSpeed: 1, bossHp: 1, bossDamage: 1 },
     };
@@ -153,7 +153,7 @@ describe("scaling", () => {
   describe("level growth", () => {
     const withGrowth = (damage: number, levelGrowthExponent: unknown) =>
       parseScaling({
-        heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999 },
+        heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999, maxAttacksPerSecond: 99 },
         abilities: { cooldown: 1, damage, levelGrowthExponent, levels: 2, ultimateLevels: 2, passiveLevels: 2, areaScale: 1, maxReach: 99999 },
         enemies: { hp: 1, moveSpeed: 1, bossHp: 1, bossDamage: 1 },
       });
@@ -193,7 +193,7 @@ describe("scaling", () => {
 
     it("rejects a missing or out-of-range levelGrowthExponent", () => {
       const missing = {
-        heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999 },
+        heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999, maxAttacksPerSecond: 99 },
         abilities: { cooldown: 1, damage: 1, levels: 2, ultimateLevels: 2, passiveLevels: 2, areaScale: 1, maxReach: 99999 },
         enemies: { hp: 1, moveSpeed: 1, bossHp: 1, bossDamage: 1 },
       };

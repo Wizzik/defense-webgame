@@ -12,6 +12,9 @@ Mirrorblade's ultimate x0.7, Serpent Shaman as companion deals 0.45 (DECISIONS "
 **PR #80 merged at Petr's word (2026-12-05)**: melee heroes take 0.7, Spirit Ward and Steel Cyclone x0.7
 (DECISIONS "Melee damage cut 30 %"); Ironroar power 0.24.
 
+**Branch `claude/gear-ui-and-attack-speed`** (draft PR, not merged): attack speed cap 1.5/s with the same DPS, co-op
+drops per player, gear screen tabs, bigger pictures and stat icons, unequip buttons (DECISIONS "Attack speed cap").
+
 ## Current step
 Crises from the ideas file `docs/superpowers/specs/2026-12-03-crisis-ideas-events.md` (plans
 `docs/superpowers/plans/2026-12-05-crisis-fire.md`, `-knight.md`, `-golem.md`) and balance. Standing rules: no loss at
@@ -40,7 +43,7 @@ first for each rule change; merge to `main` only at his word.
 - Search, do not read: `docs/DECISIONS.md` (newest first), `docs/STATUS.md`, `ARCHITECTURE.md`.
 
 ## Known problems
-- Determinism digest `556df9b2`.
+- Determinism digest `64892ced`.
 - `npx tsc -p .` does not check `client/`: use `npm run typecheck`.
 - A bare "Knight" is a map name (repo guard): the knight's kind is `CrisisKind.Captive`; never write "Knight" alone in
   `client/`, `sim/`, `meta/` (KnightState and lowercase are fine).

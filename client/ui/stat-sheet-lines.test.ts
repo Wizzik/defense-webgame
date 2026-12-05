@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createRun } from "../../sim";
 import { gameData } from "../../sim/testing/game-data";
 import { messagesEn } from "./messages-en";
+import { hasStatIcon } from "./stat-icons";
 import { statLines } from "./stat-sheet-lines";
 
 describe("stat sheet lines (Petr 2026-12-05)", () => {
@@ -20,5 +21,13 @@ describe("stat sheet lines (Petr 2026-12-05)", () => {
     const byKey = new Map(lines.map((l) => [l.key, l.value]));
     expect(byKey.get("maxHp")).toBe(String(Math.round(run.hero.stats.maxHp)));
     expect(byKey.get("primary")).toBe("Strength");
+  });
+});
+
+describe("stat sheet icons (Petr 2026-12-05)", () => {
+  it("every line has an icon of its own stat", () => {
+    const data = gameData();
+    const { hero } = createRun(data, { seed: 0, hero: "stormseer" });
+    for (const line of statLines(data, hero, "en")) expect(hasStatIcon(line.icon), line.key).toBe(true);
   });
 });

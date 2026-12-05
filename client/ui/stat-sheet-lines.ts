@@ -5,10 +5,17 @@ import { type Lang, type MessageKey, t } from "./i18n";
 /** One line of the stat sheet: its name, its value as text and what it does (the hover help). */
 export interface StatLine {
   key: string;
+  /** The stat icon it shows (client/ui/stat-icons.ts). */
+  icon: string;
   name: string;
   value: string;
   help: string;
 }
+
+/** The icon of a sheet line whose key is not an item stat's id. */
+const ICON_OF: Record<string, string> = {
+  maxHp: "hp", cooldown: "cooldownSpeed", ultimate: "ultimateCooldown", area: "areaSize",
+};
 
 const pct = (share: number): string => `${Math.round(share * 1000) / 10} %`;
 const one = (n: number): string => String(Math.round(n * 10) / 10);
@@ -26,7 +33,7 @@ export function statLines(data: GameData, hero: HeroState, lang: Lang): StatLine
   const agi = hero.agi + g.agi;
   const int = hero.int + g.int;
   const line = (key: string, value: string, vars: Record<string, string | number> = {}): StatLine => ({
-    key, value, name: t(lang, `sheet.${key}` as MessageKey), help: t(lang, `sheet.${key}.help` as MessageKey, vars),
+    key, value, icon: ICON_OF[key] ?? (key === "primary" ? hero.def.primary : key), name: t(lang, `sheet.${key}` as MessageKey), help: t(lang, `sheet.${key}.help` as MessageKey, vars),
   });
   const primary = hero.def.primary;
   return [

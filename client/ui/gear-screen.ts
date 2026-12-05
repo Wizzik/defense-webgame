@@ -4,7 +4,7 @@ import { RARITIES, ROLE_TAGS, SLOT_TYPES } from "../../data/schema";
 import { recordByUid, recordItem, salvageValue } from "../../meta";
 import { createRun, SLOT_IDS } from "../../sim";
 import type { GearSession } from "../game/gear-session";
-import { compareTarget, gridList } from "./collection-grid";
+import { compareTarget, GRID_TABS, type GridTab, gridList } from "./collection-grid";
 import { Doll, type DollSlotView } from "./doll";
 import { el, setText } from "./dom";
 import { type Lang, type MessageKey, t } from "./i18n";
@@ -26,6 +26,8 @@ export class GearScreen {
   private readonly portrait: HeroPortrait | null;
   private readonly doll: Doll;
   private readonly tooltip: ItemTooltip;
+  private readonly tabs: HTMLElement;
+  private readonly dollTools: HTMLElement;
   private readonly filters: HTMLElement;
   private readonly subFilters: HTMLElement;
   private readonly grid: HTMLElement;
@@ -42,6 +44,7 @@ export class GearScreen {
   private readonly onClose: (changed: boolean) => void;
   private heroId = "";
   private lang: Lang = "en";
+  private tab: GridTab = "all";
   private filter: SlotType | "all" = "all";
   private role: RoleTag | "all" = "all";
   private rarity: Rarity | "all" = "all";
@@ -77,9 +80,13 @@ export class GearScreen {
         this.render();
       },
     });
+    // Petr 2026-12-05: "unequip all ... u každého hrdiny" and for every hero, under the doll
+    this.dollTools = el("div", "gear-doll-tools", left);
     // Petr 2026-12-05: every parameter with its meaning, beside the doll
     this.sheet = new StatSheet(el("div", "gear-middle", columns), deps.data);
     const right = el("div", "gear-right", columns);
+    // Petr 2026-12-05: tabs as in Project Diablo 2: the random items apart from the named legendaries and mythics
+    this.tabs = el("div", "gear-tabs", right);
     this.filters = el("div", "gear-filters", right);
     this.subFilters = el("div", "gear-filters gear-subfilters", right);
     this.grid = el("div", "gear-grid", right);
@@ -124,6 +131,7 @@ export class GearScreen {
     this.heroId = heroId;
     this.lang = lang;
     this.changed = false;
+    this.tab = "all";
     this.filter = "all";
     this.role = "all";
     this.rarity = "all";
@@ -196,6 +204,21 @@ export class GearScreen {
     }
     this.renderSheet();
 
+    this.renderDollTools();
+    this.tabs.replaceChildren();
+    for (const tab of ["all", ...GRID_TABS] as const) {
+      const button = el("button", `gear-tab${tab === "items" || tab === "all" ? "" : ` rarity-${tab}`}`, this.tabs,
+        t(lang, `gear.tab.${tab}` as MessageKey));
+      button.type = "button";
+      button.dataset.tab = tab;
+      button.setAttribute("aria-pressed", String(tab === this.tab));
+      button.addEventListener("click", () => {
+        this.tab = tab;
+        this.render();
+        this.grid.scrollTop = 0;
+      });
+    }
+
     this.filters.replaceChildren();
     for (const type of ["all", ...SLOT_TYPES] as const) {
       const button = el("button", "gear-filter", this.filters);
@@ -217,7 +240,9 @@ export class GearScreen {
 
     this.grid.replaceChildren();
     this.grid.classList.toggle("salvaging", this.salvaging);
-    const list = gridList(data, save, heroId, this.filter, { role: this.role, rarity: this.rarity, sort: this.sort });
+    const named = this.tab === "legendary" || this.tab === "mythic";
+    this.grid.classList.toggle("named", named);
+    const list = gridList(data, save, heroId, this.filter, { tab: this.tab, role: this.role, rarity: this.rarity, sort: this.sort });
     for (const entry of list.entries) {
       const { item } = entry;
       const cell = el("button", entry.owned ? `doll-slot rarity-${item.rarity}` : "doll-slot empty missing", this.grid);
@@ -230,6 +255,7 @@ export class GearScreen {
       cell.innerHTML = itemIconHtml(item.id, item.slotType);
       if (entry.equipped) cell.classList.add("equipped");
       if (entry.owned && entry.level > 1) el("span", "slot-level", cell, String(entry.level));
+      if (named) el("span", "grid-name", cell, item.name[lang]);
       if (entry.owned) {
         cell.addEventListener("click", () => {
           if (this.salvaging) {
@@ -264,6 +290,28 @@ export class GearScreen {
     setText(this.count, list.total > list.entries.length ? `${count} · ${t(lang, "gear.shown", { n: list.entries.length, all: list.total })}` : count);
     this.count.classList.toggle("full", save.items.length >= limit);
     setText(this.bank, t(lang, "gear.bank", { gold: save.bankGold, max: data.rules.loot.bankLimit }));
+  }
+
+  /** The two unequip buttons under the doll: this hero, every hero. */
+  private renderDollTools(): void {
+    const { lang } = this;
+    this.dollTools.replaceChildren();
+    const add = (id: string, label: MessageKey, help: MessageKey, heroId: string | null): void => {
+      const b = el("button", "button small gear-unequip", this.dollTools, t(lang, label));
+      b.type = "button";
+      b.id = id;
+      b.title = t(lang, help);
+      b.addEventListener("click", () => {
+        this.gear.unequipAll(heroId);
+        this.changed = true;
+        setText(this.message, t(lang, "gear.unequipped"));
+        this.message.dataset.ok = "true";
+        this.onEquip();
+        this.render();
+      });
+    };
+    add("gear-unequip-hero", "gear.unequipHero", "gear.unequipHero.help", this.heroId);
+    add("gear-unequip-all", "gear.unequipEveryone", "gear.unequipEveryone.help", null);
   }
 
   /** Salvage mode: the click on an item nobody wears salvages it; anything else only says why not. */

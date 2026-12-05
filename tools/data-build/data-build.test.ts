@@ -14,7 +14,7 @@ const design = () => loadDesign(join(fixtures, "design"));
 const unscaledDesign = () => ({
   ...design(),
   scaling: {
-    heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999 },
+    heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999, maxAttacksPerSecond: 99 },
     abilities: { cooldown: 1, damage: 1, levelGrowthExponent: 1, levels: 2, ultimateLevels: 2, passiveLevels: 2, areaScale: 1, maxReach: 99999 },
     enemies: { hp: 1, moveSpeed: 1, bossHp: 1, bossDamage: 1 },
   },

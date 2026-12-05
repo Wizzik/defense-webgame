@@ -5,7 +5,7 @@ export const SCALING_YAML = "design/scaling.yaml";
 
 /** Uniform multipliers from the map's numbers to the survivors pace (design/scaling.yaml). */
 export interface Scaling {
-  heroes: { moveSpeed: number; attackCooldown: number; maxAttackRange: number };
+  heroes: { moveSpeed: number; attackCooldown: number; maxAttackRange: number; maxAttacksPerSecond: number };
   abilities: {
     cooldown: number; damage: number; levelGrowthExponent: number; levels: number; ultimateLevels: number; passiveLevels: number;
     areaScale: number; maxReach: number;
@@ -14,7 +14,7 @@ export interface Scaling {
 }
 
 const SHAPE: { [G in keyof Scaling]: readonly string[] } = {
-  heroes: ["moveSpeed", "attackCooldown", "maxAttackRange"],
+  heroes: ["moveSpeed", "attackCooldown", "maxAttackRange", "maxAttacksPerSecond"],
   abilities: ["cooldown", "damage", "levelGrowthExponent", "levels", "ultimateLevels", "passiveLevels", "areaScale", "maxReach"],
   enemies: ["hp", "moveSpeed", "bossHp", "bossDamage"],
 };
@@ -59,13 +59,20 @@ const whole = (n: number): number => Math.round(n);
 const seconds = (n: number): number => Math.round(n * 100) / 100;
 
 export function scaleHero(hero: Hero, s: Scaling): Hero {
+  const scaled = seconds(hero.baseAttack.cooldown * s.heroes.attackCooldown);
+  // Petr 2026-12-05: at most maxAttacksPerSecond base attacks (before attributes and gear); a slower attack hits
+  // harder by the same ratio (hitScale), so the attack's damage per second stays.
+  const floor = seconds(1 / s.heroes.maxAttacksPerSecond);
+  const cooldown = Math.max(scaled, floor);
+  const hitScale = cooldown > scaled ? Math.round((cooldown / scaled) * 10000) / 10000 : 1;
   return {
     ...hero,
     moveSpeed: whole(hero.moveSpeed * s.heroes.moveSpeed),
     baseAttack: {
       ...hero.baseAttack,
       range: Math.min(hero.baseAttack.range, s.heroes.maxAttackRange),
-      cooldown: seconds(hero.baseAttack.cooldown * s.heroes.attackCooldown),
+      cooldown,
+      ...(hitScale === 1 ? {} : { hitScale }),
     },
   };
 }

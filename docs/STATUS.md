@@ -8,6 +8,15 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Attack speed cap, co-op drops per player, gear screen (branch `claude/gear-ui-and-attack-speed`, 2026-12-05)
+- Done: base attacks at most 1.5/s with harder hits (same DPS); every co-op player gets his own drops; gear screen
+  tabs (All / Items / Legendary / Mythic), bigger item pictures and stat icons, icons on the stat sheet, unequip
+  buttons (hero, every hero, the menu's ✕). DECISIONS "Attack speed cap". Generated json edited in the cloud: rerun
+  `data:build` locally.
+- Petr checks: https://wizzik.github.io/defense-webgame/?debug=1&hero=stormseer : Gear: the tabs, the picture sizes,
+  the icons beside every stat, Attacks / s about 1.5-1.6 with a bigger Attack damage, ✕ Unequip all / ✕ Every hero;
+  the menu's ✕ beside the hero's gear. Co-op: two players should get different items from the same boss.
+
 ## Melee damage cut 30 %, Spirit Ward and Steel Cyclone shorter (branch `claude/melee-cleave`, PR #80 merged at Petr's word, 2026-12-05)
 - Done: melee heroes take 0.7 (was 0.5), Spirit Ward x0.7 long, Steel Cyclone x0.7; melee average 8.3 -> 7.6 wins of
   10 (DECISIONS "Melee damage cut 30 %"). Generated json edited in the cloud: rerun `data:build` locally.
