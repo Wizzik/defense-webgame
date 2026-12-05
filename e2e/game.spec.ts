@@ -234,7 +234,11 @@ test("menu lets you pick a hero", async ({ page }, testInfo) => {
   await page.goto("/?seed=1&lang=en");
   await expect(page.locator("#start")).toHaveText("Start", { timeout: 90_000 });
   await expect(page.locator("button.hero-button")).toHaveCount(24);
+  // the chosen hero's gear beside the choice (Petr 2026-12-05)
+  await expect(page.locator("#menu-gear")).toContainText("Stonehorn wears");
+  await expect(page.locator("#menu-gear .doll-slot")).toHaveCount(16);
   await page.locator("button.hero-button", { hasText: "Nightglaive" }).click();
+  await expect(page.locator("#menu-gear")).toContainText("Nightglaive wears");
   await testInfo.attach(`menu-hero-${testInfo.project.name}`, {
     body: await page.screenshot({ type: "png" }),
     contentType: "image/png",

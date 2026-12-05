@@ -24,6 +24,8 @@ export class HeroView implements RunView {
   readonly object = new Group();
   private figure: Figure | null = null;
   private readonly ring = new Mesh(new RingGeometry(1, 1, 48), new MeshBasicNodeMaterial({ transparent: true, depthWrite: false }));
+  /** Co-op: the revive circle round a fallen hero (rules.coop.revive.radius; Petr 2026-12-05: big enough for two). */
+  private readonly reviveRing = new Mesh(new RingGeometry(0.93, 1, 64), new MeshBasicNodeMaterial({ color: 0x8fe08a, transparent: true, opacity: 0.55, depthWrite: false }));
   private fitted = false;
   private lastRun: Run | null = null;
   private down = false;
@@ -38,12 +40,17 @@ export class HeroView implements RunView {
     this.ring.position.y = RING_LIFT;
     this.ring.renderOrder = 1;
     this.object.add(this.ring);
+    this.reviveRing.rotation.x = -Math.PI / 2;
+    this.reviveRing.position.y = RING_LIFT;
+    this.reviveRing.renderOrder = 1;
+    this.reviveRing.visible = false;
+    this.object.add(this.reviveRing);
   }
 
   /** How many figures stand in the scene under `object` (always 0 before the first model, then 1). */
   get modelCount(): number {
     let count = 0;
-    for (const child of this.object.children) if (child !== this.ring) count++;
+    for (const child of this.object.children) if (child !== this.ring && child !== this.reviveRing) count++;
     return count;
   }
 
@@ -93,6 +100,9 @@ export class HeroView implements RunView {
       figure.setMoving(hero.moving);
     }
     this.down = down;
+    const reviving = down && run.players.length > 1 && run.result !== "hero";
+    this.reviveRing.visible = reviving;
+    if (reviving) this.reviveRing.scale.setScalar(run.data.rules.coop.revive.radius * SCENE_SCALE);
 
     const x = (hero.prevX + (hero.x - hero.prevX) * alpha) * SCENE_SCALE;
     const z = -(hero.prevY + (hero.y - hero.prevY) * alpha) * SCENE_SCALE;
@@ -107,6 +117,8 @@ export class HeroView implements RunView {
     this.object.removeFromParent();
     this.ring.geometry.dispose();
     (this.ring.material as MeshBasicNodeMaterial).dispose();
+    this.reviveRing.geometry.dispose();
+    (this.reviveRing.material as MeshBasicNodeMaterial).dispose();
   }
 
   private setRing(radiusScene: number, color: number): void {

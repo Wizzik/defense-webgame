@@ -57,6 +57,7 @@ import { Cards } from "./ui/cards";
 import { CastlePointer } from "./ui/castle-pointer";
 import { ChestPointer } from "./ui/chest-pointer";
 import { DamageMeterPanel } from "./ui/damage-meter";
+import { MenuGear } from "./ui/menu-gear";
 import { GameMenu } from "./ui/game-menu";
 import { HeroPicker } from "./ui/hero-picker";
 import { EndScreen } from "./ui/end-screen";
@@ -443,6 +444,7 @@ function createUi(
     document.documentElement.lang = next;
     storeLang(next);
     menu.setLang(next);
+    refreshMenuGear();
   };
   const menu = new Menu(root, data.heroes, heroId, {
     // Start opens the world choice; its Start begins the run
@@ -456,6 +458,7 @@ function createUi(
       heroId = id;
       storeHero(id);
       menu.setHero(id);
+      refreshMenuGear();
       // Start waits for the model; the paused run behind the menu is then replaced by one with the new hero
       void useHero(id);
     },
@@ -590,7 +593,10 @@ function createUi(
       } else if (coopCourse) {
         coopCourse = false;
         lobby.open(lang, heroId);
-      } else menu.setVisible(true);
+      } else {
+        menu.setVisible(true);
+        refreshMenuGear();
+      }
     },
   });
   // the settings: from the menu button, or O in a run (pauses it until the panel closes)
@@ -650,6 +656,10 @@ function createUi(
     storeMuted(value);
     menu.setSound(!value);
   };
+  // the chosen hero's gear beside the hero choice (Petr 2026-12-05)
+  const menuGear = new MenuGear(menu.side, data);
+  const refreshMenuGear = (): void => menuGear.show(heroId, gear.save, gear.loadout(heroId), lang);
+  refreshMenuGear();
   menu.setSound(!muted);
   menu.setGpuWarning(softwareGpu);
   menu.setSaveWarning(noSave);
@@ -802,6 +812,8 @@ function createUi(
       sound.music.set(musicSlot(input));
       sound.music.setDuck(sound.director.duck(input, performance.now() / 1000));
       hud.setVisible(!menuOpen);
+      // the menu shows the chosen hero up close beside its panel on a wide screen (Petr 2026-12-05)
+      followCamera.setShowcase(menuOpen && width >= SHOWCASE_MIN_WIDTH);
       if (menuOpen) {
         ended = false;
         meterPanel.hide();
@@ -825,6 +837,9 @@ function createUi(
     },
   };
 }
+
+/** From this window width the menu stands left and the chosen hero shows on the right (Petr 2026-12-05). */
+const SHOWCASE_MIN_WIDTH = 1100;
 
 function runLoop(
   renderer: WebGPURenderer,

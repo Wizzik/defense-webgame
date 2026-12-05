@@ -75,16 +75,35 @@ describe("co-op revive", () => {
     expect([revived, by]).toEqual([1, 0]);
   });
 
-  it("resets the progress when the teammate walks away", () => {
+  it("keeps the progress for graceSeconds when the teammate walks away, then loses it", () => {
     const run = players(2);
+    const grace = Math.round(run.data.rules.coop.revive.graceSeconds! * TICKS_PER_SECOND);
     fell(run, 1);
     standBy(run, 0, 1);
     for (let i = 0; i < 60; i++) run.step(idle(2));
     expect(run.players[1]!.reviveTicks).toBe(60);
     run.players[0]!.hero.x += 500;
+    for (let i = 0; i < grace; i++) run.step(idle(2));
+    expect(run.players[1]!.reviveTicks).toBe(60);
     run.step(idle(2));
     expect(run.players[1]!.reviveTicks).toBe(0);
     expect(run.players[1]!.hero.hp).toBe(0);
+  });
+
+  it("two teammates in the circle revive faster (teamSpeed); the circle holds both (Petr 2026-12-05)", () => {
+    const run = players(3);
+    const { revive } = run.data.rules.coop;
+    expect(revive.radius).toBeGreaterThanOrEqual(200);
+    fell(run, 2);
+    const hero = run.players[2]!.hero;
+    run.players[0]!.hero.x = hero.x + revive.radius * 0.7;
+    run.players[0]!.hero.y = hero.y;
+    run.players[1]!.hero.x = hero.x - revive.radius * 0.7;
+    run.players[1]!.hero.y = hero.y;
+    run.step(idle(3));
+    expect(run.players[2]!.reviveTicks).toBeCloseTo(revive.teamSpeed![1]!, 6);
+    for (let i = 0; i < reviveTicks(run) / revive.teamSpeed![1]! + 1 && hero.hp <= 0; i++) run.step(idle(3));
+    expect(hero.hp).toBeGreaterThan(0);
   });
 
   it("does not let a fallen hero walk or revive another fallen hero", () => {

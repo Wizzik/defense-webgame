@@ -8,6 +8,12 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Revive circle, the menu's hero and gear (branch `claude/crisis-golem`, 2026-12-05)
+- Done: revive radius 220 with a green ring, faster with two, a 2 s grace; the companion stays by a fallen teammate
+  under attack; the menu shows the chosen hero up close and his gear.
+- Petr checks: https://wizzik.github.io/defense-webgame/ (a wide window): the hero on the right, his gear below; pick
+  others. In co-op (or `?debug=1&mate=stormseer`, `window.__game.debug.down(0)`): the green ring, two in it revive faster.
+
 ## The golem (branch `claude/crisis-golem`, 2026-12-05)
 - Done: a new pool crisis, the golem (plan `docs/superpowers/plans/2026-12-05-crisis-golem.md`): stone skin, two runes
   that crack it for 12 s, it smashes its gate. Unit and e2e tests. The autopilot and the companion do not light runes.

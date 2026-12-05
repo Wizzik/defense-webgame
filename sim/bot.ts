@@ -376,18 +376,8 @@ export function botInput(run: Run, out: TickInput): TickInput {
     return out;
   }
 
-  if (charger >= 0) {
-    // Step out of the line of the charge: perpendicular to the direction from the charger to the hero.
-    const d = Math.sqrt(chargerSq);
-    const ux = d > 1e-6 ? (hero.x - enemies.x[charger]) / d : 1;
-    const uy = d > 1e-6 ? (hero.y - enemies.y[charger]) / d : 0;
-    out.moveX = axis(-uy);
-    out.moveY = axis(ux);
-    if (hero.dashCooldown === 0 && hero.dashTicks === 0) out.actions |= InputAction.Dash;
-    return out;
-  }
-
-  // co-op (step 6): walk to the nearest fallen teammate and stand by him until he is up again
+  // co-op (step 6): walk to the nearest fallen teammate and stand by him until he is up again; before the charge
+  // dodge (Petr 2026-12-05: the companion under attack left the circle and never revived): only circles move it
   if (run.players.length > 1) {
     let fx = 0;
     let fy = 0;
@@ -410,6 +400,17 @@ export function botInput(run: Run, out: TickInput): TickInput {
       if (fallenSq <= stand * stand) return out;
       return walkTo(run, out, fx, fy);
     }
+  }
+
+  if (charger >= 0) {
+    // Step out of the line of the charge: perpendicular to the direction from the charger to the hero.
+    const d = Math.sqrt(chargerSq);
+    const ux = d > 1e-6 ? (hero.x - enemies.x[charger]) / d : 1;
+    const uy = d > 1e-6 ? (hero.y - enemies.y[charger]) / d : 0;
+    out.moveX = axis(-uy);
+    out.moveY = axis(ux);
+    if (hero.dashCooldown === 0 && hero.dashTicks === 0) out.actions |= InputAction.Dash;
+    return out;
   }
 
   // solo companion: the human's last ping is its order (defend / come to a point, retreat, repair a gate)

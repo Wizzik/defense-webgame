@@ -8,6 +8,10 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Revive circle, the menu's hero and gear (2026-12-05; Petr: "při výběru hrdiny ukázat vedle hned gear jaký má hrdina + vzhled postavičky ... Kruh pro vzkříšení udělat větší, aby tam mohli stát třeba 2 hrdinové a ressnout rychleji + npc asistent mělo problém tam vydržet když byl pod útokem s tudíž neressnul")
+- **Revive** (`rules.coop.revive`): radius 120 -> **220**, drawn as a green ring round a fallen hero; teammates in it speed it **1 / 1.6 / 2** (`teamSpeed`, like a build); a break of **2 s** (`graceSeconds`) keeps the progress. The autopilot and the companion stand by a fallen teammate before they dodge a charge (only warning circles move them).
+- **Menu:** the chosen hero's 16 slots (icons in rarity colour, the name on hover) and hp, armor and attributes with the gear on (`client/ui/menu-gear.ts`); from a window **1100** px wide the panel stands left and the camera shows the hero up close on the right (`FollowCamera.setShowcase`: distance x0.5, view shifted 0.27 of the width).
+
 ## The golem (2026-12-05; Petr: "Mergni a pokračuj na vývoji dalších eventů"; plan `docs/superpowers/plans/2026-12-05-crisis-golem.md`; numbers Claude's [tune])
 - A pool crisis (weight 1, from **420 s**): the phase's elite, hp x**10**, walking x**0.45**, from the spawn ring on a gate's axis to that gate's barricade (hits x**4**), then the castle; heroes do not pull it; no knockback; drawn x2.2.
 - Stone skin x**0.2** damage; two runes **1300** out, **600** to either side of the axis, **3 s** for a hero within **150**; both lit: cracked **12 s**, x**1.5** damage, then the runes go dark again.

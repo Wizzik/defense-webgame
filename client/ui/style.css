@@ -1955,3 +1955,48 @@
   color: #ffb08a;
   font-weight: 700;
 }
+
+/* Petr 2026-12-05: the chosen hero's gear beside the hero choice; on a wide screen the panel stands left and the
+   camera shows the hero up close on the right (FollowCamera.setShowcase, main.ts SHOWCASE_MIN_WIDTH) */
+.menu-gear {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: rgba(18, 26, 44, 0.85);
+  border: 1px solid var(--edge);
+}
+.menu-gear-title {
+  color: var(--accent);
+  font-weight: 600;
+}
+.menu-gear-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 40px);
+  gap: 5px;
+}
+.menu-gear-grid .doll-slot {
+  width: 40px;
+  height: 40px;
+  padding: 6px;
+}
+.menu-gear-totals {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 1100px) {
+  .menu {
+    align-items: flex-start;
+    padding-left: 3vw;
+    background: linear-gradient(90deg, rgba(10, 13, 17, 0.78) 0%, rgba(10, 13, 17, 0.62) 52%, rgba(10, 13, 17, 0) 64%);
+  }
+  .menu-side {
+    position: fixed;
+    right: 3vw;
+    bottom: 24px;
+    width: min(440px, 34vw);
+  }
+}

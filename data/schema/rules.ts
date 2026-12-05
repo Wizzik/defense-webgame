@@ -617,7 +617,11 @@ export const RulesSchema = z.object({
       hp: nonNegative, damage: nonNegative, packSize: nonNegative, eliteHp: nonNegative, castleHp: nonNegative, barricadeHp: nonNegative,
       chests: z.number().int().min(0).max(4),
     }).strict(),
-    revive: z.object({ seconds: positive, radius: positive, hpShare: z.number().gt(0).max(1) }).strict(),
+    revive: z.object({
+      seconds: positive, radius: positive, hpShare: z.number().gt(0).max(1),
+      /** Petr 2026-12-05: the speed by the count of revivers (1, 2, 3 ...); a break of graceSeconds keeps the progress. */
+      teamSpeed: z.array(positive).min(1).optional(), graceSeconds: nonNegative.optional(),
+    }).strict(),
   }).strict(),
 }).strict();
 

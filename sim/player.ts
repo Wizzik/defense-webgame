@@ -49,6 +49,8 @@ export class PlayerState {
    * rules.coop.revive.seconds he stands up. 0 while he lives or nobody is near.
    */
   reviveTicks = 0;
+  /** Co-op: steps since the last reviver left this fallen hero (Petr 2026-12-05: a short break keeps the progress). */
+  reviveIdle = 0;
   /** An AI companion (solo companion): the autopilot steers it, the difficulty does not count it. */
   companion = false;
   /** A companion's order from the human's last ping (sim/companion.ts): a PingKind (0 none), its point, its end tick. */

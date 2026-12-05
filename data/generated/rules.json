@@ -1388,8 +1388,14 @@
     },
     "revive": {
       "seconds": 5,
-      "radius": 120,
-      "hpShare": 0.5
+      "radius": 220,
+      "hpShare": 0.5,
+      "teamSpeed": [
+        1,
+        1.6,
+        2
+      ],
+      "graceSeconds": 2
     }
   }
 }
