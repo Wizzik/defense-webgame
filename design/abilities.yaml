@@ -280,7 +280,7 @@
   kind: shield
   targeting: self
   params:
-    duration: duration
+    duration: { design: [7, 10.5, 14] }   # Petr 2026-12-05: x0.7 (the map's 10, 15, 20 s)
     radius: area
 
 # Mistwarden
@@ -1327,7 +1327,7 @@
   targeting: around_self
   cooldown: { design: [15, 25, 25] }
   params:
-    tickDamage: { design: [4200, 21000, 58800] }   # Petr 2026-12-05: Mirrorblade's strength is its ultimate, x0.7 (was 6000, 30000, 84000)
+    tickDamage: { design: [2940, 14700, 41160] }   # Petr 2026-12-05: Mirrorblade's strength is its ultimate, x0.7 twice (was 6000, 30000, 84000, then 4200, 21000, 58800)
     ticksPerSecond: { design: [4, 4, 4] }
     radius: { design: [100, 100, 100] }
     hitRadius: { design: [600, 600, 600] }

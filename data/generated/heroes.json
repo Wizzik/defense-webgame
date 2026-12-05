@@ -44,7 +44,7 @@
       "seismic-echo"
     ],
     "ultimate": "groundbreaker",
-    "damageTaken": 0.5,
+    "damageTaken": 0.7,
     "power": 0.38
   },
   {
@@ -327,7 +327,7 @@
       "swift-pace"
     ],
     "ultimate": "rot-field",
-    "damageTaken": 0.5,
+    "damageTaken": 0.7,
     "power": 0.41
   },
   {
@@ -424,7 +424,7 @@
       "blade-frenzy"
     ],
     "ultimate": "crossing-strike",
-    "damageTaken": 0.5,
+    "damageTaken": 0.7,
     "power": 0.45
   },
   {
@@ -469,7 +469,7 @@
       "fan-of-light"
     ],
     "ultimate": "dominion",
-    "damageTaken": 0.5,
+    "damageTaken": 0.7,
     "power": 0.3
   },
   {
@@ -658,7 +658,7 @@
       "long-march"
     ],
     "ultimate": "aftershock",
-    "damageTaken": 0.5,
+    "damageTaken": 0.7,
     "power": 0.18
   },
   {
@@ -750,7 +750,7 @@
       "shuriken-lane"
     ],
     "ultimate": "steel-cyclone",
-    "damageTaken": 0.5,
+    "damageTaken": 0.7,
     "power": 0.6
   },
   {
@@ -894,8 +894,8 @@
       "iron-ward"
     ],
     "ultimate": "roaring-axe",
-    "damageTaken": 0.5,
-    "power": 0.16
+    "damageTaken": 0.7,
+    "power": 0.24
   },
   {
     "id": "stonebeard",
@@ -943,7 +943,7 @@
       "skull-crack"
     ],
     "ultimate": "titan-form",
-    "damageTaken": 0.5,
+    "damageTaken": 0.7,
     "power": 0.46
   },
   {
@@ -992,7 +992,7 @@
       "glacial-cleave"
     ],
     "ultimate": "frost-colossus",
-    "damageTaken": 0.5,
+    "damageTaken": 0.7,
     "power": 0.35
   },
   {
@@ -1137,7 +1137,7 @@
       "tireless-stride"
     ],
     "ultimate": "twister-rampage",
-    "damageTaken": 0.5,
+    "damageTaken": 0.7,
     "power": 0.23
   }
 ]
