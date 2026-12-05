@@ -491,6 +491,8 @@ test("the golem is announced, wakes at its gate with two runes and the HUD shows
   expect(crisis.stones).toEqual([0, 0]);
   expect(crisis.golemCracked).toBe(false);
   await expect(page.locator("#hud-crisis")).toContainText("stone skin");
+  // the golem is an elite: it has a health bar (crisis step 9, rule 6)
+  await page.waitForFunction(() => window.__game!.render.healthBars >= 1, undefined, { timeout: 10_000 });
 });
 
 test("the forest fire creeps on a gate with its well, and the HUD counts the patches", async ({ page }) => {

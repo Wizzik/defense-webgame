@@ -11,7 +11,7 @@ import {
 import { Action, CrisisRole, type Run, TICKS_PER_SECOND } from "../../sim";
 
 /** The golem (Petr 2026-12-05) is drawn this much larger than the elite it is made of (its collision stays). */
-const GOLEM_LOOK = 2.2;
+export const GOLEM_LOOK = 2.2;
 import type { RunView } from "../game/session";
 import { MODEL_HEIGHT_FACTOR, SCENE_SCALE } from "./coords";
 import { type CrowdSkins, meshIndex } from "./boss-looks";
