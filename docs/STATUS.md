@@ -8,7 +8,7 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
-## Attack speed cap, co-op drops per player, gear screen (branch `claude/gear-ui-and-attack-speed`, 2026-12-05)
+## Attack speed cap, co-op drops per player, gear screen (branch `claude/gear-ui-and-attack-speed`, PR #81 merged at Petr's word, 2026-12-05)
 - Done: base attacks at most 1.5/s with harder hits (same DPS); every co-op player gets his own drops; gear screen
   tabs (All / Items / Legendary / Mythic), bigger item pictures and stat icons, icons on the stat sheet, unequip
   buttons (hero, every hero, the menu's ✕). DECISIONS "Attack speed cap". Generated json edited in the cloud: rerun
