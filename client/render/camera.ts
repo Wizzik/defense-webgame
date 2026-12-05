@@ -34,7 +34,11 @@ export class FollowCamera {
   /** The menu's showcase (Petr 2026-12-05): closer, the hero on the right of the screen. */
   private showcase = false;
 
+  /** The window's width / height. */
+  private aspect: number;
+
   constructor(aspect: number) {
+    this.aspect = aspect;
     this.camera = new PerspectiveCamera(FOV_DEG, aspect, 1, 500);
     this.place();
   }
@@ -96,13 +100,26 @@ export class FollowCamera {
   setShowcase(on: boolean): void {
     if (on === this.showcase) return;
     this.showcase = on;
-    if (on) this.camera.setViewOffset(1, 1, -SHOWCASE_SHIFT, 0, 1, 1);
-    else this.camera.clearViewOffset();
+    this.applyView();
     this.place();
   }
 
   resize(aspect: number): void {
-    this.camera.aspect = aspect;
+    this.aspect = aspect;
+    this.applyView();
+  }
+
+  /**
+   * The projection for the window's aspect, with the showcase's shift when it is on. setViewOffset sets the camera's
+   * aspect to fullWidth / fullHeight, so the full view is given in the window's proportions (aspect x 1) and the
+   * aspect is set again after it: with 1 x 1 the picture stayed stretched to a square after the menu (hotfix
+   * 2026-12-05).
+   */
+  private applyView(): void {
+    const a = this.aspect;
+    if (this.showcase) this.camera.setViewOffset(a, 1, -SHOWCASE_SHIFT * a, 0, a, 1);
+    else this.camera.clearViewOffset();
+    this.camera.aspect = a;
     this.camera.updateProjectionMatrix();
   }
 
