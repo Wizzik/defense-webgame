@@ -228,7 +228,7 @@
   ultimate: roaring-axe
   attack: { cooldownScale: 0.35, strikes: 2, splash: { radius: 225, share: 0.4 } }   # the map's Cleave 40% (A1C0) within 450, x0.5 like every area
   damageTaken: 0.7   # melee: stands in the crowd; Petr 2026-12-05: a 30 % cut as in Diablo 3 (was 0.5)
-  power: 0.16   # strong heroes pass 2026-12-05 (Petr; was 0.18): it won 10 of 10 with the companion and --gear mid
+  power: 0.24   # Petr 2026-12-05 (was 0.18, then 0.16): it won 4 of 10 after the melee damage cut 0.7
 
 
 - id: stonebeard
