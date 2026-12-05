@@ -40,7 +40,7 @@
   signatureAbilities: [grave-grasp, skull-ring, soul-bolt]
   ultimate: bone-stampede
   attack: { rangeScale: 2, bounce: { count: 4, range: 400, falloff: 0.25 } }   # Petr: ranged heroes reach twice as far; the map's mbounce weapon leaps (Petr 2026-11-28, Ashsinger's numbers)
-  power: 0.36   # the meter pass of 2026-11-29: 1-4 wins of 20 measured at x1.25 (Petr plays about 25 % stronger)
+  power: 0.47   # weak heroes pass 2026-12-05 (was 0.36): it won 1-4 of 10 with the companion and --gear mid, aim 5-7
 
 - id: serpent-shaman
   source: O00X
@@ -132,7 +132,7 @@
   signatureAbilities: [frost-slice, frost-slap, chill-field]
   ultimate: ice-fall
   attack: { rangeScale: 2, cooldownScale: 0.5, bounce: { count: 4, range: 400, falloff: 0.25 } }   # Petr: ranged heroes reach twice as far; the map's mbounce weapon leaps (Petr 2026-11-28, Ashsinger's numbers)
-  power: 0.32   # the meter pass of batch 1 (Petr 2026-11-28): about 10 % autopilot wins with no gear
+  power: 0.38   # weak heroes pass 2026-12-05 (was 0.32): it won 1-4 of 10 with the companion and --gear mid, aim 5-7
 
 
 - id: deadeye
@@ -155,7 +155,7 @@
   signatureAbilities: [cinder-wave, pyre-mantle, ember-comet]
   ultimate: phoenix-wrath
   attack: { rangeScale: 2, cooldownScale: 0.35, bounce: { count: 4, range: 400, falloff: 0.25 } }   # Petr: ranged heroes reach twice as far; the map's mbounce weapon: the shot leaps (Petr 2026-11-28: bounce as in the map; count, range and falloff are design values)
-  power: 0.26   # new heroes batch 2 balance pass: about 10 % autopilot wins with no gear
+  power: 0.33   # weak heroes pass 2026-12-05 (was 0.26): it won 1-4 of 10 with the companion and --gear mid, aim 5-7
 
 
 - id: thunderhoof
@@ -178,7 +178,7 @@
   signatureAbilities: [spirit-pack, squall, dread-call]   # the wolves first: the squall alone could not hold the first waves
   ultimate: last-rites
   attack: { rangeScale: 2, cooldownScale: 0.28 }   # Petr: ranged heroes reach twice as far
-  power: 0.3   # new heroes batch 2 balance pass: about 10 % autopilot wins with no gear
+  power: 0.38   # weak heroes pass 2026-12-05 (was 0.3): it won 1-4 of 10 with the companion and --gear mid, aim 5-7
 
 
 - id: mirrorblade
@@ -204,7 +204,7 @@
   signatureAbilities: [radiant-pulse, mending-wave, inner-flame]
   ultimate: heavens-rain
   attack: { rangeScale: 2, cooldownScale: 0.35, splash: { radius: 150, share: 0.5 } }   # Petr: ranged heroes reach twice as far; the map's msplash missile (radius and share design values)
-  power: 0.3   # new heroes batch 3 balance pass (meter, then 1-4 autopilot wins of 20 with no gear)
+  power: 0.39   # weak heroes pass 2026-12-05 (was 0.3): it won 1-4 of 10 with the companion and --gear mid, aim 5-7
 
 
 - id: skyweaver
@@ -215,7 +215,7 @@
   signatureAbilities: [tempest-bolt, seraph-hymn, soothing-aura]
   ultimate: phoenix-flock
   attack: { rangeScale: 2, cooldownScale: 0.4, bounce: { count: 4, range: 400, falloff: 0.25 } }   # Petr: ranged heroes reach twice as far; the map's mbounce weapon leaps
-  power: 0.3   # new heroes batch 3 balance pass (meter, then 1-4 autopilot wins of 20 with no gear)
+  power: 0.35   # weak heroes pass 2026-12-05 (was 0.3): it won 1-4 of 10 with the companion and --gear mid, aim 5-7
 
 
 - id: ironroar

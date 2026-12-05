@@ -141,7 +141,7 @@
       "soul-bolt"
     ],
     "ultimate": "bone-stampede",
-    "power": 0.36
+    "power": 0.47
   },
   {
     "id": "serpent-shaman",
@@ -518,7 +518,7 @@
       "chill-field"
     ],
     "ultimate": "ice-fall",
-    "power": 0.32
+    "power": 0.38
   },
   {
     "id": "deadeye",
@@ -609,7 +609,7 @@
       "ember-comet"
     ],
     "ultimate": "phoenix-wrath",
-    "power": 0.26
+    "power": 0.33
   },
   {
     "id": "thunderhoof",
@@ -701,7 +701,7 @@
       "dread-call"
     ],
     "ultimate": "last-rites",
-    "power": 0.3
+    "power": 0.38
   },
   {
     "id": "mirrorblade",
@@ -797,7 +797,7 @@
       "inner-flame"
     ],
     "ultimate": "heavens-rain",
-    "power": 0.3
+    "power": 0.39
   },
   {
     "id": "skyweaver",
@@ -845,7 +845,7 @@
       "soothing-aura"
     ],
     "ultimate": "phoenix-flock",
-    "power": 0.3
+    "power": 0.35
   },
   {
     "id": "ironroar",
