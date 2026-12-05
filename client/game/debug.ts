@@ -208,6 +208,8 @@ export interface GameSnapshot {
     hazard(): void;
     /** Co-op (?mate): player `p`'s hero falls (hp 0); a teammate standing on him revives him. Only a local run. */
     down(p: number): void;
+    /** Takes `amount` hp from the local hero (at least 1 left): a hurt hero for tests without waiting on enemies. */
+    hurt(amount: number): void;
   };
 }
 
@@ -385,6 +387,11 @@ export function addDebugHooks(
     down(p: number): void {
       const hero = getRun()?.players[p]?.hero;
       if (hero) hero.hp = 0;
+    },
+    hurt(amount: number): void {
+      const run = getRun();
+      const hero = run?.players[run.current]?.hero;
+      if (hero) hero.hp = Math.max(1, hero.hp - amount);
     },
     hazard(): void {
       const run = getRun();
