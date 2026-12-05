@@ -30,6 +30,7 @@ import { BuildView } from "./render/build-view";
 import { CrisisView } from "./render/crisis-view";
 import { FireKnightView } from "./render/fire-knight-view";
 import { HealthBars } from "./render/health-bars";
+import { GolemView } from "./render/golem-view";
 import { coinLook, crystalLook, CrystalView, heartLook } from "./render/crystal-view";
 import { DamageNumbers } from "./render/damage-numbers";
 import { OrbView } from "./render/orb-view";
@@ -200,7 +201,7 @@ async function start(): Promise<void> {
     if (!gltf) throw new Error(`env model ${id} is not loaded`);
     return gltf;
   };
-  const [enemyModels, castle, tower, flag, towerB, towerCatapult, crate, barrel, sack, lumber] = await Promise.all([
+  const [enemyModels, castle, tower, flag, towerB, towerCatapult, crate, barrel, sack, lumber, rockA, rockB, rockC, rockD, knight] = await Promise.all([
     Promise.all(data.enemies.map((enemy) => models.get(modelUrl("enemies", enemyModelId(enemy))))),
     env("castle"),
     env("tower"),
@@ -211,6 +212,11 @@ async function start(): Promise<void> {
     env("barrel"),
     env("sack"),
     env("lumber"),
+    env("rock-a"),
+    env("rock-b"),
+    env("rock-c"),
+    env("rock-d"),
+    models.get(modelUrl("enemies", "shieldbearer")),
     loadWorld(course.world),
   ]);
 
@@ -258,7 +264,8 @@ async function start(): Promise<void> {
   const chestView = new ChestView(document.getElementById("ui")!, followCamera.camera);
   const barricadeView = new BarricadeView();
   const crisisView = new CrisisView({ crate, barrel, sack, lumber });
-  const fireKnightView = new FireKnightView();
+  const fireKnightView = new FireKnightView({ knight, flag });
+  const golemView = new GolemView({ torso: rockA, head: rockB, arm: rockC, leg: rockD });
   const healthBars = new HealthBars(followCamera.camera);
   const buildView = new BuildView({ frost: tower, lightning: towerB, ballista: towerCatapult }, () => session.local);
   const effects = new Effects(data);
@@ -270,7 +277,7 @@ async function start(): Promise<void> {
   const particles = new Particles(data);
   const allyView = new AllyView(ALLY_CAPACITY);
   const blobShadows = new BlobShadows(data.rules.enemies.maxAlive + ALLY_CAPACITY);
-  scene.add(blobShadows.mesh, crowd.object, crystals.mesh, coins.mesh, hearts.mesh, orbView.object, chestView.object, barricadeView.object, crisisView.object, fireKnightView.object, healthBars.mesh, buildView.object, effects.object, abilityFx.object, enemyFx.object, worldView.object, hazardFx.object, particles.object, ...allyView.objects);
+  scene.add(blobShadows.mesh, crowd.object, crystals.mesh, coins.mesh, hearts.mesh, orbView.object, chestView.object, barricadeView.object, crisisView.object, fireKnightView.object, golemView.object, healthBars.mesh, buildView.object, effects.object, abilityFx.object, enemyFx.object, worldView.object, hazardFx.object, particles.object, ...allyView.objects);
   const numbers = new DamageNumbers(document.getElementById("ui")!, followCamera.camera);
   const audioData = loadAudioData();
   const audio = new AudioEngine(audioData, import.meta.env.BASE_URL);
@@ -298,7 +305,7 @@ async function start(): Promise<void> {
   addEventListener("pointerdown", enableAudio, { once: true });
   addEventListener("keydown", enableAudio, { once: true });
   const packArrows = new PackArrows(document.getElementById("ui")!, followCamera.camera);
-  session.views.push(arenaView, weatherFx, particles, worldView, hazardFx, ...heroViews, allyView, blobShadows, crowd, crystals, coins, hearts, orbView, chestView, barricadeView, crisisView, fireKnightView, healthBars, buildView, effects, abilityFx, enemyFx, numbers, packArrows, new SoundView(audio, audioData, sound.director, followCamera.camera, data.enemies.map((e) => e.id), () => sound.active));
+  session.views.push(arenaView, weatherFx, particles, worldView, hazardFx, ...heroViews, allyView, blobShadows, crowd, crystals, coins, hearts, orbView, chestView, barricadeView, crisisView, fireKnightView, golemView, healthBars, buildView, effects, abilityFx, enemyFx, numbers, packArrows, new SoundView(audio, audioData, sound.director, followCamera.camera, data.enemies.map((e) => e.id), () => sound.active));
 
   addEventListener("resize", () => {
     renderer.setSize(innerWidth, innerHeight);

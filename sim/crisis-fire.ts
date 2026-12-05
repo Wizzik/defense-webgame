@@ -7,6 +7,7 @@ import type { Run } from "./run";
 import { packHalf, scatterMember, timeScale } from "./spawner";
 import { barricadeMaxHp, damageBarricade } from "./walls";
 import { nearestFree, pushX, pushY } from "./world-map/geometry";
+import { IslandKind } from "./world-map/map";
 
 /** Fire patches of one fire at most. */
 export const FIRE_PATCHES = 8;
@@ -14,40 +15,124 @@ export const FIRE_PATCHES = 8;
 const WELL_RADIUS = 40;
 
 /**
- * The forest fire (Petr 2026-12-05, backlog item 10): a front of `patches` fire patches `distance` from the castle on
- * gate `gate`'s axis creeps straight to that gate's wall; a pack of the phase's heavies comes with it. A hero standing
- * in a patch beats it out (and burns); the well inside the wall (the obelisk's stone 0: one crisis runs at a time)
- * puts out every patch once filled. A patch that reaches the wall burns the barricade and every player's gold.
+ * Draws where the next fire breaks out (at its warning; Petr 2026-12-05: "k lesům, víc dozadu, mimo směr bran,
+ * náhodně"): a trees island `minDistance`..`maxDistance` from the castle whose direction keeps off every gate's axis
+ * (dot below `gateAvoid`), else a random direction off the gates at the middle distance; the well's side at random.
+ * Returns the gate nearest to it (its barricade burns, the news names it).
+ */
+export function drawFire(run: Run): number {
+  const c = run.crises;
+  const rule = run.data.rules.crises!.fire!;
+  const map = run.map;
+  let n = 0;
+  for (let i = 0; i < map.islandCount; i++) if (fireIsland(run, i)) n++;
+  let x = 0;
+  let y = 0;
+  let d = (rule.minDistance + rule.maxDistance) / 2;
+  if (n > 0) {
+    let k = run.rng.int(n);
+    for (let i = 0; i < map.islandCount; i++) {
+      if (!fireIsland(run, i) || k-- > 0) continue;
+      x = map.islandX[i]! - run.castle.x;
+      y = map.islandY[i]! - run.castle.y;
+      const r = Math.sqrt(x * x + y * y);
+      x /= r;
+      y /= r;
+      d = r;
+      break;
+    }
+  } else {
+    for (let tries = 0; tries < 64; tries++) {
+      const rx = run.rng.next() * 2 - 1;
+      const ry = run.rng.next() * 2 - 1;
+      const r = Math.sqrt(rx * rx + ry * ry);
+      if (r < 0.2 || r > 1) continue;
+      x = rx / r;
+      y = ry / r;
+      if (offGates(run, x, y)) break;
+    }
+  }
+  c.fireDirX = x;
+  c.fireDirY = y;
+  c.fireStart = d;
+  c.fireSide = run.rng.next() < 0.5 ? 1 : -1;
+  let best = 0;
+  let bestDot = -2;
+  for (let g = 0; g < run.walls.count; g++) {
+    gateDir(run, g);
+    const dot = gateDirX * x + gateDirY * y;
+    if (dot > bestDot) {
+      bestDot = dot;
+      best = g;
+    }
+  }
+  return best;
+}
+
+/** Can the fire break out on island `i`: trees, in the distance band, off the gates' axes? */
+function fireIsland(run: Run, i: number): boolean {
+  const map = run.map;
+  const rule = run.data.rules.crises!.fire!;
+  if (map.islandKind[i] !== IslandKind.Trees) return false;
+  const x = map.islandX[i]! - run.castle.x;
+  const y = map.islandY[i]! - run.castle.y;
+  const r = Math.sqrt(x * x + y * y);
+  return r >= rule.minDistance && r <= rule.maxDistance && offGates(run, x / r, y / r);
+}
+
+function offGates(run: Run, x: number, y: number): boolean {
+  const avoid = run.data.rules.crises!.fire!.gateAvoid;
+  for (let g = 0; g < run.walls.count; g++) {
+    gateDir(run, g);
+    if (gateDirX * x + gateDirY * y > avoid) return false;
+  }
+  return true;
+}
+
+/** Where the drawn fire's warning stands: its start. */
+export function fireStartX(run: Run): number {
+  return run.castle.x + run.crises.fireDirX * run.crises.fireStart;
+}
+export function fireStartY(run: Run): number {
+  return run.castle.y + run.crises.fireDirY * run.crises.fireStart;
+}
+
+/**
+ * The forest fire (Petr 2026-12-05, backlog item 10): a front of `patches` fire patches at the drawn start (drawFire)
+ * creeps straight to the castle's ring wall; a pack of the phase's heavies comes with it. A hero standing in a patch
+ * beats it out (and burns); the well outside between the fire and the wall (the obelisk's stone 0: one crisis runs at
+ * a time) puts out every patch once filled. A patch that reaches the wall burns gate `gate`'s barricade (the nearest)
+ * and every player's gold.
  */
 export function startFire(run: Run, gate: number): void {
   const c = run.crises;
   const { rules } = run.data;
   const rule = rules.crises!.fire!;
-  gateDir(run, gate);
-  const dx = gateDirX;
-  const dy = gateDirY;
+  const dx = c.fireDirX;
+  const dy = c.fireDirY;
   const n = Math.min(FIRE_PATCHES, rule.patches);
   c.fireActive = 1;
   c.fireGate = gate;
   c.fireCount = n;
   c.fireReached = 0;
   for (let k = 0; k < n; k++) {
-    // across the way: the gate's direction turned a quarter
+    // across the way: the direction turned a quarter
     const side = (k - (n - 1) / 2) * rule.spacing;
-    c.fireX[k] = run.castle.x + dx * rule.distance - dy * side;
-    c.fireY[k] = run.castle.y + dy * rule.distance + dx * side;
+    c.fireX[k] = run.castle.x + dx * c.fireStart - dy * side;
+    c.fireY[k] = run.castle.y + dy * c.fireStart + dx * side;
     c.fireFill[k] = 0;
     c.fireOn[k] = 1;
   }
-  nearestFree(run.map, run.castle.x + dx * rule.wellDistance, run.castle.y + dy * rule.wellDistance, WELL_RADIUS);
+  const side = c.fireSide * rule.wellSide;
+  nearestFree(run.map, run.castle.x + dx * rule.wellDistance - dy * side, run.castle.y + dy * rule.wellDistance + dx * side, WELL_RADIUS);
   c.stoneCount = 1;
   c.stoneX[0] = pushX;
   c.stoneY[0] = pushY;
   c.stoneFill[0] = 0;
   c.stoneLit[0] = 0;
   // the enemies using the chaos: common siegers just behind the front
-  const px = run.castle.x + dx * (rule.distance + rule.spacing);
-  const py = run.castle.y + dy * (rule.distance + rule.spacing);
+  const px = run.castle.x + dx * (c.fireStart + rule.spacing);
+  const py = run.castle.y + dy * (c.fireStart + rule.spacing);
   const type = run.heavyTypes[run.phaseFaction[run.phaseIndex]!]!;
   const half = packHalf(rules, rule.pack);
   const scale = timeScale(rules, run.tick);
@@ -64,16 +149,14 @@ export function firesBurning(run: Run): number {
   return n;
 }
 
-/** Called from updateCrises: the front creeps, heroes burn and beat it out, the well, the wall; ends when none burns. */
+/** Called from updateCrises: the front creeps to the wall, heroes burn and beat it out, the well, the wall; ends when none burns. */
 export function updateFire(run: Run): void {
   const c = run.crises;
   if (c.fireActive === 0) return;
   const rule = run.data.rules.crises!.fire!;
-  const gate = c.fireGate;
-  gateDir(run, gate);
-  const dx = gateDirX;
-  const dy = gateDirY;
-  const wall = (run.walls.x[gate]! - run.castle.x) * dx + (run.walls.y[gate]! - run.castle.y) * dy;
+  const dx = c.fireDirX;
+  const dy = c.fireDirY;
+  const wall = run.data.worlds[run.world - 1]!.map.castleWall!.radius + rule.wallMargin;
   const step = rule.speed / TICKS_PER_SECOND;
   const douse = 1 / (rule.douseSeconds * TICKS_PER_SECOND);
   const r2 = rule.radius * rule.radius;

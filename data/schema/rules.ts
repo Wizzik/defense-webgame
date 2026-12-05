@@ -208,15 +208,18 @@ export const RulesSchema = z.object({
     }).strict().optional(),
     /**
      * The forest fire (Petr 2026-12-05; backlog item 10; sim/crisis-fire.ts): `patches` fire patches of `radius`,
-     * `spacing` apart across the way, start `distance` from the castle on a gate's axis and creep to its wall at
-     * `speed`, with a `pack` of the phase's heavies. A hero inside a patch burns (`burnShare` of his max hp a second)
-     * and beats it out in `douseSeconds`; the well `wellDistance` from the castle, filled in `wellSeconds` by a hero
-     * within `wellRange`, puts out every patch. A patch at the wall burns `barricadeShare` of the barricade's max hp and
-     * `goldLoss` of every player's gold. None reached the wall: `gold` to every player (and the crisis's item).
+     * `spacing` apart across the way, start on a trees island `minDistance`..`maxDistance` from the castle off every
+     * gate's axis (dot below `gateAvoid`) and creep to the ring wall (its radius + `wallMargin`) at `speed`, with a
+     * `pack` of the phase's heavies. A hero inside a patch burns (`burnShare` of his max hp a second) and beats it out
+     * in `douseSeconds`; the well `wellDistance` from the castle on the fire's way, `wellSide` to one side, filled in
+     * `wellSeconds` by a hero within `wellRange`, puts out every patch. A patch at the wall burns `barricadeShare` of
+     * the nearest barricade's max hp and `goldLoss` of every player's gold. None reached the wall: `gold` to every
+     * player (and the crisis's item).
      */
     fire: z.object({
-      patches: z.number().int().min(1).max(8), radius: positive, spacing: positive, distance: positive, speed: positive,
-      pack: z.number().int().min(0), burnShare: nonNegative, douseSeconds: positive, wellDistance: positive,
+      patches: z.number().int().min(1).max(8), radius: positive, spacing: positive, minDistance: positive,
+      maxDistance: positive, gateAvoid: z.number().min(-1).max(1), wallMargin: nonNegative, speed: positive,
+      pack: z.number().int().min(0), burnShare: nonNegative, douseSeconds: positive, wellDistance: positive, wellSide: nonNegative,
       wellRange: positive, wellSeconds: positive, barricadeShare: nonNegative, goldLoss: nonNegative, gold: nonNegative,
     }).strict().optional(),
     /**

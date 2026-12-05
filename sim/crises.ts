@@ -3,7 +3,7 @@ import { CrisisKind, gateDir, gateDirX as dirXOf, gateDirY as dirYOf, payAll } f
 import { startPortal, updatePortal } from "./crisis-portal";
 import { startRitual, updateRitual } from "./crisis-ritual";
 import { startGolem, updateGolem } from "./crisis-golem";
-import { FIRE_PATCHES, startFire, updateFire } from "./crisis-fire";
+import { drawFire, FIRE_PATCHES, fireStartX, fireStartY, startFire, updateFire } from "./crisis-fire";
 import { knightBusy, KnightState, startKnight, updateKnight } from "./crisis-knight";
 import { OBELISK_STONES, startObelisk, updateObelisk } from "./crisis-obelisk";
 import { REFUGEE_SLOTS, startRefugees, updateRefugees } from "./crisis-refugees";
@@ -141,6 +141,11 @@ export class CrisisState {
   readonly fireFill = new Float64Array(FIRE_PATCHES);
   readonly fireOn = new Uint8Array(FIRE_PATCHES);
   fireReached = 0;
+  /** Drawn at its warning: the direction from the castle, the start's distance and the well's side (+-1). */
+  fireDirX = 0;
+  fireDirY = 1;
+  fireStart = 0;
+  fireSide = 1;
   firesDone = 0;
   firesFailed = 0;
   /** The lost knight (Petr 2026-12-05): his KnightState, gate, place, hp, start, next strike's tick, 1 while escorted;
@@ -246,9 +251,12 @@ export function updateCrises(run: Run): void {
       c.warned = true;
       // an obelisk has no gate: its warning stands at the castle
       const g = c.warnedRamGate >= 0 ? c.warnedRamGate : c.warnedCaravanGate;
+      // a fire's warning stands where it breaks out
+      const fire = c.pendingKind === CrisisKind.Fire;
       run.events.push(
         EventKind.CrisisWarning, c.pendingKind, (c.pendingTick - run.tick) / TICKS_PER_SECOND,
-        g >= 0 ? run.walls.x[g]! : run.castle.x, g >= 0 ? run.walls.y[g]! : run.castle.y, c.warnedRamGate, c.warnedCaravanGate,
+        fire ? fireStartX(run) : g >= 0 ? run.walls.x[g]! : run.castle.x,
+        fire ? fireStartY(run) : g >= 0 ? run.walls.y[g]! : run.castle.y, c.warnedRamGate, c.warnedCaravanGate,
       );
     }
     if (run.tick >= c.pendingTick) {
@@ -371,9 +379,11 @@ function drawGates(run: Run, kind: number): void {
   } else if (
     kind === CrisisKind.Ram || kind === CrisisKind.Portal || kind === CrisisKind.Ritual || kind === CrisisKind.Refugees ||
     kind === CrisisKind.Nest || kind === CrisisKind.Thieves || kind === CrisisKind.Golem ||
-    kind === CrisisKind.Fire || kind === CrisisKind.Captive
+    kind === CrisisKind.Captive
   ) {
     c.warnedRamGate = run.rng.int(gates);
+  } else if (kind === CrisisKind.Fire) {
+    c.warnedRamGate = drawFire(run);
   } else if (kind === CrisisKind.Saboteurs) {
     c.warnedRamGate = run.rng.int(gates);
     c.warnedCaravanGate = gates > 1 ? (c.warnedRamGate + 1 + run.rng.int(gates - 1)) % gates : c.warnedRamGate;

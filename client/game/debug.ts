@@ -64,9 +64,9 @@ export interface GameSnapshot {
     refugeeGate: number; nestGate: number; thieves: number;
     /** The golem's gate (-1 none) and whether its skin is cracked (Petr 2026-12-05); its runes are in `stones`. */
     golemGate: number; golemCracked: boolean;
-    /** The forest fire's gate (-1 none) and patches burning; the knight's KnightState (0 none, 1 chained, 2 walking,
+    /** The forest fire's nearest gate (-1 none), patches burning and the first patch's place; the knight's KnightState (0 none, 1 chained, 2 walking,
      *  3 guard) and gate (Petr 2026-12-05). The fire's well is `stones[0]`. */
-    fireGate: number; fires: number; knight: number; knightGate: number;
+    fireGate: number; fires: number; fireX: number; fireY: number; knight: number; knightGate: number;
   };
   enemies: number;
   /** How many different enemy types are alive. */
@@ -239,7 +239,7 @@ export function publishSnapshot(backend: Backend, gpu: GpuInfo): GameSnapshot {
       ramGate: -1, caravanGate: -1, caravanHp: 0, escorted: false, saved: 0, killed: 0, saboteurs: 0, portalGate: -1,
       ritualGate: -1, done: 0, stones: [], blessed: false,
       refugeeGate: -1, nestGate: -1, thieves: 0, golemGate: -1, golemCracked: false,
-      fireGate: -1, fires: 0, knight: 0, knightGate: -1,
+      fireGate: -1, fires: 0, fireX: 0, fireY: 0, knight: 0, knightGate: -1,
     }, enemies: 0, enemyTypes: 0,
     hero: "", heroX: 0, heroY: 0, abilityLevels: [], abilityCooldowns: [], abilityIds: [], ultimateAuto: true, allies: 0,
     projectiles: 0, packArrows: 0, charging: 0, phase: 1, boss: null, slams: 0,
@@ -464,7 +464,7 @@ export function updateSnapshot(snapshot: GameSnapshot, run: Run | null, menuOpen
     done: c.ramsKilled + c.caravansSaved + c.saboteursStopped + c.portalsClosed + c.ritualsStopped + c.obelisksDone +
       c.refugeesDone + c.nestsDone + c.thievesDone + c.golemsKilled + c.firesDone + c.knightsSaved,
     golemGate: c.golemGate, golemCracked: golemCracked(run),
-    fireGate: c.fireActive === 1 ? c.fireGate : -1, fires: firesBurning(run), knight: c.knightState, knightGate: c.knightGate,
+    fireGate: c.fireActive === 1 ? c.fireGate : -1, fires: firesBurning(run), fireX: Math.round(c.fireX[0]!), fireY: Math.round(c.fireY[0]!), knight: c.knightState, knightGate: c.knightGate,
   };
   snapshot.enemies = run.enemies.aliveCount;
   snapshot.enemyTypes = countTypes(run);

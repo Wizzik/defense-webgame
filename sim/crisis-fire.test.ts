@@ -40,6 +40,31 @@ function done(kinds: number[]): number {
 }
 
 describe("the forest fire (Petr 2026-12-05)", () => {
+  it("breaks out far in the woods, off every gate's axis, with its well outside the wall", () => {
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const data = gameData();
+      silenceSpawns(data);
+      data.rules.crises!.schedule = [{ atSeconds: 20, kind: "fire" }];
+      const run = createRun(data, { seed, durationSeconds: 100000 });
+      run.nextEvent = run.timeline.length;
+      const rule = data.rules.crises!.fire!;
+      stepAt(run, 21);
+      const c = run.crises;
+      expect(c.fireActive).toBe(1);
+      expect(c.fireStart).toBeGreaterThanOrEqual(rule.minDistance - 1);
+      expect(c.fireStart).toBeLessThanOrEqual(rule.maxDistance + 1);
+      for (let g = 0; g < run.walls.count; g++) {
+        const gx = run.walls.x[g]! - run.castle.x;
+        const gy = run.walls.y[g]! - run.castle.y;
+        expect((gx * c.fireDirX + gy * c.fireDirY) / Math.sqrt(gx * gx + gy * gy)).toBeLessThanOrEqual(rule.gateAvoid + 1e-9);
+      }
+      const wx = c.stoneX[0]! - run.castle.x;
+      const wy = c.stoneY[0]! - run.castle.y;
+      expect(Math.sqrt(wx * wx + wy * wy)).toBeGreaterThan(1800);
+    }
+  });
+
+
   it("ignored, its patches reach the wall: the barricade and every player's gold burn and the crisis is lost", () => {
     const run = fireRun();
     const rule = run.data.rules.crises!.fire!;

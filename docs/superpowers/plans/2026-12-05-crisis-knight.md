@@ -23,3 +23,9 @@ ability is lost). Branch `claude/crisis-next-events`. Numbers Claude's [tune].
 him once freed, a hero pulls them as usual), schema + yaml + generated rules, HUD warning/news/status,
 `debug.crisis("knight")`, `window.__game.crisis.knight` (state), a knight view (a figure with a shield ring, a
 chain ring while held, a green ring as guard), e2e like the golem's.
+
+## Looks (Petr 2026-12-05: "golemovi udělej nový visual, rytíři taky, aby to šlo odlišit")
+- The knight: the kit's knight model, gilded, larger than a foot soldier (95), a banner on his back
+  (`client/render/fire-knight-view.ts`); he walks, and swings at each strike.
+- The golem: a walking pile of the kit's rocks (legs, chest, head, arms; orange eyes and rune core, cyan while cracked;
+  the arms slam when it hits), no longer the faction's elite drawn large (`client/render/golem-view.ts`).

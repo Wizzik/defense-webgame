@@ -513,7 +513,7 @@ test("the forest fire creeps on a gate with its well, and the HUD counts the pat
   expect(crisis.fireGate).toBeGreaterThanOrEqual(0);
   expect(crisis.fires).toBe(5);
   expect(crisis.stones).toEqual([0]);
-  await expect(page.locator("#hud-crisis")).toContainText("Fire at the");
+  await expect(page.locator("#hud-crisis")).toContainText("Forest fire towards");
 });
 
 test("the lost knight is announced in chains at his gate and the HUD counts down his time", async ({ page }) => {

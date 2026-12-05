@@ -138,6 +138,8 @@ export class EnemyCrowd implements RunView {
       if (enemies.alive[slot] === 0) continue;
       const x = enemies.prevX[slot] + (enemies.x[slot] - enemies.prevX[slot]) * alpha;
       const y = enemies.prevY[slot] + (enemies.y[slot] - enemies.prevY[slot]) * alpha;
+      // the golem has its own body of rocks (client/render/golem-view.ts)
+      if (enemies.crisis[slot] === CrisisRole.Golem) continue;
       const type = enemies.type[slot];
       const mesh = this.skins ? meshIndex(this.skins, run.world, type) : type;
       const { matrices, anim, lust, walk, punch, idle, height, feet, size } = types[mesh];
