@@ -6,8 +6,8 @@ Updated: 2026-12-05 (hero balance). Crisis rebuild (spec `docs/superpowers/specs
 crises, own looks for the golem / knight / fire, elite health bars, an autopilot that builds, fortifies and plays the
 crises (the companion goes), tower and barricade upgrades to level 15.
 
-**Hero balance** (branch `claude/balance-weak-heroes`, draft PR, not merged): weak heroes up, strong ones and Serpent
-Shaman down, Mirrorblade's ultimate x0.7 (DECISIONS "Hero balance with the companion").
+**PR #79 merged at Petr's word (2026-12-05)**: hero balance with the companion: weak heroes up, strong ones down,
+Mirrorblade's ultimate x0.7, Serpent Shaman as companion deals 0.45 (DECISIONS "Hero balance with the companion").
 
 ## Current step
 Crises from the ideas file `docs/superpowers/specs/2026-12-03-crisis-ideas-events.md` (plans
@@ -20,11 +20,10 @@ first for each rule change; merge to `main` only at his word.
 - A local `data:build` rerun: `data/generated/rules.json`, `heroes.json` and `abilities.json` were written in the cloud.
 
 ## Next actions
-1. Petr plays the balance branch (STATUS "Hero balance with the companion": links) and says merge or not.
-2. Melee heroes still win 8-10 of 10 because their companion (Serpent Shaman) deals 40-50 % of the party's damage,
-   Stonehorn for ranged heroes 16-29 %. Propose to Petr one of: a companion share per companion
-   (`rules.companion.damage` per hero id, `sim/companion.ts` `companionDamage`), or a second power cut of the melee
-   heroes. Measure with `npm run sim:run -- --hero <id> --seeds 1-10 --gear mid --quiet` (4 heroes in parallel).
+1. Petr plays what PR #79 brought (STATUS "Hero balance with the companion": links); fix what he reports on a new
+   branch from `main`.
+2. Balance gap left: melee heroes win about 8 of 10, ranged ones 3-7 (`--gear mid --seeds 1-10`). Propose numbers to
+   Petr before changing them (`npm run sim:run -- --hero <id> --seeds 1-10 --gear mid --quiet`, 4 in parallel).
 3. Early losses at 4-8 min (no tower, a gate broken, the hero unhurt; ranged heroes): see why the autopilot builds no
    tower (`sim/bot.ts` `buildSite`) before the gate falls.
 4. ARCHITECTURE.md: describe barricade levels, the golem, the fire, the knight, the autopilot's crisis part
@@ -36,7 +35,7 @@ first for each rule change; merge to `main` only at his word.
 - Search, do not read: `docs/DECISIONS.md` (newest first), `docs/STATUS.md`, `ARCHITECTURE.md`.
 
 ## Known problems
-- Determinism digest `e4f3269c` (on the balance branch; `main` has `4ae0d17f`).
+- Determinism digest `e4f3269c`.
 - `npx tsc -p .` does not check `client/`: use `npm run typecheck`.
 - A bare "Knight" is a map name (repo guard): the knight's kind is `CrisisKind.Captive`; never write "Knight" alone in
   `client/`, `sim/`, `meta/` (KnightState and lowercase are fine).
