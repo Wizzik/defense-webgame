@@ -8,6 +8,22 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Forest fire, lost knight, own looks, elite health bars, autopilot builds (branch `claude/crisis-next-events`, draft PR #77, 2026-12-05)
+- Done: two new pool crises (DECISIONS, same day): the forest fire (deep in the woods off the gates, ragged flames, a
+  well outside) and the lost knight (free him, escort him, he guards the gate); the golem as a walking pile of rocks,
+  the knight gilded with a banner; elite health bars; the autopilot builds towers and fortifies gates. Unit and e2e
+  tests. Digest `4ae0d17f`.
+- Balance (`--gear mid`, seeds 1-5, all heroes): see DECISIONS; the castle falls in almost every run (BALANCE_TABLE).
+- Not done: the autopilot and the companion do not beat out fires, free the knight or light the golem's runes.
+- Petr checks (console `window.__game.debug.crisis("...")`):
+  - Fire: https://wizzik.github.io/defense-webgame/?debug=1&phase=8 then `crisis("fire")`: the warning ring stands far
+    out in the woods (off the gates), a ragged burning front creeps to the wall; stand in it (you burn, it dies out in
+    2 s) or fill the well (a stone outside, 8 s); let it reach the wall: the gate loses 20 % and you 40 gold.
+  - Knight: `crisis("knight")`: a gilded knight with a banner among captors far out; walk to him, then stay near: he
+    walks to the gate and fights; at the gate he stays as its guard (blue ring) and strikes enemies.
+  - Golem: `crisis("golem")`: a walking pile of rocks with glowing eyes, the arms slam the gate; cracked: cyan.
+  - Elites (rush elites, crisis units) have a green bar with a gold edge; bosses and common enemies none.
+
 ## Stat sheet; the menu's hero from the front (branch `claude/crisis-golem`, PR #75, 2026-12-05)
 - Done: the stat sheet beside the doll (gear screen, C in a run) with hover help; the menu shows the chosen hero from
   the front, without the companion.
