@@ -1,5 +1,5 @@
 import {
-  CrisisKind, EventKind, obeliskSecondsLeft, refugeesSaved, refugeesWalking, ritualSecondsLeft, type Run, saboteursLeft,
+  CrisisKind, EventKind, golemCracked, obeliskSecondsLeft, runesLit, refugeesSaved, refugeesWalking, ritualSecondsLeft, type Run, saboteursLeft,
   stonesLit, thievesLeft, TICKS_PER_SECOND,
 } from "../../sim";
 import type { Drop } from "../../meta";
@@ -15,6 +15,7 @@ const DONE_NAMES: Record<number, string> = {
   [CrisisKind.Ram]: "ram", [CrisisKind.Caravan]: "caravan", [CrisisKind.Saboteurs]: "saboteurs",
   [CrisisKind.Portal]: "portal", [CrisisKind.Ritual]: "ritual", [CrisisKind.Obelisk]: "obelisk",
   [CrisisKind.Refugees]: "refugees", [CrisisKind.Nest]: "nest", [CrisisKind.Thieves]: "thieves",
+  [CrisisKind.Golem]: "golem",
 };
 
 function share(hp: number, max: number): number {
@@ -84,6 +85,8 @@ export class CrisisHud {
                       ? t(lang, "crisis.warn.nest", { gate: this.gateName(lang, ramGate) })
                       : a === CrisisKind.Thieves
                         ? t(lang, "crisis.warn.thieves", { gate: this.gateName(lang, ramGate) })
+                        : a === CrisisKind.Golem
+                          ? t(lang, "crisis.warn.golem", { gate: this.gateName(lang, ramGate) })
                 : t(lang, "crisis.warn.caravan", { gate: this.gateName(lang, caravanGate) });
       announcer.push(text, ticks, "crisis");
       return true;
@@ -120,6 +123,13 @@ export class CrisisHud {
     }
     if (kind === EventKind.CrisisBlast && events.a[i] === CrisisKind.Thieves) {
       announcer.push(t(lang, "crisis.escaped.thieves"), NEWS_TICKS, "");
+      return true;
+    }
+    if (kind === EventKind.CrisisStep && events.a[i] === CrisisKind.Golem) {
+      // a rune lit (value 0-1), the golem cracked (value 2) or the crack closed (value -1)
+      const v = events.value[i]!;
+      const key = v < 0 ? "crisis.step.golemHealed" : v >= events.v[i]! ? "crisis.step.golemCracked" : "crisis.step.golemRune";
+      announcer.push(t(lang, key, { n: events.u[i]!, all: events.v[i]! }), NEWS_TICKS, "crisis");
       return true;
     }
     if (kind === EventKind.CrisisStep) {
@@ -182,6 +192,13 @@ export class CrisisHud {
       text = join(text, t(lang, "crisis.status.nest", {
         gate: this.gateName(lang, c.nestGate), hp: share(e.hp[c.nestSlot]!, e.maxHp[c.nestSlot]!), broods: c.nestBroods,
       }));
+    }
+    if (c.golemSlot >= 0 && e.alive[c.golemSlot] === 1) {
+      const hp = share(e.hp[c.golemSlot]!, e.maxHp[c.golemSlot]!);
+      const gate = this.gateName(lang, c.golemGate);
+      text = join(text, golemCracked(run)
+        ? t(lang, "crisis.status.golemCracked", { gate, hp, seconds: Math.ceil((c.crackUntil - run.tick) / TICKS_PER_SECOND) })
+        : t(lang, "crisis.status.golem", { gate, hp, n: runesLit(run), all: c.stoneCount }));
     }
     if (c.thieves.active === 1) text = join(text, t(lang, "crisis.status.thieves", { n: thievesLeft(run) }));
     if (run.tick < c.blessUntil) {

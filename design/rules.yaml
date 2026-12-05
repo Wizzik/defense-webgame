@@ -98,6 +98,7 @@ crises:
     - { kind: refugees, weight: 1, fromSeconds: 300 }
     - { kind: thieves, weight: 1, fromSeconds: 360 }
     - { kind: nest, weight: 1, fromSeconds: 540 }
+    - { kind: golem, weight: 1, fromSeconds: 420 }
   ram: { hpScale: 6, speedScale: 0.6, hit: 1500, everySeconds: 2.5, escorts: 4, gold: 150 }
   caravan:
     hp: 4000
@@ -121,6 +122,11 @@ crises:
     { count: 5, distance: 2600, speed: 70, hp: 200, arriveRange: 200, gold: 40, minSaved: 3,
       pursuers: { packs: 2, size: 3, behind: 400 }, workers: { cost: 0.5, time: 0.5 } }
   nest: { distance: 2000, hpScale: 4, guards: 3, brood: 3, firstSeconds: 14, fasterSeconds: 1, fastestSeconds: 6, busySeconds: 60, gold: 150 }
+  # the golem (Petr 2026-12-05 "pokračuj na vývoji dalších eventů"; backlog item 12) [tune]: the phase's elite, hp x10,
+  # walking x0.45, wakes on the spawn ring and goes for its gate (hits x4), then the castle; its stone skin takes x0.2;
+  # two runes 1300 from the castle, 600 to either side of its gate's axis, 3 s each for a hero within 150; both lit
+  # crack it for 12 s (takes x1.5), then the runes go dark and can be lit again. Killed: 250 gold to every player.
+  golem: { hpScale: 10, speedScale: 0.45, barricadeHit: 4, armoredTaken: 0.2, crackedTaken: 1.5, runeDistance: 1300, runeSide: 600, runeRange: 150, runeSeconds: 3, crackSeconds: 12, gold: 250 }
   thieves: { count: 4, share: 0.25, most: 250, from: 1700, escape: 2900, hpScale: 3, speedScale: 0.35, bonus: 1.2 }
   obelisk: { distance: 1900, range: 120, seconds: 5, limitSeconds: 75, guards: 4, gold: 100, blessSeconds: 90, damage: 1.25, barricadeTaken: 0.5 }
 # director (crisis step 6, sim/director.ts; plan 2026-12-04-crisis-step-6-director.md; numbers of the batch 4 plan,

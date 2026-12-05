@@ -76,6 +76,7 @@ export function updateEnemies(run: Run): void {
     walk *= bossPhaseSpeedScale(run, i);
     const crisis = e.crisis[i];
     if (crisis === CrisisRole.Ram) walk *= rules.crises!.ram.speedScale;
+    else if (crisis === CrisisRole.Golem) walk *= rules.crises!.golem!.speedScale;
     else if (crisis === CrisisRole.Saboteur) walk *= rules.crises!.saboteurs!.speedScale;
     else if (crisis === CrisisRole.Thief) walk *= rules.crises!.thieves!.speedScale;
     else if (crisis === CrisisRole.Keeper || crisis === CrisisRole.Ritualist) walk = 0;
@@ -142,8 +143,9 @@ export function updateEnemies(run: Run): void {
         cancelCharge(run, i);
         const gate = run.crises.ramGate;
         barricade = gate >= 0 && run.walls.hp[gate]! > 0 ? gate : -1;
-      } else if (crisis === CrisisRole.Saboteur) {
-        // a saboteur (crisis step 7) ignores the heroes and goes for its gate's barricade, the castle once it is broken
+      } else if (crisis === CrisisRole.Saboteur || crisis === CrisisRole.Golem) {
+        // a saboteur (crisis step 7) and the golem (Petr 2026-12-05) ignore the heroes and go for their gate's barricade,
+        // the castle once it is broken
         targetsHero = false;
         cancelCharge(run, i);
         const gate = e.crisisGate[i]!;
@@ -247,7 +249,8 @@ export function updateEnemies(run: Run): void {
             } else if (barricade >= 0 && crisis === CrisisRole.Ram) {
               damageBarricade(run, barricade, rules.crises!.ram.hit, i);
             } else if (barricade >= 0) {
-              damageBarricade(run, barricade, raw, i);
+              // the golem (Petr 2026-12-05) smashes its gate
+              damageBarricade(run, barricade, crisis === CrisisRole.Golem ? raw * rules.crises!.golem!.barricadeHit : raw, i);
             } else if (caravan) {
               damageCaravan(run, raw);
             } else {

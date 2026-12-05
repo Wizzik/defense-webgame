@@ -8,7 +8,10 @@ import {
   type UniformNode,
   Vector3,
 } from "three/webgpu";
-import { Action, type Run, TICKS_PER_SECOND } from "../../sim";
+import { Action, CrisisRole, type Run, TICKS_PER_SECOND } from "../../sim";
+
+/** The golem (Petr 2026-12-05) is drawn this much larger than the elite it is made of (its collision stays). */
+const GOLEM_LOOK = 2.2;
 import type { RunView } from "../game/session";
 import { MODEL_HEIGHT_FACTOR, SCENE_SCALE } from "./coords";
 import { type CrowdSkins, meshIndex } from "./boss-looks";
@@ -140,7 +143,8 @@ export class EnemyCrowd implements RunView {
       const { matrices, anim, lust, walk, punch, idle, height, feet, size } = types[mesh];
       const n = buckets.push(mesh);
       const diameter = 2 * run.data.enemies[type].collision * SCENE_SCALE;
-      const scale = (MODEL_HEIGHT_FACTOR * diameter * size) / height;
+      const look = enemies.crisis[slot] === CrisisRole.Golem ? GOLEM_LOOK : 1;
+      const scale = (MODEL_HEIGHT_FACTOR * diameter * size * look) / height;
       // rotation about Y turning the model's +Z axis to the heading (north is -z in the scene)
       const cos = -enemies.facingY[slot] * scale;
       const sin = enemies.facingX[slot] * scale;

@@ -468,6 +468,27 @@ test("crisis step 7: a portal is announced, its keeper stands outside and the HU
   await expect(page.locator("#hud-crisis")).toContainText("Portal at the");
 });
 
+test("the golem is announced, wakes at its gate with two runes and the HUD shows its stone skin", async ({ page }) => {
+  await page.goto("/?seed=1&lang=en&debug=1&hero=stonehorn&phase=4");
+  await startRun(page);
+  await waitForScreen(page, "playing");
+  await page.waitForFunction(() => (window.__game?.tick ?? 0) > 5, undefined, { timeout: 30_000 });
+  await page.evaluate(() => window.__game!.debug!.crisis("golem"));
+  await expect(page.locator("#announce")).toContainText("An ancient golem wakes", { timeout: 30_000 });
+  const deadline = Date.now() + 120_000;
+  while (Date.now() < deadline) {
+    const { crisis, screen } = await page.evaluate(() => ({ crisis: window.__game!.crisis, screen: window.__game!.screen }));
+    if (crisis.golemGate >= 0) break;
+    if (screen === "levelUp") await pickCard(page);
+    await page.waitForTimeout(200);
+  }
+  const crisis = await page.evaluate(() => window.__game!.crisis);
+  expect(crisis.golemGate).toBeGreaterThanOrEqual(0);
+  expect(crisis.stones).toEqual([0, 0]);
+  expect(crisis.golemCracked).toBe(false);
+  await expect(page.locator("#hud-crisis")).toContainText("stone skin");
+});
+
 test("a crisis: a choice is announced, the ram and the caravan come, an escort shows in the HUD, the ping wheel pings", async ({ page }) => {
   await page.goto("/?seed=1&lang=en&debug=1&hero=stonehorn&phase=4");
   await startRun(page);

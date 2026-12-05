@@ -195,6 +195,11 @@
         "kind": "nest",
         "weight": 1,
         "fromSeconds": 540
+      },
+      {
+        "kind": "golem",
+        "weight": 1,
+        "fromSeconds": 420
       }
     ],
     "ram": {
@@ -276,6 +281,19 @@
       "fastestSeconds": 6,
       "busySeconds": 60,
       "gold": 150
+    },
+    "golem": {
+      "hpScale": 10,
+      "speedScale": 0.45,
+      "barricadeHit": 4,
+      "armoredTaken": 0.2,
+      "crackedTaken": 1.5,
+      "runeDistance": 1300,
+      "runeSide": 600,
+      "runeRange": 150,
+      "runeSeconds": 3,
+      "crackSeconds": 12,
+      "gold": 250
     },
     "thieves": {
       "count": 4,

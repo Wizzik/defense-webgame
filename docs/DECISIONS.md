@@ -8,6 +8,11 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## The golem (2026-12-05; Petr: "Mergni a pokračuj na vývoji dalších eventů"; plan `docs/superpowers/plans/2026-12-05-crisis-golem.md`; numbers Claude's [tune])
+- A pool crisis (weight 1, from **420 s**): the phase's elite, hp x**10**, walking x**0.45**, from the spawn ring on a gate's axis to that gate's barricade (hits x**4**), then the castle; heroes do not pull it; no knockback; drawn x2.2.
+- Stone skin x**0.2** damage; two runes **1300** out, **600** to either side of the axis, **3 s** for a hero within **150**; both lit: cracked **12 s**, x**1.5** damage, then the runes go dark again.
+- Killed: **250** gold to every player and the crisis item; it never leaves.
+
 ## In-run menu, co-op hero change, passives to level 9 (2026-12-05; Petr: "po porážce si nemůžeme měnit hrdiny a musíme restartovat hosting, dej tam komplet volby jako při zakládání. Plus teda nemáme ve hře menu kde bychom dali třeba exit game nebo leave, plus ty skilly co získáváme jako boční staty cooldown, haste, runwalk, navyš jim možnost až na lvl 9 a navyš k tomu adekvátně staty")
 - **Co-op end screen:** besides Again, world and difficulty (host) and gear, every player has **Change hero**: the hero picker of the menu; a guest sends it to the host with his gear (`gear` message, optional `hero`; protocol version unchanged), the host's restart uses the new heroes. No restart of hosting.
 - **In-run menu (Esc):** Resume, Settings, Leave the run (co-op: Leave the group; a solo run starts behind the main menu, which closes the co-op links). A solo run waits while it is open, a co-op run goes on. A browser game has no "exit": Leave returns to the main menu.
