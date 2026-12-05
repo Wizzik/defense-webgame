@@ -826,14 +826,17 @@ function obeliskStone(run: Run, busyInside: boolean): number {
   return best;
 }
 
-/** The autopilot's next upgrade of gate `g`'s tower (crisis step 8): special, power, special, power, speed; 0 when none is left. */
+/**
+ * The autopilot's next upgrade of gate `g`'s tower (crisis step 8): the option with the lowest level, special before
+ * power before speed on a tie (Petr 2026-12-05: up to 15 upgrades a tower); 0 when none is left.
+ */
 function botUpgrade(run: Run, g: number): number {
   if (upgradePrice(run, g) <= 0) return 0;
-  // special, power, special, power, speed
   const special = upgradeLevel(run, g, TowerUpgrade.Special);
   const power = upgradeLevel(run, g, TowerUpgrade.Power);
-  if (special <= power && special < 2) return TowerUpgrade.Special;
-  if (power < 2) return TowerUpgrade.Power;
+  const speed = upgradeLevel(run, g, TowerUpgrade.Speed);
+  if (special <= power && special <= speed) return TowerUpgrade.Special;
+  if (power <= speed) return TowerUpgrade.Power;
   return TowerUpgrade.Speed;
 }
 

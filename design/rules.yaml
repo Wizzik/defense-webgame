@@ -62,10 +62,12 @@ build:
   # 250 / 350 / 500 / 700 / 950 gold. Petr 2026-12-05 ("upgradovaly pouze 1/2 času stavby ... upgrady musí být
   # signifikantní"): half a tower's build time (2.5 s); power +100 % damage a level (was 40), speed +60 % shots (was
   # 30), special Frost +2 projectiles (was 1), Lightning +3 jumps (was 2), Ballista splash 220 / 75 %, +60 / +10 %.
-  upgrades: { max: 5, cost: [250, 350, 500, 700, 950], seconds: 2.5, power: 1, speed: 0.6, frostTargets: 2, lightningJumps: 3, splash: { radius: 220, share: 0.75, radiusPerLevel: 60, sharePerLevel: 0.1 } }
+  upgrades: { max: 15, cost: [250, 350, 500, 700, 950, 1250, 1600, 2000, 2500, 3000, 3600, 4300, 5100, 6000, 7000], seconds: 2.5, power: 1, speed: 0.6, frostTargets: 2, lightningJumps: 3, splash: { radius: 220, share: 0.75, radiusPerLevel: 60, sharePerLevel: 0.1 } }
   # Petr 2026-12-05 ("upgrade barikád ... plného času jako stavění ... 25% hp up a možnost 5x"): key 1 at a standing
   # barricade, 5 s, +25 % of its base max hp a level (gained at once), 5 levels [tune prices]
-  barricadeUpgrades: { max: 5, cost: [300, 400, 550, 750, 1000], seconds: 5, hpShare: 0.25 }
+  # Petr 2026-12-05 ("víc levelu věží ... klidně až do lvlu 10 nebo 15, to samé hradby"): towers and barricades up to
+  # 15 levels each (plan 2026-12-05-upgrades-to-15.md) [tune prices]
+  barricadeUpgrades: { max: 15, cost: [300, 400, 550, 750, 1000, 1300, 1700, 2200, 2800, 3500, 4300, 5200, 6200, 7300, 8500], seconds: 5, hpShare: 0.25 }
   towers:
     frost: { cost: 400, seconds: 5, range: 1300, everySeconds: 1, damage: 30, slow: 0.4, slowSeconds: 2, slowRadius: 160 }
     lightning: { cost: 500, seconds: 5, range: 1300, everySeconds: 1.2, damage: 60, jumps: 3, jumpRange: 220, jumpScale: 0.8 }

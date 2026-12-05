@@ -45,11 +45,13 @@ describe("tower upgrades (crisis step 8)", () => {
     const run = quietRun();
     const rule = run.data.rules.build.upgrades;
     run.build.tower[0] = TowerKind.Frost;
-    run.players[0]!.gold = 10000;
+    // enough for every level (Petr 2026-12-05: up to 15)
+    const gold = rule.cost.reduce((a, b) => a + b, 0) + 1000;
+    run.players[0]!.gold = gold;
     expect(upgradePrice(run, 0)).toBe(rule.cost[0]);
     upgrade(run, 0, TowerUpgrade.Power, 0.1);
     expect(run.build.job[run.build.gates]).toBe(BuildJob.Upgrade + TowerUpgrade.Power);
-    expect(run.players[0]!.gold).toBe(10000 - rule.cost[0]!);
+    expect(run.players[0]!.gold).toBe(gold - rule.cost[0]!);
     upgrade(run, 0, TowerUpgrade.Power, rule.seconds + 0.5);
     expect(upgradeLevel(run, 0, TowerUpgrade.Power)).toBe(1);
     // the same option again: level 2
