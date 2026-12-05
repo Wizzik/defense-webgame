@@ -1289,6 +1289,8 @@
   min-height: 400px;
   max-height: 400px;
   overflow-y: auto;
+  /* room for an equipped item's frame, glow and badge at the grid's edges */
+  padding: 10px 12px 6px 6px;
 }
 .gear-grid .doll-slot {
   width: 66px;
@@ -1375,8 +1377,27 @@
   background-color: currentColor;
   background-image: none;
 }
+/* an equipped item (Petr 2026-12-05: "aby bylo víc vidět, že je nasazený"): a bright green frame, a green tint over
+   the tile and a check badge in its corner, whatever the rarity's colour */
 .gear-grid .doll-slot.equipped {
-  box-shadow: 0 0 0 2px #0e1626, 0 0 0 4px #7fe0d0;
+  background: linear-gradient(180deg, #14402c 0%, #0b1220 75%);
+  box-shadow: 0 0 0 2px #0e1626, 0 0 0 5px #5fe08a, 0 0 12px 4px rgba(95, 224, 138, 0.45);
+}
+.gear-grid .doll-slot.equipped::after {
+  content: "\2713";
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 20px;
+  height: 20px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+  color: #0b1220;
+  background: #5fe08a;
+  border: 2px solid #0e1626;
+  border-radius: 50%;
 }
 .gear-left .doll-slot:not(.empty) {
   cursor: pointer;
