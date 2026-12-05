@@ -483,8 +483,9 @@ describe("balance", () => {
       const hurt = quiet();
       hurt.gold = 300;
       hurt.hero.hp = hurt.hero.stats.maxHp * 0.29;
+      // below the first barricade upgrade (300): with the castle too low for chests the bot spends on upgrades
       const siege = quiet();
-      siege.gold = 300;
+      siege.gold = 250;
       siege.castle.hp = siege.castle.maxHp * 0.49;
       for (const run of [poor, hurt, siege]) {
         const input = botInput(run, { moveX: 0, moveY: 0, card: -1, actions: 0 });

@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
 import { botInput, idleCard } from "../../sim/bot";
 import { TICKS_PER_SECOND } from "../../sim/constants";
-import { createRun, EventKind, HeroHitSource, inThicket, isEmptySlot, poolAt, passiveSlotRange, sharedSlotRange } from "../../sim/index";
+import { companionFor, createRun, EventKind, HeroHitSource, inThicket, isEmptySlot, poolAt, passiveSlotRange, sharedSlotRange } from "../../sim/index";
 import type { LoadoutEntry, Run, RunResult } from "../../sim/index";
 import type { TickInput } from "../../sim/input";
 import { gameData } from "../../sim/testing/game-data";
@@ -96,13 +96,22 @@ export function idleInput(run: Run, out: TickInput): TickInput {
   return out;
 }
 
-/** Plays one run with the autopilot, or with no input at all when `idle` is set. */
+/**
+ * Plays one run with the autopilot, or with no input at all when `idle` is set. With `companion` (Petr 2026-12-05:
+ * "ať má vždy pomocníka tak jako singleplayer") the solo AI companion of the game (`companionFor`) plays along,
+ * steered by the autopilot as in the game; the summary describes player 0.
+ */
 export function playBot(
   data: GameData, seed: number, durationSeconds?: number, hero?: string, idle = false, startPhase?: number,
-  loadout: readonly LoadoutEntry[] = [], world = 1, difficulty: DifficultyId = "normal",
+  loadout: readonly LoadoutEntry[] = [], world = 1, difficulty: DifficultyId = "normal", companion = false,
 ): RunSummary {
-  const run = createRun(data, { seed, durationSeconds, hero, startPhase, loadout, world, difficulty });
+  const mate = companion ? companionFor(data, hero ?? data.rules.start.hero) : null;
+  const run = createRun(data, mate === null
+    ? { seed, durationSeconds, hero, startPhase, loadout, world, difficulty }
+    : { seed, durationSeconds, startPhase, world, difficulty, players: [{ hero, loadout }, { hero: mate, companion: true }] });
   const input: TickInput = { moveX: 0, moveY: 0, card: -1, actions: 0 };
+  const mateInput: TickInput = { moveX: 0, moveY: 0, card: -1, actions: 0 };
+  const inputs = [input, mateInput];
   const phaseTicks = data.rules.run.phaseSeconds * TICKS_PER_SECOND;
   const phaseXp: number[] = [];
   const burst: (number | null)[] = BURST_PHASES.map(() => null);
@@ -126,7 +135,14 @@ export function playBot(
     }
     if (idle) idleInput(run, input);
     else botInput(run, input);
-    run.step(input);
+    if (mate !== null) {
+      run.current = 1;
+      botInput(run, mateInput);
+      run.current = 0;
+      run.step(inputs);
+    } else {
+      run.step(input);
+    }
     steps++;
     if (inThicket(run.map, run.hero.x, run.hero.y)) thicketSteps++;
     if (run.players[0]!.chilled) chillSteps++;
@@ -362,6 +378,8 @@ interface Args {
   players: number[];
   /** Print only the summary lines, not one line per run. */
   quiet?: boolean;
+  /** A solo run brings the game's AI companion (`--companion 0|1`, on by default like the game). */
+  companion: boolean;
 }
 
 const SWITCHES = new Set(["--idle", "--phase-xp", "--quiet"]);
@@ -369,6 +387,7 @@ const SWITCHES = new Set(["--idle", "--phase-xp", "--quiet"]);
 export function parseArgs(argv: string[], worldCount = gameData().worlds.length): Args {
   const out: Args = {
     hero: "all", seed: 1, runs: 1, idle: false, phaseXp: false, gear: "none", worlds: [1], difficulties: ["normal"], players: [1],
+    companion: true,
   };
   for (let i = 0; i < argv.length; i += 2) {
     const flag = argv[i];
@@ -412,6 +431,11 @@ export function parseArgs(argv: string[], worldCount = gameData().worlds.length)
       out.players = Array.from({ length: hi - lo + 1 }, (_, k) => lo + k);
       continue;
     }
+    if (flag === "--companion") {
+      if (raw !== "0" && raw !== "1") throw new Error("sim:run: --companion needs 0 or 1");
+      out.companion = raw === "1";
+      continue;
+    }
     if (flag === "--seeds") {
       const match = /^(\d+)-(\d+)$/.exec(raw ?? "");
       if (!match || Number(match[2]) < Number(match[1])) throw new Error("sim:run: --seeds needs a range like 1-20");
@@ -448,6 +472,7 @@ function main(): void {
         for (let i = 0; i < args.runs; i++) {
           const s = playBot(
             data, args.seed + i, args.duration, hero, args.idle, args.phase, gearPreset(data, hero, args.gear), world, difficulty,
+            args.companion,
           );
           summaries.push(s);
           console.log(formatSummary(s));

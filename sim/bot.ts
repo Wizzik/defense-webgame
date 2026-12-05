@@ -1,6 +1,7 @@
 import { CrisisRole } from "./enemies";
 import { barricadeDistance, barricadeMaxHp } from "./walls";
 import { nearestRefugee } from "./crisis-refugees";
+import { crisisSpot, crisisTarget, sortiePlayer, spotStand, spotX, spotY } from "./bot-crises";
 import { RARITIES, stormOf } from "../data/schema";
 import { poolAt } from "./fire-pools";
 import { sharedSlotRange, ULTIMATE_SLOT } from "./abilities/slots";
@@ -194,7 +195,7 @@ let botFortify = false;
  * The site the autopilot works at, or -1: the nearest running job it can help, else a broken barricade, else a free
  * tower spot when it has BUILD_TOWER_RESERVE to spare, else the nearest barricade below BUILD_REPAIR_BELOW it can pay for, else the nearest
  * free tower spot it can pay for, else a tower upgrade, else a barricade upgrade, both with gold to spare (the next
- * chest).
+ * chest, while the castle is high enough for chests).
  */
 function buildSite(run: Run): number {
   const b = run.build;
@@ -202,6 +203,9 @@ function buildSite(run: Run): number {
   let best = -1;
   let bestScore = Infinity;
   botFortify = false;
+  // upgrades keep the next chest's price only while it would buy a chest (2026-12-05: it ended runs on ~10 000 gold
+  // while the castle was too low for chests)
+  const reserve = run.castle.hp >= run.castle.maxHp * CHEST_CASTLE_HP ? chestPrice(run) : 0;
   for (let s = 0; s < b.sites; s++) {
     const tower = s >= b.gates;
     const g = tower ? s - b.gates : s;
@@ -216,10 +220,10 @@ function buildSite(run: Run): number {
     else if (!tower && run.walls.hp[g]! < barricadeMaxHp(run, g) * BUILD_REPAIR_BELOW && run.gold >= repairPrice(run, g)) rank = 2;
     else if (free && run.gold >= price) rank = 3;
     // crisis step 8: an upgrade with gold to spare (the upgrade and the next chest)
-    else if (tower && !free && botUpgrade(run, g) > 0 && run.gold >= upgradePrice(run, g) + chestPrice(run)) rank = 4;
+    else if (tower && !free && botUpgrade(run, g) > 0 && run.gold >= upgradePrice(run, g) + reserve) rank = 4;
     else if (
       !tower && fortifyPrice(run, g) > 0 && run.walls.hp[g]! >= barricadeMaxHp(run, g) * BUILD_FORTIFY_ABOVE &&
-      run.gold >= fortifyPrice(run, g) + chestPrice(run)
+      run.gold >= fortifyPrice(run, g) + reserve
     ) {
       rank = 5;
       fortify = true;
@@ -482,6 +486,13 @@ export function botInput(run: Run, out: TickInput): TickInput {
     const reach = def.baseAttack.kind === "melee" ? MELEE_STOP : def.baseAttack.range - RANGED_MARGIN;
     if (tx * tx + ty * ty > reach * reach) return walkTo(run, out, enemies.x[sortie], enemies.y[sortie]);
     priority = sortie;
+  }
+  // the fire's well, the lost knight, the golem's runes (Petr 2026-12-05, sim/bot-crises.ts): on the same terms
+  if (sortie < 0 && sortiePlayer(run, threat >= 0 && isInside(run, enemies.x[threat], enemies.y[threat]), SORTIE_HERO_HP) && crisisSpot(run)) {
+    const tx = spotX - hero.x;
+    const ty = spotY - hero.y;
+    if (tx * tx + ty * ty > spotStand * spotStand) return walkTo(run, out, spotX, spotY);
+    return out;
   }
   // crisis step 7b: the nearest unlit rune stone of an obelisk, on the same terms as a sortie: walk there and stand
   if (sortie < 0) {
@@ -758,7 +769,8 @@ function sortieTarget(run: Run, busyInside: boolean): number {
   }
   if (c.portalSlot >= 0 && e.alive[c.portalSlot] === 1) return c.portalSlot;
   if (c.nestSlot >= 0 && e.alive[c.nestSlot] === 1) return c.nestSlot;
-  return -1;
+  // the cracked golem, a captor at the walking knight (Petr 2026-12-05)
+  return crisisTarget(run);
 }
 
 /** The living enemy of crisis role `role` nearest to (x, y), or -1. */
