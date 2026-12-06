@@ -21,8 +21,9 @@ file is there; search it (`grep -n`) before you change a rule of those areas, do
   after it is seen) while a hero is within castRange: Captain line, Warlord nova, Bone Tyrant rain, Grove Warden the
   ring around itself. A circle deals 2.5 x its attack's top damage x its damage scale, through armor. Rams and the
   golem are elites and cast too.
-- **Searing Rounds** (Sparkshot) bonus damage 300, 399, 482, 552, 614, 671 -> **450, 494, 538, 583, 627, 671**
-  (design row in place of the map's DataA; level 1 +50 %, a straight line to the same top).
+- **Searing Rounds** (Sparkshot) bonus damage 300, 399, 482, 552, 614, 671 -> **150, 254, 358, 463, 567, 671**
+  (design row in place of the map's DataA; level 1 -50 %, a straight line to the same top; Petr: "Já chtěl ale
+  snížit").
 - **Boss spells never hurt the castle** (Petr: "Spelly bossů by neměly ubližovat hradu, protože se to nedá snadno
   ovlivnit, jen auto attacky"): slam and strike hit heroes only; a slam starts only for a hero near (not for the
   castle). Boss and elite spell circles already hit heroes only. Auto attacks still hit the castle and gates.

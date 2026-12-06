@@ -12,7 +12,7 @@ step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, tow
 - Done (DECISIONS, newest section): the solo companion counts as a second player (difficulty, castle, gates, chests)
   and deals full damage; boss auto attacks x2 (spells unchanged); every faction elite casts one boss spell (Captain
   line, Warlord nova, Bone Tyrant rain, Grove Warden ring); boss slam and strike no longer hurt the castle; Searing
-  Rounds 450 -> 671 (level 1 +50 %, top unchanged); twice the crises (shorter gaps, the director holds 15 s, two
+  Rounds 150 -> 671 (level 1 -50 %, top unchanged); twice the crises (shorter gaps, the director holds 15 s, two
   kinds at once). Tower upgrades unchanged.
 - Autopilot (companion, gear mid, seeds 1-10): Sparkshot wins 8 -> 2, Redcleaver 5 -> 4; crises a run ~6 -> ~12-13.
 - Petr checks:
@@ -22,7 +22,7 @@ step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, tow
   - https://wizzik.github.io/defense-webgame/?debug=1&phase=11&companion=1 : the Bone Tyrant's rain around the hero.
   - https://wizzik.github.io/defense-webgame/?debug=1&phase=16&companion=1 : the Grove Warden's ring around itself
     (step in to it or out of the band).
-  - https://wizzik.github.io/defense-webgame/?debug=1&hero=sparkshot&companion=1 : Searing Rounds hits harder early.
+  - https://wizzik.github.io/defense-webgame/?debug=1&hero=sparkshot&companion=1 : Searing Rounds burns weaker at low levels, the same at level 6.
   - A normal run with the companion: about twice the crises, sometimes two at once; bosses hit harder in melee, their
     circles never hurt the castle.
 

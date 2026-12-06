@@ -391,10 +391,11 @@
   kind: on_hit
   targeting: on_attack
   params:
-    # Petr 2026-12-06 ("Sparkshotovo searing arrow scaling prvních levelů o 50 %, ale final level stejný dmg"): design
-    # values in place of the map's DataA, so that after the damage scale and levelGrowthExponent the six levels run
-    # 450, 494, 538, 583, 627, 671 (was 300, 399, 482, 552, 614, 671): level 1 +50 %, a straight line to the same top
-    bonusDamage: { design: [1500, 1805, 2142, 2515, 2909, 3332] }
+    # Petr 2026-12-06 ("Sparkshotovo searing arrow scaling prvních levelů o 50 %, ale final level stejný dmg"; "Já chtěl
+    # ale snížit"): design values in place of the map's DataA, so that after the damage scale and levelGrowthExponent
+    # the six levels run 150, 254, 358, 463, 567, 671 (was 300, 399, 482, 552, 614, 671): level 1 -50 %, a straight line
+    # to the same top
+    bonusDamage: { design: [500, 1429, 2842, 4755, 7132, 9992] }
     # Petr's wish of 2026-11-18 (multishot); the map's spell has no extra targets. Design values. Since Petr's
     # word of 2026-11-19 every split shot carries the burn too; empower and gear effects stay with the main shot
     # (sim/hero-multishot.ts, docs/DECISIONS.md).
