@@ -208,8 +208,11 @@ describe("bot run speed", () => {
     // 75 -> 130 s in crisis step 8b (gates 3x wider, a palisade across each): the packs spread along the palisades, so
     // 354 enemies are alive on average instead of 238 and the run lasts 54 700 steps instead of 45 400; a step costs the
     // same per enemy (0.92 ms against 0.62 ms for 1.49x the enemies); alone about 50 s, 85-99 s on CI
-    expect(performance.now() - start).toBeLessThan(130_000);
-  }, 150_000);
+    // 130 -> 200 s with 1.5x harder crises (2026-12-06): the immortal autopilot keeps chasing crises during the finale,
+    // so the boss falls after 98 900 steps instead of 53 500 with 428 enemies alive on average instead of 341; a step
+    // costs about the same per enemy (1.17 ms against 0.95 ms); alone about 115 s, 132 s on CI
+    expect(performance.now() - start).toBeLessThan(200_000);
+  }, 240_000);
 });
 
 describe("chests in the summaries", () => {
