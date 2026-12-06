@@ -21,7 +21,7 @@ export function paceOf(factor: number): Pace {
  * Returns a copy of `data` at the given pace (else `data.rules.pace`, else unchanged), without `rules.pace`, so a
  * second call changes nothing. Walking: heroes, enemies and pets (`params.moveSpeed`). Spell cooldowns: every
  * `abilities[].cooldown` row. Enemy pauses: attack, heal, charge, slam (both ends), strike, raise, bloodlust and
- * `rules.bossSpells.everySeconds`. Base attack, dash, blink, warning circles and spawns stay. No rounding.
+ * `rules.bossSpells.everySeconds` (and its `elites.everySeconds`). Base attack, dash, blink, warning circles and spawns stay. No rounding.
  */
 export function applyPace(data: GameData, pace?: Pace): GameData {
   // a deep copy: the data is plain JSON (no structuredClone in sim/'s libraries)
@@ -48,5 +48,6 @@ export function applyPace(data: GameData, pace?: Pace): GameData {
     if (enemy.bloodlust) enemy.bloodlust.cooldownSeconds *= ea;
   }
   out.rules.bossSpells.everySeconds *= ea;
+  if (out.rules.bossSpells.elites) out.rules.bossSpells.elites.everySeconds *= ea;
   return out;
 }

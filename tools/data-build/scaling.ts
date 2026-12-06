@@ -10,13 +10,13 @@ export interface Scaling {
     cooldown: number; damage: number; levelGrowthExponent: number; levels: number; ultimateLevels: number; passiveLevels: number;
     areaScale: number; maxReach: number;
   };
-  enemies: { hp: number; moveSpeed: number; bossHp: number; bossDamage: number };
+  enemies: { hp: number; moveSpeed: number; bossHp: number; bossDamage: number; bossAttack: number };
 }
 
 const SHAPE: { [G in keyof Scaling]: readonly string[] } = {
   heroes: ["moveSpeed", "attackCooldown", "maxAttackRange", "maxAttacksPerSecond"],
   abilities: ["cooldown", "damage", "levelGrowthExponent", "levels", "ultimateLevels", "passiveLevels", "areaScale", "maxReach"],
-  enemies: ["hp", "moveSpeed", "bossHp", "bossDamage"],
+  enemies: ["hp", "moveSpeed", "bossHp", "bossDamage", "bossAttack"],
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -145,7 +145,8 @@ export function scaleAbility(ability: Ability, s: Scaling, ultimate = false): Ab
 
 /**
  * A boss (Petr 2026-11-27, batch 2: "hp na 3x a dmg na 2x") takes `bossHp` on its scaled hp and `bossDamage` on its
- * attack, slam and strike damage, after the rounding, so whole numbers stay whole.
+ * attack, slam and strike damage, after the rounding, so whole numbers stay whole; `bossAttack` (Petr 2026-12-06:
+ * "útoky bossů jsou slabé, myslím auto attacky, zvyš alespoň o 100 %") once more on the base attack alone.
  */
 export function scaleEnemy(enemy: Enemy, s: Scaling): Enemy {
   const hp = whole(enemy.hp * s.enemies.hp);
@@ -153,7 +154,8 @@ export function scaleEnemy(enemy: Enemy, s: Scaling): Enemy {
   if (!enemy.boss) return scaled;
   const d = s.enemies.bossDamage;
   scaled.hp = whole(hp * s.enemies.bossHp);
-  scaled.attack = { ...enemy.attack, damageMin: whole(enemy.attack.damageMin * d), damageMax: whole(enemy.attack.damageMax * d) };
+  const a = d * s.enemies.bossAttack;
+  scaled.attack = { ...enemy.attack, damageMin: whole(enemy.attack.damageMin * a), damageMax: whole(enemy.attack.damageMax * a) };
   if (enemy.slam) scaled.slam = { ...enemy.slam, damage: whole(enemy.slam.damage * d) };
   if (enemy.strike?.damage !== undefined) scaled.strike = { ...enemy.strike, damage: whole(enemy.strike.damage * d) };
   return scaled;

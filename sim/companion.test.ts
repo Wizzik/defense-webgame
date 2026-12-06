@@ -41,15 +41,16 @@ function play(run: Run, seconds: number, first?: TickInput): void {
 }
 
 describe("solo companion (2026-12-05)", () => {
-  it("is not counted for the difficulty, the castle, the gates, the chests or the build times", () => {
+  it("counts as a second player for the difficulty, the castle, the gates and the chests, not for build times", () => {
     const run = duo();
-    const solo = createRun(gameData(), { seed: 3, hero: "stonehorn" });
+    const pair = createRun(gameData(), { seed: 3, players: [{ hero: "stonehorn" }, { hero: "frostweaver" }] });
     expect(run.humans).toBe(1);
+    expect(run.difficultyPlayers).toBe(2);
     expect(run.players[1]!.companion).toBe(true);
-    expect(run.mods).toEqual(solo.mods);
-    expect(run.castle.maxHp).toBe(solo.castle.maxHp);
-    expect(run.walls.maxHp).toBe(solo.walls.maxHp);
-    expect(run.chests.x.length).toBe(solo.chests.x.length);
+    expect(run.mods).toEqual(pair.mods);
+    expect(run.castle.maxHp).toBe(pair.castle.maxHp);
+    expect(run.walls.maxHp).toEqual(pair.walls.maxHp);
+    expect(run.chests.x.length).toBe(pair.chests.x.length);
   });
 
   it("plays the complementary role, never the player's own hero", () => {

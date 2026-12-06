@@ -213,10 +213,37 @@ export class CrisisState {
 
 /** Is a crisis on its way or on the field? */
 export function crisisBusy(run: Run): boolean {
+  return run.crises.pendingKind !== 0 || activeCrises(run) > 0;
+}
+
+/** Is a crisis of this kind on the field now (a choice: its ram or its caravan)? */
+function kindBusy(run: Run, kind: number): boolean {
   const c = run.crises;
-  return c.pendingKind !== 0 || c.ramSlot >= 0 || c.caravanActive === 1 || c.sabActive === 1 || c.portalSlot >= 0 ||
-    c.ritualSlot >= 0 || c.obeliskActive === 1 || c.refActive === 1 || nestBusy(run) || c.thieves.active === 1 || c.golemSlot >= 0 ||
-    c.fireActive === 1 || knightBusy(run);
+  switch (kind) {
+    case CrisisKind.Ram: return c.ramSlot >= 0;
+    case CrisisKind.Caravan: return c.caravanActive === 1;
+    case CrisisKind.Choice: return c.ramSlot >= 0 || c.caravanActive === 1;
+    case CrisisKind.Saboteurs: return c.sabActive === 1;
+    case CrisisKind.Portal: return c.portalSlot >= 0;
+    case CrisisKind.Ritual: return c.ritualSlot >= 0;
+    case CrisisKind.Obelisk: return c.obeliskActive === 1;
+    case CrisisKind.Refugees: return c.refActive === 1;
+    case CrisisKind.Nest: return nestBusy(run);
+    case CrisisKind.Thieves: return c.thieves.active === 1;
+    case CrisisKind.Golem: return c.golemSlot >= 0;
+    case CrisisKind.Fire: return c.fireActive === 1;
+    case CrisisKind.Captive: return knightBusy(run);
+    default: return false;
+  }
+}
+
+/** Crises on the field now (the ram and the caravan of a choice count as two). */
+function activeCrises(run: Run): number {
+  let n = 0;
+  for (let kind: number = CrisisKind.Caravan; kind <= CrisisKind.Captive; kind++) {
+    if (kind !== CrisisKind.Choice && kindBusy(run, kind)) n++;
+  }
+  return n;
 }
 
 /**
@@ -319,7 +346,8 @@ function followCrises(run: Run): void {
 function pickFromPool(run: Run, warnTicks: number): void {
   const c = run.crises;
   const rule = run.data.rules.crises!;
-  if (crisisBusy(run)) return;
+  // Petr 2026-12-06 ("2x víc eventů"): up to maxActive crises of different kinds on the field at once
+  if (c.pendingKind !== 0 || activeCrises(run) >= (rule.maxActive ?? 1)) return;
   const now = run.tick;
   const first = Math.round(rule.firstSeconds * TICKS_PER_SECOND);
   if (now < first || now > Math.round(rule.lastSeconds * TICKS_PER_SECOND)) return;
@@ -342,7 +370,8 @@ function pickKind(run: Run): number {
   const c = run.crises;
   const rule = run.data.rules.crises!;
   const now = run.tick;
-  if (c.choiceDone === 0 && now >= Math.round(rule.choiceSeconds * TICKS_PER_SECOND) && run.walls.count >= 2) {
+  if (c.choiceDone === 0 && now >= Math.round(rule.choiceSeconds * TICKS_PER_SECOND) && run.walls.count >= 2 &&
+    !kindBusy(run, CrisisKind.Choice)) {
     c.choiceDone = 1;
     return CrisisKind.Choice;
   }
@@ -364,12 +393,12 @@ function pickKind(run: Run): number {
   return CrisisKind.None;
 }
 
-/** May pool row `k` come now: its time came, not the last kind again, not a second nest while one stands, no knight
+/** May pool row `k` come now: its time came, not the last kind again, not one of its kind on the field, not a second nest while one stands, no knight
  *  once one guards a gate? */
 function allowed(run: Run, k: number): boolean {
   const c = run.crises;
   const kind = c.poolKinds[k]!;
-  return run.tick >= c.poolFrom[k]! && kind !== c.lastKind && !(kind === CrisisKind.Nest && c.nestSlot >= 0) &&
+  return run.tick >= c.poolFrom[k]! && kind !== c.lastKind && !kindBusy(run, kind) && !(kind === CrisisKind.Nest && c.nestSlot >= 0) &&
     !(kind === CrisisKind.Captive && c.knightState !== KnightState.None);
 }
 

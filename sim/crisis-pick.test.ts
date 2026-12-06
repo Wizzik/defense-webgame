@@ -22,10 +22,15 @@ function quietRun(seed = 5, tune?: (d: GameData) => void): Run {
   for (const slot of run.abilities) slot.cooldown = 1_000_000;
   run.hero.stats.maxHp = 1e9;
   run.hero.hp = 1e9;
+  // twice the crises (2026-12-06) bring the castle down here: it stands
+  run.castle.maxHp = 1e12;
+  run.castle.hp = 1e12;
   return run;
 }
 
 interface Warning { kind: number; tick: number }
+
+const PICK_FIRST = { ...NO_INPUT, card: 0 };
 
 /** Steps `seconds`, ends every crisis at once (its units killed, the caravan lost) and returns the warnings. */
 function play(run: Run, seconds: number): Warning[] {
@@ -33,7 +38,10 @@ function play(run: Run, seconds: number): Warning[] {
   for (let t = 0; t < seconds * TICKS_PER_SECOND; t++) {
     run.hero.x = 0;
     run.hero.y = -900;
-    run.step(NO_INPUT);
+    // a card offer is taken (it resets the hero's stats: he stays immortal)
+    run.hero.stats.maxHp = 1e9;
+    run.hero.hp = 1e9;
+    run.step(run.state === "levelUp" ? PICK_FIRST : NO_INPUT);
     for (let k = 0; k < run.events.count; k++) {
       if (run.events.kind[k] === EventKind.CrisisWarning) warnings.push({ kind: run.events.a[k]!, tick: run.tick - 1 });
     }
@@ -52,7 +60,7 @@ describe("the director picks the crises (crisis step 7)", () => {
     const run = quietRun();
     const rule = run.data.rules.crises!;
     const warnings = play(run, rule.firstSeconds + 70);
-    expect(warnings.length).toBe(1);
+    expect(warnings.length).toBeGreaterThanOrEqual(1);
     expect(warnings[0]!.tick).toBeGreaterThanOrEqual(rule.firstSeconds * TICKS_PER_SECOND);
     const wait = run.data.rules.director!.crisisMaxWaitSeconds;
     expect(warnings[0]!.tick).toBeLessThanOrEqual((rule.firstSeconds + wait) * TICKS_PER_SECOND);
@@ -88,6 +96,31 @@ describe("the director picks the crises (crisis step 7)", () => {
     run.director.mode = DirectorMode.Peak;
     run.director.stress = 0;
     expect(play(run, 2).length).toBe(1);
+  });
+
+  it("with a crisis on the field a second of another kind comes, never a third (maxActive 2, Petr 2026-12-06)", () => {
+    const run = quietRun();
+    const rule = run.data.rules.crises!;
+    expect(rule.maxActive).toBe(2);
+    // the units of every crisis live on: nothing ends them
+    let most = 0;
+    const kinds: number[] = [];
+    for (let t = 0; t < 700 * TICKS_PER_SECOND; t++) {
+      run.hero.x = 0;
+      run.hero.y = -900;
+      run.hero.stats.maxHp = 1e9;
+      run.hero.hp = 1e9;
+      run.step(run.state === "levelUp" ? PICK_FIRST : NO_INPUT);
+      for (let k = 0; k < run.events.count; k++) {
+        if (run.events.kind[k] === EventKind.CrisisWarning) kinds.push(run.events.a[k]!);
+      }
+      const c = run.crises;
+      const on = (c.ramSlot >= 0 ? 1 : 0) + c.caravanActive + c.sabActive + (c.portalSlot >= 0 ? 1 : 0) +
+        (c.ritualSlot >= 0 ? 1 : 0) + c.obeliskActive + c.refActive + c.thieves.active + (c.golemSlot >= 0 ? 1 : 0) + c.fireActive;
+      most = Math.max(most, on);
+    }
+    expect(kinds.length).toBeGreaterThanOrEqual(2);
+    expect(most).toBeLessThanOrEqual(2);
   });
 
   it("is deterministic", () => {

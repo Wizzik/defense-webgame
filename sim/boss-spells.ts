@@ -2,7 +2,9 @@ import { armorReduction, damageHero, HeroHitSource } from "./combat";
 import { HitWay } from "./death-cause";
 import { TICKS_PER_SECOND } from "./constants";
 import { EventKind } from "./events";
+import type { GameData } from "../data/schema";
 import type { Run } from "./run";
+import { enemyType } from "./spawn-tables";
 
 /** Danger zones that can wait at once (a cast lays at most a handful; casts are seconds apart). */
 export const BOSS_ZONE_CAPACITY = 64;
@@ -20,6 +22,18 @@ const PHASE2_SPELL_COUNT = 4;
 const HALF_ROOT3 = Math.sqrt(3) / 2;
 const RING_X = [1, HALF_ROOT3, 0.5, 0, -0.5, -HALF_ROOT3, -1, -HALF_ROOT3, -0.5, 0, 0.5, HALF_ROOT3];
 const RING_Y = [0, 0.5, HALF_ROOT3, 1, HALF_ROOT3, 0.5, 0, -0.5, -HALF_ROOT3, -1, -HALF_ROOT3, -0.5];
+
+const SPELL_IDS = ["rain", "line", "nova", "ring"] as const;
+
+/** Per enemy type the boss spell it casts as an elite (rules.bossSpells.elites.spells), -1 none. */
+export function buildEliteSpells(data: GameData): Int8Array {
+  const out = new Int8Array(data.enemies.length).fill(-1);
+  const spells = data.rules.bossSpells.elites?.spells ?? {};
+  for (const [id, spell] of Object.entries(spells)) {
+    out[enemyType(data, id, `rules.bossSpells.elites.spells.${id}`)] = SPELL_IDS.indexOf(spell);
+  }
+  return out;
+}
 
 /** `value` of a BossZone event. */
 export const BossZoneEvent = { Warning: 0, Hit: 1 } as const;
@@ -66,7 +80,11 @@ export function updateBossSpells(run: Run): void {
   const rules = run.data.rules.bossSpells;
   const e = run.enemies;
   for (let i = 0; i < e.capacity; i++) {
-    if (e.alive[i] === 0 || run.isBoss[e.type[i]!] === 0) continue;
+    if (e.alive[i] === 0) continue;
+    if (run.isBoss[e.type[i]!] === 0) {
+      if (run.eliteSpell[e.type[i]!]! >= 0) eliteCast(run, i);
+      continue;
+    }
     if (e.bossPhase[i] === 0 && e.hp[i]! <= e.maxHp[i]! * rules.phase2.hpShare) enterPhase2(run, i);
     if (e.spellTicks[i]! > 0) {
       e.spellTicks[i]--;
@@ -92,6 +110,37 @@ export function updateBossSpells(run: Run): void {
       addZone(run, i, cast, hero.x, hero.y, nova.radius, ticksOf(nova.windupSeconds), damage);
     }
   }
+}
+
+/**
+ * An elite's own boss spell (Petr 2026-12-06): armed the first step it is seen (`spellNext` 0 -> 1, the first cast
+ * firstSeconds later), then one cast every everySeconds while a living hero is within castRange.
+ */
+function eliteCast(run: Run, i: number): void {
+  const e = run.enemies;
+  const rules = run.data.rules.bossSpells;
+  const elites = rules.elites!;
+  if (e.spellNext[i] === 0) {
+    e.spellNext[i] = 1;
+    e.spellTicks[i] = Math.round(elites.firstSeconds * TICKS_PER_SECOND);
+    return;
+  }
+  if (e.spellTicks[i]! > 0) {
+    e.spellTicks[i]--;
+    return;
+  }
+  if (e.stunTicks[i]! > 0) return;
+  const target = nearestHero(run, e.x[i]!, e.y[i]!, rules.castRange);
+  if (target < 0) return;
+  const damage = run.data.enemies[e.type[i]!]!.attack.damageMax * elites.damageShare * e.damageScale[i]!;
+  const hero = run.players[target]!.hero;
+  e.spellTicks[i] = Math.round(elites.everySeconds * TICKS_PER_SECOND);
+  const cast = run.bossZones.casts++;
+  const spell = run.eliteSpell[e.type[i]!]!;
+  if (spell === BossSpell.Rain) castRain(run, i, cast, hero.x, hero.y, damage);
+  else if (spell === BossSpell.Line) castLine(run, i, cast, hero.x, hero.y, damage);
+  else if (spell === BossSpell.Ring) castRing(run, i, cast, damage);
+  else addZone(run, i, cast, hero.x, hero.y, rules.nova.radius, ticksOf(rules.nova.windupSeconds), damage);
 }
 
 /** Half hp (crisis step 9): the boss casts the ring next, at once, and from then on four spells faster. */

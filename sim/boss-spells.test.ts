@@ -80,4 +80,35 @@ describe("boss spells", () => {
     updateBossSpells(run);
     expect(bossZoneCount(run)).toBe(0);
   });
+
+  it("each faction elite casts its own boss spell, firstSeconds after it is seen, then every everySeconds", () => {
+    const run = enemyRun();
+    const elites = run.data.rules.bossSpells.elites!;
+    const counts: Record<string, number> = {
+      rain: run.data.rules.bossSpells.rain.count, line: run.data.rules.bossSpells.line.count, nova: 1,
+      ring: run.data.rules.bossSpells.phase2.ring.count,
+    };
+    expect(new Set(Object.values(elites.spells)).size).toBe(Object.keys(elites.spells).length);
+    for (const [id, spell] of Object.entries(elites.spells)) {
+      for (let i = 0; i < run.enemies.capacity; i++) if (run.enemies.alive[i] === 1) run.enemies.kill(i);
+      const slot = run.enemies.spawn(typeOf(run, id), Role.Hunter, run.hero.x + 300, run.hero.y, 1e6, 1, run.tick);
+      run.events.clear();
+      updateBossSpells(run);
+      expect(warnings(run)).toHaveLength(0);
+      for (let t = 0; t < elites.firstSeconds * 30; t++) updateBossSpells(run);
+      run.events.clear();
+      updateBossSpells(run);
+      expect(warnings(run), id).toHaveLength(counts[spell]!);
+      expect(run.enemies.spellTicks[slot]).toBe(elites.everySeconds * 30);
+      for (let t = 0; t < 600; t++) updateBossSpells(run);
+    }
+  });
+
+  it("a common enemy casts nothing", () => {
+    const run = enemyRun();
+    run.enemies.spawn(typeOf(run, "shieldbearer"), Role.Hunter, run.hero.x + 300, run.hero.y, 1e6, 1, run.tick);
+    run.events.clear();
+    for (let t = 0; t < 300; t++) updateBossSpells(run);
+    expect(warnings(run)).toHaveLength(0);
+  });
 });
