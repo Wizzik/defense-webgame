@@ -8,6 +8,12 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## HUD: companion list under the gate bars (main, 2026-12-06)
+- Fix: the co-op / companion list sat at a fixed `top: 228px` and covered the gate bars in worlds with 5 gates. It now
+  lives in the HUD's left column and flows under the gate bars, whatever their number.
+- Petr checks: https://wizzik.github.io/defense-webgame/?debug=1&world=3&companion=1 : "(companion)" row below the last
+  gate bar, nothing overlaps.
+
 ## Castles of worlds 2-5 (branch `claude/determined-dijkstra-f09g1z`, PR #82 merged at Petr's word, 2026-12-05)
 - Done: every world has its own castle (plan `docs/superpowers/plans/2026-12-05-castles-worlds-2-5.md`): Red Waste a
   long hall with 2 gates and 4 towers, Shadewood a five-pointed star of trees with 5 gates and 5 towers, Frostreach a

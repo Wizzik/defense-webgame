@@ -103,6 +103,8 @@ interface PassiveCell {
 /** In-run display: hero, time and phase, news line, boss bar, castle and kills, orb effects, ability bar, castle-under-attack banner. */
 export class Hud {
   private readonly root: HTMLElement;
+  /** The left column (hero bars, gold, gates); the co-op team list flows under them in it. */
+  readonly left: HTMLElement;
   private readonly heroHp: Bar;
   private readonly heroXp: Bar;
   private readonly gold: HTMLElement;
@@ -159,6 +161,7 @@ export class Hud {
   constructor(parent: HTMLElement) {
     this.root = el("div", "hud", parent);
     const left = el("div", "hud-corner hud-left", this.root);
+    this.left = left;
     this.heroHp = bar(left, "hp");
     this.heroXp = bar(left, "xp");
     this.gold = el("div", "hud-gold", left);

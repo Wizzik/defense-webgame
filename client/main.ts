@@ -715,7 +715,7 @@ function createUi(
   const pointer = new CastlePointer(root);
   const chestPointer = new ChestPointer(root);
   const cards = new Cards(root, (index, keep) => session.setCard(index, keep), (fn) => void session.asLocal(fn));
-  const team = new TeamPanel(root, followCamera.camera);
+  const team = new TeamPanel(root, hud.left, followCamera.camera);
   new GearPanel(root, { data, session, getLang: () => lang, menuOpen: () => menuOpen, portrait });
   const end = new EndScreen(root, () => {
     // co-op: the host starts the group's next run over the same links (Petr's batch 3); a guest leaves

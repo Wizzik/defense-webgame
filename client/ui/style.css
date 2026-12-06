@@ -1611,11 +1611,9 @@
 
 /* co-op: the teammates under the own bars, the plates over their heroes, the banner when down */
 .team {
-  position: absolute;
-  /* below the hero's bars, the gold and the gates' bars (2026-12-05) */
-  top: 228px;
-  left: 14px;
-  width: min(220px, 26vw);
+  /* in the HUD's left column, flowing under the hero's bars, the gold and the gates' bars (any number of gates) */
+  margin-top: 8px;
+  width: min(220px, 100%);
   font-size: 13px;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }

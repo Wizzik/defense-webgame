@@ -34,8 +34,9 @@ export class TeamPanel {
   private readonly point = new Vector3();
   private note = "";
 
-  constructor(parent: HTMLElement, private readonly camera: PerspectiveCamera) {
-    this.root = el("div", "team", parent);
+  /** `column` holds the list (the HUD's left column, so it flows under the gates' bars); `parent` the plates. */
+  constructor(parent: HTMLElement, column: HTMLElement, private readonly camera: PerspectiveCamera) {
+    this.root = el("div", "team", column);
     this.root.id = "team";
     this.root.hidden = true;
     this.list = el("div", "team-list", this.root);
