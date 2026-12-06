@@ -34,7 +34,10 @@ function stepSeconds(run: Run, seconds: number, each?: () => void): { ok: number
   for (let t = 0; t < seconds * TICKS_PER_SECOND; t++) {
     run.hero.x = 0;
     run.hero.y = -900;
-    run.step(NO_INPUT);
+    // the packs of the harder crises (2026-12-06) bring level-ups: a card is taken, the hero stays immortal
+    run.hero.stats.maxHp = 1e9;
+    run.hero.hp = 1e9;
+    run.step(run.state === "levelUp" ? { ...NO_INPUT, card: 0 } : NO_INPUT);
     for (let k = 0; k < run.events.count; k++) {
       if (run.events.kind[k] === EventKind.CrisisDone) done.push({ ok: run.events.value[k]!, gold: run.events.v[k]! });
     }

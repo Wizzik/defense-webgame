@@ -1,11 +1,23 @@
 import { describe, expect, it } from "vitest";
 import type { GameData, Rarity } from "../data/schema";
 import { gameData } from "../sim/testing/game-data";
-import { applyDrop, type Drop, playerDropSeed, rollCrisisDrop, rollDrop } from "./drop";
+import { applyDrop, CRISIS_WIN_INDEX, type Drop, playerDropSeed, rollCrisisDrop, rollDrop } from "./drop";
 import { namedRecord } from "./item-record";
 import { emptySave, type SaveData } from "./save";
 
+const live: GameData = gameData();
+/**
+ * The mechanics are tested on the boss tables before 2026-12-06 (a rising table per boss, the last with 10 % mythic),
+ * so every rarity comes often enough; the live numbers have their own test below.
+ */
 const data: GameData = gameData();
+data.rules.drops = [
+  { boss: "iron-marshal", weights: { common: 60, rare: 40 } },
+  { boss: "pale-abbot", weights: { rare: 60, epic: 40 } },
+  { boss: "gunmaster", weights: { epic: 75, legendary: 25 } },
+  { boss: "dread-regent", weights: { epic: 50, legendary: 40, mythic: 10 } },
+];
+data.rules.crisisDrops = { every: 1 };
 const MAX = data.rules.gear.maxPermanentLevel;
 
 function owning(filter: (rarity: Rarity) => boolean, level = 1): SaveData {
@@ -150,6 +162,23 @@ describe("boss drops", () => {
     expect(names.size).toBeGreaterThan(1);
   });
 
+  it("live tables (Petr 2026-12-06): every boss about 0.2 % mythic, 1 % legendary, 5 % epic, 30 % rare", () => {
+    for (const table of live.rules.drops) {
+      const w = table.weights;
+      const total = Object.values(w).reduce((a, b) => a + b, 0);
+      expect((w.mythic ?? 0) / total).toBeCloseTo(0.002, 4);
+      expect((w.legendary ?? 0) / total).toBeCloseTo(0.01, 4);
+      expect((w.epic ?? 0) / total).toBeCloseTo(0.05, 4);
+      expect((w.rare ?? 0) / total).toBeCloseTo(0.3, 4);
+    }
+    let top = 0;
+    for (let seed = 1; seed <= 4000; seed++) {
+      const r = rarityOf(rollDrop(live, emptySave(), "dread-regent", seed, 3));
+      if (r === "mythic" || r === "legendary") top++;
+    }
+    expect(top / 4000).toBeLessThan(0.025);
+  });
+
   it("the final boss drops a mythic item about one time in ten", () => {
     let mythic = 0;
     for (let seed = 1; seed <= 2000; seed++) {
@@ -183,8 +212,17 @@ describe("boss drops", () => {
 });
 
 describe("crisis drops (crisis step 5)", () => {
+  it("only every crisisDrops.every-th crisis gives an item; a won run's always (2026-12-06)", () => {
+    const every = live.rules.crisisDrops!.every;
+    expect(every).toBe(2);
+    for (let index = 0; index < 12; index++) {
+      const drop = rollCrisisDrop(live, emptySave(), 11, index);
+      expect(drop.kind === "none").toBe((index + 1) % every !== 0);
+    }
+    expect(rollCrisisDrop(live, emptySave(), 11, CRISIS_WIN_INDEX).kind).not.toBe("none");
+  });
+
   it("the n-th crisis draws like the n-th boss, from its own rng, and is the same on a replay", () => {
-    const data = gameData();
     const save = emptySave();
     const first = rollCrisisDrop(data, save, 11, 0);
     expect(first.kind).not.toBe("none");

@@ -236,7 +236,11 @@ export const RulesSchema = z.object({
       distance: positive, captors: z.number().int().min(0), freeRange: positive, limitSeconds: positive, speed: positive,
       escortRange: positive, hp: positive, everySeconds: positive, range: positive, share: positive, bossShare: positive,
       arriveRange: positive, gold: nonNegative,
-      guard: z.object({ everySeconds: positive, range: positive, share: positive }).strict(),
+      guard: z.object({
+        everySeconds: positive, range: positive, share: positive,
+        /** 2026-12-06: the saved knight plays like the companion (sim/crisis-knight.ts updateAlly); missing: he stands. */
+        speed: positive.optional(), follow: positive.optional(), fightRadius: positive.optional(),
+      }).strict(),
     }).strict().optional(),
     /** Crisis step 7b (sim/crisis-obelisk.ts): rune stones at `distance` on the gates' axes, each filled in `seconds`
      *  by a hero within `range`, calling `guards` heavies when lit; all lit within `limitSeconds`: `gold` to every
@@ -613,6 +617,8 @@ export const RulesSchema = z.object({
     boss: Slug,
     weights: RarityWeightsSchema,
   }).strict()),
+  /** Petr 2026-12-06: only every `every`-th completed crisis gives a permanent item (meta/drop.ts rollCrisisDrop). */
+  crisisDrops: z.object({ every: z.number().int().min(1) }).strict().optional(),
   progression: z.object({
     xpFirst: positive,
     xpStep: nonNegative,

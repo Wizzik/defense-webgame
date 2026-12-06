@@ -4,10 +4,11 @@ import { CrisisKind, gateDir, gateDirX, gateDirY, payAll } from "./crisis-common
 import { enemyDamageScale } from "./difficulty";
 import { CrisisRole, Role } from "./enemies";
 import { EventKind } from "./events";
+import { PingKind } from "./input";
 import type { Run } from "./run";
 import { packHalf, scatterMember, timeScale } from "./spawner";
 
-/** The lost knight's state: none, in chains, walking to his gate, the gate's guard (after the crisis). */
+/** The lost knight's state: none, in chains, walking to his gate, saved (Guard: from 2026-12-06 a companion). */
 export const KnightState = { None: 0, Chained: 1, Walking: 2, Guard: 3 } as const;
 /** The knight's size for the captors' reach. */
 export const KNIGHT_RADIUS = 30;
@@ -18,7 +19,7 @@ const GUARD_INSIDE = 150;
  * The lost knight (Petr 2026-12-05, backlog item 25): he stands in chains `distance` from the castle on gate `gate`'s
  * axis among `captors` of the phase's heavies (CrisisRole.Captor: they stand by him, sim/enemy-ai.ts). A hero within
  * `freeRange` frees him; then he walks to his gate while a hero escorts him, the captors hunt him and he strikes back.
- * At the gate he is saved and stays there as its guard for the rest of the run.
+ * At the gate he is saved and fights with the heroes like the companion for the rest of the run (updateAlly).
  */
 export function startKnight(run: Run, gate: number): void {
   const c = run.crises;
@@ -73,6 +74,7 @@ export function updateKnight(run: Run): void {
   if (s === KnightState.None) return;
   const rule = run.data.rules.crises!.knight!;
   if (s === KnightState.Guard) {
+    updateAlly(run);
     strike(run, rule.guard.everySeconds, rule.guard.range, rule.guard.share);
     return;
   }
@@ -105,6 +107,67 @@ export function updateKnight(run: Run): void {
     c.knightY += (dy / d) * move;
   }
   strike(run, rule.everySeconds, rule.range, rule.share);
+}
+
+/**
+ * The saved knight as a companion (Petr 2026-12-06): his anchor is the humans' live ping (Retreat: the castle) or the
+ * nearest living hero; he walks at guard.speed to the nearest enemy within guard.fightRadius of the anchor (not on a
+ * Retreat), else back within guard.follow of the anchor. Without guard.speed he stands at his gate.
+ */
+function updateAlly(run: Run): void {
+  const c = run.crises;
+  const guard = run.data.rules.crises!.knight!.guard;
+  if (guard.speed === undefined) return;
+  const follow = guard.follow ?? 200;
+  const fight = guard.fightRadius ?? 500;
+  let ax = run.castle.x;
+  let ay = run.castle.y;
+  const ordered = c.knightOrderKind !== PingKind.None && c.knightOrderKind !== PingKind.Danger && run.tick < c.knightOrderUntil;
+  const retreat = ordered && c.knightOrderKind === PingKind.Retreat;
+  if (ordered && !retreat) {
+    ax = c.knightOrderX;
+    ay = c.knightOrderY;
+  } else if (!ordered) {
+    let best = Infinity;
+    for (let p = 0; p < run.players.length; p++) {
+      const hero = run.players[p]!.hero;
+      if (hero.hp <= 0) continue;
+      const dx = hero.x - c.knightX;
+      const dy = hero.y - c.knightY;
+      const d = dx * dx + dy * dy;
+      if (d < best) {
+        best = d;
+        ax = hero.x;
+        ay = hero.y;
+      }
+    }
+  }
+  let tx = ax;
+  let ty = ay;
+  let stop = follow;
+  if (!retreat) {
+    const e = run.enemies;
+    let bestSq = fight * fight;
+    for (let i = 0; i < e.capacity; i++) {
+      if (e.alive[i] === 0) continue;
+      const dx = e.x[i]! - ax;
+      const dy = e.y[i]! - ay;
+      const sq = dx * dx + dy * dy;
+      if (sq <= bestSq) {
+        bestSq = sq;
+        tx = e.x[i]!;
+        ty = e.y[i]!;
+        stop = guard.range * 0.6;
+      }
+    }
+  }
+  const dx = tx - c.knightX;
+  const dy = ty - c.knightY;
+  const d = Math.sqrt(dx * dx + dy * dy);
+  if (d <= stop || d < 1) return;
+  const move = Math.min(guard.speed / TICKS_PER_SECOND, d - stop);
+  c.knightX += (dx / d) * move;
+  c.knightY += (dy / d) * move;
 }
 
 /** Every `everySeconds` the nearest enemy within `range` of the knight loses `share` of its max hp (a boss bossShare). */

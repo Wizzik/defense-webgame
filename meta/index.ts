@@ -1,4 +1,4 @@
-export { applyDrop, dropRank, playerDropSeed, rollCrisisDrop, rollDrop } from "./drop";
+export { applyDrop, CRISIS_WIN_INDEX, dropRank, playerDropSeed, rollCrisisDrop, rollDrop } from "./drop";
 export type { Drop, DropCourse } from "./drop";
 export { equip, grantNamed, loadoutEntry, toLoadout, unequip, unequipAll } from "./equip";
 export { namedRecord, parseRecord, recordItem, recordSlotType, rolledOf, rolledRecord } from "./item-record";

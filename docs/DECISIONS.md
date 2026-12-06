@@ -8,6 +8,24 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Fewer good drops, harder crises, the knight as a companion (2026-12-06; Petr: "padalo hrozně moc itemů a padly mi třeba 2x mythic z jednoho runu prvního levelu"; "mythic tak 0,2 %, legendary tak 1 %, epic tak 5 % (asi)"; "eventy tak o 50 % složitější, keeper a jeho spawnování je mega pomalé, kromě golema"; "knight když ho zachráníme nehraje jako companion, měl by")
+- **Drops:** every boss's table is now common 63.8, rare 30, epic 5, legendary 1, mythic 0.2 (was 60/40 common/rare
+  rising to 50/40/10 epic/legendary/mythic at the last boss); magic find still raises the higher ones; item power still
+  grows with the boss's order. The cause of the flood: every completed crisis gave an item and the 4th on drew from
+  the last boss's table (10 % mythic), and twice the crises made ~9 such draws a run.
+- **Crisis drops:** only every 2nd completed crisis gives an item (`rules.crisisDrops.every: 2`); a won run's own drop
+  stays. The others announce nothing.
+- In-run chest cards (`chests.rarityWeights`) are not changed.
+- **Crises x1.5 harder, the golem not:** ram hp 6 -> 9, escorts 4 -> 6; caravan raiders 2 x 5 -> 3 x 8; saboteurs
+  3 -> 5 a gate, hp 1.5 -> 2.25; portal keeper hp 5 -> 7.5, guards 3 -> 5, a pack every 12 -> 6 s, packs 3 + 1 -> 5 + 2
+  a wave; ritual hp 4 -> 6, guards 4 -> 6, 45 -> 30 s, risen 10 -> 15; refugees' pursuers 2 x 3 -> 3 x 5; nest hp
+  4 -> 6, guards 3 -> 5, brood 3 -> 5; fire 5 -> 8 patches, speed 22 -> 33, pack 6 -> 9; knight captors 6 -> 9, 90 ->
+  60 s; thieves 4 -> 6, hp 3 -> 4.5; obelisk 75 -> 50 s, guards 4 -> 6.
+- **The saved knight plays like the companion** (`knight.guard.speed/follow/fightRadius` 320 / 200 / 550): he walks
+  with the nearest hero, fights the enemies within 550 of him (the same strike: 10 % of max hp every 1.5 s, 1 % of a
+  boss's) and obeys the humans' pings (Defend, Assist, On my way, Repair: that point; Retreat: the castle); he cannot
+  be hurt. He used to stand at his gate.
+
 ## Companion counts, boss attacks, elite spells, Searing Rounds (2026-12-06; Petr: "pokud se nepočítá companion do obtížnosti, tak je to špatně"; "útoky bossů jsou slabé ... zvyš alespoň o 100 %"; "každým rozdílným elitám přidej jeden ze signature spellů bosse"; "searing arrow scaling prvních levelů o 50 %, final level stejný")
 - **The companion counts as a player** for the difficulty (enemy hp, damage, packs, elite hp, XP share), the castle and
   barricade hp, the chests and the co-op pincer: solo with a companion plays as two players (`run.difficultyPlayers`).

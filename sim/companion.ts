@@ -33,6 +33,12 @@ export function giveOrder(run: Run, kind: number, x: number, y: number): void {
     player.orderY = y;
     player.orderUntil = run.tick + Math.round(seconds * TICKS_PER_SECOND);
   }
+  // the saved knight obeys too (2026-12-06)
+  const c = run.crises;
+  c.knightOrderKind = kind;
+  c.knightOrderX = x;
+  c.knightOrderY = y;
+  c.knightOrderUntil = run.tick + Math.round(seconds * TICKS_PER_SECOND);
 }
 
 /** A companion's hits deal this share (the current player's): `damageOf` of its hero, else `damage`; 1 for a human. */
