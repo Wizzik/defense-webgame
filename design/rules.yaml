@@ -185,7 +185,9 @@ director:
   bossModifiers:
     gear: 0.6
     enraged: { damage: 1.2, speed: 1.15 }
-    shield: { share: 0.15, regrowSeconds: 20 }
+    # Petr 2026-12-06 ("bossům hrozně dlouho dáváme dmg za 1, to by měl získat jen v moment, kdy zabije někoho z nás"):
+    # a shielded boss starts without its shield and gains it (share of its max hp) when it kills a hero; no regrow
+    shield: { share: 0.15 }
     summoner: { count: 4, everySeconds: 15 }
   pincerPlayers: 2
 # companion (Petr 2026-12-05: "potřebujeme toho pomocníka do single playeru"; a permanent AI companion of the

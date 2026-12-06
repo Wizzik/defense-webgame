@@ -438,8 +438,7 @@
         "speed": 1.15
       },
       "shield": {
-        "share": 0.15,
-        "regrowSeconds": 20
+        "share": 0.15
       },
       "summoner": {
         "count": 4,

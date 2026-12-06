@@ -21,6 +21,10 @@ file is there; search it (`grep -n`) before you change a rule of those areas, do
   build, so crises come `overdueSeconds` (30 s) after the last start, up to `maxActive` 2 at once.
 - Fixes: the gate bars hide rows of a world with more gates; a shadow copy takes its owner's model in co-op and with
   the companion (`AllyView.setModels`).
+- **A shielded boss's shield only on a kill** (Petr: "bossům last hrozně dlouho dáváme dmg za 1. To by měl získat jen v
+  moment, kdy zabije někoho z nás"): the Shielded boss modifier starts without a shield and gains 15 % of its max hp
+  as a shield when it kills a hero; a broken shield no longer regrows (`shield.regrowSeconds` is gone). The "1"s were
+  hits fully absorbed by the shield (the damage numbers show at least 1).
 
 ## Fewer good drops, harder crises, the knight as a companion (2026-12-06; Petr: "padalo hrozně moc itemů a padly mi třeba 2x mythic z jednoho runu prvního levelu"; "mythic tak 0,2 %, legendary tak 1 %, epic tak 5 % (asi)"; "eventy tak o 50 % složitější, keeper a jeho spawnování je mega pomalé, kromě golema"; "knight když ho zachráníme nehraje jako companion, měl by")
 - **Drops:** every boss's table is now common 63.8, rare 30, epic 5, legendary 1, mythic 0.2 (was 60/40 common/rare

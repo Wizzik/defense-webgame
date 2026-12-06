@@ -20,6 +20,8 @@ step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, tow
   - `window.__game.debug.crisis("obelisk")`, stand at a stone: heavies come at you every 4 s while you stand there.
   - A full run: crises still come during the bosses and the final boss.
   - Co-op with a Mirrorblade teammate: his Twin Shades look like his hero.
+  - A boss with the shield modifier (high gear or Hell, e.g. `?debug=1&difficulty=hell`): no long hits for 1 at the
+    start; only after the boss kills a hero does it get a shield (hits for 1 until it breaks), and it does not regrow.
 
 ## Fewer good drops, crises x1.5, the knight as a companion (PR #85, 2026-12-06)
 - Done (DECISIONS, newest section): drops 0.2 % mythic, 1 % legendary, 5 % epic from every boss; an item from every

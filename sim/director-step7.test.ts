@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { GameData } from "../data/schema";
 import { bossZoneCount } from "./boss-spells";
 import { absorbShield, bossModifiersOn, rollBossModifier, updateBossModifiers } from "./boss-modifiers";
-import { damageEnemy } from "./combat";
+import { damageEnemy, damageHero } from "./combat";
 import { TICKS_PER_SECOND } from "./constants";
 import { DirectorMode } from "./director";
 import { Affix, affixesOn, affixHeal, affixWalk } from "./elite-affixes";
@@ -103,7 +103,7 @@ describe("boss modifiers (crisis step 7)", () => {
     expect(bossModifiersOn(quietRun({ difficulty: "hell" }))).toBe(true);
   });
 
-  it("a shield takes the hit first and regrows after it broke; a summoner calls foot", () => {
+  it("a shield takes the hit first and does not regrow; a summoner calls foot", () => {
     const run = quietRun();
     const rule = run.data.rules.director!.bossModifiers!;
     const boss = eliteAt(run, 2000, 0);
@@ -112,8 +112,8 @@ describe("boss modifiers (crisis step 7)", () => {
     expect(absorbShield(run, boss, 60)).toBe(0);
     expect(absorbShield(run, boss, 60)).toBe(20);
     expect(run.enemies.shield[boss]).toBe(0);
-    for (let t = 0; t < rule.shield.regrowSeconds * TICKS_PER_SECOND; t++) updateBossModifiers(run);
-    expect(run.enemies.shield[boss]).toBeCloseTo(run.enemies.maxHp[boss]! * rule.shield.share, 5);
+    for (let t = 0; t < 60 * TICKS_PER_SECOND; t++) updateBossModifiers(run);
+    expect(run.enemies.shield[boss]).toBe(0);
 
     const caller = eliteAt(run, -2000, 0);
     run.enemies.affix[caller] = Affix.Summoner;
@@ -122,6 +122,23 @@ describe("boss modifiers (crisis step 7)", () => {
     updateBossModifiers(run);
     updateBossModifiers(run);
     expect(run.enemies.aliveCount - alive).toBe(rule.summoner.count);
+  });
+
+  it("a shielded boss starts without its shield and gains it when it kills a hero (Petr 2026-12-06)", () => {
+    const run = quietRun();
+    const rule = run.data.rules.director!.bossModifiers!;
+    const boss = spawnAt(run, run.finalBossType, Role.Hunter, 2000, 0);
+    let rolled = false;
+    for (let k = 0; k < 50 && !rolled; k++) {
+      rollBossModifier(run, boss);
+      rolled = run.enemies.affix[boss] === Affix.Shielded;
+    }
+    expect(rolled).toBe(true);
+    expect(run.enemies.shield[boss]).toBe(0);
+    run.hero.hp = 10;
+    damageHero(run, 1000, boss);
+    expect(run.hero.hp).toBeLessThanOrEqual(0);
+    expect(run.enemies.shield[boss]).toBeCloseTo(run.enemies.maxHp[boss]! * rule.shield.share, 5);
   });
 
   it("rollBossModifier gives one of the three", () => {

@@ -13,7 +13,7 @@ and stat icons, the stat sheet in groups, unequip buttons). Details: DECISIONS, 
 (0.2 / 1 / 5 % mythic / legendary / epic, an item from every 2nd crisis), crises x1.5 but the golem, the saved knight
 as a companion; then co-op jobs x0.67, towers and upgrades at once, heavies at held crisis circles (obelisk, well),
 crises through every boss and the finale, gate bars of a previous world hidden, co-op shadow copies with their
-owner's model. DECISIONS two newest sections, STATUS links. No autopilot run of this batch yet.
+owner's model, a shielded boss's shield only when it kills a hero. DECISIONS two newest sections, STATUS links. No autopilot run of this batch yet.
 
 Before it (merged):
 **Companion as a player, boss attacks x2, elite spells, twice the crises, Searing Rounds** (branch
@@ -48,7 +48,7 @@ Before that (in `main`): castles of worlds 2-5 (PR #82); the HUD fix of the comp
 - Search, do not read: `docs/DECISIONS.md` (newest first), `docs/STATUS.md`, `ARCHITECTURE.md`.
 
 ## Known problems
-- Determinism digest `4327887d` (PR #85: drops, crises x1.5, knight companion, build times, crisis circles, crises through the bosses).
+- Determinism digest `3a644f1a` (PR #85: drops, crises x1.5, knight companion, build times, crisis circles, crises through the bosses).
 - `npx tsc -p .` does not check `client/`: use `npm run typecheck`.
 - A bare "Knight" is a map name (repo guard): the knight's kind is `CrisisKind.Captive`; never write "Knight" alone in
   `client/`, `sim/`, `meta/` (KnightState and lowercase are fine).

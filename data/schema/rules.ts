@@ -321,7 +321,8 @@ export const RulesSchema = z.object({
     bossModifiers: z.object({
       gear: z.number().min(0).max(1),
       enraged: z.object({ damage: positive, speed: positive }).strict(),
-      shield: z.object({ share: z.number().gt(0).max(1), regrowSeconds: positive }).strict(),
+      /** Petr 2026-12-06: gained only when the boss kills a hero (no regrow). */
+      shield: z.object({ share: z.number().gt(0).max(1) }).strict(),
       summoner: z.object({ count: z.number().int().min(1), everySeconds: positive }).strict(),
     }).strict().optional(),
     /** Crisis step 7: with this many players or more, a peak's packs come from two opposite sides (0 = never). */

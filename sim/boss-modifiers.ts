@@ -35,14 +35,18 @@ export function bossModifiersOn(run: Run): boolean {
   return run.director.gearScore > rule.gear;
 }
 
-/** Gives the boss in `slot` one modifier from the run's rng (enraged, shielded or summoner). */
+/**
+ * Gives the boss in `slot` one modifier from the run's rng (enraged, shielded or summoner). A shielded boss starts
+ * without its shield: it gains it when it kills a hero (bossKilledHero; Petr 2026-12-06: the long hits for 0 on a shield
+ * that was there from the start and regrew every 20 s).
+ */
 export function rollBossModifier(run: Run, slot: number): void {
   const rule = run.data.rules.director!.bossModifiers!;
   const e = run.enemies;
   const m = Affix.Enraged + run.rng.int(MODIFIERS);
   e.affix[slot] = m;
   if (m === Affix.Enraged) e.damageScale[slot] = e.damageScale[slot]! * rule.enraged.damage;
-  else if (m === Affix.Shielded) e.shield[slot] = e.maxHp[slot]! * rule.shield.share;
+  else if (m === Affix.Shielded) e.shield[slot] = 0;
   else e.affixTicks[slot] = Math.round(rule.summoner.everySeconds * TICKS_PER_SECOND);
 }
 
@@ -52,14 +56,21 @@ export function absorbShield(run: Run, slot: number, amount: number): number {
   if (e.shield[slot]! <= 0) return amount;
   const taken = Math.min(e.shield[slot]!, amount);
   e.shield[slot] = e.shield[slot]! - taken;
-  if (e.shield[slot]! <= 0) {
-    e.shield[slot] = 0;
-    e.affixTicks[slot] = Math.round(run.data.rules.director!.bossModifiers!.shield.regrowSeconds * TICKS_PER_SECOND);
-  }
+  if (e.shield[slot]! <= 0) e.shield[slot] = 0;
   return amount - taken;
 }
 
-/** Once a step: summoners call their foot, broken shields regrow. */
+/** A hero fell to a boss of `type`: every living shielded boss of that type gains its shield (share of its max hp). */
+export function bossKilledHero(run: Run, type: number): void {
+  const rule = run.data.rules.director?.bossModifiers;
+  if (rule === undefined) return;
+  const e = run.enemies;
+  for (let i = 0; i < e.capacity; i++) {
+    if (e.alive[i] === 1 && e.type[i] === type && e.affix[i] === Affix.Shielded) e.shield[i] = e.maxHp[i]! * rule.shield.share;
+  }
+}
+
+/** Once a step: summoners call their foot. */
 export function updateBossModifiers(run: Run): void {
   const rule = run.data.rules.director?.bossModifiers;
   if (rule === undefined) return;
@@ -67,10 +78,7 @@ export function updateBossModifiers(run: Run): void {
   for (let i = 0; i < e.capacity; i++) {
     if (e.alive[i] === 0 || e.affix[i]! < Affix.Enraged) continue;
     const m = e.affix[i];
-    if (m === Affix.Shielded) {
-      if (e.shield[i]! > 0 || e.affixTicks[i]! <= 0) continue;
-      if (--e.affixTicks[i] === 0) e.shield[i] = e.maxHp[i]! * rule.shield.share;
-    } else if (m === Affix.Summoner) {
+    if (m === Affix.Summoner) {
       if (--e.affixTicks[i] > 0) continue;
       e.affixTicks[i] = Math.round(rule.summoner.everySeconds * TICKS_PER_SECOND);
       if (e.stunTicks[i]! > 0) continue;
