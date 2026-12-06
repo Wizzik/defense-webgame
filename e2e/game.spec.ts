@@ -511,7 +511,7 @@ test("the forest fire breaks out in the woods with its well, and the HUD counts 
   }
   const crisis = await page.evaluate(() => window.__game!.crisis);
   expect(crisis.fireGate).toBeGreaterThanOrEqual(0);
-  expect(crisis.fires).toBe(5);
+  expect(crisis.fires).toBe(8);
   expect(crisis.stones).toEqual([0]);
   await expect(page.locator("#hud-crisis")).toContainText("Forest fire towards");
 });
