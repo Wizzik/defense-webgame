@@ -22,6 +22,8 @@ step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, tow
   - Co-op with a Mirrorblade teammate: his Twin Shades look like his hero.
   - A boss with the shield modifier (high gear or Hell, e.g. `?debug=1&difficulty=hell`): no long hits for 1 at the
     start; only after the boss kills a hero does it get a shield (hits for 1 until it breaks), and it does not regrow.
+  - The end screen (`?debug=1&phase=21`, then `window.__game.debug.killBoss()`): the loot as icons with a tooltip,
+    the damage meter below with Party / Kills / Compare (with `&mate=sparkshot` or the companion).
 
 ## Fewer good drops, crises x1.5, the knight as a companion (PR #85, 2026-12-06)
 - Done (DECISIONS, newest section): drops 0.2 % mythic, 1 % legendary, 5 % epic from every boss; an item from every

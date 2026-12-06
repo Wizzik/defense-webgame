@@ -750,7 +750,7 @@ function createUi(
     if (hero === null) return;
     end.hide();
     heroPicker.open(hero, lang);
-  });
+  }, data);
   const heroName = (id: string | null): string | null =>
     id === null ? null : data.heroes.find((h) => h.id === id)?.name[lang] ?? id;
   const heroPicker = new HeroPicker(root, data.heroes, (id) => {
@@ -846,7 +846,9 @@ function createUi(
         return;
       }
       hud.update(run, lang);
-      meterPanel.update(run, lang);
+      // the end screen carries its own meter (Petr 2026-12-06)
+      if (run.state === "won" || run.state === "lost") meterPanel.hide();
+      else meterPanel.update(run, lang);
       cards.update(run, lang);
       team.update(run, lang, width, height);
       pointer.update(run, followCamera.camera, width, height);

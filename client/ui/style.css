@@ -762,6 +762,54 @@
 .end-stats p {
   font-variant-numeric: tabular-nums;
 }
+/* Petr 2026-12-06: the run's numbers as a row of chips, the loot as icons, the damage meter to browse */
+.end-panel {
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+.end-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.end-chip {
+  padding: 3px 10px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid #2c3a54;
+  border-radius: 999px;
+}
+.end-loot {
+  margin-bottom: 10px;
+}
+.end-loot .end-drops-title {
+  margin: 4px 0 6px;
+}
+.end-loot-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.end-loot-grid .doll-slot {
+  width: 52px;
+  height: 52px;
+  padding: 8px;
+  cursor: help;
+}
+.damage-meter.embedded {
+  position: static;
+  transform: none;
+  width: auto;
+  max-width: none;
+  margin: 0 0 10px;
+  text-align: left;
+  z-index: auto;
+}
 
 /* floating damage numbers */
 .damage-number {
@@ -2173,4 +2221,12 @@
 }
 .doll-figure:has(.hero-portrait) {
   width: 180px;
+}
+
+/* the end screen's meter fills its panel whatever its view (after the in-run widths above) */
+.damage-meter.embedded,
+.damage-meter.embedded[data-view] {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
 }

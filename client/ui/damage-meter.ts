@@ -44,17 +44,23 @@ export class DamageMeterPanel {
   private readonly tabs: HTMLElement;
   private readonly sum: HTMLElement;
   private readonly list: HTMLElement;
-  private visible = stored(STORE_KEY) !== "0";
+  private visible: boolean;
   /** The chosen tab and the player whose breakdown is open (-1: the party's bars). */
   tab: MeterTab = (METER_TABS as readonly string[]).includes(stored(TAB_KEY) ?? "") ? (stored(TAB_KEY) as MeterTab) : "party";
   focus = -1;
   private lastTick = -1;
   private lastRun: Run | null = null;
+  private lastLang: Lang = "en";
 
-  constructor(parent: HTMLElement) {
-    this.root = el("div", "damage-meter", parent);
-    this.root.id = "damage-meter";
+  /**
+   * `embedded`: the end screen's copy (Petr 2026-12-06: "přístupný damage meter, abychom mohli projít"): always shown,
+   * in the flow of its parent, redrawn on a click (the end screen does not update every frame), no N key.
+   */
+  constructor(parent: HTMLElement, private readonly embedded = false) {
+    this.root = el("div", embedded ? "damage-meter embedded" : "damage-meter", parent);
+    if (!embedded) this.root.id = "damage-meter";
     this.root.hidden = true;
+    this.visible = embedded || stored(STORE_KEY) !== "0";
     const head = el("div", "meter-head", this.root);
     this.title = el("span", "meter-title", head);
     this.sum = el("span", "meter-sum", head);
@@ -76,6 +82,7 @@ export class DamageMeterPanel {
       else return;
       event.stopPropagation();
       this.lastTick = -1;
+      if (this.embedded && this.lastRun !== null) this.update(this.lastRun, this.lastLang);
     });
   }
 
@@ -93,7 +100,7 @@ export class DamageMeterPanel {
   choose(tab: MeterTab): void {
     this.tab = tab;
     this.focus = -1;
-    store(TAB_KEY, tab);
+    if (!this.embedded) store(TAB_KEY, tab);
     this.lastTick = -1;
   }
 
@@ -107,6 +114,7 @@ export class DamageMeterPanel {
     this.root.hidden = !this.visible || run.state === "levelUp" || run.state === "chest";
     if (this.root.hidden) return;
     if (run !== this.lastRun) this.focus = -1;
+    this.lastLang = lang;
     if (run === this.lastRun && this.lastTick >= 0 && run.tick - this.lastTick < REDRAW_TICKS && run.tick >= this.lastTick) return;
     this.lastRun = run;
     this.lastTick = run.tick;
@@ -118,7 +126,7 @@ export class DamageMeterPanel {
       setText(button as HTMLElement, t(lang, `meter.tab.${tab}` as MessageKey));
       button.classList.toggle("active", tab === this.tab);
     }
-    setText(this.title, t(lang, "meter.title"));
+    setText(this.title, t(lang, this.embedded ? "end.damage" : "meter.title"));
     this.list.replaceChildren();
     this.root.dataset.view = !party ? "breakdown" : this.tab === "party" && this.focus >= 0 ? "breakdown" : this.tab;
     if (!party) this.breakdown(run, lang, 0, false);

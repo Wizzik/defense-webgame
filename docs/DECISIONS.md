@@ -8,6 +8,11 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## End screen: loot as icons, the run's damage meter (2026-12-06; Petr: "seznam získaných itemů na konci hry bych rád zobrazil ikonkama, ne textem ... přístupný damage meter, abychom mohli projít")
+- The end screen shows the run's numbers as one row of chips, the loot as icon tiles in their rarity's frame (the
+  level in the corner, ▲ for a level gained; the item's tooltip on hover or focus) and the run's damage meter with its
+  tabs (Party, Kills, Compare, a player's breakdown) in the panel; the in-run meter hides while it shows.
+
 ## Co-op build times, crisis circles, crises through the bosses (2026-12-06; Petr: "snížit v coopu repair a upgrade time o 33% a stavění věží a upgrade dát instant"; "při konání eventu v kruhu nebo bránění zajistit, aby tam bylo spawnování enemy"; "chci aby eventy chodily i při last bossovi a i ostatních")
 - **Co-op jobs a third shorter:** with two or more humans every timed job (repair, barricade upgrade) takes
   `build.coopScale` 0.67 x its time on top of `playerScale` (2 players: 5 s x 2 x 0.67 = 6.7 s).
