@@ -164,5 +164,5 @@ export function directorHoldsCrisis(run: Run): boolean {
 export function directorPincer(run: Run): boolean {
   if (!active(run) || run.director.mode !== DirectorMode.Peak) return false;
   const players = run.data.rules.director!.pincerPlayers ?? 0;
-  return players > 0 && run.humans >= players;
+  return players > 0 && run.difficultyPlayers >= players;
 }

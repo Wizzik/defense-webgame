@@ -1,4 +1,4 @@
-import { armorReduction, damageCastle, damageHero, HeroHitSource } from "./combat";
+import { armorReduction, damageHero, HeroHitSource } from "./combat";
 import { HitWay } from "./death-cause";
 import { TICKS_PER_SECOND } from "./constants";
 import { endStrike } from "./enemy-strike";
@@ -10,16 +10,16 @@ export const Slam = { None: 0, Windup: 1, Strike: 2 } as const;
 /** `value` of a Slam event. */
 export const SlamEvent = { Warning: 0, Hit: 1, Cancelled: 2 } as const;
 
-/** A slam starts when the hero or the castle wall is within this share of its radius. */
+/** A slam starts when the hero is within this share of its radius. */
 const START_SHARE = 0.8;
 
 /**
  * Runs the slam of enemy i if its type has one. Returns true when the slam owns this step: the enemy stands
  * and the caller skips the charge, targeting and the attack.
  *
- * None -> Windup: the slam is ready and the hero or the castle is near. The circle stays where the enemy
- * stood. After the windup every hero inside the circle and the castle the circle reaches take the damage
- * (allies do not), and a random cooldown starts. A stun cancels the windup (cancelSlam).
+ * None -> Windup: the slam is ready and the hero is near. The circle stays where the enemy stood. After the
+ * windup every hero inside the circle takes the damage (allies and, from 2026-12-06, the castle do not), and a
+ * random cooldown starts. A stun cancels the windup (cancelSlam).
  */
 export function updateSlam(run: Run, i: number, heroDist: number): boolean {
   const e = run.enemies;
@@ -29,7 +29,7 @@ export function updateSlam(run: Run, i: number, heroDist: number): boolean {
   if (e.slamState[i] === Slam.None) {
     if (e.slamCooldown[i] > 0) return false;
     const near = slam.radius * START_SHARE;
-    if (heroDist > near && wallDistance(run, e.x[i], e.y[i]) > near) return false;
+    if (heroDist > near) return false;
     e.slamState[i] = Slam.Windup;
     e.slamTicks[i] = Math.max(1, Math.round(slam.windupSeconds * TICKS_PER_SECOND));
     e.slamX[i] = e.x[i];
@@ -57,7 +57,7 @@ export function updateSlam(run: Run, i: number, heroDist: number): boolean {
     }
   }
   run.current = target;
-  if (wallDistance(run, cx, cy) <= slam.radius) damageCastle(run, raw, i, HitWay.Slam);
+  // Petr 2026-12-06: "Spelly bossů by neměly ubližovat hradu ... jen auto attacky": the slam hurts heroes only
   endSlam(run, i);
   return true;
 }
@@ -89,11 +89,4 @@ function endSlam(run: Run, i: number): void {
   if (slam === undefined) return;
   const [min, max] = slam.cooldownSeconds;
   e.slamCooldown[i] = Math.round((min + run.rng.next() * (max - min)) * TICKS_PER_SECOND * run.slamCooldownScale);
-}
-
-/** Distance from (x, y) to the wall of the castle (negative inside). */
-function wallDistance(run: Run, x: number, y: number): number {
-  const dx = run.castle.x - x;
-  const dy = run.castle.y - y;
-  return Math.sqrt(dx * dx + dy * dy) - run.castle.radius;
 }

@@ -1,4 +1,4 @@
-import { armorReduction, damageCastle, damageHero, HeroHitSource } from "./combat";
+import { armorReduction, damageHero, HeroHitSource } from "./combat";
 import { HitWay } from "./death-cause";
 import { TICK_SECONDS, TICKS_PER_SECOND } from "./constants";
 import { Slam, SlamEvent } from "./enemy-slam";
@@ -19,8 +19,8 @@ export let strikeVY = 0;
  *
  * None -> Strike: the enemy targets the hero in [minRange, maxRange] with the strike ready. A circle warns where
  * the hero stands and stays there. With `leap` the enemy travels to the centre of the circle during the windup,
- * otherwise it stands. After the windup every hero inside the circle and the castle the circle reaches take the
- * damage (a root strike: every hero inside is rooted, nothing is damaged), and the cooldown starts. The target is the
+ * otherwise it stands. After the windup every hero inside the circle takes the damage (the castle, from
+ * 2026-12-06, does not; a root strike: every hero inside is rooted, nothing is damaged), and the cooldown starts. The target is the
  * enemy's target player (sim/targets.ts, `run.current`). A root strike
  * also starts when the enemy does not go for the hero. A stun or the death of the enemy cancels the warning (cancelSlam, killEnemy).
  * The windup lives in the slam fields of the store (state Slam.Strike), so the circle is drawn, dodged and
@@ -32,7 +32,7 @@ export function updateStrike(run: Run, i: number, targetsHero: boolean, heroDist
   strikeVX = 0;
   strikeVY = 0;
   if (strike === undefined) return false;
-  const { hero, castle } = run;
+  const { hero } = run;
 
   if (e.slamState[i] === Slam.None) {
     // roots are a spell at the hero in sight: they do not wait for the enemy to go for the hero
@@ -73,13 +73,7 @@ export function updateStrike(run: Run, i: number, targetsHero: boolean, heroDist
     else damageHero(run, raw * (1 - armorReduction(hit.stats.armor, run.data.constants.defenseArmor)), i, HeroHitSource.Hit, HitWay.Strike);
   }
   run.current = target;
-  if (strike.effect === "root") {
-    endStrike(run, i);
-    return true;
-  }
-  const wx = castle.x - cx;
-  const wy = castle.y - cy;
-  if (Math.sqrt(wx * wx + wy * wy) - castle.radius <= strike.radius) damageCastle(run, raw, i, HitWay.Strike);
+  // Petr 2026-12-06: "Spelly bossů by neměly ubližovat hradu ... jen auto attacky": the strike hurts heroes only
   endStrike(run, i);
   return true;
 }

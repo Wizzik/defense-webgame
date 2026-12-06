@@ -16,7 +16,7 @@ import { CrisisState, updateCaravan, updateCrises } from "./crises";
 import { DirectorState, updateDirector } from "./director";
 import { applyPing } from "./pings";
 import { updateTowers } from "./towers";
-import { BossZoneState, updateBossSpells } from "./boss-spells";
+import { BossZoneState, buildEliteSpells, updateBossSpells } from "./boss-spells";
 import { DeathCauseState } from "./death-cause";
 import { HazardState, updateHazard } from "./hazard";
 import { ALLY_CAPACITY, AllyStore, updateAllies } from "./allies";
@@ -112,8 +112,14 @@ export class Run {
   readonly events = new EventLog(EVENT_CAPACITY);
   /** The players of the run; `players[0]` is the single player (sim/player.ts). */
   readonly players: PlayerState[] = [];
-  /** Players who are not AI companions (at least 1): the difficulty, castle, gates, chests and build times count them. */
+  /** Players who are not AI companions (at least 1): build times count them. */
   readonly humans: number;
+  /**
+   * Every player, the AI companion too (Petr 2026-12-06: "pokud se nepočítá companion do obtížnosti, tak je to
+   * špatně"): solo with a companion plays as two players for the difficulty, the castle, the gates, the chests and
+   * the co-op pincer.
+   */
+  readonly difficultyPlayers: number;
   /**
    * The player whose systems run now. `run.hero`, `run.abilities`, `run.gold`, ... read and write
    * `players[current]`: `Run.step` sets it around every per-player system and around each ally and bolt
@@ -189,6 +195,8 @@ export class Run {
   rushDirX = 1;
   rushDirY = 0;
   /** 1 for every enemy type that is a boss. */
+  /** The boss spell (BossSpell) each enemy type casts as a faction elite, -1 none (rules.bossSpells.elites). */
+  readonly eliteSpell: Int8Array;
   readonly isBoss: Uint8Array;
   /** Summon target class per enemy type: boss 3, ranged (skirmish or caster) 2, faction elite 1, other 0. */
   readonly targetPriority: Uint8Array;
@@ -246,9 +254,10 @@ export class Run {
     if (players.length < 1 || players.length > MAX_PLAYERS) {
       throw new Error(`createRun: 1 to ${MAX_PLAYERS} players, got ${players.length}`);
     }
-    // an AI companion is no player for the difficulty: enemies, the castle, gates, chests and build times count humans
+    // an AI companion counts as a player for the difficulty (enemies, the castle, gates, chests), not for build times
     this.humans = Math.max(1, players.filter((p) => p.companion !== true).length);
-    this.mods = difficultyMods(rules, this.world, this.difficulty, this.humans, data.worlds[this.world - 1]!.strength ?? 1);
+    this.difficultyPlayers = Math.max(1, players.length);
+    this.mods = difficultyMods(rules, this.world, this.difficulty, this.difficultyPlayers, data.worlds[this.world - 1]!.strength ?? 1);
     this.rng = new Rng(options.seed);
     this.enemies = new EnemyStore(rules.enemies.maxAlive);
     this.grid = new SpatialHash(128, rules.enemies.maxAlive);
@@ -264,6 +273,7 @@ export class Run {
     this.heavyTypes = factions.heavyTypes;
     this.isElite = factions.isElite;
     this.isBoss = Uint8Array.from(data.enemies, (e) => (e.boss ? 1 : 0));
+    this.eliteSpell = buildEliteSpells(data);
     this.targetPriority = Uint8Array.from(data.enemies, (e, type) =>
       e.boss ? 3 : e.behavior === "skirmish" || e.caster ? 2 : this.isElite[type] === 1 ? 1 : 0);
     this.phaseTables = buildPhaseTables(data);
@@ -292,12 +302,12 @@ export class Run {
     this.current = 0;
 
     // co-op (multiplayer migration step 8): every extra player (rules.coop.extraPlayers) adds perPlayer.castleHp
-    const castleHp = rules.castle.hp * (1 + rules.coop.perPlayer.castleHp * extraPlayers(rules, this.humans));
+    const castleHp = rules.castle.hp * (1 + rules.coop.perPlayer.castleHp * extraPlayers(rules, this.difficultyPlayers));
     this.castle = {
       x: rules.arena.castle.x, y: rules.arena.castle.y, radius: rules.castle.radius,
       hp: castleHp, maxHp: castleHp, lastHitTick: -1,
     };
-    this.walls = new WallState(data, this.world, this.humans);
+    this.walls = new WallState(data, this.world, this.difficultyPlayers);
     this.build = new BuildState(data, this.world);
     this.crises = new CrisisState(data, this.world, this.lab);
     this.mapRng = new Rng((options.seed ^ 0x68e31da4) >>> 0);
@@ -312,7 +322,7 @@ export class Run {
     this.causes = new DeathCauseState(this.players.length);
     this.orbs = createOrbs(this);
     // co-op: more chests per extra player; each player pays his own price curve (PlayerState.chestPriceRaw)
-    const chestCount = rules.chests.count + rules.coop.perPlayer.chests * (this.humans - 1);
+    const chestCount = rules.chests.count + rules.coop.perPlayer.chests * (this.difficultyPlayers - 1);
     this.chests = new ChestStore(chestCount);
     for (let i = 0; i < chestCount; i++) placeChest(this, i, true);
     if (options.startPhase !== undefined) applyStartPhase(this, options.startPhase);

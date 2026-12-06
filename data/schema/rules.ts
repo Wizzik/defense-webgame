@@ -163,6 +163,8 @@ export const RulesSchema = z.object({
     overdueSeconds: positive,
     lastSeconds: positive,
     choiceSeconds: positive,
+    /** Crises of different kinds on the field at once (Petr 2026-12-06: "2x víc eventů"); missing: 1. */
+    maxActive: z.number().int().min(1).optional(),
     pool: z.array(z.object({ kind: crisisKind.exclude(["choice"]), weight: positive, fromSeconds: nonNegative }).strict()),
     ram: z.object({
       hpScale: positive, speedScale: positive, hit: positive, everySeconds: positive,
@@ -471,6 +473,18 @@ export const RulesSchema = z.object({
         windupSeconds: positive,
       }).strict(),
     }).strict(),
+    /**
+     * Petr 2026-12-06 ("každým rozdílným elitám přidej jeden ze signature spellů bosse"): each faction elite named in
+     * `spells` casts that one boss spell (rain, line, nova or ring) every everySeconds (the first firstSeconds after
+     * it is first seen) while a hero is within castRange; a circle deals damageShare x its attack's damageMax, x its
+     * damage scale, through armor.
+     */
+    elites: z.object({
+      everySeconds: positive,
+      firstSeconds: nonNegative,
+      damageShare: positive,
+      spells: z.record(z.string(), z.enum(["rain", "line", "nova", "ring"])),
+    }).strict().optional(),
   }).strict(),
   /** Multiplier on all damage enemies deal to the hero (not to the castle). */
   threat: z.object({ heroDamageTaken: positive }).strict(),

@@ -190,7 +190,9 @@ describe("bot run speed", () => {
     // the hero and the castle cannot fall, so the run lasts its 300 s and the fight with the final boss
     while (run.state !== "won" && run.state !== "lost") {
       botInput(run, input);
-      run.hero.hp = run.hero.stats.maxHp;
+      // more hp than any one step can take (2026-12-06: a boss spell circle can one-shot a low-level hero)
+      run.hero.stats.maxHp = 1e9;
+      run.hero.hp = 1e9;
       run.castle.hp = run.castle.maxHp;
       run.step(input);
     }

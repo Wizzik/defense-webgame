@@ -49,7 +49,7 @@ describe("scaling", () => {
     const s = parseScaling({
       heroes: { moveSpeed: 1.4, attackCooldown: 0.5, maxAttackRange: 99999, maxAttacksPerSecond: 99 },
       abilities: { cooldown: 0.33, damage: 0.5, levelGrowthExponent: 1, levels: 2, ultimateLevels: 2, passiveLevels: 2, areaScale: 1, maxReach: 99999 },
-      enemies: { hp: 0.3, moveSpeed: 1.22, bossHp: 1, bossDamage: 1 },
+      enemies: { hp: 0.3, moveSpeed: 1.22, bossHp: 1, bossDamage: 1, bossAttack: 1 },
     });
     const enemy = scaleEnemy({ hp: 421, moveSpeed: 270 } as never, s);
     expect(enemy.hp).toBe(126);
@@ -65,7 +65,7 @@ describe("scaling", () => {
     const s = parseScaling({
       heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999, maxAttacksPerSecond: 99 },
       abilities: { cooldown: 1, damage: 0.5, levelGrowthExponent: 1, levels: 2, ultimateLevels: 2, passiveLevels: 2, areaScale: 1, maxReach: 99999 },
-      enemies: { hp: 1, moveSpeed: 1, bossHp: 1, bossDamage: 1 },
+      enemies: { hp: 1, moveSpeed: 1, bossHp: 1, bossDamage: 1, bossAttack: 1 },
     });
     const ability = scaleAbility(
       {
@@ -83,7 +83,7 @@ describe("scaling", () => {
     const s = parseScaling({
       heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999, maxAttacksPerSecond: 99 },
       abilities: { cooldown: 1, damage: 1, levelGrowthExponent: 1, levels: 2, ultimateLevels: 2, passiveLevels: 2, areaScale: 0.5, maxReach: 99999 },
-      enemies: { hp: 1, moveSpeed: 1, bossHp: 1, bossDamage: 1 },
+      enemies: { hp: 1, moveSpeed: 1, bossHp: 1, bossDamage: 1, bossAttack: 1 },
     });
     const ability = scaleAbility(
       {
@@ -105,7 +105,7 @@ describe("scaling", () => {
     const s = parseScaling({
       heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999, maxAttacksPerSecond: 99 },
       abilities: { cooldown: 1, damage: 1, levelGrowthExponent: 1, levels: 2, ultimateLevels: 2, passiveLevels: 2, areaScale: 1, maxReach: 99999 },
-      enemies: { hp: 0.35, moveSpeed: 1, bossHp: 3, bossDamage: 2 },
+      enemies: { hp: 0.35, moveSpeed: 1, bossHp: 3, bossDamage: 2, bossAttack: 1 },
     });
     const boss = {
       hp: 1001, moveSpeed: 300, boss: true, attack: { kind: "melee", damageMin: 42, damageMax: 50 },
@@ -117,6 +117,9 @@ describe("scaling", () => {
     const common = scaleEnemy({ ...boss, boss: undefined } as never, s);
     expect(common.hp).toBe(Math.round(1001 * 0.35));
     expect(common.attack.damageMin).toBe(42);
+    // bossAttack (2026-12-06) on the base attack alone
+    const harder = scaleEnemy(boss as never, { ...s, enemies: { ...s.enemies, bossAttack: 2 } });
+    expect([harder.attack.damageMin, harder.attack.damageMax, harder.slam!.damage, harder.strike!.damage]).toEqual([168, 200, 240, 300]);
   });
 
   it("scales every hero, ability and enemy in buildGameData", () => {
@@ -138,7 +141,7 @@ describe("scaling", () => {
     const ok = {
       heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999, maxAttacksPerSecond: 99 },
       abilities: { cooldown: 1, damage: 1, levelGrowthExponent: 1, levels: 2, ultimateLevels: 2, passiveLevels: 2, areaScale: 1, maxReach: 99999 },
-      enemies: { hp: 1, moveSpeed: 1, bossHp: 1, bossDamage: 1 },
+      enemies: { hp: 1, moveSpeed: 1, bossHp: 1, bossDamage: 1, bossAttack: 1 },
     };
     expect(() => parseScaling(ok)).not.toThrow();
     expect(errorMessage(() => parseScaling({ ...ok, enemies: { hp: 1 } }))).toContain("design/scaling.yaml");
@@ -155,7 +158,7 @@ describe("scaling", () => {
       parseScaling({
         heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999, maxAttacksPerSecond: 99 },
         abilities: { cooldown: 1, damage, levelGrowthExponent, levels: 2, ultimateLevels: 2, passiveLevels: 2, areaScale: 1, maxReach: 99999 },
-        enemies: { hp: 1, moveSpeed: 1, bossHp: 1, bossDamage: 1 },
+        enemies: { hp: 1, moveSpeed: 1, bossHp: 1, bossDamage: 1, bossAttack: 1 },
       });
 
     it("flattens the growth of damage and heal rows from level 1", () => {
@@ -195,7 +198,7 @@ describe("scaling", () => {
       const missing = {
         heroes: { moveSpeed: 1, attackCooldown: 1, maxAttackRange: 99999, maxAttacksPerSecond: 99 },
         abilities: { cooldown: 1, damage: 1, levels: 2, ultimateLevels: 2, passiveLevels: 2, areaScale: 1, maxReach: 99999 },
-        enemies: { hp: 1, moveSpeed: 1, bossHp: 1, bossDamage: 1 },
+        enemies: { hp: 1, moveSpeed: 1, bossHp: 1, bossDamage: 1, bossAttack: 1 },
       };
       expect(errorMessage(() => parseScaling(missing))).toContain("abilities.levelGrowthExponent");
       expect(errorMessage(() => withGrowth(1, 0))).toContain("abilities.levelGrowthExponent");

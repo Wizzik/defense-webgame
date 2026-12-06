@@ -8,6 +8,35 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Companion counts, boss attacks, elite spells, Searing Rounds (2026-12-06; Petr: "pokud se nepočítá companion do obtížnosti, tak je to špatně"; "útoky bossů jsou slabé ... zvyš alespoň o 100 %"; "každým rozdílným elitám přidej jeden ze signature spellů bosse"; "searing arrow scaling prvních levelů o 50 %, final level stejný")
+- **The companion counts as a player** for the difficulty (enemy hp, damage, packs, elite hp, XP share), the castle and
+  barricade hp, the chests and the co-op pincer: solo with a companion plays as two players (`run.difficultyPlayers`).
+  Build times still count humans only (`run.humans`): a companion builds only on a Repair order, so a solo job stays 5 s.
+  It deals **full damage** (Petr: "Companion pokud ho budeme počítat jako 2 hráče tak musí dávat 100% poškození"):
+  `rules.companion.damage` 0.6 -> 1, the Serpent Shaman's `damageOf` 0.45 is gone.
+- **Boss base attacks x2** (`design/scaling.yaml` `enemies.bossAttack: 2`, on top of `bossDamage`): Iron Marshal
+  168-200, Pale Abbot 56, Gunmaster 64-76, Dread Regent 252-300; the charge hits with it (attack x 1.5). Slam, strike
+  and the boss spells stay (Petr: "Spelly byly dost silné").
+- **Elite spells** (`rules.bossSpells.elites`, [tune]): each faction elite casts one boss spell every 6 s (first 3 s
+  after it is seen) while a hero is within castRange: Captain line, Warlord nova, Bone Tyrant rain, Grove Warden the
+  ring around itself. A circle deals 2.5 x its attack's top damage x its damage scale, through armor. Rams and the
+  golem are elites and cast too.
+- **Searing Rounds** (Sparkshot) bonus damage 300, 399, 482, 552, 614, 671 -> **150, 254, 358, 463, 567, 671**
+  (design row in place of the map's DataA; level 1 -50 %, a straight line to the same top; Petr: "Já chtěl ale
+  snížit").
+- **Boss spells never hurt the castle** (Petr: "Spelly bossů by neměly ubližovat hradu, protože se to nedá snadno
+  ovlivnit, jen auto attacky"): slam and strike hit heroes only; a slam starts only for a hero near (not for the
+  castle). Boss and elite spell circles already hit heroes only. Auto attacks still hit the castle and gates.
+- **Twice the events** (Petr: "v mapách tak 2x víc eventů než je nyní"): `crises.gapSeconds` 100 -> 30,
+  `overdueSeconds` 200 -> 30, `director.crisisMaxWaitSeconds` 60 -> 15, and up to `crises.maxActive` **2** crises of
+  different kinds on the field at once. The director's hold (a relax, stress over 0.6) set the pace: the gaps alone
+  (50 / 100) moved the autopilot's ~6 crises a run only to ~6.4; with the hold at 15 s a full run brings 11-13
+  (Sparkshot, gear mid, seeds 1-3, the crisis warnings counted from 240 to 880 s).
+- Tower upgrades unchanged (Petr withdrew the -33 %).
+- Autopilot, all of the above together (companion, gear mid, seeds 1-10): Sparkshot wins 8 -> 2 (hero falls 6, castle
+  2), Redcleaver 5 -> 4; crises in runs of 15 min and more 6.2 -> 12.9 and 5.7 -> 12.2; the companion's share of the
+  damage 27 -> 34 % (Stonehorn) and 37 -> 46 % (Serpent Shaman). Waits for Petr's play before any tuning.
+
 ## Castles of worlds 2-5 (2026-12-05; Petr: "produce next maps according to what we learnt at our first ... I dont want to have every other the same size of castle. Buď inovativní ... víc bran, méně bran, víc věží, méně věží, hranatý tvar"; shapes and numbers Claude's [tune])
 - Plan `docs/superpowers/plans/2026-12-05-castles-worlds-2-5.md` (its table and the rules every castle keeps).
 - **Red Waste, Clan Longhall:** a rectangle 3000 x 1400 of red stone (thickness 90), **2** gates 900 wide at the short

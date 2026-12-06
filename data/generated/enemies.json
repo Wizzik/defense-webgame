@@ -195,8 +195,8 @@
       "kind": "melee",
       "range": 100,
       "cooldown": 1.4,
-      "damageMin": 84,
-      "damageMax": 100
+      "damageMin": 168,
+      "damageMax": 200
     },
     "behavior": "charge",
     "xp": 150,
@@ -248,8 +248,8 @@
       "kind": "ranged",
       "range": 600,
       "cooldown": 1.5,
-      "damageMin": 28,
-      "damageMax": 28
+      "damageMin": 56,
+      "damageMax": 56
     },
     "behavior": "siege",
     "xp": 300,
@@ -297,8 +297,8 @@
       "kind": "ranged",
       "range": 700,
       "cooldown": 1.5,
-      "damageMin": 32,
-      "damageMax": 38
+      "damageMin": 64,
+      "damageMax": 76
     },
     "behavior": "skirmish",
     "xp": 450,
@@ -341,8 +341,8 @@
       "kind": "melee",
       "range": 100,
       "cooldown": 1.4,
-      "damageMin": 126,
-      "damageMax": 150
+      "damageMin": 252,
+      "damageMax": 300
     },
     "behavior": "charge",
     "xp": 1,

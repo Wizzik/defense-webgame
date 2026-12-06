@@ -1,6 +1,6 @@
 # Next
 
-Updated: 2026-12-05 (castles of worlds 2-5; before: balance, attack speed cap, gear screen). Crisis rebuild (spec
+Updated: 2026-12-06 (companion as a player, elite spells, twice the crises; before: castles of worlds 2-5, before: balance, attack speed cap, gear screen). Crisis rebuild (spec
 `docs/superpowers/specs/2026-12-03-crisis-rebuild-design.md`, roadmap
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`): steps 1-6 and the director are in `main`.
 Merged at Petr's word on 2026-12-05: **PR #77** (fire and knight crises, upgrades to 15), **#79** (hero balance with
@@ -9,16 +9,12 @@ the companion, companion share per hero), **#80** (melee damage cut 0.7, Spirit 
 and stat icons, the stat sheet in groups, unequip buttons). Details: DECISIONS, newest sections.
 
 ## Current step
-**Castles of worlds 2-5** (PR #82, merged at Petr's word on 2026-12-05; plan
-`docs/superpowers/plans/2026-12-05-castles-worlds-2-5.md` with a picture): Red Waste a long hall (2 gates, 4 towers),
-Shadewood a star of trees (5 gates, 5 towers), Frostreach a triangle (3 gates by the castle, 3 towers), Blightscar a
-hexagon (4 breaches, 6 towers). Worlds 2-5 are open with crises; equipped items stand out in the gear screen. Waits for Petr's play and his word
-on world 5: the
-autopilot loses 4 of 4 there (world 1's ring in world 5: 2 of 4); proposal: world 5 strength 1.1 -> 1.0.
-
-Crises from the ideas file `docs/superpowers/specs/2026-12-03-crisis-ideas-events.md` and balance. Standing rules: no
-loss at 50 inside for now, the castle keeps 10 000 hp; do not push the tag `classic-2026-11-30`; talk to Petr in
-Czech; a plan first for each rule change; merge to `main` only at his word.
+**Companion as a player, boss attacks x2, elite spells, twice the crises, Searing Rounds** (branch
+`claude/bold-planck-1kgpmt`, draft PR; DECISIONS newest section, STATUS links). The solo companion counts as a second
+player and deals full damage; boss auto attacks x2 (spells not); each faction elite casts one boss spell; boss slam
+and strike no longer hurt the castle; crises ~6 -> ~12-13 a run (`maxActive` 2). Autopilot: Sparkshot 8 -> 2 wins of
+10, Redcleaver 5 -> 4. Waits for Petr's play and his word to merge.
+Before that (in `main`): castles of worlds 2-5 (PR #82); the HUD fix of the companion list under the gate bars.
 
 ## Waiting on Petr (nothing below blocks the next actions)
 - Play what PRs #79-#81 brought (STATUS, newest sections: links and what to check).
@@ -26,7 +22,8 @@ Czech; a plan first for each rule change; merge to `main` only at his word.
   cloud by the data-build rules; it should change nothing.
 
 ## Next actions
-1. Fix what Petr reports from playing, on a new branch from `main`.
+1. Fix what Petr reports from playing; if the runs are too hard with the companion counted, propose numbers (the
+   autopilot lost most Sparkshot runs to the hero falling): elite spell damageShare 2.5, crisis pace, companion count.
 2. Balance left (`--gear mid --seeds 1-10`, always with the companion; ten seeds swing by 2-3 wins): Mirrorblade and
    Serpent Shaman win 10 of 10 (Mirrorblade's Shuriken Lane and Twin Shades, the shaman's Forked Bolt; Petr: leave
    the other melee heroes for now); ranged heroes 3-7 (Stormseer, Lightbinder 3). Propose numbers to Petr first
@@ -44,7 +41,7 @@ Czech; a plan first for each rule change; merge to `main` only at his word.
 - Search, do not read: `docs/DECISIONS.md` (newest first), `docs/STATUS.md`, `ARCHITECTURE.md`.
 
 ## Known problems
-- Determinism digest `0f0c442e` (castles of worlds 2-5; world 1 plays the same, its fences only turned).
+- Determinism digest `51f24428` (companion as a player, boss attacks, elite spells, twice the crises).
 - `npx tsc -p .` does not check `client/`: use `npm run typecheck`.
 - A bare "Knight" is a map name (repo guard): the knight's kind is `CrisisKind.Captive`; never write "Knight" alone in
   `client/`, `sim/`, `meta/` (KnightState and lowercase are fine).

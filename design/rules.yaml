@@ -83,13 +83,17 @@ build:
 # [tune]): from firstSeconds to lastSeconds, gapSeconds after the last start, in a peak or overdueSeconds after the last
 # start; the first pick after choiceSeconds is the choice (ram + caravan at once), else a pool kind by weight, never the
 # same twice in a row. The step 5 schedule (caravan 300, ram 440, choice 640) is gone.
+# Petr 2026-12-06 ("bych v mapách chtěl tak 2x víc eventů než je nyní"): gapSeconds 100 -> 30, overdueSeconds 200 -> 30,
+# director.crisisMaxWaitSeconds 60 -> 15, and up to maxActive 2 crises of different kinds on the field at once: the
+# autopilot met ~6 crises a run, now ~11-13 (the director's hold in a relax or under stress set the pace)
 crises:
   warnSeconds: 15
   firstSeconds: 240
-  gapSeconds: 100
-  overdueSeconds: 200
+  gapSeconds: 30
+  overdueSeconds: 30
   lastSeconds: 880
   choiceSeconds: 560
+  maxActive: 2
   pool:
     - { kind: caravan, weight: 1, fromSeconds: 240 }
     - { kind: ram, weight: 1, fromSeconds: 240 }
@@ -159,7 +163,7 @@ director:
   peakEliteChance: 0.15
   relaxIntervalScale: 1.8
   crisisStress: 0.6
-  crisisMaxWaitSeconds: 60
+  crisisMaxWaitSeconds: 15
   # crisis step 7 [tune]: elite affixes in a dominant peak, boss modifiers with high gear, co-op pincer in a peak
   affixes: { dominance: 0.8, swift: 1.35, armored: 0.6, vampiric: 0.5, explosive: { radius: 180, seconds: 1.2, damage: 3 } }
   bossModifiers:
@@ -169,16 +173,15 @@ director:
     summoner: { count: 4, everySeconds: 15 }
   pincerPlayers: 2
 # companion (Petr 2026-12-05: "potřebujeme toho pomocníka do single playeru"; a permanent AI companion of the
-# complementary role, steered by pings; plan 2026-12-05-solo-companion.md; numbers Claude's [tune]): not counted for
-# the difficulty, 60 % of its damage; orders: Defend holds the point 45 s, Assist / On my way 30 s, Retreat 15 s,
+# complementary role, steered by pings; plan 2026-12-05-solo-companion.md; numbers Claude's [tune]): from 2026-12-06 it
+# counts as a second player for the difficulty and deals full damage; orders: Defend holds the point 45 s, Assist / On my way 30 s, Retreat 15 s,
 # Repair at most 30 s
 companion:
   forMelee: serpent-shaman
   forRanged: stonehorn
-  damage: 0.6
-  # Petr 2026-12-05 ("Udělej dle doporučení"): Serpent Shaman as companion dealt 40-50 % of a melee party's damage,
-  # Stonehorn 16-29 % of a ranged one's: a share per companion hero; missing ones deal `damage`
-  damageOf: { serpent-shaman: 0.45 }
+  # Petr 2026-12-06 ("Companion pokud ho budeme počítat jako 2 hráče tak musí dávat 100% poškození"): 0.6 -> 1, and the
+  # Serpent Shaman's own 0.45 (damageOf) is gone: it counts as a second player for the difficulty now
+  damage: 1
   orders: { defendSeconds: 45, assistSeconds: 30, retreatSeconds: 15, repairSeconds: 30, holdRadius: 250, fightRadius: 500 }
 hero: { collision: 32, baseRegen: 0.25, regenPerStr: 0.05, spellPowerPerInt: 0.005,   # spec 2026-11-19 4.2: was 0.01
         cooldownSpeedPerInt: 0.01,
@@ -267,6 +270,11 @@ bossSpells:
   # ring (12 circles in a band around itself: step in or out) at once, then rain, line, nova and ring every 2 s x 0.75,
   # and walks x 1.15. The same for every boss; modifiers and the final enrage stack on it.
   phase2: { hpShare: 0.5, spellEvery: 0.75, speed: 1.15, ring: { count: 12, radius: 120, distance: 380, windupSeconds: 1.3 } }
+  # Petr 2026-12-06 ("každým rozdílným elitám pak přidej jeden ze signature spellů bosse, aby se k nim taky muselo
+  # trochu jinak přistupovat"): each faction elite casts one boss spell on its own timer [tune]: the charging captain
+  # a line, the warlord a nova, the bone tyrant rain, the grove warden a ring around itself; a circle deals
+  # damageShare x its attack's top damage (about two to three of its blows)
+  elites: { everySeconds: 6, firstSeconds: 3, damageShare: 2.5, spells: { captain: line, warlord: nova, bone-tyrant: rain, grove-warden: ring } }
 threat: { heroDamageTaken: 2 }
 # sustain (spec 2026-11-19 sustain, sim/buffs.ts, sim/orbs.ts): lifesteal from gear heals at most capPerSecond x max hp
 #   a second; a common enemy drops a heart with hearts.chance (elites and bosses always), a heart heals healShare x

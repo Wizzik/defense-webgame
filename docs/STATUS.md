@@ -8,6 +8,24 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Companion as a player, boss attacks, elite spells, twice the crises (branch `claude/bold-planck-1kgpmt`, 2026-12-06)
+- Done (DECISIONS, newest section): the solo companion counts as a second player (difficulty, castle, gates, chests)
+  and deals full damage; boss auto attacks x2 (spells unchanged); every faction elite casts one boss spell (Captain
+  line, Warlord nova, Bone Tyrant rain, Grove Warden ring); boss slam and strike no longer hurt the castle; Searing
+  Rounds 150 -> 671 (level 1 -50 %, top unchanged); twice the crises (shorter gaps, the director holds 15 s, two
+  kinds at once). Tower upgrades unchanged.
+- Autopilot (companion, gear mid, seeds 1-10): Sparkshot wins 8 -> 2, Redcleaver 5 -> 4; crises a run ~6 -> ~12-13.
+- Petr checks:
+  - https://wizzik.github.io/defense-webgame/?debug=1&phase=3&companion=1 : the Captain lays a line of circles toward
+    the hero every 6 s.
+  - https://wizzik.github.io/defense-webgame/?debug=1&phase=6&companion=1 : the Warlord's nova under the hero.
+  - https://wizzik.github.io/defense-webgame/?debug=1&phase=11&companion=1 : the Bone Tyrant's rain around the hero.
+  - https://wizzik.github.io/defense-webgame/?debug=1&phase=16&companion=1 : the Grove Warden's ring around itself
+    (step in to it or out of the band).
+  - https://wizzik.github.io/defense-webgame/?debug=1&hero=sparkshot&companion=1 : Searing Rounds burns weaker at low levels, the same at level 6.
+  - A normal run with the companion: about twice the crises, sometimes two at once; bosses hit harder in melee, their
+    circles never hurt the castle.
+
 ## HUD: companion list under the gate bars (main, 2026-12-06)
 - Fix: the co-op / companion list sat at a fixed `top: 228px` and covered the gate bars in worlds with 5 gates. It now
   lives in the HUD's left column and flows under the gate bars, whatever their number.

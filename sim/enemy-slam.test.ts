@@ -90,20 +90,15 @@ describe("boss slam", () => {
     expect(run.enemies.slamState[b]).toBe(0);
   });
 
-  it("a slam next to the castle hits the castle", () => {
+  it("a slam never hurts the castle: next to it with no hero near, none starts (Petr 2026-12-06)", () => {
     const run = enemyRun();
     const { castle } = run;
-    const b = boss(run, Role.Sieger, castle.x + castle.radius + 80 + 50, castle.y);
+    boss(run, Role.Sieger, castle.x + castle.radius + 80 + 50, castle.y);
     const hpBefore = castle.hp;
-    step(run);
-    expect(slamEvents(run).map((s) => s.value)).toEqual([0]);
-    step(run, WINDUP);
-    const hits = eventsOf(run, EventKind.CastleHit);
-    expect(hits).toHaveLength(1);
-    expect(run.events.value[hits[0]!]).toBe(DAMAGE);
-    expect(castle.hp).toBe(hpBefore - DAMAGE);
-    expect(countEvents(run, EventKind.HeroHit)).toBe(0);
-    expect(run.enemies.slamState[b]).toBe(0);
+    step(run, WINDUP + 1);
+    expect(slamEvents(run)).toHaveLength(0);
+    expect(eventsOf(run, EventKind.CastleHit)).toHaveLength(0);
+    expect(castle.hp).toBe(hpBefore);
   });
 
   it("allies are not hit", () => {

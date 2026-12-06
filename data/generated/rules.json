@@ -166,10 +166,11 @@
   "crises": {
     "warnSeconds": 15,
     "firstSeconds": 240,
-    "gapSeconds": 100,
-    "overdueSeconds": 200,
+    "gapSeconds": 30,
+    "overdueSeconds": 30,
     "lastSeconds": 880,
     "choiceSeconds": 560,
+    "maxActive": 2,
     "pool": [
       {
         "kind": "caravan",
@@ -409,7 +410,7 @@
     "peakEliteChance": 0.15,
     "relaxIntervalScale": 1.8,
     "crisisStress": 0.6,
-    "crisisMaxWaitSeconds": 60,
+    "crisisMaxWaitSeconds": 15,
     "affixes": {
       "dominance": 0.8,
       "swift": 1.35,
@@ -441,10 +442,7 @@
   "companion": {
     "forMelee": "serpent-shaman",
     "forRanged": "stonehorn",
-    "damage": 0.6,
-    "damageOf": {
-      "serpent-shaman": 0.45
-    },
+    "damage": 1,
     "orders": {
       "defendSeconds": 45,
       "assistSeconds": 30,
@@ -987,6 +985,17 @@
         "radius": 120,
         "distance": 380,
         "windupSeconds": 1.3
+      }
+    },
+    "elites": {
+      "everySeconds": 6,
+      "firstSeconds": 3,
+      "damageShare": 2.5,
+      "spells": {
+        "captain": "line",
+        "warlord": "nova",
+        "bone-tyrant": "rain",
+        "grove-warden": "ring"
       }
     }
   },

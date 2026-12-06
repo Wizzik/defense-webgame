@@ -16,6 +16,7 @@ abilities: { cooldown: 0.33, damage: 0.3, levelGrowthExponent: 0.5, levels: 6, u
 # levels last, the ultimates over ultimateLevels (2 -> 3), the passives (kind passive) over passiveLevels (9; Petr 2026-12-05: "navyš jim možnost až na lvl 9": their design rows run on linearly to level 9): level 1
 # and the top level keep the map's (scaled) values, the levels between interpolate them ("spelly stejně silné jako
 # dnes, jen ty kroky mezi nimi snížit"). A row already that long stays.
-enemies: { hp: 0.35, moveSpeed: 1.32, bossHp: 3, bossDamage: 2 }   # phase 2b-2: tougher and faster packs (hp 0.3 -> 0.35, moveSpeed 1.22 -> 1.32)
+enemies: { hp: 0.35, moveSpeed: 1.32, bossHp: 3, bossDamage: 2, bossAttack: 2 }   # phase 2b-2: tougher and faster packs (hp 0.3 -> 0.35, moveSpeed 1.22 -> 1.32)
 # bossHp, bossDamage (Petr 2026-11-27, batch 2): every boss x3 hp and x2 damage (attack, slam, strike), on the
-# rounded numbers after hp.
+# rounded numbers after hp. bossAttack (Petr 2026-12-06: "útoky bossů jsou slabé, myslím auto attacky, zvyš alespoň o
+# 100 %"): x2 more on a boss's base attack only (its charge hits with it too); slam, strike and boss spells stay.
