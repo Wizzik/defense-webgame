@@ -116,6 +116,8 @@ export class CrisisState {
   readonly stoneFill = new Float64Array(OBELISK_STONES);
   readonly stoneLit = new Uint8Array(OBELISK_STONES);
   blessUntil = -1;
+  /** The tick the next pack may come at a held crisis circle, per CrisisKind (sim/crisis-channel.ts, 2026-12-06). */
+  readonly channelNext = new Int32Array(16);
 
   /** Refugees (crisis step 7c): 1 while any walks; their gate, places, hp and RefugeeState; 1 once workers came. */
   refActive = 0;
@@ -164,6 +166,11 @@ export class CrisisState {
   knightNext = 0;
   knightEscorted = 0;
   knightStrikes = 0;
+  /** The humans' last ping for the saved knight (2026-12-06, as a companion's order): PingKind, point, end tick. */
+  knightOrderKind = 0;
+  knightOrderX = 0;
+  knightOrderY = 0;
+  knightOrderUntil = 0;
   knightsSaved = 0;
   knightsLost = 0;
   /** The nest (crisis step 7c): its mother's slot (-1 none), spawn tick, gate, place, broods and next brood's tick. */

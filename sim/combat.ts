@@ -2,7 +2,7 @@ import { golemTaken } from "./crisis-golem";
 import { HitWay, recordCastleHit, recordHeroHit } from "./death-cause";
 import { companionDamage } from "./companion";
 import { blessingDamage } from "./crisis-obelisk";
-import { absorbShield } from "./boss-modifiers";
+import { absorbShield, bossKilledHero } from "./boss-modifiers";
 import { affixDeath, affixTaken } from "./elite-affixes";
 import { METER_ATTACK, METER_ITEM } from "./damage-meter";
 import { berserkScale, lifestealOnHit } from "./buffs";
@@ -76,6 +76,8 @@ export function damageHero(
     // crisis step 9: remember who and how, for the end screen (`way` -1 follows the source; `type` -2 the attacker)
     const by = type >= -1 ? type : attacker >= 0 ? run.enemies.type[attacker]! : -1;
     recordHeroHit(run, by, way >= 0 ? way : SOURCE_WAY[source]!, before);
+    // a shielded boss gains its shield when it kills a hero (Petr 2026-12-06)
+    if (before > 0 && hero.hp <= 0 && by >= 0 && run.isBoss[by] === 1) bossKilledHero(run, by);
   }
   if (hit && hero.stats.thorns > 0 && run.data.enemies[run.enemies.type[attacker]!]!.attack.kind === "melee") {
     run.thorns.add(attacker, dealt * hero.stats.thorns);

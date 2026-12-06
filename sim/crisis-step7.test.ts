@@ -34,7 +34,10 @@ function stepSeconds(run: Run, seconds: number, each?: () => void): { ok: number
   for (let t = 0; t < seconds * TICKS_PER_SECOND; t++) {
     run.hero.x = 0;
     run.hero.y = -900;
-    run.step(NO_INPUT);
+    // the packs of the harder crises (2026-12-06) bring level-ups: a card is taken, the hero stays immortal
+    run.hero.stats.maxHp = 1e9;
+    run.hero.hp = 1e9;
+    run.step(run.state === "levelUp" ? { ...NO_INPUT, card: 0 } : NO_INPUT);
     for (let k = 0; k < run.events.count; k++) {
       if (run.events.kind[k] === EventKind.CrisisDone) done.push({ ok: run.events.value[k]!, gold: run.events.v[k]! });
     }
@@ -220,5 +223,28 @@ describe("obelisk (crisis step 7b)", () => {
     expect(blessingBarricade(run)).toBe(rule.barricadeTaken);
     stepSeconds(run, rule.blessSeconds + 1);
     expect(blessingDamage(run)).toBe(1);
+  });
+
+  it("a hero at a stone draws a pack at once and again every channel.everySeconds, from beyond it (2026-12-06)", () => {
+    const run = crisisRun("obelisk");
+    stepSeconds(run, 20.5);
+    const c = run.crises;
+    const channel = run.data.rules.crises!.channel!;
+    expect(run.enemies.aliveCount).toBe(0);
+    run.hero.x = c.stoneX[0]!;
+    run.hero.y = c.stoneY[0]!;
+    run.step(NO_INPUT);
+    expect(run.enemies.aliveCount).toBe(channel.size);
+    // they come from beyond the stone, away from the castle
+    for (let i = 0; i < run.enemies.capacity; i++) {
+      if (run.enemies.alive[i] === 1) expect(len(run.enemies.x[i]!, run.enemies.y[i]!)).toBeGreaterThan(len(c.stoneX[0]!, c.stoneY[0]!));
+    }
+    for (let t = 0; t <= channel.everySeconds * TICKS_PER_SECOND; t++) {
+      run.hero.x = c.stoneX[0]!;
+      run.hero.y = c.stoneY[0]!;
+      run.hero.hp = 1e9;
+      run.step(NO_INPUT);
+    }
+    expect(run.enemies.aliveCount).toBe(2 * channel.size);
   });
 });

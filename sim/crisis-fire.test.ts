@@ -80,7 +80,8 @@ describe("the forest fire (Petr 2026-12-05)", () => {
     expect(c.fireActive).toBe(0);
     expect(c.fireReached).toBe(rule.patches);
     // the barricade regenerates a little meanwhile
-    expect(run.walls.hp[gate]!).toBeLessThan(hp - rule.patches * rule.barricadeShare * barricadeMaxHp(run, gate) * 0.9);
+    // (8 patches x 0.2 since 2026-12-06 break it: it cannot fall below 0)
+    expect(run.walls.hp[gate]!).toBeLessThanOrEqual(Math.max(0, hp - rule.patches * rule.barricadeShare * barricadeMaxHp(run, gate) * 0.9));
     expect(run.gold).toBeLessThanOrEqual(1000 - rule.patches * rule.goldLoss + 50);
   });
 

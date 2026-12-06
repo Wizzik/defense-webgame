@@ -50,8 +50,11 @@ walls:
 # Petr 2026-12-05 ("stavění brán/oprava/stavění věží, aby trvalo třeba 5s pro singleplayer a násobilo se pro coop dle
 # počtu hráčů"): every job (repair, tower, upgrade) takes 5 s for one hero, x the players in the run (playerScale 1:
 # 2 players 10 s); more heroes at a site still build faster (teamSpeed); a repair takes its full time whatever it misses
+# Petr 2026-12-06 ("snížit v coopu repair a upgrade time o 33% a stavění věží a upgrade dát instant"): with two or more
+# humans every job takes coopScale x its time on top; towers and their upgrades take 0 s (built at once).
 build:
   playerScale: 1
+  coopScale: 0.67
   reachMargin: 120
   spotRadius: 60
   teamSpeed: [1, 1.6, 2, 2.3]
@@ -62,16 +65,16 @@ build:
   # 250 / 350 / 500 / 700 / 950 gold. Petr 2026-12-05 ("upgradovaly pouze 1/2 času stavby ... upgrady musí být
   # signifikantní"): half a tower's build time (2.5 s); power +100 % damage a level (was 40), speed +60 % shots (was
   # 30), special Frost +2 projectiles (was 1), Lightning +3 jumps (was 2), Ballista splash 220 / 75 %, +60 / +10 %.
-  upgrades: { max: 15, cost: [250, 350, 500, 700, 950, 1250, 1600, 2000, 2500, 3000, 3600, 4300, 5100, 6000, 7000], seconds: 2.5, power: 1, speed: 0.6, frostTargets: 2, lightningJumps: 3, splash: { radius: 220, share: 0.75, radiusPerLevel: 60, sharePerLevel: 0.1 } }
+  upgrades: { max: 15, cost: [250, 350, 500, 700, 950, 1250, 1600, 2000, 2500, 3000, 3600, 4300, 5100, 6000, 7000], seconds: 0, power: 1, speed: 0.6, frostTargets: 2, lightningJumps: 3, splash: { radius: 220, share: 0.75, radiusPerLevel: 60, sharePerLevel: 0.1 } }
   # Petr 2026-12-05 ("upgrade barikád ... plného času jako stavění ... 25% hp up a možnost 5x"): key 1 at a standing
   # barricade, 5 s, +25 % of its base max hp a level (gained at once), 5 levels [tune prices]
   # Petr 2026-12-05 ("víc levelu věží ... klidně až do lvlu 10 nebo 15, to samé hradby"): towers and barricades up to
   # 15 levels each (plan 2026-12-05-upgrades-to-15.md) [tune prices]
   barricadeUpgrades: { max: 15, cost: [300, 400, 550, 750, 1000, 1300, 1700, 2200, 2800, 3500, 4300, 5200, 6200, 7300, 8500], seconds: 5, hpShare: 0.25 }
   towers:
-    frost: { cost: 400, seconds: 5, range: 1300, everySeconds: 1, damage: 30, slow: 0.4, slowSeconds: 2, slowRadius: 160 }
-    lightning: { cost: 500, seconds: 5, range: 1300, everySeconds: 1.2, damage: 60, jumps: 3, jumpRange: 220, jumpScale: 0.8 }
-    ballista: { cost: 500, seconds: 5, range: 1450, everySeconds: 2, damage: 350 }
+    frost: { cost: 400, seconds: 0, range: 1300, everySeconds: 1, damage: 30, slow: 0.4, slowSeconds: 2, slowRadius: 160 }
+    lightning: { cost: 500, seconds: 0, range: 1300, everySeconds: 1.2, damage: 60, jumps: 3, jumpRange: 220, jumpScale: 0.8 }
+    ballista: { cost: 500, seconds: 0, range: 1450, everySeconds: 2, damage: 350 }
 # crises (crisis step 5, sim/crises.ts; plan 2026-12-04-crisis-step-5-crises.md; numbers [tune]): only in a world
 # with a ring wall. Each is announced warnSeconds ahead with its gate; a choice brings a ram and a caravan at once at
 # the east and west gates. ram: the faction's elite, hp x hpScale, walking at speedScale, it goes only for its gate's
@@ -91,7 +94,9 @@ crises:
   firstSeconds: 240
   gapSeconds: 30
   overdueSeconds: 30
-  lastSeconds: 880
+  # Petr 2026-12-06 ("chci aby eventy chodily i při last bossovi a i ostatních"): 880 -> 100000, no end: crises come
+  # through every boss and the finale (the finale's director stays in build, so they come overdueSeconds apart)
+  lastSeconds: 100000
   choiceSeconds: 560
   maxActive: 2
   pool:
@@ -107,7 +112,10 @@ crises:
     - { kind: golem, weight: 1, fromSeconds: 420 }
     - { kind: fire, weight: 1, fromSeconds: 360 }
     - { kind: knight, weight: 1, fromSeconds: 420 }
-  ram: { hpScale: 6, speedScale: 0.6, hit: 1500, everySeconds: 2.5, escorts: 4, gold: 150 }
+  # Petr 2026-12-06 ("eventy tak o 50 % složitější ... keeper a jeho spawnování je mega pomalé, kromě golema"): every
+  # crisis but the golem x1.5 harder: its enemies' hp scale, guards, escorts and packs x1.5 (rounded), its time limits
+  # / 1.5; the portal keeper sends a pack every 6 s (was 12) that grows by 2 (was 1)
+  ram: { hpScale: 9, speedScale: 0.6, hit: 1500, everySeconds: 2.5, escorts: 6, gold: 150 }
   caravan:
     hp: 4000
     distance: 2600
@@ -117,31 +125,39 @@ crises:
     leaveSeconds: 120
     gold: 300
     radius: 70
-    raiders: { packs: 2, size: 5, everySeconds: 20, angle: 25 }
+    raiders: { packs: 3, size: 8, everySeconds: 20, angle: 25 }
   # crisis step 7 [tune]: two groups of saboteurs at two gates; a portal keeper sending growing packs; a ritual whose
   # risen dead rise inside the wall when it is not stopped in time
-  saboteurs: { group: 3, hpScale: 1.5, speedScale: 1.5, blast: 0.4, castleBlast: 300, gold: 120 }
-  portal: { distance: 2000, hpScale: 5, guards: 3, everySeconds: 12, packBase: 3, packGrowth: 1, leaveSeconds: 120, gold: 200 }
-  ritual: { distance: 1900, hpScale: 4, guards: 4, seconds: 45, risen: 10, riseRadius: 600, gold: 150 }
+  saboteurs: { group: 5, hpScale: 2.25, speedScale: 1.5, blast: 0.4, castleBlast: 300, gold: 120 }
+  portal: { distance: 2000, hpScale: 7.5, guards: 5, everySeconds: 6, packBase: 5, packGrowth: 2, leaveSeconds: 120, gold: 200 }
+  ritual: { distance: 1900, hpScale: 6, guards: 6, seconds: 30, risen: 15, riseRadius: 600, gold: 150 }
   # crisis step 7b [tune]: a chance, not a threat: light three rune stones for a blessing
   # crisis step 7c [tune]: refugees to escort (workers make repairs cheaper), a nest that stays until killed, thieves
   # running off with gold
   refugees:
     { count: 5, distance: 2600, speed: 70, hp: 200, arriveRange: 200, gold: 40, minSaved: 3,
-      pursuers: { packs: 2, size: 3, behind: 400 }, workers: { cost: 0.5, time: 0.5 } }
-  nest: { distance: 2000, hpScale: 4, guards: 3, brood: 3, firstSeconds: 14, fasterSeconds: 1, fastestSeconds: 6, busySeconds: 60, gold: 150 }
+      pursuers: { packs: 3, size: 5, behind: 400 }, workers: { cost: 0.5, time: 0.5 } }
+  nest: { distance: 2000, hpScale: 6, guards: 5, brood: 5, firstSeconds: 14, fasterSeconds: 1, fastestSeconds: 6, busySeconds: 60, gold: 150 }
   # the golem (Petr 2026-12-05 "pokračuj na vývoji dalších eventů"; backlog item 12) [tune]: the phase's elite, hp x10,
   # walking x0.45, wakes on the spawn ring and goes for its gate (hits x4), then the castle; its stone skin takes x0.2;
   # two runes 1300 from the castle, 600 to either side of its gate's axis, 3 s each for a hero within 150; both lit
   # crack it for 12 s (takes x1.5), then the runes go dark and can be lit again. Killed: 250 gold to every player.
   golem: { hpScale: 10, speedScale: 0.45, barricadeHit: 4, armoredTaken: 0.2, crackedTaken: 1.5, runeDistance: 1300, runeSide: 600, runeRange: 150, runeSeconds: 3, crackSeconds: 12, gold: 250 }
   # the forest fire and the lost knight (Petr 2026-12-05; plans 2026-12-05-crisis-fire.md, -knight.md; Claude's [tune])
-  fire: { patches: 5, radius: 110, spacing: 180, minDistance: 2300, maxDistance: 2900, gateAvoid: 0.9, wallMargin: 60, speed: 22, pack: 6, burnShare: 0.04, douseSeconds: 2, wellDistance: 2100, wellSide: 450, wellRange: 120, wellSeconds: 8, barricadeShare: 0.2, goldLoss: 40, gold: 120 }
+  fire: { patches: 8, radius: 110, spacing: 180, minDistance: 2300, maxDistance: 2900, gateAvoid: 0.9, wallMargin: 60, speed: 33, pack: 9, burnShare: 0.04, douseSeconds: 2, wellDistance: 2100, wellSide: 450, wellRange: 120, wellSeconds: 8, barricadeShare: 0.2, goldLoss: 40, gold: 120 }
   knight:
-    { distance: 2500, captors: 6, freeRange: 200, limitSeconds: 90, speed: 70, escortRange: 400, hp: 3000, everySeconds: 1.2,
-      range: 180, share: 0.12, bossShare: 0.01, arriveRange: 200, gold: 120, guard: { everySeconds: 1.5, range: 280, share: 0.1 } }
-  thieves: { count: 4, share: 0.25, most: 250, from: 1700, escape: 2900, hpScale: 3, speedScale: 0.35, bonus: 1.2 }
-  obelisk: { distance: 1900, range: 120, seconds: 5, limitSeconds: 75, guards: 4, gold: 100, blessSeconds: 90, damage: 1.25, barricadeTaken: 0.5 }
+    { distance: 2500, captors: 9, freeRange: 200, limitSeconds: 60, speed: 70, escortRange: 400, hp: 3000, everySeconds: 1.2,
+      range: 180, share: 0.12, bossShare: 0.01, arriveRange: 200, gold: 120,
+      # Petr 2026-12-06 ("knight když ho zachráníme nehraje jako companion, měl by"): saved, he walks with the nearest
+      # hero at `speed` (stays within `follow`), fights the enemies within `fightRadius` of him, and obeys the humans'
+      # pings like the companion (Defend / Assist / On my way / Repair: that point; Retreat: the castle); unhurt
+      guard: { everySeconds: 1.5, range: 280, share: 0.1, speed: 320, follow: 200, fightRadius: 550 } }
+  thieves: { count: 6, share: 0.25, most: 250, from: 1700, escape: 2900, hpScale: 4.5, speedScale: 0.35, bonus: 1.2 }
+  # Petr 2026-12-06 ("při konání eventu v kruhu ... zajistit, aby tam bylo spawnování enemy"): while a hero holds a
+  # crisis circle (an obelisk stone, the fire's well; not the golem's runes, strong enough), `size` heavies come at him
+  # every `everySeconds`, the first at once, from `distance` beyond the spot (away from the castle).
+  channel: { everySeconds: 4, size: 3, distance: 500 }
+  obelisk: { distance: 1900, range: 120, seconds: 5, limitSeconds: 50, guards: 6, gold: 100, blessSeconds: 90, damage: 1.25, barricadeTaken: 0.5 }
 # director (crisis step 6, sim/director.ts; plan 2026-12-04-crisis-step-6-director.md; numbers of the batch 4 plan,
 # insideFull and crisisMaxWaitSeconds Claude's [tune]): build -> peak -> relax, once a second. stress = max(1 - the
 # lowest living hero's hp share, (1 - castle share) x castleWeight, alive / maxAlive, inside / insideFull) + downStress
@@ -169,7 +185,9 @@ director:
   bossModifiers:
     gear: 0.6
     enraged: { damage: 1.2, speed: 1.15 }
-    shield: { share: 0.15, regrowSeconds: 20 }
+    # Petr 2026-12-06 ("bossům hrozně dlouho dáváme dmg za 1, to by měl získat jen v moment, kdy zabije někoho z nás"):
+    # a shielded boss starts without its shield and gains it (share of its max hp) when it kills a hero; no regrow
+    shield: { share: 0.15 }
     summoner: { count: 4, everySeconds: 15 }
   pincerPlayers: 2
 # companion (Petr 2026-12-05: "potřebujeme toho pomocníka do single playeru"; a permanent AI companion of the
@@ -311,12 +329,17 @@ chests: { count: 3, basePrice: 100, priceGrowth: 1.12, minCastleDistance: 700, m
 #   lowest one of a weight table (chests, boss drops) gets its weight x (1 + effective x rarityFactor); the lowest
 #   keeps its weight (sim/magic-find.ts).
 magicFind: { limit: 1.5, rarityFactor: { rare: 1, epic: 1.5, legendary: 2, mythic: 2.5 } }
-# drops: every boss drops one item; its rarity is drawn by these weights (meta/drop.ts).
+# drops: every boss drops one item; its rarity is drawn by these weights (meta/drop.ts). A completed crisis draws like
+#   the boss of its order (the 4th and later like the last boss). Petr 2026-12-06 ("padalo hrozně moc itemů, 2x mythic z
+#   jednoho runu prvního levelu"; "mythic tak 0,2 %, legendary tak 1 %, epic tak 5 %"): every boss the same table
+#   (was 60/40 common/rare up to 50/40/10 epic/legendary/mythic for the last), magic find still raises it; item power
+#   still grows with the boss's order. crisisDrops.every: only every 2nd completed crisis gives an item.
 drops:
-  - { boss: iron-marshal, weights: { common: 60, rare: 40 } }
-  - { boss: pale-abbot, weights: { rare: 60, epic: 40 } }
-  - { boss: gunmaster, weights: { epic: 75, legendary: 25 } }
-  - { boss: dread-regent, weights: { epic: 50, legendary: 40, mythic: 10 } }
+  - { boss: iron-marshal, weights: { common: 63.8, rare: 30, epic: 5, legendary: 1, mythic: 0.2 } }
+  - { boss: pale-abbot, weights: { common: 63.8, rare: 30, epic: 5, legendary: 1, mythic: 0.2 } }
+  - { boss: gunmaster, weights: { common: 63.8, rare: 30, epic: 5, legendary: 1, mythic: 0.2 } }
+  - { boss: dread-regent, weights: { common: 63.8, rare: 30, epic: 5, legendary: 1, mythic: 0.2 } }
+crisisDrops: { every: 2 }
 # loot: random items (spec 2026-11-26 random items, docs/DECISIONS.md section Random items; bases in
 #   design/item-bases.yaml, affixes in design/affixes.yaml). A rolled item has its base's implicit row
 #   (implicitPoints) and affixCount affix rows; the affix rows share the rest of the rarity's budget (design/items.yaml

@@ -2,7 +2,7 @@ import {
   CrisisKind, EventKind, firesBurning, golemCracked, KnightState, obeliskSecondsLeft, runesLit, refugeesSaved, refugeesWalking, ritualSecondsLeft, type Run, saboteursLeft,
   stonesLit, thievesLeft, TICKS_PER_SECOND,
 } from "../../sim";
-import type { Drop } from "../../meta";
+import { CRISIS_WIN_INDEX, type Drop } from "../../meta";
 import type { Announcer } from "./announcer";
 import { el, setText } from "./dom";
 import { dropLine } from "./drop-lines";
@@ -10,7 +10,6 @@ import { gateName } from "./gate-name";
 import { type Lang, type MessageKey, t } from "./i18n";
 
 /** The item of a won run rolls as this crisis index (the last boss's table, its own rng; spec "Truhly a itemy"). */
-const WIN_INDEX = 99;
 /** The message name of each CrisisKind's end (crisis.done.* / crisis.lost.*). */
 const DONE_NAMES: Record<number, string> = {
   [CrisisKind.Ram]: "ram", [CrisisKind.Caravan]: "caravan", [CrisisKind.Saboteurs]: "saboteurs",
@@ -100,15 +99,19 @@ export class CrisisHud {
       const key = `crisis.${ok ? "done" : "lost"}.${DONE_NAMES[events.a[i]!] ?? "caravan"}` as MessageKey;
       announcer.push(t(lang, key, { gold }), NEWS_TICKS, ok ? "crisis" : "");
       if (ok && crisisDrop) {
-        const line = dropLine(lang, crisisDrop(this.done));
+        // only every rules.crisisDrops.every-th crisis gives an item (2026-12-06): no "nothing" line for the others
+        const drop = crisisDrop(this.done);
         this.done++;
-        announcer.queue(line.text, NEWS_TICKS);
-        onLoot?.(line.tone);
+        if (drop.kind !== "none") {
+          const line = dropLine(lang, drop);
+          announcer.queue(line.text, NEWS_TICKS);
+          onLoot?.(line.tone);
+        }
       }
       return true;
     }
     if (kind === EventKind.RunEnd && events.a[i] === 0 && crisisDrop) {
-      const line = dropLine(lang, crisisDrop(WIN_INDEX));
+      const line = dropLine(lang, crisisDrop(CRISIS_WIN_INDEX));
       announcer.queue(line.text, NEWS_TICKS);
       onLoot?.(line.tone);
       return false;

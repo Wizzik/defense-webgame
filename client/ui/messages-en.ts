@@ -353,7 +353,7 @@ export const messagesEn = {
   "gear.salvaged": "Salvaged for {gold} gold.",
   "meter.title": "Damage (N)",
   "meter.key": "N: damage",
-  "end.damage": "Damage: {total} ({dps} per second)",
+  "end.damage": "Damage of the run",
   "meter.attack": "Attack",
   "meter.item": "Item effects",
   "meter.thorns": "Thorns",

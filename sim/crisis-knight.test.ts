@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { giveOrder } from "./companion";
+import { PingKind } from "./input";
 import { TICKS_PER_SECOND } from "./constants";
 import { CrisisKind } from "./crises";
 import { KnightState } from "./crisis-knight";
@@ -81,6 +83,30 @@ describe("the lost knight (Petr 2026-12-05)", () => {
     const slot = run.enemies.spawn(type, 0, c.knightX + 100, c.knightY, 1000, 1, run.tick);
     stepAt(run, rule.guard.everySeconds + 0.1);
     expect(run.enemies.alive[slot] === 0 || run.enemies.hp[slot]! < 1000).toBe(true);
+  });
+
+  it("saved, he walks with the hero, fights the enemies near him and obeys a Retreat ping (2026-12-06)", () => {
+    const run = knightRun(0);
+    const guard = run.data.rules.crises!.knight!.guard;
+    stepAt(run, 21);
+    const c = run.crises;
+    stepAt(run, 0.5, c.knightX, c.knightY - 50);
+    stepAt(run, 40, 0, 0, true);
+    expect(c.knightState).toBe(KnightState.Guard);
+    const dist = (x: number, y: number) => Math.sqrt((c.knightX - x) * (c.knightX - x) + (c.knightY - y) * (c.knightY - y));
+    // follows the hero across the map
+    stepAt(run, 12, 1500, 1500);
+    expect(dist(1500, 1500)).toBeLessThanOrEqual(guard.follow! + 1);
+    // goes for an enemy near the hero and hits it
+    const type = run.heavyTypes[0]!;
+    const slot = run.enemies.spawn(type, 0, 1500 + 400, 1500, 1e6, 1, run.tick);
+    stepAt(run, 3, 1500, 1500);
+    expect(run.enemies.hp[slot]!).toBeLessThan(1e6);
+    run.enemies.kill(slot);
+    // a Retreat ping sends him to the castle
+    giveOrder(run, PingKind.Retreat, 1500, 1500);
+    stepAt(run, 12, 1500, 1500);
+    expect(dist(run.castle.x, run.castle.y)).toBeLessThanOrEqual(guard.follow! + 1);
   });
 
   it("free, he stands without an escort and the captors hunt him; at 0 hp he falls", () => {

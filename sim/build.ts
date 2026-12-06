@@ -202,8 +202,10 @@ function start(run: Run, s: number, job: number, price: number, seconds: number,
   run.players[p]!.gold -= price;
   b.job[s] = job;
   b.progress[s] = 0;
-  // co-op: x the players in the run (rules.build.playerScale, Petr 2026-12-05)
-  const scale = 1 + (run.data.rules.build.playerScale ?? 0) * (run.humans - 1);
+  // co-op: x the players in the run (rules.build.playerScale, Petr 2026-12-05), then x coopScale (Petr 2026-12-06)
+  const rule = run.data.rules.build;
+  const coop = run.humans > 1 ? rule.coopScale ?? 1 : 1;
+  const scale = (1 + (rule.playerScale ?? 0) * (run.humans - 1)) * coop;
   b.needTicks[s] = Math.round(seconds * scale * TICKS_PER_SECOND);
   b.idleTicks[s] = 0;
   b.payer[s] = p;
@@ -224,7 +226,10 @@ export function updateBuild(run: Run): void {
     }
     b.workers[s] = n;
     if (b.job[s] === BuildJob.None) continue;
-    if (n > 0) {
+    if (b.needTicks[s] === 0) {
+      // a job of 0 s (towers and their upgrades, Petr 2026-12-06) is done in the step it starts
+      b.progress[s] = 1;
+    } else if (n > 0) {
       b.idleTicks[s] = 0;
       b.progress[s] = b.progress[s]! + rule.teamSpeed[Math.min(n, rule.teamSpeed.length) - 1]! / b.needTicks[s]!;
     } else {

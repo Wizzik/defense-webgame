@@ -65,6 +65,7 @@
   },
   "build": {
     "playerScale": 1,
+    "coopScale": 0.67,
     "reachMargin": 120,
     "spotRadius": 60,
     "teamSpeed": [
@@ -99,7 +100,7 @@
         6000,
         7000
       ],
-      "seconds": 2.5,
+      "seconds": 0,
       "power": 1,
       "speed": 0.6,
       "frostTargets": 2,
@@ -136,7 +137,7 @@
     "towers": {
       "frost": {
         "cost": 400,
-        "seconds": 5,
+        "seconds": 0,
         "range": 1300,
         "everySeconds": 1,
         "damage": 30,
@@ -146,7 +147,7 @@
       },
       "lightning": {
         "cost": 500,
-        "seconds": 5,
+        "seconds": 0,
         "range": 1300,
         "everySeconds": 1.2,
         "damage": 60,
@@ -156,7 +157,7 @@
       },
       "ballista": {
         "cost": 500,
-        "seconds": 5,
+        "seconds": 0,
         "range": 1450,
         "everySeconds": 2,
         "damage": 350
@@ -168,7 +169,7 @@
     "firstSeconds": 240,
     "gapSeconds": 30,
     "overdueSeconds": 30,
-    "lastSeconds": 880,
+    "lastSeconds": 100000,
     "choiceSeconds": 560,
     "maxActive": 2,
     "pool": [
@@ -234,11 +235,11 @@
       }
     ],
     "ram": {
-      "hpScale": 6,
+      "hpScale": 9,
       "speedScale": 0.6,
       "hit": 1500,
       "everySeconds": 2.5,
-      "escorts": 4,
+      "escorts": 6,
       "gold": 150
     },
     "caravan": {
@@ -251,15 +252,15 @@
       "gold": 300,
       "radius": 70,
       "raiders": {
-        "packs": 2,
-        "size": 5,
+        "packs": 3,
+        "size": 8,
         "everySeconds": 20,
         "angle": 25
       }
     },
     "saboteurs": {
-      "group": 3,
-      "hpScale": 1.5,
+      "group": 5,
+      "hpScale": 2.25,
       "speedScale": 1.5,
       "blast": 0.4,
       "castleBlast": 300,
@@ -267,20 +268,20 @@
     },
     "portal": {
       "distance": 2000,
-      "hpScale": 5,
-      "guards": 3,
-      "everySeconds": 12,
-      "packBase": 3,
-      "packGrowth": 1,
+      "hpScale": 7.5,
+      "guards": 5,
+      "everySeconds": 6,
+      "packBase": 5,
+      "packGrowth": 2,
       "leaveSeconds": 120,
       "gold": 200
     },
     "ritual": {
       "distance": 1900,
-      "hpScale": 4,
-      "guards": 4,
-      "seconds": 45,
-      "risen": 10,
+      "hpScale": 6,
+      "guards": 6,
+      "seconds": 30,
+      "risen": 15,
       "riseRadius": 600,
       "gold": 150
     },
@@ -293,8 +294,8 @@
       "gold": 40,
       "minSaved": 3,
       "pursuers": {
-        "packs": 2,
-        "size": 3,
+        "packs": 3,
+        "size": 5,
         "behind": 400
       },
       "workers": {
@@ -304,9 +305,9 @@
     },
     "nest": {
       "distance": 2000,
-      "hpScale": 4,
-      "guards": 3,
-      "brood": 3,
+      "hpScale": 6,
+      "guards": 5,
+      "brood": 5,
       "firstSeconds": 14,
       "fasterSeconds": 1,
       "fastestSeconds": 6,
@@ -327,15 +328,15 @@
       "gold": 250
     },
     "fire": {
-      "patches": 5,
+      "patches": 8,
       "radius": 110,
       "spacing": 180,
       "minDistance": 2300,
       "maxDistance": 2900,
       "gateAvoid": 0.9,
       "wallMargin": 60,
-      "speed": 22,
-      "pack": 6,
+      "speed": 33,
+      "pack": 9,
       "burnShare": 0.04,
       "douseSeconds": 2,
       "wellDistance": 2100,
@@ -348,9 +349,9 @@
     },
     "knight": {
       "distance": 2500,
-      "captors": 6,
+      "captors": 9,
       "freeRange": 200,
-      "limitSeconds": 90,
+      "limitSeconds": 60,
       "speed": 70,
       "escortRange": 400,
       "hp": 3000,
@@ -363,25 +364,33 @@
       "guard": {
         "everySeconds": 1.5,
         "range": 280,
-        "share": 0.1
+        "share": 0.1,
+        "speed": 320,
+        "follow": 200,
+        "fightRadius": 550
       }
     },
     "thieves": {
-      "count": 4,
+      "count": 6,
       "share": 0.25,
       "most": 250,
       "from": 1700,
       "escape": 2900,
-      "hpScale": 3,
+      "hpScale": 4.5,
       "speedScale": 0.35,
       "bonus": 1.2
+    },
+    "channel": {
+      "everySeconds": 4,
+      "size": 3,
+      "distance": 500
     },
     "obelisk": {
       "distance": 1900,
       "range": 120,
       "seconds": 5,
-      "limitSeconds": 75,
-      "guards": 4,
+      "limitSeconds": 50,
+      "guards": 6,
       "gold": 100,
       "blessSeconds": 90,
       "damage": 1.25,
@@ -429,8 +438,7 @@
         "speed": 1.15
       },
       "shield": {
-        "share": 0.15,
-        "regrowSeconds": 20
+        "share": 0.15
       },
       "summoner": {
         "count": 4,
@@ -1078,33 +1086,47 @@
     {
       "boss": "iron-marshal",
       "weights": {
-        "common": 60,
-        "rare": 40
+        "common": 63.8,
+        "rare": 30,
+        "epic": 5,
+        "legendary": 1,
+        "mythic": 0.2
       }
     },
     {
       "boss": "pale-abbot",
       "weights": {
-        "rare": 60,
-        "epic": 40
+        "common": 63.8,
+        "rare": 30,
+        "epic": 5,
+        "legendary": 1,
+        "mythic": 0.2
       }
     },
     {
       "boss": "gunmaster",
       "weights": {
-        "epic": 75,
-        "legendary": 25
+        "common": 63.8,
+        "rare": 30,
+        "epic": 5,
+        "legendary": 1,
+        "mythic": 0.2
       }
     },
     {
       "boss": "dread-regent",
       "weights": {
-        "epic": 50,
-        "legendary": 40,
-        "mythic": 10
+        "common": 63.8,
+        "rare": 30,
+        "epic": 5,
+        "legendary": 1,
+        "mythic": 0.2
       }
     }
   ],
+  "crisisDrops": {
+    "every": 2
+  },
   "loot": {
     "smartShare": 0.6,
     "collectionLimit": 200,

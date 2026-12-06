@@ -104,6 +104,8 @@ export const RulesSchema = z.object({
     reachMargin: positive,
     /** Petr 2026-12-05: every job's seconds x (1 + playerScale x (players in the run - 1)); missing: 0 (no change). */
     playerScale: nonNegative.optional(),
+    /** Petr 2026-12-06: with two or more humans every job's time is x coopScale on top (0.67: a third shorter). */
+    coopScale: positive.optional(),
     spotRadius: positive,
     teamSpeed: z.array(positive).length(4),
     decayAfterSeconds: nonNegative,
@@ -112,9 +114,9 @@ export const RulesSchema = z.object({
     /** Crisis step 8: at a built tower the tower keys buy an upgrade level (1 power: damage + `power` a level; 2 speed:
      *  shots + `speed` faster a level; 3 special a level: Frost + `frostTargets` targets, Lightning + `lightningJumps`
      *  jumps, Ballista `splash` (radius / share at level 1, + `radiusPerLevel` / `sharePerLevel` a further level)), at
-     *  most `max` levels a tower in all (Petr: 5); the n-th costs `cost[n]` and takes `seconds` like a build job. */
+     *  most `max` levels a tower in all (Petr: 5); the n-th costs `cost[n]` and takes `seconds` like a build job (0: at once). */
     upgrades: z.object({
-      max: z.number().int().min(0).max(20), cost: z.array(positive).min(1), seconds: positive, power: positive,
+      max: z.number().int().min(0).max(20), cost: z.array(positive).min(1), seconds: nonNegative, power: positive,
       speed: positive, frostTargets: z.number().int().min(1).max(4), lightningJumps: z.number().int().min(0),
       splash: z.object({
         radius: positive, share: z.number().gt(0).max(1), radiusPerLevel: nonNegative, sharePerLevel: nonNegative,
@@ -129,15 +131,15 @@ export const RulesSchema = z.object({
     }).strict().optional(),
     towers: z.object({
       frost: z.object({
-        cost: positive, seconds: positive, range: positive, everySeconds: positive, damage: nonNegative,
+        cost: positive, seconds: nonNegative, range: positive, everySeconds: positive, damage: nonNegative,
         slow: z.number().gt(0).max(1), slowSeconds: positive, slowRadius: positive,
       }).strict(),
       lightning: z.object({
-        cost: positive, seconds: positive, range: positive, everySeconds: positive, damage: positive,
+        cost: positive, seconds: nonNegative, range: positive, everySeconds: positive, damage: positive,
         jumps: z.number().int().min(0), jumpRange: positive, jumpScale: positive,
       }).strict(),
       ballista: z.object({
-        cost: positive, seconds: positive, range: positive, everySeconds: positive, damage: positive,
+        cost: positive, seconds: nonNegative, range: positive, everySeconds: positive, damage: positive,
       }).strict(),
     }).strict(),
   }).strict(),
@@ -236,8 +238,15 @@ export const RulesSchema = z.object({
       distance: positive, captors: z.number().int().min(0), freeRange: positive, limitSeconds: positive, speed: positive,
       escortRange: positive, hp: positive, everySeconds: positive, range: positive, share: positive, bossShare: positive,
       arriveRange: positive, gold: nonNegative,
-      guard: z.object({ everySeconds: positive, range: positive, share: positive }).strict(),
+      guard: z.object({
+        everySeconds: positive, range: positive, share: positive,
+        /** 2026-12-06: the saved knight plays like the companion (sim/crisis-knight.ts updateAlly); missing: he stands. */
+        speed: positive.optional(), follow: positive.optional(), fightRadius: positive.optional(),
+      }).strict(),
     }).strict().optional(),
+    /** Petr 2026-12-06 (sim/crisis-channel.ts): while a hero holds a crisis circle (obelisk stone, fire well), `size`
+     *  heavies come at him every `everySeconds` (the first at once) from `distance` beyond the spot. */
+    channel: z.object({ everySeconds: positive, size: z.number().int().min(1), distance: nonNegative }).strict().optional(),
     /** Crisis step 7b (sim/crisis-obelisk.ts): rune stones at `distance` on the gates' axes, each filled in `seconds`
      *  by a hero within `range`, calling `guards` heavies when lit; all lit within `limitSeconds`: `gold` to every
      *  player and for `blessSeconds` hero damage x `damage`, barricades take x `barricadeTaken`. */
@@ -312,7 +321,8 @@ export const RulesSchema = z.object({
     bossModifiers: z.object({
       gear: z.number().min(0).max(1),
       enraged: z.object({ damage: positive, speed: positive }).strict(),
-      shield: z.object({ share: z.number().gt(0).max(1), regrowSeconds: positive }).strict(),
+      /** Petr 2026-12-06: gained only when the boss kills a hero (no regrow). */
+      shield: z.object({ share: z.number().gt(0).max(1) }).strict(),
       summoner: z.object({ count: z.number().int().min(1), everySeconds: positive }).strict(),
     }).strict().optional(),
     /** Crisis step 7: with this many players or more, a peak's packs come from two opposite sides (0 = never). */
@@ -613,6 +623,8 @@ export const RulesSchema = z.object({
     boss: Slug,
     weights: RarityWeightsSchema,
   }).strict()),
+  /** Petr 2026-12-06: only every `every`-th completed crisis gives a permanent item (meta/drop.ts rollCrisisDrop). */
+  crisisDrops: z.object({ every: z.number().int().min(1) }).strict().optional(),
   progression: z.object({
     xpFirst: positive,
     xpStep: nonNegative,

@@ -71,6 +71,13 @@ describe("item tooltip", () => {
   });
 
   it("names the bosses whose drop table holds the rarity", () => {
+    // the tables before 2026-12-06 (now every boss drops every rarity)
+    data.rules.drops = [
+      { boss: "iron-marshal", weights: { common: 60, rare: 40 } },
+      { boss: "pale-abbot", weights: { rare: 60, epic: 40 } },
+      { boss: "gunmaster", weights: { epic: 75, legendary: 25 } },
+      { boss: "dread-regent", weights: { epic: 50, legendary: 40, mythic: 10 } },
+    ];
     const names = (id: string, lang: "en" | "cs") => data.enemies.find((e) => e.id === id)!.name[lang];
     expect(tooltipLines("en", data, helm, 1, 0).source).toBe(`Drops from: ${names("iron-marshal", "en")}, ${names("pale-abbot", "en")}`);
     expect(tooltipLines("cs", data, helm, 1, 0).source).toBe(`Padá: ${names("iron-marshal", "cs")}, ${names("pale-abbot", "cs")}`);

@@ -42,9 +42,14 @@ export class AllyView implements RunView {
   private ringCount = 0;
   /** Per player: the owner's colour. */
   private ownerColors: Rgb[] = [];
-  /** One stable holder per copy; `setModel` puts a fresh figure into each. */
+  /** One stable holder per copy; `setModels` puts a fresh figure into each. */
   private readonly holders: Group[] = [];
   private figures: Figure[] = [];
+  /** Per player: the hero model; a copy takes its owner's (Petr 2026-12-06: co-op copies showed the local hero). */
+  private models: GLTF[] = [];
+  /** Per figure: the player whose model it holds, and 1 once it is fitted to that hero's size. */
+  private readonly modelOf = new Int32Array(IMAGE_POOL);
+  private readonly fitted = new Uint8Array(IMAGE_POOL);
   /** Ally slot shown by each figure, or -1; and the last attack tick the figure has punched for. */
   private readonly owner = new Int32Array(IMAGE_POOL).fill(-1);
   private readonly punched = new Int32Array(IMAGE_POOL).fill(-1);
@@ -52,7 +57,6 @@ export class AllyView implements RunView {
   private readonly opacity = new Float32Array(IMAGE_POOL).fill(-1);
   private readonly spawn = new Int32Array(IMAGE_POOL).fill(-1);
   private lastRun: Run | null = null;
-  private fitted = false;
 
   constructor(capacity: number) {
     for (const id of LOOK_IDS) {
@@ -74,18 +78,30 @@ export class AllyView implements RunView {
     for (let i = 0; i < IMAGE_POOL; i++) this.holders.push(new Group());
   }
 
-  /** Replaces every copy's figure with one of the new hero's model; the old ones free their materials and mixers. */
+  /** One hero's model for every copy (a solo run). */
   setModel(gltf: GLTF): void {
+    this.setModels([gltf]);
+  }
+
+  /**
+   * The heroes' models in player order: every copy's figure is replaced with one of the first player's model (the old
+   * ones free their materials and mixers); a copy of another player's hero swaps to its owner's model when it appears.
+   */
+  setModels(gltfs: readonly GLTF[]): void {
     for (const figure of this.figures) figure.dispose();
-    this.figures = this.holders.map((holder) => {
-      const figure = new Figure(gltf);
-      figure.object.visible = false;
-      figure.setOpacity(COPY_OPACITY);
-      holder.add(figure.object);
-      return figure;
-    });
-    this.fitted = false;
+    this.models = [...gltfs];
+    this.figures = this.holders.map((holder) => this.makeFigure(holder, gltfs[0]!));
+    this.modelOf.fill(0);
+    this.fitted.fill(0);
     this.lastRun = null;
+  }
+
+  private makeFigure(holder: Group, gltf: GLTF): Figure {
+    const figure = new Figure(gltf);
+    figure.object.visible = false;
+    figure.setOpacity(COPY_OPACITY);
+    holder.add(figure.object);
+    return figure;
   }
 
   /** The things to add to the scene. */
@@ -94,12 +110,8 @@ export class AllyView implements RunView {
   }
 
   update(run: Run, alpha: number, dt: number): void {
-    const { allies, hero } = run;
+    const { allies } = run;
     if (run !== this.lastRun) this.start(run);
-    if (!this.fitted && this.figures.length > 0) {
-      for (const figure of this.figures) figure.fit(2 * hero.stats.collision * BODY_FACTOR * SCENE_SCALE);
-      this.fitted = true;
-    }
     const nowTick = run.tick + alpha;
     this.shown.fill(0);
 
@@ -207,10 +219,24 @@ export class AllyView implements RunView {
       this.owner[i] = slot;
       this.spawn[i] = allies.spawnTick[slot]!;
       this.punched[i] = allies.lastAttackTick[slot]!;
+      // co-op: a copy takes its owner's model (a new figure only when the copy appears) and colour
+      const p = run.players[allies.owner[slot]!] !== undefined ? allies.owner[slot]! : 0;
+      const model = this.models[p];
+      if (model !== undefined && this.modelOf[i] !== p) {
+        this.figures[i]!.dispose();
+        this.figures[i] = this.makeFigure(this.holders[i]!, model);
+        this.modelOf[i] = p;
+        this.fitted[i] = 0;
+      }
+      const owner = run.players[p]?.hero ?? run.hero;
+      if (this.fitted[i] === 0) {
+        this.figures[i]!.fit(2 * owner.stats.collision * BODY_FACTOR * SCENE_SCALE);
+        this.fitted[i] = 1;
+      }
       this.figures[i]!.reset();
-      // co-op: a copy takes its owner's colour
-      const owner = run.players[allies.owner[slot]!]?.hero ?? run.hero;
       this.figures[i]!.setTint(heroBodyColor(owner.def.id));
+      this.figures[i]!.setOpacity(COPY_OPACITY);
+      this.opacity[i] = -1;
     }
     this.shown[i] = 1;
     const figure = this.figures[i]!;

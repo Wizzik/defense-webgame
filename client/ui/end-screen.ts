@@ -1,10 +1,13 @@
+import type { GameData } from "../../data/schema";
 import type { Drop } from "../../meta";
 import type { Run } from "../../sim";
-import { meterLines, shortNumber } from "./damage-meter-lines";
+import { DamageMeterPanel } from "./damage-meter";
 import { el, formatTime } from "./dom";
 import { deathCauseLine } from "./death-cause-lines";
 import { dropLine } from "./drop-lines";
 import { type Lang, type MessageKey, t } from "./i18n";
+import { itemIconHtml } from "./item-icons";
+import { ItemTooltip, tooltipLines } from "./item-tooltip";
 
 const RESULT_KEYS: Record<NonNullable<Run["result"]>, MessageKey> = {
   won: "end.won",
@@ -17,6 +20,9 @@ export class EndScreen {
   private readonly root: HTMLElement;
   private readonly title: HTMLElement;
   private readonly stats: HTMLElement;
+  private readonly loot: HTMLElement;
+  private readonly tooltip: ItemTooltip;
+  private readonly meter: DamageMeterPanel;
   private readonly again: HTMLButtonElement;
   private readonly gear: HTMLButtonElement;
   private readonly course: HTMLButtonElement;
@@ -28,14 +34,18 @@ export class EndScreen {
    */
   constructor(
     parent: HTMLElement, onAgain: () => void, onGear: () => void = () => {}, onCourse: () => void = () => {},
-    onHero: () => void = () => {},
+    onHero: () => void = () => {}, private readonly data: GameData | null = null,
   ) {
     this.root = el("div", "screen end", parent);
     this.root.id = "end";
     this.root.hidden = true;
-    const panel = el("div", "panel", this.root);
+    const panel = el("div", "panel end-panel", this.root);
     this.title = el("h2", "end-title", panel);
     this.stats = el("div", "end-stats", panel);
+    // Petr 2026-12-06: the loot as icons (a tooltip on hover), and the run's damage meter to browse
+    this.loot = el("div", "end-loot", panel);
+    this.meter = new DamageMeterPanel(panel, true);
+    this.tooltip = new ItemTooltip(this.root);
     this.again = el("button", "button primary", panel);
     this.again.id = "again";
     this.again.addEventListener("click", onAgain);
@@ -75,23 +85,11 @@ export class EndScreen {
       t(lang, "end.level", { n: run.hero.level }),
       t(lang, "end.seed", { seed }),
     ];
-    for (const line of lines) el("p", "end-line", this.stats, line);
-    const loot = drops.filter((drop) => drop.kind !== "none");
-    if (loot.length > 0) {
-      el("p", "end-line end-drops-title", this.stats, t(lang, "end.drops"));
-      for (const drop of loot) {
-        const line = dropLine(lang, drop);
-        el("p", `end-line end-drop ${line.tone}`, this.stats, line.text.replace(/^[^:]+:\s*/, ""));
-      }
-    }
-    // the damage meter of the run, the five biggest sources
-    const meter = meterLines(lang, run.players[run.current]!, run.tick);
-    if (meter.rows.length > 0) {
-      el("p", "end-line end-drops-title", this.stats, t(lang, "end.damage", { total: shortNumber(meter.total), dps: shortNumber(meter.dps) }));
-      for (const row of meter.rows.slice(0, 5)) {
-        el("p", "end-line end-meter", this.stats, `${row.name}: ${shortNumber(row.damage)} (${Math.round(row.share * 100)} %)`);
-      }
-    }
+    // the run's numbers in one row of chips, not a column
+    const chips = el("div", "end-chips", this.stats);
+    for (const line of lines) el("span", "end-line end-chip", chips, line);
+    this.showLoot(lang, drops.filter((drop) => drop.kind !== "none"));
+    this.meter.update(run, lang);
     if (coop === "guest") el("p", "end-line end-wait", this.stats, t(lang, "end.waitHost"));
     this.root.dataset.coop = coop ?? "";
     this.again.textContent = t(lang, coop === "guest" ? "end.leave" : coop === "host" ? "end.againGroup" : "end.again");
@@ -106,6 +104,36 @@ export class EndScreen {
     this.again.focus();
   }
 
+  /** The items of the run as icon tiles in their rarity's frame; the tooltip on hover, the level in the corner. */
+  private showLoot(lang: Lang, loot: readonly Drop[]): void {
+    this.loot.replaceChildren();
+    this.tooltip.hide();
+    this.loot.hidden = loot.length === 0;
+    if (loot.length === 0) return;
+    el("p", "end-line end-drops-title", this.loot, t(lang, "end.drops"));
+    const grid = el("div", "end-loot-grid", this.loot);
+    for (const drop of loot) {
+      if (drop.kind === "none") continue;
+      const { item, level } = drop;
+      const tile = el("div", `end-drop doll-slot rarity-${item.rarity}`, grid);
+      tile.innerHTML = itemIconHtml(item.id, item.slotType);
+      tile.tabIndex = 0;
+      el("span", "slot-level", tile, drop.kind === "level" ? `▲${level}` : String(level));
+      const text = dropLine(lang, drop).text.replace(/^[^:]+:\s*/, "");
+      tile.setAttribute("aria-label", text);
+      const data = this.data;
+      if (data === null) {
+        tile.title = text;
+        continue;
+      }
+      const show = (): void => this.tooltip.show(tile, tooltipLines(lang, data, item, level, 0));
+      tile.addEventListener("pointerenter", show);
+      tile.addEventListener("focus", show);
+      tile.addEventListener("pointerleave", () => this.tooltip.hide());
+      tile.addEventListener("blur", () => this.tooltip.hide());
+    }
+  }
+
   /** The co-op hero button names the hero of the group's next run. */
   setHero(name: string, lang: Lang): void {
     this.hero.textContent = t(lang, "end.changeHero", { name });
@@ -118,5 +146,6 @@ export class EndScreen {
 
   hide(): void {
     this.root.hidden = true;
+    this.tooltip.hide();
   }
 }

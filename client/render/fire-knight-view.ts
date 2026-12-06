@@ -167,7 +167,8 @@ export class FireKnightView implements RunView {
     const walking = state === KnightState.Walking;
     const dx = c.knightX - this.lastX;
     const dy = c.knightY - this.lastY;
-    const moving = walking && Math.abs(dx) + Math.abs(dy) > 0.01;
+    // the saved knight walks with the heroes (2026-12-06)
+    const moving = (walking || state === KnightState.Guard) && Math.abs(dx) + Math.abs(dy) > 0.01;
     this.lastX = c.knightX;
     this.lastY = c.knightY;
     if (moving) this.figure.object.rotation.y = Math.atan2(dx, -dy);

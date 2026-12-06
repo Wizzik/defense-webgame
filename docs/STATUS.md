@@ -8,6 +8,34 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
+## Gate bars, co-op build times, crisis circles, crises through the bosses, co-op copies (PR #85, 2026-12-06)
+- Done (DECISIONS, newest section): the gate bars hide the rows of a previous world (world 4 showed five gates after
+  world 3); co-op jobs a third shorter, towers and their upgrades built at once; a hero holding an obelisk stone or
+  the fire's well draws 3 heavies every 4 s; crises no longer stop at 880 s, they come through every boss and the
+  finale; a teammate's shadow copies show his own hero, not yours.
+- Petr checks:
+  - Play world 3, then world 4 in the same page: three gate bars.
+  - https://wizzik.github.io/defense-webgame/?debug=1&world=4 : press 1-3 at a tower spot with gold: the tower stands
+    at once, an upgrade too; in co-op a repair of 2 players takes about 6.7 s (was 10).
+  - `window.__game.debug.crisis("obelisk")`, stand at a stone: heavies come at you every 4 s while you stand there.
+  - A full run: crises still come during the bosses and the final boss.
+  - Co-op with a Mirrorblade teammate: his Twin Shades look like his hero.
+  - A boss with the shield modifier (high gear or Hell, e.g. `?debug=1&difficulty=hell`): no long hits for 1 at the
+    start; only after the boss kills a hero does it get a shield (hits for 1 until it breaks), and it does not regrow.
+  - The end screen (`?debug=1&phase=21`, then `window.__game.debug.killBoss()`): the loot as icons with a tooltip,
+    the damage meter below with Party / Kills / Compare (with `&mate=sparkshot` or the companion).
+
+## Fewer good drops, crises x1.5, the knight as a companion (PR #85, 2026-12-06)
+- Done (DECISIONS, newest section): drops 0.2 % mythic, 1 % legendary, 5 % epic from every boss; an item from every
+  2nd crisis only; every crisis but the golem x1.5 harder, the portal keeper sends packs twice as often; the saved
+  knight walks and fights with the heroes and obeys pings.
+- Petr checks:
+  - A normal run: a handful of items at the end, mostly common and rare.
+  - https://wizzik.github.io/defense-webgame/?debug=1&companion=1 then `window.__game.debug.crisis("portal")` in the
+    console: the keeper's packs every 6 s, bigger.
+  - The same with `window.__game.debug.crisis("knight")`: free him, bring him to his gate; then he follows you, runs at
+    enemies near you; ping Retreat (G) and he goes to the castle.
+
 ## Damage meter Compare fits its panel (main, 2026-12-06)
 - Fix: the Compare table had a fixed 320 px panel and spilled out with 3-4 players. The panel now grows with the
   columns (at most the screen), the columns share it evenly, names wrap in the header, long sources end in "..." with

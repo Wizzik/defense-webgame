@@ -9,9 +9,14 @@ import { createRun, type Run } from "./run";
 import { gameData } from "./testing/game-data";
 import { silenceSpawns } from "./testing/silence";
 
-function quietRun(players = 1): Run {
+/** `timed`: towers take 5 s as before 2026-12-06, so the job tests keep a time to measure (live data: at once). */
+function quietRun(players = 1, timed = true): Run {
   const data = gameData();
   silenceSpawns(data);
+  if (timed) {
+    for (const tower of Object.values(data.rules.build.towers)) tower.seconds = 5;
+    data.rules.build.upgrades.seconds = 2.5;
+  }
   const run = createRun(data, { seed: 5, durationSeconds: 100000, players: Array.from({ length: players }, () => ({})) });
   for (const player of run.players) for (const slot of player.abilities) slot.cooldown = 1_000_000;
   run.nextEvent = run.timeline.length;
@@ -124,9 +129,10 @@ describe("building at the ring wall (crisis step 4)", () => {
       for (let t = 0; t < 30; t++) run.step(idle(run.players.length));
     }
     const speed = duo.data.rules.build.teamSpeed;
-    // a job of a two-player run takes x (1 + playerScale) as long (Petr 2026-12-05); two heroes at it build x speed[1]
-    const longer = 1 + (duo.data.rules.build.playerScale ?? 0);
-    expect(duo.build.needTicks[SPOT_N]! / solo.build.needTicks[SPOT_N]!).toBeCloseTo(longer, 9);
+    // a job of a two-player run takes x (1 + playerScale) x coopScale as long (Petr 2026-12-05, 2026-12-06); two heroes
+    // at it build x speed[1]
+    const longer = (1 + (duo.data.rules.build.playerScale ?? 0)) * (duo.data.rules.build.coopScale ?? 1);
+    expect(duo.build.needTicks[SPOT_N]! / solo.build.needTicks[SPOT_N]!).toBeCloseTo(longer, 2);
     expect(duo.build.progress[SPOT_N]! / solo.build.progress[SPOT_N]!).toBeCloseTo(speed[1]! / speed[0]! / longer, 2);
     duo.players[1]!.hero.hp = 0;
     const before = duo.build.progress[SPOT_N]!;
@@ -256,6 +262,28 @@ describe("building at the ring wall (crisis step 4)", () => {
     for (const player of trio.players) player.gold = 5000;
     stand(trio, 0, 841, 841);
     trio.step(trio.players.map((_, p) => press(p === 0 ? towerBits(TowerKind.Frost) : 0)));
-    expect(trio.build.needTicks[SPOT_N]).toBe(rule.towers.frost.seconds * (1 + 2 * (rule.playerScale ?? 0)) * TICKS_PER_SECOND);
+    const coop = rule.coopScale ?? 1;
+    expect(trio.build.needTicks[SPOT_N]).toBe(Math.round(rule.towers.frost.seconds * (1 + 2 * (rule.playerScale ?? 0)) * coop * TICKS_PER_SECOND));
+  });
+
+  it("co-op jobs take a third less (coopScale); towers and their upgrades are built at once (Petr 2026-12-06)", () => {
+    const solo = quietRun(1, false);
+    const rule = solo.data.rules.build;
+    expect(rule.coopScale).toBe(0.67);
+    const duo = quietRun(2, false);
+    for (const player of duo.players) player.gold = 5000;
+    duo.walls.hp[0] = duo.walls.maxHp * 0.5;
+    stand(duo, 0, 0, 1350);
+    duo.step([press(InputAction.Repair), press(0)]);
+    expect(duo.build.needTicks[0]).toBe(Math.round(rule.repair.seconds * 2 * 0.67 * TICKS_PER_SECOND));
+    solo.gold = 5000;
+    stand(solo, 0, 841, 841);
+    solo.step(press(towerBits(TowerKind.Frost)));
+    expect(solo.build.tower[SPOT_N - solo.build.gates]).toBe(TowerKind.Frost);
+    expect(solo.build.job[SPOT_N]).toBe(BuildJob.None);
+    solo.step(press(0));
+    solo.step(press(towerBits(TowerKind.Lightning)));
+    expect(solo.build.towerUps.reduce((a, b) => a + b, 0)).toBe(1);
+    expect(solo.build.job[SPOT_N]).toBe(BuildJob.None);
   });
 });
