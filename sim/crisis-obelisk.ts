@@ -1,3 +1,4 @@
+import { channelPressure } from "./crisis-channel";
 import { TICKS_PER_SECOND } from "./constants";
 import { CrisisKind, gateDir, gateDirX, gateDirY, payAll } from "./crisis-common";
 import { Role } from "./enemies";
@@ -50,6 +51,7 @@ export function updateObelisk(run: Run): void {
   const step = 1 / (rule.seconds * TICKS_PER_SECOND);
   for (let k = 0; k < c.stoneCount; k++) {
     if (c.stoneLit[k] === 1 || !heroAt(run, c.stoneX[k]!, c.stoneY[k]!, rule.range)) continue;
+    channelPressure(run, CrisisKind.Obelisk, c.stoneX[k]!, c.stoneY[k]!);
     c.stoneFill[k] = Math.min(1, c.stoneFill[k]! + step);
     if (c.stoneFill[k]! < 1) continue;
     c.stoneLit[k] = 1;

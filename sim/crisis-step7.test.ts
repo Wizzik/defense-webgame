@@ -224,4 +224,27 @@ describe("obelisk (crisis step 7b)", () => {
     stepSeconds(run, rule.blessSeconds + 1);
     expect(blessingDamage(run)).toBe(1);
   });
+
+  it("a hero at a stone draws a pack at once and again every channel.everySeconds, from beyond it (2026-12-06)", () => {
+    const run = crisisRun("obelisk");
+    stepSeconds(run, 20.5);
+    const c = run.crises;
+    const channel = run.data.rules.crises!.channel!;
+    expect(run.enemies.aliveCount).toBe(0);
+    run.hero.x = c.stoneX[0]!;
+    run.hero.y = c.stoneY[0]!;
+    run.step(NO_INPUT);
+    expect(run.enemies.aliveCount).toBe(channel.size);
+    // they come from beyond the stone, away from the castle
+    for (let i = 0; i < run.enemies.capacity; i++) {
+      if (run.enemies.alive[i] === 1) expect(len(run.enemies.x[i]!, run.enemies.y[i]!)).toBeGreaterThan(len(c.stoneX[0]!, c.stoneY[0]!));
+    }
+    for (let t = 0; t <= channel.everySeconds * TICKS_PER_SECOND; t++) {
+      run.hero.x = c.stoneX[0]!;
+      run.hero.y = c.stoneY[0]!;
+      run.hero.hp = 1e9;
+      run.step(NO_INPUT);
+    }
+    expect(run.enemies.aliveCount).toBe(2 * channel.size);
+  });
 });

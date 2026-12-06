@@ -1,6 +1,7 @@
 import { AnimationClip, BoxGeometry, Group, type Material, Mesh, MeshStandardMaterial, type Object3D } from "three/webgpu";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { describe, expect, it, vi } from "vitest";
+import { AllyKind, AllyStore, type Run } from "../../sim";
 import { AllyView, IMAGE_POOL } from "./ally-view";
 
 /** A minimal hero model: one mesh named `tag`, with the four clips a Figure needs. */
@@ -46,5 +47,27 @@ describe("AllyView.setModel", () => {
       expect(meshNames(holder)).toEqual(["second"]);
     }
     expect(disposed).toHaveBeenCalledTimes(IMAGE_POOL);
+  });
+});
+
+describe("AllyView copies in co-op", () => {
+  it("a copy takes its owner's model, not the local hero's (Petr 2026-12-06)", () => {
+    const view = new AllyView(4);
+    view.setModels([fakeHero("local"), fakeHero("mate")]);
+    const allies = new AllyStore(4);
+    allies.alive[0] = 1;
+    allies.kind[0] = AllyKind.Image;
+    allies.owner[0] = 1;
+    allies.expiresTick[0] = 1000;
+    allies.lastAttackTick[0] = -1;
+    const hero = (id: string) => ({ def: { id }, stats: { collision: 30 }, x: 0, y: 0 });
+    const players = [{ hero: hero("first"), abilities: [] }, { hero: hero("second"), abilities: [] }];
+    const run = { allies, players, hero: players[0]!.hero, tick: 10 } as unknown as Run;
+    view.update(run, 0, 0.016);
+    const shown = holdersOf(view).filter((holder) => holder.children[0]!.visible);
+    expect(shown).toHaveLength(1);
+    expect(meshNames(shown[0]!)).toEqual(["mate"]);
+    // the other copies keep the first player's model
+    expect(holdersOf(view).filter((holder) => meshNames(holder)[0] === "local")).toHaveLength(IMAGE_POOL - 1);
   });
 });

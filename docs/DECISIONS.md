@@ -8,6 +8,20 @@ drops and chests, elite and boss threat, phase 2b-3, visual pass A) are in `docs
 They **still apply** unless a section here overrides them. A section that code or yaml names and that is not in this
 file is there; search it (`grep -n`) before you change a rule of those areas, do not read it whole.
 
+## Co-op build times, crisis circles, crises through the bosses (2026-12-06; Petr: "snížit v coopu repair a upgrade time o 33% a stavění věží a upgrade dát instant"; "při konání eventu v kruhu nebo bránění zajistit, aby tam bylo spawnování enemy"; "chci aby eventy chodily i při last bossovi a i ostatních")
+- **Co-op jobs a third shorter:** with two or more humans every timed job (repair, barricade upgrade) takes
+  `build.coopScale` 0.67 x its time on top of `playerScale` (2 players: 5 s x 2 x 0.67 = 6.7 s).
+- **Towers and tower upgrades at once** (`towers.*.seconds` and `upgrades.seconds` 0), solo and co-op alike: a job of
+  0 s ends in the step it starts. Read as applying everywhere; a solo time back is one number per tower.
+- **Enemies at crisis circles** (`crises.channel` { everySeconds 4, size 3, distance 500 }, [tune]): while a living
+  hero holds an obelisk stone or the fire's well, 3 of the phase's heavies come at him every 4 s (the first at once)
+  from 500 beyond the spot, away from the castle. Not at the golem's runes (Petr: the golem is strong enough). The
+  escort crises (caravan, refugees, knight) already have their raiders, pursuers and captors.
+- **Crises through the bosses:** `crises.lastSeconds` 880 -> 100000 (no end). In the finale the director stays in
+  build, so crises come `overdueSeconds` (30 s) after the last start, up to `maxActive` 2 at once.
+- Fixes: the gate bars hide rows of a world with more gates; a shadow copy takes its owner's model in co-op and with
+  the companion (`AllyView.setModels`).
+
 ## Fewer good drops, harder crises, the knight as a companion (2026-12-06; Petr: "padalo hrozně moc itemů a padly mi třeba 2x mythic z jednoho runu prvního levelu"; "mythic tak 0,2 %, legendary tak 1 %, epic tak 5 % (asi)"; "eventy tak o 50 % složitější, keeper a jeho spawnování je mega pomalé, kromě golema"; "knight když ho zachráníme nehraje jako companion, měl by")
 - **Drops:** every boss's table is now common 63.8, rare 30, epic 5, legendary 1, mythic 0.2 (was 60/40 common/rare
   rising to 50/40/10 epic/legendary/mythic at the last boss); magic find still raises the higher ones; item power still

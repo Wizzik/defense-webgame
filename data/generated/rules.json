@@ -65,6 +65,7 @@
   },
   "build": {
     "playerScale": 1,
+    "coopScale": 0.67,
     "reachMargin": 120,
     "spotRadius": 60,
     "teamSpeed": [
@@ -99,7 +100,7 @@
         6000,
         7000
       ],
-      "seconds": 2.5,
+      "seconds": 0,
       "power": 1,
       "speed": 0.6,
       "frostTargets": 2,
@@ -136,7 +137,7 @@
     "towers": {
       "frost": {
         "cost": 400,
-        "seconds": 5,
+        "seconds": 0,
         "range": 1300,
         "everySeconds": 1,
         "damage": 30,
@@ -146,7 +147,7 @@
       },
       "lightning": {
         "cost": 500,
-        "seconds": 5,
+        "seconds": 0,
         "range": 1300,
         "everySeconds": 1.2,
         "damage": 60,
@@ -156,7 +157,7 @@
       },
       "ballista": {
         "cost": 500,
-        "seconds": 5,
+        "seconds": 0,
         "range": 1450,
         "everySeconds": 2,
         "damage": 350
@@ -168,7 +169,7 @@
     "firstSeconds": 240,
     "gapSeconds": 30,
     "overdueSeconds": 30,
-    "lastSeconds": 880,
+    "lastSeconds": 100000,
     "choiceSeconds": 560,
     "maxActive": 2,
     "pool": [
@@ -378,6 +379,11 @@
       "hpScale": 4.5,
       "speedScale": 0.35,
       "bonus": 1.2
+    },
+    "channel": {
+      "everySeconds": 4,
+      "size": 3,
+      "distance": 500
     },
     "obelisk": {
       "distance": 1900,

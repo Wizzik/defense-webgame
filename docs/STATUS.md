@@ -8,7 +8,20 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
-## Fewer good drops, crises x1.5, the knight as a companion (branch `claude/bold-planck-1kgpmt`, 2026-12-06)
+## Gate bars, co-op build times, crisis circles, crises through the bosses, co-op copies (PR #85, 2026-12-06)
+- Done (DECISIONS, newest section): the gate bars hide the rows of a previous world (world 4 showed five gates after
+  world 3); co-op jobs a third shorter, towers and their upgrades built at once; a hero holding an obelisk stone or
+  the fire's well draws 3 heavies every 4 s; crises no longer stop at 880 s, they come through every boss and the
+  finale; a teammate's shadow copies show his own hero, not yours.
+- Petr checks:
+  - Play world 3, then world 4 in the same page: three gate bars.
+  - https://wizzik.github.io/defense-webgame/?debug=1&world=4 : press 1-3 at a tower spot with gold: the tower stands
+    at once, an upgrade too; in co-op a repair of 2 players takes about 6.7 s (was 10).
+  - `window.__game.debug.crisis("obelisk")`, stand at a stone: heavies come at you every 4 s while you stand there.
+  - A full run: crises still come during the bosses and the final boss.
+  - Co-op with a Mirrorblade teammate: his Twin Shades look like his hero.
+
+## Fewer good drops, crises x1.5, the knight as a companion (PR #85, 2026-12-06)
 - Done (DECISIONS, newest section): drops 0.2 % mythic, 1 % legendary, 5 % epic from every boss; an item from every
   2nd crisis only; every crisis but the golem x1.5 harder, the portal keeper sends packs twice as often; the saved
   knight walks and fights with the heroes and obeys pings.

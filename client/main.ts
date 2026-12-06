@@ -331,11 +331,12 @@ async function start(): Promise<void> {
   };
   publishGear();
   session.views.push({ update: publishGear, onEvents: () => {}, dispose: () => {} });
-  // co-op: the heroes' models in player order on their views, the local hero's on the copies, and the world's
+  // co-op: the heroes' models in player order on their views and on the copies, and the world's
   const loadCoopModels = async (heroes: readonly string[], local: number, world: number): Promise<void> => {
     const [gltfs] = await Promise.all([Promise.all(heroes.map((id) => models.get(modelUrl("heroes", id)))), loadWorld(world)]);
     gltfs.forEach((gltf, p) => heroViews[p]?.setModel(gltf));
-    allyView.setModel(gltfs[local]!);
+    // the copies: each player's own model (Petr 2026-12-06: a teammate's copies showed the local hero)
+    allyView.setModels(gltfs);
   };
   const ui = createUi(data, gear, progress, !params.debug && !gear.persistent, session, followCamera, sound, randomSeed, hero, gpu.software, (setLoading) =>
     heroLoader(models, session, heroViews, allyView, setLoading),
@@ -392,7 +393,7 @@ function heroLoader(
       }
       heroViews[0]!.setModel(gltf);
       mateGltfs.forEach((mateGltf, i) => heroViews[i + 1]?.setModel(mateGltf));
-      allyView.setModel(gltf);
+      allyView.setModels([gltf, ...mateGltfs]);
       session.start(seed, true, id);
       if (errorShown) document.getElementById("error")!.hidden = true;
       errorShown = false;

@@ -32,13 +32,17 @@ export class GateBars {
   update(run: Run, lang: Lang): void {
     const { walls } = run;
     this.root.hidden = walls.count === 0;
-    if (walls.count === 0) return;
     while (this.rows.length < walls.count) {
       const root = el("div", "gate-row", this.root);
       const name = el("div", "gate-name", root);
       const track = el("div", "gate-track", root);
       const fill = el("div", "gate-fill", track);
       this.rows.push({ root, name, fill });
+    }
+    // the HUD outlives a run: rows left from a world with more gates hide (Petr 2026-12-06: world 4 showed five)
+    for (let g = 0; g < this.rows.length; g++) {
+      const hidden = g >= walls.count;
+      if (this.rows[g]!.root.hidden !== hidden) this.rows[g]!.root.hidden = hidden;
     }
     for (let g = 0; g < walls.count; g++) {
       const row = this.rows[g]!;

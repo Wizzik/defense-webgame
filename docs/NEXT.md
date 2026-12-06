@@ -1,6 +1,6 @@
 # Next
 
-Updated: 2026-12-06 (companion as a player, elite spells, twice the crises; before: castles of worlds 2-5, before: balance, attack speed cap, gear screen). Crisis rebuild (spec
+Updated: 2026-12-06 (PR #85: drops, crises x1.5, knight companion, co-op build times, crisis circles; before: companion as a player, elite spells, twice the crises; before: castles of worlds 2-5, before: balance, attack speed cap, gear screen). Crisis rebuild (spec
 `docs/superpowers/specs/2026-12-03-crisis-rebuild-design.md`, roadmap
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`): steps 1-6 and the director are in `main`.
 Merged at Petr's word on 2026-12-05: **PR #77** (fire and knight crises, upgrades to 15), **#79** (hero balance with
@@ -9,6 +9,13 @@ the companion, companion share per hero), **#80** (melee damage cut 0.7, Spirit 
 and stat icons, the stat sheet in groups, unequip buttons). Details: DECISIONS, newest sections.
 
 ## Current step
+**PR #85** (branch `claude/drops-crises-knight-179655790130894`, draft, waits for Petr's "mergni"): fewer good drops
+(0.2 / 1 / 5 % mythic / legendary / epic, an item from every 2nd crisis), crises x1.5 but the golem, the saved knight
+as a companion; then co-op jobs x0.67, towers and upgrades at once, heavies at held crisis circles (obelisk, well),
+crises through every boss and the finale, gate bars of a previous world hidden, co-op shadow copies with their
+owner's model. DECISIONS two newest sections, STATUS links. No autopilot run of this batch yet.
+
+Before it (merged):
 **Companion as a player, boss attacks x2, elite spells, twice the crises, Searing Rounds** (branch
 `claude/bold-planck-1kgpmt`, PR #84 merged at Petr's word on 2026-12-06; DECISIONS newest section, STATUS links). The solo companion counts as a second
 player and deals full damage; boss auto attacks x2 (spells not); each faction elite casts one boss spell; boss slam
@@ -41,7 +48,7 @@ Before that (in `main`): castles of worlds 2-5 (PR #82); the HUD fix of the comp
 - Search, do not read: `docs/DECISIONS.md` (newest first), `docs/STATUS.md`, `ARCHITECTURE.md`.
 
 ## Known problems
-- Determinism digest `51f24428` (companion as a player, boss attacks, elite spells, twice the crises).
+- Determinism digest `4327887d` (PR #85: drops, crises x1.5, knight companion, build times, crisis circles, crises through the bosses).
 - `npx tsc -p .` does not check `client/`: use `npm run typecheck`.
 - A bare "Knight" is a map name (repo guard): the knight's kind is `CrisisKind.Captive`; never write "Knight" alone in
   `client/`, `sim/`, `meta/` (KnightState and lowercase are fine).

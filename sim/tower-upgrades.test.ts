@@ -11,6 +11,9 @@ import { silenceSpawns } from "./testing/silence";
 function quietRun(): Run {
   const data = gameData();
   silenceSpawns(data);
+  // the jobs' times as before 2026-12-06 (live data: at once), so the steps below still measure them
+  for (const tower of Object.values(data.rules.build.towers)) tower.seconds = 5;
+  data.rules.build.upgrades.seconds = 2.5;
   data.rules.crises!.pool = [];
   const run = createRun(data, { seed: 3, durationSeconds: 100000 });
   run.nextEvent = run.timeline.length;

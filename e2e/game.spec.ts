@@ -592,7 +592,7 @@ test("the solo companion: a ranged teammate for a melee hero, and a Defend ping 
   }, undefined, { timeout: 30_000 });
 });
 
-test("building: 2 builds a Lightning Tower at the north-east spot, the HUD shows the prompt and progress, 3 upgrades it", async ({ page }) => {
+test("building: 2 builds a Lightning Tower at the north-east spot at once, the HUD shows the prompt, 3 upgrades it", async ({ page }) => {
   await page.goto("/?seed=1&lang=en&debug=1");
   await startRun(page);
   await waitForScreen(page, "playing");
@@ -603,10 +603,8 @@ test("building: 2 builds a Lightning Tower at the north-east spot, the HUD shows
   });
   await expect(page.locator("#hud-build")).toContainText("2 Lightning");
   await page.keyboard.press("Digit2");
-  await page.waitForFunction(() => window.__game?.build.jobs[3] === 2, undefined, { timeout: 10_000 });
-  await expect(page.locator("#hud-build")).toContainText("Lightning Tower:");
-  // 6 s of building for one hero at the game's pace
-  await page.waitForFunction(() => window.__game?.build.towers[0] === 2, undefined, { timeout: 30_000 });
+  // towers are built at once (Petr 2026-12-06)
+  await page.waitForFunction(() => window.__game?.build.towers[0] === 2, undefined, { timeout: 10_000 });
   // crisis step 8: the built tower offers its upgrades; 3 buys the special (+3 chain jumps)
   await expect(page.locator("#hud-build")).toContainText("Lightning Tower upgrade 1 of 15 for 250 gold");
   await expect(page.locator("#hud-build")).toContainText("3 +3 chain jumps");

@@ -1,3 +1,4 @@
+import { channelPressure } from "./crisis-channel";
 import { damageHero, heroDamageScale, HeroHitSource } from "./combat";
 import { TICKS_PER_SECOND } from "./constants";
 import { CrisisKind, gateDir, gateDirX, gateDirY, payAll } from "./crisis-common";
@@ -190,6 +191,7 @@ export function updateFire(run: Run): void {
   }
   // the well: filled once, it puts out every patch
   if (c.stoneLit[0] === 0 && heroWithin(run, c.stoneX[0]!, c.stoneY[0]!, rule.wellRange)) {
+    channelPressure(run, CrisisKind.Fire, c.stoneX[0]!, c.stoneY[0]!);
     c.stoneFill[0] = Math.min(1, c.stoneFill[0]! + 1 / (rule.wellSeconds * TICKS_PER_SECOND));
     if (c.stoneFill[0]! >= 1) {
       c.stoneLit[0] = 1;
