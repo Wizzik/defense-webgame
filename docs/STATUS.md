@@ -8,7 +8,14 @@ Updated 2026-12-04 (crisis steps 2-4 merged to `main`; steps 5-7 on PR #69). Rea
 `docs/superpowers/plans/2026-12-03-crisis-rebuild-roadmap.md`; step 1 merged (below), waits for Petr's playtest;
 step 2 (heroes) done in a reduced form; step 3 (walls) and step 4 (building, towers) are built (below). It replaces the open points of the order below.
 
-## Companion as a player, boss attacks, elite spells, twice the crises (branch `claude/bold-planck-1kgpmt`, 2026-12-06)
+## Damage meter Compare fits its panel (main, 2026-12-06)
+- Fix: the Compare table had a fixed 320 px panel and spilled out with 3-4 players. The panel now grows with the
+  columns (at most the screen), the columns share it evenly, names wrap in the header, long sources end in "..." with
+  a tooltip.
+- Petr checks: https://wizzik.github.io/defense-webgame/?debug=1&mate=sparkshot,skyweaver,serpent-shaman : N, tab
+  Compare: four columns inside the panel.
+
+## Companion as a player, boss attacks, elite spells, twice the crises (PR #84 merged at Petr's word, 2026-12-06)
 - Done (DECISIONS, newest section): the solo companion counts as a second player (difficulty, castle, gates, chests)
   and deals full damage; boss auto attacks x2 (spells unchanged); every faction elite casts one boss spell (Captain
   line, Warlord nova, Bone Tyrant rain, Grove Warden ring); boss slam and strike no longer hurt the castle; Searing

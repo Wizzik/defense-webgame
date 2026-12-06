@@ -160,11 +160,15 @@ export class DamageMeterPanel {
   private compare(run: Run, lang: Lang, local: number): void {
     const columns = compareColumns(lang, run, local);
     setText(this.sum, "");
+    // the panel grows with the columns (style.css: --cols), long names and sources end in "…" with a tooltip
+    this.root.style.setProperty("--cols", String(columns.length));
     const table = el("table", "meter-compare", this.list);
+    el("col", "meter-compare-label", el("colgroup", "", table));
     const head = el("tr", "", el("thead", "", table));
     el("th", "", head);
     for (const column of columns) {
       const th = el("th", "", head, column.name);
+      th.title = column.name;
       th.style.color = hex(heroAccent(column.hero));
     }
     const body = el("tbody", "", table);
@@ -175,6 +179,7 @@ export class DamageMeterPanel {
       for (const column of columns) top = Math.max(top, best(column));
       for (const column of columns) {
         const td = el("td", "", tr, value(column));
+        td.title = td.textContent ?? "";
         if (best(column) === top && top > 0 && columns.length > 1) td.classList.add("best");
       }
     };

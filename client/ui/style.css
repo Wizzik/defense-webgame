@@ -1877,13 +1877,18 @@
 .meter-player:hover { outline: 1px solid #5a78a8; }
 .meter-back { padding: 1px 4px 3px; color: #9fc0ff; cursor: pointer; }
 .meter-world { color: var(--muted); padding-top: 2px; }
-.meter-compare { width: 100%; border-collapse: collapse; font-size: 11px; }
-.meter-compare th, .meter-compare td { padding: 1px 3px; text-align: right; white-space: nowrap; }
-.meter-compare thead th { text-align: center; overflow: hidden; text-overflow: ellipsis; max-width: 90px; }
+/* Petr 2026-12-06 ("Compare tabulka je trochu mimo"): fixed layout, the label column 74 px and the players share the
+   rest; nothing spills out of the panel, long texts end in "…" */
+.meter-compare { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11px; }
+.meter-compare-label { width: 74px; }
+.meter-compare th, .meter-compare td {
+  padding: 1px 3px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.meter-compare thead th { text-align: center; white-space: normal; overflow-wrap: anywhere; vertical-align: bottom; }
 .meter-compare tbody th { text-align: left; color: var(--muted); font-weight: 400; }
 .meter-compare td.best { color: #ffd27a; font-weight: 700; }
 .damage-meter[data-view="party"], .damage-meter[data-view="kills"] { width: 290px; }
-.damage-meter[data-view="compare"] { width: 320px; }
+.damage-meter[data-view="compare"] { width: calc(86px + var(--cols, 2) * 92px); max-width: calc(100vw - 24px); box-sizing: border-box; }
 @media (max-width: 700px) {
   .damage-meter, .damage-meter[data-view] { width: 180px; font-size: 11px; }
 }

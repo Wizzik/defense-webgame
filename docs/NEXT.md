@@ -10,10 +10,10 @@ and stat icons, the stat sheet in groups, unequip buttons). Details: DECISIONS, 
 
 ## Current step
 **Companion as a player, boss attacks x2, elite spells, twice the crises, Searing Rounds** (branch
-`claude/bold-planck-1kgpmt`, draft PR; DECISIONS newest section, STATUS links). The solo companion counts as a second
+`claude/bold-planck-1kgpmt`, PR #84 merged at Petr's word on 2026-12-06; DECISIONS newest section, STATUS links). The solo companion counts as a second
 player and deals full damage; boss auto attacks x2 (spells not); each faction elite casts one boss spell; boss slam
 and strike no longer hurt the castle; crises ~6 -> ~12-13 a run (`maxActive` 2). Autopilot: Sparkshot 8 -> 2 wins of
-10, Redcleaver 5 -> 4. Waits for Petr's play and his word to merge.
+10, Redcleaver 5 -> 4 (Searing Rounds then +50 % early; merged as -50 % early: 150 -> 671). Waits for Petr's play.
 Before that (in `main`): castles of worlds 2-5 (PR #82); the HUD fix of the companion list under the gate bars.
 
 ## Waiting on Petr (nothing below blocks the next actions)
